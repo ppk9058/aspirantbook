@@ -1,5 +1,6 @@
 import { getPublicQuestionBySlug } from "@/lib/modules/content-engine/db-service"
 import { notFound, permanentRedirect } from "next/navigation"
+import Link from "next/link"
 import { buildSeoModel, SeoQuestionInput } from "@/lib/modules/content-engine/seo-model"
 import { slugify, qaPath } from "@/lib/modules/content-engine/paths"
 import { getHindiSubject, getHindiTopic } from "@/lib/modules/content-engine/taxonomy"
@@ -26,9 +27,20 @@ export async function generateMetadata({
   const { slug } = await params
   const q = await getPublicQuestionBySlug(slug)
 
-  const hiTr = q?.translations?.find((t: any) => t.isReviewed)
-  if (!q || !q.slug || !q.isPublished || !hiTr) {
+  if (!q || !q.slug || !q.isPublished) {
     return { title: "Question Not Found | AspirantBook" }
+  }
+
+  const hiTr =
+    q.translations?.find((t: any) => t.isReviewed) || q.translations?.[0] || null
+
+  if (!hiTr) {
+    // The English question exists but has no Hindi twin yet. Keep the page
+    // useful (and out of the index) instead of rendering a 404.
+    return {
+      title: "यह प्रश्न हिन्दी में उपलब्ध नहीं है | AspirantBook",
+      robots: { index: false, follow: true },
+    }
   }
 
   const seoInput: SeoQuestionInput = {
@@ -50,7 +62,8 @@ export async function generateMetadata({
       o: hiTr.options as string[],
       exp: hiTr.explanation || "",
       top: hiTr.top || undefined,
-      isReviewed: true,
+      // Unreviewed translations render, but stay noindex (see SEO adapter).
+      isReviewed: Boolean(hiTr.isReviewed),
     },
   }
 
@@ -79,9 +92,9 @@ export default async function HindiQuestionPage({
   const { exam: examSlug, subject: subSlug, slug } = await params
   const q = await getPublicQuestionBySlug(slug)
 
-  // Strictly enforce that question exists, is published, and has a reviewed Hindi translation
-  const hiTr = q?.translations?.find((t: any) => t.isReviewed)
-  if (!q || !q.slug || !q.isPublished || !hiTr) {
+  // The question itself must exist and be published; the Hindi translation is
+  // optional (unreviewed rows are shown but kept noindex).
+  if (!q || !q.slug || !q.isPublished) {
     notFound()
   }
 
@@ -91,6 +104,39 @@ export default async function HindiQuestionPage({
 
   if (examSlug !== canonicalExamSlug || subSlug !== canonicalSubSlug || slug !== q.slug) {
     permanentRedirect(qaPath("hi", q.exam, q.sub, q.slug))
+  }
+
+  const hiTr =
+    q.translations?.find((t: any) => t.isReviewed) || q.translations?.[0] || null
+
+  if (!hiTr) {
+    const englishUrl = qaPath("en", q.exam, q.sub, q.slug)
+    return (
+      <div className="container mx-auto max-w-3xl space-y-4 px-4 py-10 sm:py-14">
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <h1 className="text-xl font-extrabold text-foreground sm:text-2xl">
+            यह प्रश्न अभी हिन्दी में उपलब्ध नहीं है
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            हम इस प्रश्न का हिन्दी अनुवाद तैयार कर रहे हैं। तब तक आप इसे अंग्रेज़ी में पढ़ सकते हैं।
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link
+              href={englishUrl}
+              className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Read in English
+            </Link>
+            <Link
+              href="/question-answer/hi"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/50"
+            >
+              सभी हिन्दी प्रश्न
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   const seoInput: SeoQuestionInput = {
@@ -112,7 +158,7 @@ export default async function HindiQuestionPage({
       o: hiTr.options as string[],
       exp: hiTr.explanation || "",
       top: hiTr.top || undefined,
-      isReviewed: true,
+      isReviewed: Boolean(hiTr.isReviewed),
     },
   }
 

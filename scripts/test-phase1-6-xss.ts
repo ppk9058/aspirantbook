@@ -74,7 +74,7 @@ async function run() {
   revalidateContentEngineRoutes()
 
   const enUrl = `${BASE_URL}/question-answer/bpsc/ancient-india/${slug}`
-  const hiUrl = `${BASE_URL}/hi/question-answer/bpsc/ancient-india/${slug}`
+  const hiUrl = `${BASE_URL}/question-answer/hi/bpsc/ancient-india/${slug}`
 
   console.log("\nStep 2: Fetching English page over HTTP (HTTP Integration assertion)...")
   const enRes = await fetch(enUrl)
@@ -173,7 +173,7 @@ async function run() {
   // 5. Check Sitemaps over HTTP
   console.log("\nStep 4: Fetching Sitemaps over HTTP (HTTP Integration assertion)...")
   const enSitemap = await (await fetch(`${BASE_URL}/question-answer/sitemap.xml`)).text()
-  const hiSitemap = await (await fetch(`${BASE_URL}/hi/question-answer/sitemap.xml`)).text()
+  const hiSitemap = await (await fetch(`${BASE_URL}/question-answer/hi/sitemap.xml`)).text()
 
   const sitemapHasScript = /<script|<[a-z0-9]+[^>]*\bonerror\b/i.test(enSitemap) || /<script|<[a-z0-9]+[^>]*\bonerror\b/i.test(hiSitemap)
   console.log(`- [HTTP Integration] Sitemaps contain raw script/onerror tags: ${sitemapHasScript} (expected false)`)

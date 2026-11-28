@@ -74,7 +74,7 @@ describe("SEO Core Pure Functions", () => {
   it("hreflangAlternates produces bilingual links only when Hindi is reviewed", () => {
     // Case 1: Hindi not reviewed -> only en and x-default
     const unreviewed = hreflangAlternates(
-      { en: "/question-answer/q1", hi: "/hi/question-answer/q1" },
+      { en: "/question-answer/q1", hi: "/question-answer/hi/q1" },
       false,
       "https://aspirantbook.com"
     )
@@ -84,13 +84,13 @@ describe("SEO Core Pure Functions", () => {
 
     // Case 2: Hindi reviewed -> en, x-default, and hi
     const reviewed = hreflangAlternates(
-      { en: "/question-answer/q1", hi: "/hi/question-answer/q1" },
+      { en: "/question-answer/q1", hi: "/question-answer/hi/q1" },
       true,
       "https://aspirantbook.com"
     )
     assert.equal(reviewed.en, "https://aspirantbook.com/question-answer/q1")
     assert.equal(reviewed["x-default"], "https://aspirantbook.com/question-answer/q1")
-    assert.equal(reviewed.hi, "https://aspirantbook.com/hi/question-answer/q1")
+    assert.equal(reviewed.hi, "https://aspirantbook.com/question-answer/hi/q1")
   })
 
   it("safeJsonLdStringify neutralizes < into \\u003c to prevent script injection", () => {

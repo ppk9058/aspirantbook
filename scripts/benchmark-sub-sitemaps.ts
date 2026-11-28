@@ -93,7 +93,7 @@ async function runBenchmark() {
   console.log(`EN Sub-Sitemap: ${enEntries.length} entries | ${enQueries} queries | ${enDurationMs.toFixed(2)} ms`)
 
   // Measure Hindi Sub-sitemap
-  const hiModule = await import("../app/hi/question-answer/sitemap")
+  const hiModule = await import("../app/question-answer/hi/sitemap")
   const hiSitemap = hiModule.default
 
   queryCount = 0
@@ -124,7 +124,7 @@ Dataset: ${ROW_COUNT} seeded published questions with reviewed Hindi twins
 - Database query count: ${enQueries}
 - Execution time: ${enDurationMs.toFixed(2)} ms
 
-2. Hindi Question Sub-Sitemap (/hi/question-answer/sitemap.xml)
+2. Hindi Question Sub-Sitemap (/question-answer/hi/sitemap.xml)
 - Generated entries: ${hiEntries.length}
 - Database query count: ${hiQueries}
 - Execution time: ${hiDurationMs.toFixed(2)} ms

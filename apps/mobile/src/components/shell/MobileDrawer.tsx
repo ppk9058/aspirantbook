@@ -31,6 +31,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../theme/ThemeProvider";
 import { useGoal } from "../../context/GoalContext";
 import { Badge } from "../primitives/Badge";
+import { MENU_LABELS, MENU_PATHS } from "@aspirantbook/shared";
+import { openWebUrl } from "../../lib/web-links";
+
+interface DrawerNavItem {
+  name: string;
+  route: string;
+  icon: typeof Home;
+  badge?: string;
+  testId: string;
+  external?: boolean;
+}
 
 export interface MobileDrawerProps {
   isOpen: boolean;
@@ -52,65 +63,72 @@ export function MobileDrawer({ isOpen, onClose, testID }: MobileDrawerProps) {
     tokens.dimensions.drawerMaxWidth
   );
 
-  const navItems = [
+  const navItems: DrawerNavItem[] = [
     {
-      name: "Dashboard",
+      name: MENU_LABELS.dashboard,
       route: "/",
       icon: Home,
       testId: "mobile-drawer-dashboard",
     },
     {
-      name: "My Batches & Enrollments",
+      name: MENU_LABELS.myBatches,
       route: "/my-learning",
       icon: Layers,
       badge: "Enrolled",
       testId: "mobile-drawer-learning",
     },
     {
-      name: "Online Bookstore",
+      name: MENU_LABELS.book,
       route: "/library",
       icon: Book,
       testId: "mobile-drawer-books",
     },
     {
-      name: "Test Series & Mocks",
+      name: MENU_LABELS.testSeries,
       route: "/tests",
       icon: ClipboardList,
       testId: "mobile-drawer-test-series",
     },
     {
-      name: "My Test",
+      name: MENU_LABELS.myTests,
       route: "/my-tests",
       icon: ClipboardCheck,
       badge: "Active",
       testId: "mobile-drawer-my-tests",
     },
     {
-      name: "Video Courses",
+      name: MENU_LABELS.courses,
       route: "/courses",
       icon: BookOpen,
       testId: "mobile-drawer-courses",
     },
     {
-      name: "Previous Year Papers (PYQs)",
+      name: MENU_LABELS.pyqs,
       route: "/pyqs",
       icon: FileText,
       testId: "mobile-drawer-pyqs",
     },
     {
-      name: "Current Affairs & Quizzes",
+      name: MENU_LABELS.currentAffairs,
       route: "/current-affairs",
       icon: Newspaper,
       testId: "mobile-drawer-current-affairs",
     },
     {
-      name: "Tutorials & Articles",
+      name: MENU_LABELS.tutorials,
       route: "/tutorials",
       icon: GraduationCap,
       testId: "mobile-drawer-tutorials",
     },
     {
-      name: "Coding Practice",
+      name: MENU_LABELS.questionAnswer,
+      route: MENU_PATHS.questionAnswer,
+      icon: GraduationCap,
+      testId: "mobile-drawer-question-answer",
+      external: true,
+    },
+    {
+      name: MENU_LABELS.codingPractice,
       route: "/practice",
       icon: Code2,
       testId: "mobile-drawer-practice",
@@ -120,6 +138,15 @@ export function MobileDrawer({ isOpen, onClose, testID }: MobileDrawerProps) {
   const handleNavigate = (route: string) => {
     onClose();
     router.push(route as any);
+  };
+
+  const handleItemPress = (item: DrawerNavItem) => {
+    if (item.external) {
+      onClose();
+      void openWebUrl(item.route, "mobile_drawer");
+      return;
+    }
+    handleNavigate(item.route);
   };
 
   return (
@@ -258,7 +285,7 @@ export function MobileDrawer({ isOpen, onClose, testID }: MobileDrawerProps) {
               return (
                 <TouchableOpacity
                   key={item.route}
-                  onPress={() => handleNavigate(item.route)}
+                  onPress={() => handleItemPress(item)}
                   testID={item.testId}
                   accessibilityRole="button"
                   accessibilityLabel={item.name}

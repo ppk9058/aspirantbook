@@ -34,6 +34,7 @@ import { useSession } from "next-auth/react"
 import { AppRole, getDashboardHref } from "@/lib/auth/roles"
 import BrandLogoLink from "@/components/layout/BrandLogoLink"
 import { isBooksRoute } from "@/components/layout/layout-utils"
+import { MENU_LABELS, MENU_PATHS } from "@aspirantbook/shared"
 
 const TEACHER_NAV = [
     { name: "Teacher Dashboard", href: "/teacher", icon: Home },
@@ -97,16 +98,17 @@ export default function LeftSidebar() {
 
     const studentNav = useMemo(() => {
         return [
-            { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-            { name: "Courses", href: "/courses", icon: BookOpen },
-            { name: "Book", href: "/books", icon: Book },
-            { name: "My Batches & enrollment", href: "/my-learning", icon: Compass },
-            { name: "Current Affairs and Quizzes", href: "/current-affairs-quizzes", icon: Newspaper },
-            { name: "Tutorial", href: "/tutorials", icon: GraduationCap },
-            { name: "Test Series", href: "/test-series", icon: ClipboardList },
-            { name: "My Test", href: "/my-tests", icon: ClipboardCheck },
-            { name: "Previous Year Questions", href: "/pyqs", icon: FileText },
-            { name: "Coding Practice", href: "/practice", icon: Code2 },
+            { name: MENU_LABELS.dashboard, href: "/dashboard", icon: LayoutDashboard },
+            { name: MENU_LABELS.courses, href: "/courses", icon: BookOpen },
+            { name: MENU_LABELS.book, href: MENU_PATHS.book, icon: Book },
+            { name: MENU_LABELS.myBatches, href: "/my-learning", icon: Compass },
+            { name: MENU_LABELS.currentAffairs, href: "/current-affairs-quizzes", icon: Newspaper },
+            { name: MENU_LABELS.tutorials, href: "/tutorials", icon: GraduationCap },
+            { name: MENU_LABELS.testSeries, href: "/test-series", icon: ClipboardList },
+            { name: MENU_LABELS.myTests, href: "/my-tests", icon: ClipboardCheck },
+            { name: MENU_LABELS.pyqs, href: "/pyqs", icon: FileText },
+            { name: MENU_LABELS.questionAnswer, href: MENU_PATHS.questionAnswer, icon: HelpCircle },
+            { name: MENU_LABELS.codingPractice, href: "/practice", icon: Code2 },
             { name: "Payments", href: "/subscription", icon: CreditCard },
             { name: "Profile", href: "/profile", icon: User },
         ]

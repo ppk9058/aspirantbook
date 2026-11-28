@@ -1,7 +1,6 @@
 import { adaptCoursesCatalogSeo } from "@/lib/seo/adapters/courses"
 import { SeoJsonLd } from "@/lib/seo"
 import CourseClient from "@/components/courses/CourseClient"
-import Footer from "@/components/layout/Footer"
 import { getCourseBadges } from "@/lib/coupons/badge-query"
 import {
   loadPublishedCoursesForListing,
@@ -38,9 +37,6 @@ export default async function CoursesPage() {
         dbCourses={dbCourses}
         badgeMap={badgeMap}
       />
-      <div className="mt-10">
-        <Footer />
-      </div>
     </>
   )
 }

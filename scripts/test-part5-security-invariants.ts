@@ -103,7 +103,7 @@ async function main() {
 
   // 5. Private Route Redirection Origin Verification
   console.log("\n--- SECTION 5.5: PRIVATE ROUTE REDIRECTION PRESERVES ORIGIN ---");
-  const privateRoutes = ["/profile", "/settings", "/subscription", "/purchases", "/classroom", "/doubts"];
+  const privateRoutes = ["/profile", "/settings", "/subscription", "/transactions", "/classroom", "/doubts"];
   for (const pr of privateRoutes) {
     const res = execSync(`curl -s -i "${BASE_URL}${pr}"`, { encoding: "utf8" });
     const statusLine = res.split("\r\n")[0];

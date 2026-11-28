@@ -1,7 +1,6 @@
 import { auth } from "@/auth"
 import Link from "next/link"
 import { Check, Crown, Lock, Sparkles, ShieldCheck } from "lucide-react"
-import Footer from "@/components/layout/Footer"
 import PassBuyNowButton from "@/components/pricing/PassBuyNowButton"
 import PassFAQAccordion from "@/components/pricing/PassFAQAccordion"
 import { PASS_PRICE_INR } from "@/lib/payments/pass-plan"
@@ -182,11 +181,10 @@ export default async function PricingPage() {
                 </div>
             </div>
 
-            {/* Site footer — extra bottom padding keeps it clear of the fixed
-                mobile Buy Now bar (below lg) so no link is hidden behind it. */}
-            <div className="pb-[calc(11.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
-                <Footer />
-            </div>
+            {/* Site footer links are intentionally limited to the landing page
+                and the standalone policy pages (Part 1: no policy footer inside
+                the app shell). */}
+            <div className="pb-[calc(11.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0" />
 
             {/* Sticky Bottom Buy Now Bar (Mobile Only - below lg) */}
             <div

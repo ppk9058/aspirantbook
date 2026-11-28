@@ -14,6 +14,7 @@ import {
   X,
   User,
   CreditCard,
+  Receipt,
   Settings,
   LogOut,
   Zap,
@@ -33,6 +34,7 @@ import {
   buildWhatsAppSupportUrl,
   openWebUrl,
 } from "../../lib/web-links";
+import { MENU_LABELS, MENU_PATHS } from "@aspirantbook/shared";
 
 export interface MobileProfileSheetProps {
   isOpen: boolean;
@@ -100,6 +102,12 @@ export function MobileProfileSheet({
       route: "/(tabs)/pass",
       icon: CreditCard,
       testId: "profile-sheet-link-subscription",
+    },
+    {
+      name: MENU_LABELS.myTransactions,
+      route: MENU_PATHS.myTransactions,
+      icon: Receipt,
+      testId: "profile-sheet-link-transactions",
     },
     {
       // Notifications replaced the header bell: an item above Account Settings,

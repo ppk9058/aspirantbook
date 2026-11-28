@@ -92,32 +92,70 @@ describe("Guarantee copy alignment", () => {
     })
 })
 
-describe("Policy reachability on mobile and site footers", () => {
+describe("Policy reachability after the footer restriction", () => {
     const drawer = readRepoFile("components/layout/MobileDrawer.tsx")
+    const footer = readRepoFile("components/layout/Footer.tsx")
 
-    for (const href of ["/about", "/pricing", "/terms", "/privacy", "/refund", "/shipping", "/contact"]) {
-        test(`mobile drawer links to ${href}`, () => {
-            assert.ok(drawer.includes(`href: "${href}"`), `drawer must link to ${href}`)
-        })
-    }
-
-    test("drawer closes on policy navigation", () => {
-        assert.match(drawer, /data-testid=\{item\.testId\}/)
-        assert.ok(drawer.includes("Policies &amp; Help"), "drawer needs a policies section")
+    test("the app navigation drawer no longer carries legal/policy links", () => {
+        for (const href of ["/about", "/pricing", "/terms", "/privacy", "/refund", "/shipping", "/contact"]) {
+            assert.ok(
+                !drawer.includes(`href: "${href}"`),
+                `${href} must not be a navigation item; policies live in the footer`
+            )
+        }
+        assert.ok(!drawer.includes("Policies &amp; Help"), "the drawer must not have a policies section")
     })
 
-    test("pricing page renders the shared Footer", () => {
-        const pricing = readRepoFile("app/pricing/page.tsx")
-        assert.match(pricing, /import Footer from "@\/components\/layout\/Footer"/)
-        assert.match(pricing, /<Footer \/>/)
-        // Fixed mobile buy bar must not cover the footer links
-        assert.match(pricing, /pb-\[calc\(11\.5rem\+env\(safe-area-inset-bottom,0px\)\)\]/)
+    test("the shared Footer still links every public policy route", () => {
+        for (const href of ["/about", "/pricing", "/privacy", "/terms", "/refund", "/shipping", "/contact"]) {
+            assert.ok(
+                footer.includes(`href="${href}"`),
+                `Footer must link to ${href} so policies stay reachable`
+            )
+        }
     })
 
-    test("courses page renders the shared Footer", () => {
-        const courses = readRepoFile("app/(dashboard)/courses/page.tsx")
-        assert.match(courses, /import Footer from "@\/components\/layout\/Footer"/)
-        assert.match(courses, /<Footer \/>/)
+    test("the Footer renders on the landing page and policy pages cross-link", () => {
+        assert.match(readRepoFile("app/page.tsx"), /<Footer \/>/)
+        // The legal pages keep their own compact cross-link row (they do not
+        // embed the marketing footer), so every policy stays one click away.
+        const policyPages = ["app/terms/page.tsx", "app/privacy/page.tsx", "app/refund/page.tsx", "app/shipping/page.tsx"]
+        const linked = new Set<string>()
+        for (const page of policyPages) {
+            const source = readRepoFile(page)
+            for (const route of ["/terms", "/privacy", "/refund", "/shipping"]) {
+                if (source.includes(`href="${route}"`)) linked.add(route)
+            }
+        }
+        for (const route of ["/terms", "/privacy", "/refund", "/shipping"]) {
+            assert.ok(linked.has(route), `policy pages must link to ${route}`)
+        }
+    })
+
+    test("learning screens no longer render the legal footer", () => {
+        assert.doesNotMatch(readRepoFile("app/pricing/page.tsx"), /<Footer \/>/)
+        assert.doesNotMatch(readRepoFile("app/(dashboard)/courses/page.tsx"), /<Footer \/>/)
+    })
+
+    test("checkout surfaces still show Terms, Refund and Privacy at the pay button", () => {
+        const links = readRepoFile("components/legal/CheckoutPolicyLinks.tsx")
+        for (const href of ["/terms", "/refund", "/privacy"]) {
+            assert.ok(links.includes(`href="${href}"`), `checkout policy links must include ${href}`)
+        }
+        for (const surface of [
+            "components/pass/PassPurchaseModal.tsx",
+            "components/books/CartDrawer.tsx",
+            "app/(dashboard)/books/cart/page.tsx",
+            "components/courses/EnrollButton.tsx",
+            "components/test-series/EnrollButton.tsx",
+            "app/batches/[slug]/BatchDetailClient.tsx",
+        ]) {
+            assert.match(
+                readRepoFile(surface),
+                /CheckoutPolicyLinks/,
+                `${surface} must render the checkout policy links`
+            )
+        }
     })
 
     test("sitemap includes every public policy route exactly once", () => {

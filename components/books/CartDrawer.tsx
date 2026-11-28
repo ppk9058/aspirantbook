@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useBookCart } from "@/lib/books/cartContext"
 import { useSession } from "next-auth/react"
 import { useBookCheckout } from "@/lib/books/useBookCheckout"
+import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 import dynamic from "next/dynamic"
 
 const PaymentSuccessModal = dynamic(() => import("./PaymentSuccessModal"), { ssr: false })
@@ -478,7 +479,11 @@ export default function CartDrawer() {
 
           {/* Drawer Footer with Sticky Checkout Bar */}
           {items.length > 0 && (
-            <div className="p-4 bg-white border-t border-gray-200 flex items-center justify-between gap-4 shadow-lg">
+            <div className="border-t border-gray-200 bg-white">
+              <div className="px-4 pt-3">
+                <CheckoutPolicyLinks prefix="Placing this order means you agree to our" />
+              </div>
+              <div className="p-4 flex items-center justify-between gap-4 shadow-lg">
               <div>
                 <span className="text-[11px] text-gray-400 block font-semibold">Total Payable</span>
                 <span className="text-lg font-black text-gray-900">
@@ -502,6 +507,7 @@ export default function CartDrawer() {
                   </>
                 )}
               </button>
+              </div>
             </div>
           )}
             </div>

@@ -76,9 +76,9 @@ describe("B10 cache invalidation", () => {
     // Both languages and the detail route must be covered.
     for (const route of [
       "/question-answer",
-      "/hi/question-answer",
+      "/question-answer/hi",
       "/question-answer/[exam]/[subject]/[slug]",
-      "/hi/question-answer/[exam]/[subject]/[slug]",
+      "/question-answer/hi/[exam]/[subject]/[slug]",
     ]) {
       assert.equal(invalidated.some((entry) => entry === route), true, `${route} must be invalidated`)
     }

@@ -6,6 +6,7 @@ import { getHindiSubject } from "@/lib/modules/content-engine/taxonomy"
 import { Badge } from "@/components/ui/badge"
 import { Calendar, Layers, BookOpen } from "lucide-react"
 import { Metadata } from "next"
+import LanguageToggle from "@/components/question-answer/LanguageToggle"
 
 export const dynamic = "force-static"
 export const revalidate = 3600
@@ -17,7 +18,7 @@ export async function generateStaticParams() {
       where: {
         isPublished: true,
         exam: { not: null },
-        translations: { some: { lang: "hi", isReviewed: true } },
+        translations: { some: { lang: "hi" } },
       },
     })
     return exams.filter((e) => Boolean(e.exam)).map((e) => ({ exam: slugify(e.exam!) }))
@@ -53,7 +54,7 @@ export default async function HindiExamHubPage({
         isPublished: true,
         slug: { not: null },
         exam: { equals: examName, mode: "insensitive" },
-        translations: { some: { lang: "hi", isReviewed: true } },
+        translations: { some: { lang: "hi" } },
       },
       take: 20,
       orderBy: { publishedAt: "desc" },
@@ -67,8 +68,8 @@ export default async function HindiExamHubPage({
         exam: true,
         year: true,
         translations: {
-          where: { lang: "hi", isReviewed: true },
-          select: { q: true, top: true },
+          where: { lang: "hi" },
+          select: { q: true, top: true, isReviewed: true },
         },
       },
     }),
@@ -78,7 +79,7 @@ export default async function HindiExamHubPage({
         isPublished: true,
         year: { not: null },
         exam: { equals: examName, mode: "insensitive" },
-        translations: { some: { lang: "hi", isReviewed: true } },
+        translations: { some: { lang: "hi" } },
       },
       _count: { id: true },
       orderBy: { year: "desc" },
@@ -93,19 +94,22 @@ export default async function HindiExamHubPage({
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-5xl space-y-10">
-      <div className="space-y-2">
-        <div className="text-xs text-muted-foreground">
-          <Link href="/hi/question-answer" className="hover:text-foreground">
-            मुख्य पृष्ठ
-          </Link>{" "}
-          &gt; <span className="text-foreground">{realExamName}</span>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
+          <div className="text-xs text-muted-foreground">
+            <Link href="/question-answer/hi" className="hover:text-foreground">
+              मुख्य पृष्ठ
+            </Link>{" "}
+            &gt; <span className="text-foreground">{realExamName}</span>
+          </div>
+          <h1 className="text-3xl font-extrabold text-foreground">
+            {realExamName} पिछले वर्षों के प्रश्नोत्तर
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {realExamName} परीक्षा के पिछले वर्षों के सभी प्रश्न हिन्दी समाधान के साथ।
+          </p>
         </div>
-        <h1 className="text-3xl font-extrabold text-foreground">
-          {realExamName} पिछले वर्षों के प्रश्नोत्तर
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {realExamName} परीक्षा के पिछले वर्षों के सभी प्रश्न मानव-समीक्षित हिन्दी समाधान के साथ।
-        </p>
+        <LanguageToggle />
       </div>
 
       {/* Years Grid */}
@@ -144,7 +148,7 @@ export default async function HindiExamHubPage({
         <div className="space-y-3">
           {questions.map((q) => {
             if (!q.slug || !q.exam) return null
-            const hiTr = q.translations[0]
+            const hiTr = q.translations.find((t: any) => t.isReviewed) || q.translations[0]
             if (!hiTr) return null
             const url = qaPath("hi", q.exam, q.sub, q.slug)
 

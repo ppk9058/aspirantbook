@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Loader2, ShoppingCart, Sparkles, CheckCheck } from "lucide-react"
 import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
+import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 
 interface EnrollButtonProps {
     courseId: string
@@ -84,6 +85,7 @@ export default function EnrollButton({
     }
 
     return (
+        <div className="inline-flex flex-col items-start gap-1.5">
         <Button
             onClick={handleClick}
             disabled={isProcessing}
@@ -112,5 +114,7 @@ export default function EnrollButton({
                 </>
             )}
         </Button>
+        {isPremium && <CheckoutPolicyLinks />}
+        </div>
     )
 }

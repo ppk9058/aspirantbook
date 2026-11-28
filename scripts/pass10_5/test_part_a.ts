@@ -65,7 +65,7 @@ async function main() {
     "/settings",
     "/my-learning",
     "/my-tests",
-    "/purchases",
+    "/transactions",
     "/subscription",
     "/doubts",
     "/learn",

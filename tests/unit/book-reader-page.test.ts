@@ -4,11 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 const readerPagePath = path.resolve(__dirname, "../../app/(dashboard)/books/read/[id]/page.tsx");
-const ordersPagePath = path.resolve(__dirname, "../../app/(dashboard)/books/orders/page.tsx");
+const transactionsServicePath = path.resolve(__dirname, "../../lib/transactions/service.ts");
 
 describe("Book Reader Page & Orders Navigation", () => {
   const readerSource = fs.readFileSync(readerPagePath, "utf-8");
-  const ordersSource = fs.readFileSync(ordersPagePath, "utf-8");
+  const transactionsSource = fs.readFileSync(transactionsServicePath, "utf-8");
 
   it("new reader page contains inline=1 and download=true URL patterns using encodeURIComponent", () => {
     assert.ok(
@@ -37,14 +37,14 @@ describe("Book Reader Page & Orders Navigation", () => {
     );
   });
 
-  it("orders page links to /books/read/ and no longer imports or renders SecurePdfViewer", () => {
+  it("transactions history links to /books/read/ and never renders SecurePdfViewer", () => {
     assert.ok(
-      ordersSource.includes("/books/read/"),
-      "Orders page must link to /books/read/"
+      transactionsSource.includes("/books/read/"),
+      "Transactions service must link book purchases to /books/read/"
     );
     assert.ok(
-      !ordersSource.includes("SecurePdfViewer"),
-      "Orders page must no longer import or render SecurePdfViewer"
+      !transactionsSource.includes("SecurePdfViewer"),
+      "Transactions history must not import or render SecurePdfViewer"
     );
   });
 });

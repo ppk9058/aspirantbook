@@ -16,7 +16,7 @@ export async function generateStaticParams() {
         isPublished: true,
         exam: { not: null },
         sub: { not: null },
-        translations: { some: { lang: "hi", isReviewed: true } },
+        translations: { some: { lang: "hi" } },
       },
       select: { exam: true, sub: true },
       distinct: ["exam", "sub"],
@@ -60,7 +60,7 @@ export default async function HindiExamYearOrSubjectPage({
     isPublished: true,
     slug: { not: null },
     exam: { equals: examName, mode: "insensitive" },
-    translations: { some: { lang: "hi", isReviewed: true } },
+    translations: { some: { lang: "hi" } },
   }
 
   if (isYear) {
@@ -83,8 +83,8 @@ export default async function HindiExamYearOrSubjectPage({
       exam: true,
       year: true,
       translations: {
-        where: { lang: "hi", isReviewed: true },
-        select: { q: true, top: true },
+        where: { lang: "hi" },
+        select: { q: true, top: true, isReviewed: true },
       },
     },
   })
@@ -100,11 +100,11 @@ export default async function HindiExamYearOrSubjectPage({
     <div className="container mx-auto px-4 py-10 max-w-5xl space-y-8">
       <div className="space-y-2">
         <div className="text-xs text-muted-foreground">
-          <Link href="/hi/question-answer" className="hover:text-foreground">
+          <Link href="/question-answer/hi" className="hover:text-foreground">
             मुख्य पृष्ठ
           </Link>{" "}
           &gt;{" "}
-          <Link href={`/hi/question-answer/${slugify(realExamName)}`} className="hover:text-foreground">
+          <Link href={`/question-answer/hi/${slugify(realExamName)}`} className="hover:text-foreground">
             {realExamName}
           </Link>{" "}
           &gt; <span className="text-foreground">{titleLabel}</span>
@@ -120,7 +120,7 @@ export default async function HindiExamYearOrSubjectPage({
       <div className="space-y-3">
         {questions.map((q) => {
           if (!q.slug || !q.exam) return null
-          const hiTr = q.translations[0]
+          const hiTr = q.translations.find((t: any) => t.isReviewed) || q.translations[0]
           if (!hiTr) return null
           const url = qaPath("hi", q.exam, q.sub, q.slug)
 

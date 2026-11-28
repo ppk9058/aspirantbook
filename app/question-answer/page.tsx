@@ -4,6 +4,7 @@ import { slugify, examHubPath, subjectHubPath, qaPath } from "@/lib/modules/cont
 import { parsePagination, pageHref, pageWindow } from "@/lib/pyq/pagination"
 import { escapeHtml } from "@/lib/pyq/render"
 import { PerPageSelector } from "@/components/pyq/PerPageSelector"
+import LanguageToggle from "@/components/question-answer/LanguageToggle"
 import { PassBanner } from "@/components/test-series/PassBanner"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -66,7 +67,7 @@ export async function generateMetadata({
     : `${BASE_PATH}${qs ? `?${qs}` : ""}`
 
   const baseEn = BASE_URL ? `${BASE_URL}/question-answer` : "/question-answer"
-  const baseHi = BASE_URL ? `${BASE_URL}/hi/question-answer` : "/hi/question-answer"
+  const baseHi = BASE_URL ? `${BASE_URL}/question-answer/hi` : "/question-answer/hi"
 
   return {
     title: "Competitive Exam Previous Year Questions (PYQs) | AspirantBook",
@@ -199,6 +200,15 @@ export default async function QuestionAnswerHomePage({
   const sp = spToStrings(await searchParams)
   const data = await loadQuestionsData(sp)
 
+  const toggleParams = new URLSearchParams()
+  if (sp.exam) toggleParams.set("exam", sp.exam)
+  if (sp.year) toggleParams.set("year", sp.year)
+  if (sp.subject) toggleParams.set("subject", sp.subject)
+  if (sp.topic) toggleParams.set("topic", sp.topic)
+  if (sp.page && Number(sp.page) > 1) toggleParams.set("page", sp.page)
+  if (sp.per && sp.per !== "20") toggleParams.set("per", sp.per)
+  const toggleSearch = toggleParams.toString()
+
   const totalPages = Math.max(1, Math.ceil(data.total / data.per))
   const activeFilters: Record<string, string | undefined> = {
     exam: sp.exam,
@@ -213,14 +223,17 @@ export default async function QuestionAnswerHomePage({
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl space-y-8">
       {/* Hero Header */}
-      <header className="space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5">
-          <BookOpenCheck className="h-7 w-7 text-primary shrink-0" aria-hidden="true" />
-          <span>Question Answers</span>
-        </h1>
-        <p className="text-sm sm:text-base text-muted-foreground max-w-3xl leading-relaxed">
-          Previous year questions with verified solutions, official answer keys, and structured explanations for competitive exams.
-        </p>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5">
+            <BookOpenCheck className="h-7 w-7 text-primary shrink-0" aria-hidden="true" />
+            <span>Question Answers</span>
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-3xl leading-relaxed">
+            Previous year questions with verified solutions, official answer keys, and structured explanations for competitive exams.
+          </p>
+        </div>
+        <LanguageToggle search={toggleSearch} />
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

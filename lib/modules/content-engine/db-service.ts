@@ -50,15 +50,15 @@ export function safeRevalidatePath(path: string, type?: "page" | "layout") {
 export const CONTENT_ENGINE_PUBLIC_ROUTES = [
   "/sitemap.xml",
   "/question-answer",
-  "/hi/question-answer",
   "/question-answer/[exam]",
   "/question-answer/[exam]/[subject]",
   "/question-answer/[exam]/[subject]/[slug]",
-  "/hi/question-answer/[exam]",
-  "/hi/question-answer/[exam]/[subject]",
-  "/hi/question-answer/[exam]/[subject]/[slug]",
+  "/question-answer/hi",
+  "/question-answer/hi/[exam]",
+  "/question-answer/hi/[exam]/[subject]",
+  "/question-answer/hi/[exam]/[subject]/[slug]",
   "/question-answer/sitemap.xml",
-  "/hi/question-answer/sitemap.xml",
+  "/question-answer/hi/sitemap.xml",
 ] as const
 
 export const CONTENT_ENGINE_CACHE_TAG = "content-engine"

@@ -139,7 +139,7 @@ function BooksCatalogContent() {
             </p>
           </div>
           <Link
-            href="/books/orders"
+            href="/transactions"
             className="self-start sm:self-auto shrink-0 px-4 py-2 min-h-[44px] sm:min-h-[40px] flex items-center rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs transition-colors shadow-2xs"
           >
             My Purchased Books

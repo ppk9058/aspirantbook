@@ -131,7 +131,7 @@ describe("Content Engine Hard Delete vs Archive Protection (409 Guard)", () => {
 })
 
 describe("Content Engine Public Route Visibility Guard", () => {
-  test("archived question is not visible on /question-answer or /hi/question-answer", () => {
+  test("archived question is not visible on /question-answer or /question-answer/hi", () => {
     const vis = verifyPublicQuestionVisibility({
       status: "ARCHIVED",
       isPublished: false,

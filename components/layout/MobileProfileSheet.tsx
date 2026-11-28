@@ -11,7 +11,6 @@ import {
     Zap,
     ChevronRight,
     Award,
-    CreditCard,
     ShoppingBag,
 } from "lucide-react"
 import { useSession } from "next-auth/react"
@@ -21,6 +20,7 @@ import { SHOW_PREMIUM_PLAN } from "@/lib/config/premium"
 import NotificationsMenu from "@/components/layout/NotificationsMenu"
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal"
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal"
+import { MENU_LABELS, MENU_PATHS } from "@aspirantbook/shared"
 
 interface MobileProfileSheetProps {
     isOpen: boolean
@@ -169,14 +169,6 @@ export default function MobileProfileSheet({ isOpen, onClose, hasActivePass }: M
                         <User className="h-4 w-4 text-slate-400" />
                         <span>My Profile & Learning Stats</span>
                     </Link>
-                    <Link
-                        href="/subscription"
-                        onClick={onClose}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                    >
-                        <CreditCard className="h-4 w-4 text-slate-400" />
-                        <span>Subscription & Payments</span>
-                    </Link>
 
                     {/* Notifications moved here from the header bell so the full
                         brand wordmark always fits at 320px. Real unread count only. */}
@@ -186,13 +178,13 @@ export default function MobileProfileSheet({ isOpen, onClose, hasActivePass }: M
                     />
 
                     <Link
-                        href="/books/orders"
+                        href={MENU_PATHS.myTransactions}
                         onClick={onClose}
-                        data-testid="mobile-profile-orders"
+                        data-testid="mobile-profile-transactions"
                         className="flex items-center gap-3 px-3 py-2.5 min-h-11 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                     >
                         <ShoppingBag className="h-4 w-4 text-slate-400" />
-                        <span>Orders</span>
+                        <span>{MENU_LABELS.myTransactions}</span>
                     </Link>
 
                     <Link

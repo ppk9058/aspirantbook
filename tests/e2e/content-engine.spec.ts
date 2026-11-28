@@ -238,7 +238,7 @@ Explanation: Another detailed explanation text exceeding eighty characters for q
     // 7. XML Sitemaps
     const smEn = await request.get(`${BASE_URL}/question-answer/sitemap.xml`)
     expect(smEn.status()).toBe(200)
-    const smHi = await request.get(`${BASE_URL}/hi/question-answer/sitemap.xml`)
+    const smHi = await request.get(`${BASE_URL}/question-answer/hi/sitemap.xml`)
     expect(smHi.status()).toBe(200)
   })
 
@@ -258,7 +258,7 @@ Explanation: Another detailed explanation text exceeding eighty characters for q
 
   test("D5: HINDI TWIN & NOINDEX — Reviewed twin indexed, unreviewed twin noindexed", async ({ request }) => {
     // 1. Reviewed Hindi question page = 200, index, follow
-    const hiUrl = `${BASE_URL}/hi/question-answer/upsc-cse/history/${publishedQ.slug}`
+    const hiUrl = `${BASE_URL}/question-answer/hi/upsc-cse/history/${publishedQ.slug}`
     const res = await request.get(hiUrl)
     expect(res.status()).toBe(200)
     const html = await res.text()
@@ -272,10 +272,10 @@ Explanation: Another detailed explanation text exceeding eighty characters for q
     expect(html).not.toContain('content="noindex')
 
     // 2. Check Hindi Sitemap serves valid XML
-    const smHi = await request.get(`${BASE_URL}/hi/question-answer/sitemap.xml`)
+    const smHi = await request.get(`${BASE_URL}/question-answer/hi/sitemap.xml`)
     expect(smHi.status()).toBe(200)
     const smText = await smHi.text()
-    expect(smText).toContain("/hi/question-answer")
+    expect(smText).toContain("/question-answer/hi")
   })
 
   test("D6: SLUG & REDIRECT — ShortId and non-canonical slugs 308-redirect to canonical; unknown shortId returns 404", async ({ request }) => {

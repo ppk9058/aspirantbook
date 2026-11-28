@@ -1,16 +1,16 @@
-import { PublicHeader } from "@/components/content-engine-public/PublicHeader"
-import { PublicFooter } from "@/components/content-engine-public/PublicFooter"
+import DashboardShell from "@/components/layout/DashboardShell"
 
+/**
+ * Question & Answer lives inside the product shell (same header, sidebar and
+ * mobile navigation as every other learning page). It used to be a standalone
+ * "public" layout with its own header and a policy footer, which made it the
+ * only content page without the app navigation and surfaced legal links on a
+ * learning screen.
+ */
 export default function QuestionAnswerLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
-      <PublicHeader lang="en" />
-      <main className="flex-1">{children}</main>
-      <PublicFooter lang="en" />
-    </div>
-  )
+  return <DashboardShell>{children}</DashboardShell>
 }
