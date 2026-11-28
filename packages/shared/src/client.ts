@@ -45,6 +45,7 @@ import {
   CareerTrackDetailDto,
   SearchResultsDto,
 } from "./dto/content.dto";
+import { TransactionListDto } from "./dto/transactions.dto";
 
 export interface ApiResponse<T> {
   ok: boolean;
@@ -398,6 +399,15 @@ export function createApiClient(options: ApiClientOptions) {
     // Global Search
     search: (query: string) =>
       request<SearchResultsDto>(`/api/v1/search?q=${encodeURIComponent(query)}`),
+
+    // Transactions (same normalised endpoint as the web app)
+    getTransactions: (params?: { cursor?: string | null; limit?: number }) => {
+      const search = new URLSearchParams();
+      if (params?.cursor) search.set("cursor", params.cursor);
+      if (params?.limit) search.set("limit", String(params.limit));
+      const qs = search.toString();
+      return request<TransactionListDto>(`/api/transactions${qs ? `?${qs}` : ""}`);
+    },
 
     // Notifications
     getNotifications: () => request<NotificationItemDto[]>("/api/v1/notifications"),

@@ -129,7 +129,7 @@ export function PublicQuestionView({
     }
   })()
 
-  const allQuestionsHref = isHi ? "/hi/question-answer" : "/question-answer"
+  const allQuestionsHref = isHi ? "/question-answer/hi" : "/question-answer"
 
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8 max-w-7xl space-y-6">

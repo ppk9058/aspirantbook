@@ -126,14 +126,14 @@ describe("Phase 3 — Admin UI and Navigation Registration", () => {
 
     // Check Reviewed Hindi page exists
     const hiPage = mirrorFiles.find((f) =>
-      f.path.includes("hi/question-answer") &&
+      f.path.includes("question-answer/hi") &&
       f.path.includes("q-abcd1234-harappa-excavation/index.html")
     )
     assert.ok(hiPage, "Reviewed Hindi page must exist in export")
 
     // Check Unreviewed Hindi page does NOT exist
     const unrevHiPage = mirrorFiles.find((f) =>
-      f.path.includes("hi/question-answer") &&
+      f.path.includes("question-answer/hi") &&
       f.path.includes("q-efgh5678-unreviewed-hindi-question")
     )
     assert.equal(unrevHiPage, undefined, "Unreviewed Hindi page must NOT be exported")

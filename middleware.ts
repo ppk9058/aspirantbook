@@ -115,13 +115,13 @@ export default auth((req) => {
     }
 
     // Private routes requiring authentication:
-    // /profile, /settings, /purchases,
+    // /profile, /settings, /transactions,
     // /learn (actual video player), /assessments (private tests/attempts),
     // /doubts (private doubt center), /forms, /tracks, /code-along, /leaderboard
     const isPrivateRoute =
         nextUrl.pathname.startsWith("/profile") ||
         nextUrl.pathname.startsWith("/settings") ||
-        nextUrl.pathname.startsWith("/purchases") ||
+        nextUrl.pathname.startsWith("/transactions") ||
         nextUrl.pathname.startsWith("/learn") ||
         nextUrl.pathname.includes("/learn/") ||
         nextUrl.pathname.startsWith("/assessments") ||
@@ -186,7 +186,7 @@ export const config = {
         "/settings/:path*",
         "/subscription",
         "/subscription/:path*",
-        "/purchases/:path*",
+        "/transactions/:path*",
         "/doubts/:path*",
         "/forms/:path*",
         "/tracks/:path*",

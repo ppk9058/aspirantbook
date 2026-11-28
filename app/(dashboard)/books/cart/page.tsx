@@ -22,6 +22,7 @@ import {
   Lock,
 } from "lucide-react"
 import { useBookCheckout } from "@/lib/books/useBookCheckout"
+import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 import dynamic from "next/dynamic"
 import Image from "next/image"
 
@@ -94,7 +95,7 @@ function CartPageContent() {
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
             <Link
-              href="/books/orders"
+              href="/transactions"
               className="w-full sm:w-auto px-8 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-md transition-colors"
             >
               Go to My Orders &amp; Read Online
@@ -241,7 +242,9 @@ function CartPageContent() {
                 </div>
 
                 {/* Bottom Place Order Bar */}
-                <div className="p-4 bg-gray-50 border-t border-gray-200 flex justify-end">
+                <div className="p-4 bg-gray-50 border-t border-gray-200 space-y-2">
+                  <CheckoutPolicyLinks prefix="Placing this order means you agree to our" />
+                  <div className="flex justify-end">
                   <button
                     type="button"
                     disabled={isCheckingOut}
@@ -250,6 +253,7 @@ function CartPageContent() {
                   >
                     {isCheckingOut ? "Processing Payment..." : "PLACE ORDER"}
                   </button>
+                  </div>
                 </div>
               </div>
 

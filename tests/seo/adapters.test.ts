@@ -305,7 +305,7 @@ describe("SEO Module Adapters", () => {
         "hi",
         base
       )
-      assertMetadataInvariants("Content Engine Question HI", qHi, "/hi/question-answer/bpsc/ancient-india/q-12345678-capital-of-magadha")
+      assertMetadataInvariants("Content Engine Question HI", qHi, "/question-answer/hi/bpsc/ancient-india/q-12345678-capital-of-magadha")
     })
   })
 

@@ -31,7 +31,7 @@ export default function robots(): MetadataRoute.Robots {
             ? [
                   `${siteUrl}/sitemap.xml`,
                   `${siteUrl}/question-answer/sitemap.xml`,
-                  `${siteUrl}/hi/question-answer/sitemap.xml`,
+                  `${siteUrl}/question-answer/hi/sitemap.xml`,
               ]
             : undefined,
     }

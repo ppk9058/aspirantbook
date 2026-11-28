@@ -124,20 +124,20 @@ async function getUrlsToTest(): Promise<Array<{ module: string; path: string }>>
 
   // 6. Content Engine (10 URLs: hubs, English detail, reviewed Hindi detail, unreviewed Hindi detail)
   routes.push({ module: "content-engine", path: "/question-answer" })
-  routes.push({ module: "content-engine", path: "/hi/question-answer" })
+  routes.push({ module: "content-engine", path: "/question-answer/hi" })
   routes.push({ module: "content-engine", path: "/question-answer/upsc-cse" })
-  routes.push({ module: "content-engine", path: "/hi/question-answer/upsc-cse" })
+  routes.push({ module: "content-engine", path: "/question-answer/hi/upsc-cse" })
   routes.push({ module: "content-engine", path: "/question-answer/upsc-cse/2023" })
-  routes.push({ module: "content-engine", path: "/hi/question-answer/upsc-cse/2023" })
+  routes.push({ module: "content-engine", path: "/question-answer/hi/upsc-cse/2023" })
   routes.push({ module: "content-engine", path: "/question-answer/upsc-cse/history" })
-  routes.push({ module: "content-engine", path: "/hi/question-answer/upsc-cse/history" })
+  routes.push({ module: "content-engine", path: "/question-answer/hi/upsc-cse/history" })
   routes.push({
     module: "content-engine",
     path: "/question-answer/upsc-cse/history/4d3fa9c7-upsc-cse-2023-q1-consider-the-following-statements",
   })
   routes.push({
     module: "content-engine",
-    path: "/hi/question-answer/upsc-cse/history/4d3fa9c7-upsc-cse-2023-q1-consider-the-following-statements",
+    path: "/question-answer/hi/upsc-cse/history/4d3fa9c7-upsc-cse-2023-q1-consider-the-following-statements",
   })
 
   return routes

@@ -85,7 +85,7 @@ async function run() {
   })
 
   const canonicalPath = `/question-answer/bpsc/ancient-india/${initialSlug}`
-  const hindiCanonicalPath = `/hi/question-answer/bpsc/ancient-india/${initialSlug}`
+  const hindiCanonicalPath = `/question-answer/hi/bpsc/ancient-india/${initialSlug}`
 
   // A. Initially unpublished -> must return 404
   const resUnpubInit = await fetch(`${BASE_URL}${canonicalPath}`, { redirect: "manual" })
@@ -189,7 +189,7 @@ async function run() {
   const enHtmlUnrev = await enResUnrev.text()
   const hiResUnrev = await fetch(`${BASE_URL}${hindiCanonicalPath}`)
   const hiHtmlUnrev = await hiResUnrev.text()
-  const hiSitemapUnrev = await (await fetch(`${BASE_URL}/hi/question-answer/sitemap.xml`)).text()
+  const hiSitemapUnrev = await (await fetch(`${BASE_URL}/question-answer/hi/sitemap.xml`)).text()
 
   const enHasHiHreflangBefore = /hreflang="hi"|hrefLang="hi"/i.test(enHtmlUnrev)
   const hiRobotsBefore = hiHtmlUnrev.includes('content="noindex')
@@ -219,7 +219,7 @@ async function run() {
   const enHtmlRev = await enResRev.text()
   const hiResRev = await fetch(`${BASE_URL}${hindiCanonicalPath}`)
   const hiHtmlRev = await hiResRev.text()
-  const hiSitemapRev = await (await fetch(`${BASE_URL}/hi/question-answer/sitemap.xml`)).text()
+  const hiSitemapRev = await (await fetch(`${BASE_URL}/question-answer/hi/sitemap.xml`)).text()
 
   const enHasHiHreflangAfter = /hreflang="hi"|hrefLang="hi"/i.test(enHtmlRev)
   const hiRobotsAfterIndex = hiHtmlRev.includes('content="index, follow"')

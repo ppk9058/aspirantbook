@@ -48,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: MetadataRoute.Sitemap = [
     {
-      url: `${BASE_URL}/hi/question-answer`,
+      url: `${BASE_URL}/question-answer/hi`,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.9,

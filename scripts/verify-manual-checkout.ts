@@ -121,7 +121,7 @@ function printDashboardInstructions() {
   console.log("=================================================================")
   console.log("  [ ] 1. Card Payment with Razorpay test card in checkout")
   console.log("  [ ] 2. Redirect to /my-learning (My Batches) in <= 2 seconds")
-  console.log("  [ ] 3. Entry recorded in /purchases with COMPLETED status")
+  console.log("  [ ] 3. Entry recorded in /transactions with SUCCESS status")
   console.log("  [ ] 4. Course appears in My Batches enrolled list with full unlocked access")
   console.log("=================================================================\n")
 }

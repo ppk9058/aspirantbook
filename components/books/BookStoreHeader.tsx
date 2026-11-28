@@ -73,7 +73,7 @@ export default function BookStoreHeader({
 
   const ordersLink = (
     <Link
-      href="/books/orders"
+      href="/transactions"
       className="hidden sm:flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-slate-700 dark:text-slate-300 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-700 transition-all text-xs font-bold relative group"
       title="View My Purchased eBooks & Orders"
       aria-label="My purchased books and orders"
@@ -137,7 +137,7 @@ export default function BookStoreHeader({
 
           <div className="flex shrink-0 items-center gap-1">
             {/* User Profile Dropdown (hideMyPurchase={true} because /books has My Orders) */}
-            <ProfileDropdown hideMyPurchase={true} />
+            <ProfileDropdown />
           </div>
         </div>
 
@@ -161,7 +161,7 @@ export default function BookStoreHeader({
           {wishlistLink}
           {ordersLink}
           {cartButton}
-          <ProfileDropdown hideMyPurchase={true} />
+          <ProfileDropdown />
         </div>
       </div>
 

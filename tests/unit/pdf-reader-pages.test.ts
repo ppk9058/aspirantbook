@@ -97,9 +97,9 @@ test("Constants: badge labels and test ids are present", () => {
 })
 
 test("All former modal caller sites now use in-page reader links or navigation", () => {
-  // 1. Books Orders links to /books/read/
-  const ordersContent = read("app/(dashboard)/books/orders/page.tsx")
-  assert.ok(ordersContent.includes("/books/read/"), "orders page must link to /books/read/")
+  // 1. Transactions history links book purchases to /books/read/
+  const transactionsContent = read("lib/transactions/service.ts")
+  assert.ok(transactionsContent.includes("/books/read/"), "transactions service must link to /books/read/")
 
   // 2. PyqStudentListingClient links to /pyqs/pdf-view
   const pyqListing = read("components/pyqs/PyqStudentListingClient.tsx")

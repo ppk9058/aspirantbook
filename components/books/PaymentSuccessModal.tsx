@@ -119,7 +119,7 @@ export default function PaymentSuccessModal({
           )}
 
           <Link
-            href="/books/orders"
+            href="/transactions"
             onClick={onClose}
             className="w-full py-3 px-4 rounded-xl border border-gray-300 dark:border-slate-700 hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-800 dark:text-gray-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
           >

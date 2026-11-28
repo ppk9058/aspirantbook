@@ -17,6 +17,7 @@ import { PASS_PRICE_INR } from "@/lib/payments/pass-plan"
 import { PASS_INCLUDED_FEATURES } from "@/lib/payments/pass-marketing"
 import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import { PYQ_PASS_BUY_ITEM } from "@/lib/pyqs/usePyqPassUnlock"
+import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 
 export interface PassPurchaseModalProps {
   isOpen: boolean
@@ -307,6 +308,8 @@ export default function PassPurchaseModal({
                 </>
               )}
             </button>
+
+            <CheckoutPolicyLinks prefix="Paying means you agree to our" />
           </div>
         </div>
       </div>

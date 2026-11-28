@@ -7,14 +7,13 @@ import { User, ShoppingBag, Settings, LogOut } from "lucide-react"
 import { safeSignOut } from "@/lib/auth-client"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
 import NotificationsMenu from "@/components/layout/NotificationsMenu"
+import { MENU_LABELS, MENU_PATHS } from "@aspirantbook/shared"
 
 export interface ProfileDropdownProps {
-  hideMyPurchase?: boolean
   className?: string
 }
 
 export default function ProfileDropdown({
-  hideMyPurchase = false,
   className = "",
 }: ProfileDropdownProps) {
   const { data: session, status } = useSession()
@@ -142,18 +141,6 @@ export default function ProfileDropdown({
             <span>My Profile</span>
           </Link>
 
-          {!hideMyPurchase && (
-            <Link
-              href="/purchases"
-              data-testid="profile-menu-my-purchase"
-              onClick={() => setShowProfileMenu(false)}
-              className="flex items-center gap-2.5 px-4 py-2 text-xs text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/30 transition-colors font-semibold"
-            >
-              <ShoppingBag className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              <span>My Purchase</span>
-            </Link>
-          )}
-
           <NotificationsMenu
             onNavigate={() => setShowProfileMenu(false)}
             className="px-1"
@@ -161,13 +148,13 @@ export default function ProfileDropdown({
           />
 
           <Link
-            href="/books/orders"
-            data-testid="profile-menu-orders"
+            href={MENU_PATHS.myTransactions}
+            data-testid="profile-menu-transactions"
             onClick={() => setShowProfileMenu(false)}
             className="flex items-center gap-2.5 px-4 py-2 text-xs text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
           >
             <ShoppingBag className="h-4 w-4 text-gray-400" />
-            <span>Orders</span>
+            <span>{MENU_LABELS.myTransactions}</span>
           </Link>
 
           <Link

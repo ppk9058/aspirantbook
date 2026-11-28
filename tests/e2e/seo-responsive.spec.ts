@@ -32,7 +32,7 @@ test.describe("SEO Responsive Audit Suite", () => {
       "/question-answer/upsc-cse/geography/test-resp-01-long-english-question-with-image",
       "/question-answer/upsc-cse/computer-science/test-resp-03-question-with-table-and-code",
       "/question-answer/upsc-cse/public-administration/test-resp-04-exceptionally-long-slug-designed-to-verify-responsive-wrapping-and-prevent-horizontal-page-overflow-on-mobile-phone-viewports-without-layout-breakage-2024",
-      "/hi/question-answer/bpsc/hindi-literature/test-resp-02-hindi-question-long-words",
+      "/question-answer/hi/bpsc/hindi-literature/test-resp-02-hindi-question-long-words",
       "/question-answer",
     ]
 
@@ -74,7 +74,7 @@ test.describe("SEO Responsive Audit Suite", () => {
 
     await page.goto(`${BASE_URL}/question-answer`)
 
-    const headerBrand = page.locator('header a[href="/question-answer"], header a[href="/hi/question-answer"]').first()
+    const headerBrand = page.locator('header a[href="/question-answer"], header a[href="/question-answer/hi"]').first()
     const brandBox = await headerBrand.boundingBox()
     expect(brandBox?.height ?? 0, "Header brand touch target height must be >= 40px").toBeGreaterThanOrEqual(40)
 

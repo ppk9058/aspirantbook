@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const legacyRedirects = require("./config/legacy-redirects.json")
+
 const nextConfig = {
     output: process.env.NEXT_STANDALONE === "true" || process.env.NEXT_STANDALONE === "1" ? "standalone" : undefined,
     distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -36,6 +38,9 @@ const nextConfig = {
         keepAlive: true,
     },
     reactStrictMode: true,
+    async redirects() {
+        return legacyRedirects
+    },
     experimental: {
         // Admin PYQ PDF uploads go through middleware; the default 10MB body clone
         // limit truncated larger PDFs. Keep in sync with MAX_SIZE in

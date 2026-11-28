@@ -2,7 +2,7 @@ import { describe, it } from "node:test"
 import assert from "node:assert/strict"
 import robots from "@/app/robots"
 import sitemapEn from "@/app/question-answer/sitemap"
-import sitemapHi from "@/app/hi/question-answer/sitemap"
+import sitemapHi from "@/app/question-answer/hi/sitemap"
 import { qaPath, examHubPath, yearHubPath, topicHubPath } from "@/lib/modules/content-engine/paths"
 import { buildSeoModel, SeoQuestionInput } from "@/lib/modules/content-engine/seo-model"
 
@@ -24,8 +24,8 @@ describe("Phase 4 — Public SEO Routes & Sitemaps", () => {
       "Must include question-answer/sitemap.xml"
     )
     assert.ok(
-      rob.sitemap.some((s) => s.endsWith("/hi/question-answer/sitemap.xml")),
-      "Must include hi/question-answer/sitemap.xml"
+      rob.sitemap.some((s) => s.endsWith("/question-answer/hi/sitemap.xml")),
+      "Must include question-answer/hi/sitemap.xml"
     )
   })
 
@@ -34,13 +34,13 @@ describe("Phase 4 — Public SEO Routes & Sitemaps", () => {
     assert.equal(enQa, "/question-answer/upsc-cse/history/q-12345678-slug")
 
     const hiQa = qaPath("hi", "UPSC CSE", "History", "q-12345678-slug")
-    assert.equal(hiQa, "/hi/question-answer/upsc-cse/history/q-12345678-slug")
+    assert.equal(hiQa, "/question-answer/hi/upsc-cse/history/q-12345678-slug")
 
     const examHub = examHubPath("en", "UPSC CSE")
     assert.equal(examHub, "/question-answer/upsc-cse")
 
     const hiExamHub = examHubPath("hi", "UPSC CSE")
-    assert.equal(hiExamHub, "/hi/question-answer/upsc-cse")
+    assert.equal(hiExamHub, "/question-answer/hi/upsc-cse")
 
     const yearHub = yearHubPath("en", "UPSC CSE", "2023")
     assert.equal(yearHub, "/question-answer/upsc-cse/2023")
@@ -63,7 +63,7 @@ describe("Phase 4 — Public SEO Routes & Sitemaps", () => {
     const hiEntries = await sitemapHi()
     assert.ok(Array.isArray(hiEntries), "Hindi sitemap must return array")
     assert.ok(
-      hiEntries.some((e) => e.url.includes("/hi/question-answer")),
+      hiEntries.some((e) => e.url.includes("/question-answer/hi")),
       "Must contain Hindi home hub entry"
     )
   })

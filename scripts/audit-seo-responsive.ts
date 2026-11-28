@@ -56,13 +56,13 @@ const PAGES: PageTarget[] = [
   {
     id: "q_hi_long_words",
     name: "Hindi Question with Long Devanagari Words",
-    path: "/hi/question-answer/bpsc/hindi-literature/test-resp-02-hindi-question-long-words",
+    path: "/question-answer/hi/bpsc/hindi-literature/test-resp-02-hindi-question-long-words",
     isAdmin: false,
   },
   { id: "hub_qa_en", name: "Question Hub Root (English)", path: "/question-answer", isAdmin: false },
-  { id: "hub_qa_hi", name: "Question Hub Root (Hindi)", path: "/hi/question-answer", isAdmin: false },
+  { id: "hub_qa_hi", name: "Question Hub Root (Hindi)", path: "/question-answer/hi", isAdmin: false },
   { id: "hub_exam_en", name: "Exam Hub (English UPSC)", path: "/question-answer/upsc-cse", isAdmin: false },
-  { id: "hub_exam_hi", name: "Exam Hub (Hindi BPSC)", path: "/hi/question-answer/bpsc", isAdmin: false },
+  { id: "hub_exam_hi", name: "Exam Hub (Hindi BPSC)", path: "/question-answer/hi/bpsc", isAdmin: false },
   { id: "hub_subject_en", name: "Subject Hub (Geography)", path: "/question-answer/upsc-cse/geography", isAdmin: false },
   {
     id: "hub_subject_100",

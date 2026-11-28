@@ -88,7 +88,7 @@ export default function ShippingDeliveryPage() {
                 <strong>Instant digital access:</strong> As soon as the payment is confirmed by the payment gateway (Razorpay or Stripe), the purchased product is activated in your logged-in {brand.brandName} account. There is no dispatch, courier, or postal step.
               </li>
               <li>
-                <strong>Where to access:</strong> Courses, test series, live batches, PYQs, and the Pass appear in your dashboard immediately. Purchased ePDF books and study notes are available under the &quot;Book&quot; section at <Link href="/books/orders" className="text-sky-600 dark:text-sky-400 underline font-medium">/books/orders</Link> (&quot;My Orders &amp; Purchased eBooks&quot;) on the website, mobile web, and app.
+                <strong>Where to access:</strong> Courses, test series, live batches, PYQs, and the Pass appear in your dashboard immediately. Purchased ePDF books and study notes are available under the &quot;Book&quot; section at <Link href="/transactions" className="text-sky-600 dark:text-sky-400 underline font-medium">My Transactions</Link> (&quot;Purchased eBooks&quot;) on the website, mobile web, and app.
               </li>
               <li>
                 <strong>Delivery address:</strong> No postal or shipping address is required to receive any product. The email address and phone number on your account are used only for order confirmation, receipts, and support communication &mdash; not for physical delivery.

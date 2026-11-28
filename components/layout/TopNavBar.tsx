@@ -108,7 +108,7 @@ export default function TopNavBar() {
                     </div>
 
                     {/* Profile Dropdown or Guest Login */}
-                    <ProfileDropdown hideMyPurchase={false} />
+                    <ProfileDropdown />
                 </div>
             </div>
             {/* Select Your Goal Modal */}

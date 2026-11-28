@@ -1,0 +1,22 @@
+[
+  {
+    "source": "/purchases",
+    "destination": "/transactions",
+    "permanent": true
+  },
+  {
+    "source": "/books/orders",
+    "destination": "/transactions",
+    "permanent": true
+  },
+  {
+    "source": "/hi/question-answer",
+    "destination": "/question-answer/hi",
+    "permanent": true
+  },
+  {
+    "source": "/hi/question-answer/:path*",
+    "destination": "/question-answer/hi/:path*",
+    "permanent": true
+  }
+]

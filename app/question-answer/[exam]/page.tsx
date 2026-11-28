@@ -5,6 +5,7 @@ import { unslugify, slugify, yearHubPath, qaPath } from "@/lib/modules/content-e
 import { Badge } from "@/components/ui/badge"
 import { Calendar, Layers, BookOpen, ArrowRight } from "lucide-react"
 import { Metadata } from "next"
+import LanguageToggle from "@/components/question-answer/LanguageToggle"
 
 export const dynamic = "force-static"
 export const revalidate = 3600
@@ -101,19 +102,22 @@ export default async function ExamHubPage({
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-5xl space-y-10">
-      <div className="space-y-2">
-        <div className="text-xs text-muted-foreground">
-          <Link href="/question-answer" className="hover:text-foreground">
-            Home
-          </Link>{" "}
-          &gt; <span className="text-foreground">{realExamName}</span>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
+          <div className="text-xs text-muted-foreground">
+            <Link href="/question-answer" className="hover:text-foreground">
+              Home
+            </Link>{" "}
+            &gt; <span className="text-foreground">{realExamName}</span>
+          </div>
+          <h1 className="text-3xl font-extrabold text-foreground">
+            {realExamName} Previous Year Questions
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Browse all official questions from {realExamName} papers with subject categorization and detailed explanations.
+          </p>
         </div>
-        <h1 className="text-3xl font-extrabold text-foreground">
-          {realExamName} Previous Year Questions
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Browse all official questions from {realExamName} papers with subject categorization and detailed explanations.
-        </p>
+        <LanguageToggle />
       </div>
 
       {/* Years Grid */}

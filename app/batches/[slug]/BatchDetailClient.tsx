@@ -27,6 +27,7 @@ import { useMobileAuth } from "@/components/auth/MobileAuthContext"
 import type { Batch, BatchTier } from "@/lib/batches-service"
 import { CourseTeachersSection } from "@/components/course/CourseTeachersSection"
 import { resolveAnchorHref } from "@/lib/home/real-batches"
+import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 
 interface BatchDetailClientProps {
   batch: Batch
@@ -768,6 +769,7 @@ export default function BatchDetailClient({ batch, hasRealBatches }: BatchDetail
                   <p className="text-[11px] text-center text-gray-500 font-medium">
                     SSL Encrypted &bull; Verified Digital Content &bull; Instant Access
                   </p>
+                  <CheckoutPolicyLinks className="text-center" prefix="Enrolling means you agree to our" />
                 </div>
 
                 {/* Trust Badges */}
@@ -983,9 +985,7 @@ export default function BatchDetailClient({ batch, hasRealBatches }: BatchDetail
                     Proceed to Enroll
                   </button>
 
-                  <p className="text-[11px] text-center text-gray-400">
-                    By proceeding, you agree to our Terms of Service &amp; Privacy Policy.
-                  </p>
+                  <CheckoutPolicyLinks className="text-center" prefix="By proceeding, you agree to our" />
                 </>
               )}
             </div>

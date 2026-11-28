@@ -78,9 +78,9 @@ async function run() {
     throw new Error("Failed QA sitemap verification")
   }
 
-  log("\n--- STEP 3: Hindi Content Engine Sitemap GET /hi/question-answer/sitemap.xml ---")
-  const hiResInit = await fetch(`${BASE_URL}/hi/question-answer/sitemap.xml`)
-  log(`GET /hi/question-answer/sitemap.xml Status: ${hiResInit.status} (expected 200)`)
+  log("\n--- STEP 3: Hindi Content Engine Sitemap GET /question-answer/hi/sitemap.xml ---")
+  const hiResInit = await fetch(`${BASE_URL}/question-answer/hi/sitemap.xml`)
+  log(`GET /question-answer/hi/sitemap.xml Status: ${hiResInit.status} (expected 200)`)
   const hiXmlInit = await hiResInit.text()
   log(`Body length: ${hiXmlInit.length} bytes`)
   if (hiResInit.status !== 200 || !hiXmlInit.includes("<urlset")) {
@@ -164,9 +164,9 @@ async function run() {
   }
 
   // Verify Hindi sitemap does NOT have it yet (isReviewed is false)
-  const hiXmlBeforeReview = await (await fetch(`${BASE_URL}/hi/question-answer/sitemap.xml`)).text()
+  const hiXmlBeforeReview = await (await fetch(`${BASE_URL}/question-answer/hi/sitemap.xml`)).text()
   const hiInSitemapBefore = hiXmlBeforeReview.includes(initialSlug)
-  log(`Hindi translation in /hi/question-answer/sitemap.xml before review: ${hiInSitemapBefore} (expected false)`)
+  log(`Hindi translation in /question-answer/hi/sitemap.xml before review: ${hiInSitemapBefore} (expected false)`)
   if (hiInSitemapBefore) {
     throw new Error("Unreviewed Hindi question should not be in Hindi sitemap!")
   }
@@ -181,11 +181,11 @@ async function run() {
   log(`Hindi Review toggle HTTP ${reviewRes.status}`)
   if (reviewRes.status !== 200) throw new Error("Failed to toggle Hindi review")
 
-  // Immediate GET /hi/question-answer/sitemap.xml -> MUST contain slug now
-  log("\n--- STEP 9: Immediate GET /hi/question-answer/sitemap.xml after Hindi Review ---")
-  const hiXmlAfterReview = await (await fetch(`${BASE_URL}/hi/question-answer/sitemap.xml`)).text()
+  // Immediate GET /question-answer/hi/sitemap.xml -> MUST contain slug now
+  log("\n--- STEP 9: Immediate GET /question-answer/hi/sitemap.xml after Hindi Review ---")
+  const hiXmlAfterReview = await (await fetch(`${BASE_URL}/question-answer/hi/sitemap.xml`)).text()
   const hiInSitemapAfter = hiXmlAfterReview.includes(initialSlug)
-  log(`Hindi translation in /hi/question-answer/sitemap.xml after review: ${hiInSitemapAfter} (expected true)`)
+  log(`Hindi translation in /question-answer/hi/sitemap.xml after review: ${hiInSitemapAfter} (expected true)`)
   if (!hiInSitemapAfter) {
     throw new Error("Reviewed Hindi question did not appear immediately in Hindi sitemap!")
   }
@@ -209,10 +209,10 @@ async function run() {
     throw new Error("Unpublished question still present in sitemap after unpublishing!")
   }
 
-  // Immediate GET /hi/question-answer/sitemap.xml -> MUST NO LONGER contain slug
-  const hiXmlUnpub = await (await fetch(`${BASE_URL}/hi/question-answer/sitemap.xml`)).text()
+  // Immediate GET /question-answer/hi/sitemap.xml -> MUST NO LONGER contain slug
+  const hiXmlUnpub = await (await fetch(`${BASE_URL}/question-answer/hi/sitemap.xml`)).text()
   const hiUnpubInSitemap = hiXmlUnpub.includes(initialSlug)
-  log(`Unpublished question in /hi/question-answer/sitemap.xml: ${hiUnpubInSitemap} (expected false)`)
+  log(`Unpublished question in /question-answer/hi/sitemap.xml: ${hiUnpubInSitemap} (expected false)`)
   if (hiUnpubInSitemap) {
     throw new Error("Unpublished Hindi question still present in Hindi sitemap after unpublishing!")
   }

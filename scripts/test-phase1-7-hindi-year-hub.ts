@@ -93,7 +93,7 @@ async function run() {
   revalidateContentEngineRoutes()
 
   const enUrl = `${BASE_URL}/question-answer/bpsc/ancient-india/${slug}`
-  const hiUrl = `${BASE_URL}/hi/question-answer/bpsc/ancient-india/${slug}`
+  const hiUrl = `${BASE_URL}/question-answer/hi/bpsc/ancient-india/${slug}`
 
   // Step 2: Test unreviewed Hindi twin state
   console.log("\nStep 2: Testing unreviewed Hindi twin state...")
@@ -101,7 +101,7 @@ async function run() {
   const enHtml1 = await enRes1.text()
   const hiRes1 = await fetch(hiUrl)
   const hiHtml1 = await hiRes1.text()
-  const hiSitemap1 = await (await fetch(`${BASE_URL}/hi/question-answer/sitemap.xml`)).text()
+  const hiSitemap1 = await (await fetch(`${BASE_URL}/question-answer/hi/sitemap.xml`)).text()
 
   const enHasHiHreflang1 = /hrefLang="hi"|hreflang="hi"/i.test(enHtml1)
   const hiHasNoindex1 = hiHtml1.includes('content="noindex')
@@ -130,7 +130,7 @@ async function run() {
   const enHtml2 = await enRes2.text()
   const hiRes2 = await fetch(hiUrl)
   const hiHtml2 = await hiRes2.text()
-  const hiSitemap2 = await (await fetch(`${BASE_URL}/hi/question-answer/sitemap.xml`)).text()
+  const hiSitemap2 = await (await fetch(`${BASE_URL}/question-answer/hi/sitemap.xml`)).text()
 
   const enHasHiHreflang2 = /hrefLang="hi"|hreflang="hi"/i.test(enHtml2)
   const hiHasEnHreflang2 = /hrefLang="en"|hreflang="en"/i.test(hiHtml2)
@@ -166,18 +166,18 @@ async function run() {
   if (enInvalidRes.status !== 404) throw new Error(`Expected 404 for English invalid segment, got ${enInvalidRes.status}`)
 
   // Hindi 2024 Year Hub
-  const hiYearRes = await fetch(`${BASE_URL}/hi/question-answer/bpsc/2024`)
-  console.log(`- [HTTP] /hi/question-answer/bpsc/2024: HTTP ${hiYearRes.status} (expected 200)`)
+  const hiYearRes = await fetch(`${BASE_URL}/question-answer/hi/bpsc/2024`)
+  console.log(`- [HTTP] /question-answer/hi/bpsc/2024: HTTP ${hiYearRes.status} (expected 200)`)
   if (hiYearRes.status !== 200) throw new Error(`Expected 200 for Hindi 2024 year hub, got ${hiYearRes.status}`)
 
   // Hindi 9999 Year Hub -> 404
-  const hi9999Res = await fetch(`${BASE_URL}/hi/question-answer/bpsc/9999`)
-  console.log(`- [HTTP] /hi/question-answer/bpsc/9999: HTTP ${hi9999Res.status} (expected 404)`)
+  const hi9999Res = await fetch(`${BASE_URL}/question-answer/hi/bpsc/9999`)
+  console.log(`- [HTTP] /question-answer/hi/bpsc/9999: HTTP ${hi9999Res.status} (expected 404)`)
   if (hi9999Res.status !== 404) throw new Error(`Expected 404 for Hindi 9999 year hub, got ${hi9999Res.status}`)
 
   // Hindi invalid segment -> 404
-  const hiInvalidRes = await fetch(`${BASE_URL}/hi/question-answer/bpsc/not-a-year-or-sub`)
-  console.log(`- [HTTP] /hi/question-answer/bpsc/not-a-year-or-sub: HTTP ${hiInvalidRes.status} (expected 404)`)
+  const hiInvalidRes = await fetch(`${BASE_URL}/question-answer/hi/bpsc/not-a-year-or-sub`)
+  console.log(`- [HTTP] /question-answer/hi/bpsc/not-a-year-or-sub: HTTP ${hiInvalidRes.status} (expected 404)`)
   if (hiInvalidRes.status !== 404) throw new Error(`Expected 404 for Hindi invalid segment, got ${hiInvalidRes.status}`)
 
   console.log("\n=======================================================")

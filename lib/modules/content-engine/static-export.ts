@@ -337,7 +337,7 @@ export function generateStaticSiteFiles(
       )
 
       files.push({
-        path: `hi/question-answer/${examSlug}/${subSlug}/${q.slug}/index.html`,
+        path: `question-answer/hi/${examSlug}/${subSlug}/${q.slug}/index.html`,
         content: htmlHi,
       })
       sitemapUrlsHi.push(seoHi.canonicalUrl)

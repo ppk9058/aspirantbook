@@ -28,7 +28,7 @@ export function unslugify(slug: string): string {
  *
  * Pattern:
  * - English: /question-answer/{exam}/{subject}/{questionSlug}
- * - Hindi:   /hi/question-answer/{exam}/{subject}/{questionSlug}
+ * - Hindi:   /question-answer/hi/{exam}/{subject}/{questionSlug}
  *
  * When exam is empty, uses "general".
  */
@@ -38,7 +38,7 @@ export function qaPath(
   subject: string | undefined | null,
   questionSlug: string
 ): string {
-  const prefix = lang === "hi" ? "/hi/question-answer" : "/question-answer"
+  const prefix = lang === "hi" ? "/question-answer/hi" : "/question-answer"
   const examSegment = slugify(exam || "") || "general"
   const subSegment = slugify(subject || "") || "general"
   const qSlug = slugify(questionSlug) || "question"
@@ -82,7 +82,7 @@ export function extractShortIdFromSlug(slug: string): string | null {
 
 // Hub path builders
 export function homeHubPath(lang: "en" | "hi" = "en"): string {
-  return lang === "hi" ? "/hi/question-answer" : "/question-answer"
+  return lang === "hi" ? "/question-answer/hi" : "/question-answer"
 }
 
 export function examHubPath(first: string, second?: string): string {

@@ -118,13 +118,13 @@ async function run() {
   revalidateContentEngineRoutes()
 
   const enUrl = `${BASE_URL}/question-answer/upsc-cse/medieval-india/${slugPub}`
-  const hiUrl = `${BASE_URL}/hi/question-answer/upsc-cse/medieval-india/${slugPub}`
+  const hiUrl = `${BASE_URL}/question-answer/hi/upsc-cse/medieval-india/${slugPub}`
 
   console.log("\nStep 1: Fetching public English HTML, Hindi HTML, and Sitemaps...")
   const enHtml = await (await fetch(enUrl)).text()
   const hiHtml = await (await fetch(hiUrl)).text()
   const enSitemap = await (await fetch(`${BASE_URL}/question-answer/sitemap.xml`)).text()
-  const hiSitemap = await (await fetch(`${BASE_URL}/hi/question-answer/sitemap.xml`)).text()
+  const hiSitemap = await (await fetch(`${BASE_URL}/question-answer/hi/sitemap.xml`)).text()
 
   console.log("Step 2: Generating Static Export ZIP files...")
   const exportFiles = generateStaticSiteFiles([pubQ as any, draftQ as any], "mirror", BASE_URL)

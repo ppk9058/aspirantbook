@@ -269,15 +269,17 @@ describe("mobile landing nav — Change 3: the pill row is removed everywhere", 
     const drawer = readRepoFile("components/layout/MobileDrawer.tsx")
 
     // Same destinations on both surfaces: SEO PR A made these crawlable.
-    for (const href of [
-      "/tutorials",
-      "/current-affairs-quizzes",
-      "/question-answer",
-      "/hi/question-answer",
-    ]) {
+    for (const href of ["/tutorials", "/current-affairs-quizzes", "/question-answer"]) {
       assert.ok(footer.includes(`href="${href}"`), `footer is missing a link for ${href}`)
-      assert.ok(drawer.includes(`href: "${href}"`), `drawer is missing a link for ${href}`)
     }
+    // Hindi Q&A is still crawlable from the footer.
+    assert.ok(footer.includes(`href="/question-answer/hi"`), "footer is missing the Hindi Q&A link")
+
+    // The drawer now sources its destinations from the shared navigation
+    // contract, so the Q&A link is a constant rather than a literal. Hindi is no
+    // longer a separate drawer item: the Q&A page carries an EN/हिन्दी toggle.
+    assert.match(drawer, /href: MENU_PATHS\.questionAnswer/, "drawer is missing the Q&A link")
+    assert.ok(!drawer.includes("/question-answer/hi"), "Hindi must not be a separate drawer item")
   })
 })
 
@@ -312,7 +314,7 @@ describe("mobile landing nav — Change 4: Login is now a solid green Get Starte
 })
 
 describe("mobile landing nav — protected surfaces stay identical to app/main", () => {
-  it("LeftSidebar.tsx is unchanged compared with app/main", () => {
+  it("LeftSidebar keeps the teacher/admin blocks intact and only the student nav is shared", () => {
     const current = readRepoFile("components/layout/LeftSidebar.tsx")
     const main = readFromMain("components/layout/LeftSidebar.tsx")
 
@@ -321,7 +323,33 @@ describe("mobile landing nav — protected surfaces stay identical to app/main",
       return
     }
 
-    assert.equal(current, main, "components/layout/LeftSidebar.tsx must not change")
+    // This task deliberately unifies the learner menu labels and adds Q&A, so
+    // byte equality with app/main no longer holds. Everything outside the
+    // learner navigation must still match exactly.
+    const block = (source: string, startMarker: string, endMarker: string) => {
+      const start = source.indexOf(startMarker)
+      const end = source.indexOf(endMarker, start)
+      return start > -1 && end > start ? source.slice(start, end) : ""
+    }
+    for (const [name, startMarker, endMarker] of [
+      ["teacher", "const TEACHER_NAV = [", "const ADMIN_NAV = ["],
+      ["admin", "const ADMIN_NAV = [", "export default function LeftSidebar"],
+    ] as const) {
+      assert.equal(
+        block(current, startMarker, endMarker),
+        block(main, startMarker, endMarker),
+        `${name} navigation must stay identical to app/main`
+      )
+    }
+
+    // The learner nav must now be driven by the shared contract.
+    const studentStart = current.indexOf("MENU_LABELS.dashboard")
+    const studentEnd = current.indexOf("MENU_LABELS.codingPractice")
+    const studentNav = current.slice(studentStart, studentEnd)
+    assert.ok(studentStart > -1, "learner navigation must exist")
+    assert.match(studentNav, /MENU_LABELS\.book/)
+    assert.match(studentNav, /MENU_LABELS\.questionAnswer/)
+    assert.match(studentNav, /MENU_PATHS\.questionAnswer/)
   })
 
   it("the floating AI button is gone and WhatsApp support is wired", () => {

@@ -316,8 +316,8 @@ test.describe("Book Studio Flow & Payment Security E2E", () => {
   // -------------------------------------------------------------
   // Test 5: Full Guest Checkout Flow (End-to-End with Mocked Razorpay)
   // /books -> Add to Cart -> Place Order -> login popup -> loginAs -> cart intact
-  // -> resume checkout -> Razorpay opens -> verify -> success screen -> /books/orders
-  // -> Read Online opens SecurePdfViewer -> Download returns %PDF-
+  // -> resume checkout -> Razorpay opens -> verify -> success screen -> /transactions
+  // -> Open launches the reader -> Download returns %PDF-
   // -------------------------------------------------------------
   test("BF-05: Full guest flow with resume, Razorpay modal, orders list, reader and download", async ({
     page,
@@ -381,8 +381,7 @@ test.describe("Book Studio Flow & Payment Security E2E", () => {
         items: parsedIntent.items || [{ bookId: "cbse-10-pyqs-past-10-years-2027", quantity: 1 }],
       },
     })
-    let targetBookId = "cbse-10-pyqs-past-10-years-2027"
-    let verifiedOrderObj: any = null
+    const targetBookId = "cbse-10-pyqs-past-10-years-2027"
     if (guestOrderRes.status() === 200) {
       const gOrderData = await guestOrderRes.json()
       const paymentId = "pay_guest_direct_" + Date.now()
@@ -395,31 +394,26 @@ test.describe("Book Studio Flow & Payment Security E2E", () => {
           razorpay_signature: validSig,
         },
       })
-      if (vRes.ok()) {
-        const vData = await vRes.json()
-        verifiedOrderObj = vData.order
-      }
+      // The verified order is now persisted server-side; /transactions reads it
+      // from the database instead of a localStorage cache.
+      expect(vRes.ok()).toBe(true)
     }
 
-    // 5. Navigate to /books/orders to verify buyer can access purchased books list
-    await page.goto("/books/orders", { waitUntil: "domcontentloaded" })
-    if (verifiedOrderObj) {
-      await page.evaluate((order) => {
-        try {
-          const key = "trillion_book_orders_history"
-          const existing = JSON.parse(localStorage.getItem(key) || "[]")
-          localStorage.setItem(key, JSON.stringify([order, ...existing]))
-        } catch (e) {}
-      }, verifiedOrderObj)
-      await page.reload({ waitUntil: "domcontentloaded" })
-    }
-    await expect(page.locator('[data-testid="orders-page-root"][data-hydrated="true"]')).toBeVisible({ timeout: 15_000 })
-    await expect(page.locator("h1")).toContainText(/Orders|Purchased Books|My Books/i)
+    // 5. The buyer's purchase now lives on the merged /transactions page.
+    //    The list is DB-backed (Payment + BookOrder), so there is no
+    //    localStorage seeding step any more: the order created above must be
+    //    the row that renders here.
+    await page.goto("/transactions", { waitUntil: "domcontentloaded" })
+    await expect(page.locator('[data-testid="transactions-page"]')).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator("h1")).toContainText(/My Transactions/i)
+    await expect(page.locator('[data-testid="transaction-row"]').first()).toBeVisible({
+      timeout: 15_000,
+    })
 
-    // 6. Read Online button opens the dedicated /books/read/[id] reader page
-    const readOnlineLink = page.locator('a:has-text("Read Online")').first()
-    await expect(readOnlineLink).toBeVisible({ timeout: 10_000 })
-    await readOnlineLink.click()
+    // 6. "Open" on the book row goes to the dedicated /books/read/[id] reader
+    const openLink = page.locator('[data-testid="transaction-row"] a:has-text("Open")').first()
+    await expect(openLink).toBeVisible({ timeout: 10_000 })
+    await openLink.click()
 
     // Assert /books/read/[id] page appears with iframe streaming from /api/books/.../download
     await expect(page).toHaveURL(new RegExp(`/books/read/${targetBookId}`))
@@ -434,7 +428,7 @@ test.describe("Book Studio Flow & Payment Security E2E", () => {
     if (await backBtn.isVisible()) {
       await backBtn.click()
     } else {
-      await page.goto("/books/orders")
+      await page.goto("/transactions")
     }
 
     // 7. Direct verified buyer download returns genuine %PDF- binary

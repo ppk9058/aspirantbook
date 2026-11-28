@@ -222,7 +222,7 @@ describe("UI polish 2 — protected surfaces stay identical to app/main", () => 
     assert.doesNotMatch(shell, /Chatbot/)
   })
 
-  it("LeftSidebar.tsx is unchanged compared with app/main", () => {
+  it("LeftSidebar keeps the teacher/admin blocks identical and the learner nav shared", () => {
     const current = readRepoFile("components/layout/LeftSidebar.tsx")
     const main = readFromMain("components/layout/LeftSidebar.tsx")
 
@@ -232,7 +232,26 @@ describe("UI polish 2 — protected surfaces stay identical to app/main", () => 
       return
     }
 
-    assert.equal(current, main, "components/layout/LeftSidebar.tsx must not change")
+    // The learner menu was intentionally unified (shared labels + Q&A), so byte
+    // equality with app/main no longer holds. The role-specific blocks must
+    // still be untouched.
+    const block = (source: string, startMarker: string, endMarker: string) => {
+      const start = source.indexOf(startMarker)
+      const end = source.indexOf(endMarker, start)
+      return start > -1 && end > start ? source.slice(start, end) : ""
+    }
+    for (const [name, startMarker, endMarker] of [
+      ["teacher", "const TEACHER_NAV = [", "const ADMIN_NAV = ["],
+      ["admin", "const ADMIN_NAV = [", "export default function LeftSidebar"],
+    ] as const) {
+      assert.equal(
+        block(current, startMarker, endMarker),
+        block(main, startMarker, endMarker),
+        `${name} navigation must stay identical to app/main`
+      )
+    }
+    assert.match(current, /MENU_LABELS\.questionAnswer/)
+    assert.match(current, /MENU_PATHS\.questionAnswer/)
   })
 
   it("keeps the global *:focus-visible rule and adds no scoped variant", () => {

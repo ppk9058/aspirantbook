@@ -8,6 +8,7 @@ import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal"
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal"
 import { usePassStatus } from "@/lib/auth/usePassStatus"
+import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 
 interface EnrollButtonProps {
     seriesId: string          // slug or id
@@ -218,6 +219,10 @@ export default function EnrollButton({
                     ? "Enroll Free"
                     : "Get Pass"}
             </button>
+
+            {!effectiveIsFree && (
+                <CheckoutPolicyLinks className="mt-2" prefix="Getting the Pass means you agree to our" />
+            )}
 
             {enrollError && (
                 <p role="alert" className="mt-2 flex items-start gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">

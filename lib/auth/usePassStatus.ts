@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
+import { shouldFetchPassStatus } from "./pass-status-guard"
 
 export interface PassStatus {
   /** True only when the database says the user holds an active paid Pass. */
@@ -11,6 +12,8 @@ export interface PassStatus {
   /** True when the server value could not be resolved (fail closed, neutral UI). */
   error: boolean
 }
+
+export { shouldFetchPassStatus }
 
 /**
  * Client adapter for GET /api/pass-status.
@@ -22,6 +25,7 @@ export interface PassStatus {
 export function usePassStatus(): PassStatus {
   const { status, data: session } = useSession()
   const userId = session?.user?.id
+  const shouldFetch = shouldFetchPassStatus(status, userId)
 
   const [state, setState] = useState<PassStatus>({
     hasActivePass: false,
@@ -62,13 +66,19 @@ export function usePassStatus(): PassStatus {
   )
 
   useEffect(() => {
-    if (status === "loading") return
+    // Guests are settled immediately: no network request, no neutral "loading"
+    // state and therefore no 401 in the console on every public page.
+    if (!shouldFetch) {
+      setState({ hasActivePass: false, isLoading: false, error: false })
+      return
+    }
+
     const signal = { cancelled: false }
     void load(signal)
     return () => {
       signal.cancelled = true
     }
-  }, [status, userId, load])
+  }, [shouldFetch, userId, load])
 
   return state
 }

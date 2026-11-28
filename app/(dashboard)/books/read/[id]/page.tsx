@@ -45,7 +45,7 @@ function BookReaderContent() {
       title={title}
       subtitle={author ? `By ${author}` : undefined}
       badgeLabel="Verified eBook"
-      fallbackBackUrl="/books/orders"
+      fallbackBackUrl="/transactions"
       custom403Message="Buy this eBook to read the full PDF."
       testId="book-reader-page"
     />

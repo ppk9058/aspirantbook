@@ -61,7 +61,7 @@ function htmlShell(
   <style>${CSS}</style>
 </head>
 <body>
-  <nav class="cd"><a href="${homeHubPath(lang)}">Home</a> · <a href="${lang === "hi" ? "/question-answer" : "/hi/question-answer"}">${lang === "hi" ? "English" : "हिन्दी"}</a></nav>
+  <nav class="cd"><a href="${homeHubPath(lang)}">Home</a> · <a href="${lang === "hi" ? "/question-answer" : "/question-answer/hi"}">${lang === "hi" ? "English" : "हिन्दी"}</a></nav>
   ${bodyHtml}
 </body>
 </html>`

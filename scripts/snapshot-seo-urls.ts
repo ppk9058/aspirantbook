@@ -31,13 +31,13 @@ const SAMPLE_ROUTES = [
   { module: "test-series", path: "/test-series/e2e-series-e2e-20261021124106098-4akv9" },
 
   // Additional Sub-routes
-  { module: "content-engine", path: "/hi/question-answer" },
+  { module: "content-engine", path: "/question-answer/hi" },
   { module: "content-engine", path: "/question-answer/upsc-cse" },
-  { module: "content-engine", path: "/hi/question-answer/upsc-cse" },
+  { module: "content-engine", path: "/question-answer/hi/upsc-cse" },
   { module: "content-engine", path: "/question-answer/upsc-cse/2023" },
   { module: "content-engine", path: "/question-answer/upsc-cse/history" },
-  { module: "content-engine", path: "/hi/question-answer/upsc-cse/history" },
-  { module: "content-engine", path: "/hi/question-answer/upsc-cse/history/4d3fa9c7-upsc-cse-2023-q1-consider-the-following-statements" },
+  { module: "content-engine", path: "/question-answer/hi/upsc-cse/history" },
+  { module: "content-engine", path: "/question-answer/hi/upsc-cse/history/4d3fa9c7-upsc-cse-2023-q1-consider-the-following-statements" },
   { module: "pyqs-test-series", path: "/pyqs/bpsc" },
   { module: "current-affairs", path: "/current-affairs-quizzes/upsc-economy-ca" },
   { module: "tutorials", path: "/tutorials/e2e-20261021025140619-1frn8-course-studio" },

@@ -207,16 +207,15 @@ describe("UI/UX Polish Pass Unit Tests", () => {
     })
   })
 
-  describe("Books Orders Page Static Audit", () => {
-    it("has no FALLBACK_ORDERS, no mock order TS-ORD-928471, no PW CBSE, and button is 'Browse Books'", () => {
-      const ordersPath = path.resolve(process.cwd(), "app/(dashboard)/books/orders/page.tsx")
-      const content = fs.readFileSync(ordersPath, "utf-8")
+  describe("Transactions Page Static Audit", () => {
+    it("has no FALLBACK_ORDERS, no mock order TS-ORD-928471, no PW CBSE, and an honest empty state", () => {
+      const transactionsPath = path.resolve(process.cwd(), "components/transactions/TransactionsClient.tsx")
+      const content = fs.readFileSync(transactionsPath, "utf-8")
 
       assert.doesNotMatch(content, /FALLBACK_ORDERS/)
       assert.doesNotMatch(content, /TS-ORD-928471/)
       assert.doesNotMatch(content, /PW CBSE/)
-      assert.match(content, /Browse Books/)
-      assert.doesNotMatch(content, /Browse Store/)
+      assert.match(content, /No transactions yet/)
     })
   })
 

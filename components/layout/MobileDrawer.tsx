@@ -14,25 +14,19 @@ import {
     Newspaper,
     GraduationCap,
     Code2,
-    PlayCircle,
-    User,
-    Settings,
-    LogOut,
     Sun,
     Moon,
-    Zap,
-    ChevronRight,
     ClipboardCheck,
     School,
     Target,
     HelpCircle,
-    Languages,
 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { safeSignOut } from "@/lib/auth-client"
 import { useTheme } from "@/components/providers/ThemeProvider"
 import GoalSelectorButton from "@/components/layout/GoalSelectorButton"
 import BrandLogo from "@/components/brand/BrandLogo"
+import { MENU_LABELS, MENU_PATHS } from "@aspirantbook/shared"
 
 import { getDashboardHref } from "@/lib/auth/roles"
 
@@ -96,18 +90,17 @@ export default function MobileDrawer({ isOpen, onClose, hasActivePass }: MobileD
     // `guestVisible: false` marks the user-specific destinations that a logged-out
     // visitor cannot use — the drawer is now also the landing page menu.
     const drawerNavItems = [
-        { name: "Dashboard", href: "/dashboard", icon: Home, section: "main", guestVisible: false, testId: "mobile-drawer-dashboard" },
-        { name: "My Batches & Enrollments", href: "/my-learning", icon: Layers, section: "main", badge: "Enrolled", guestVisible: false, testId: "mobile-drawer-learning" },
-        { name: "Online Bookstore", href: "/books", icon: Book, section: "main", testId: "mobile-drawer-books" },
-        { name: "Test Series & Mocks", href: "/test-series", icon: ClipboardList, section: "explore", testId: "mobile-drawer-test-series" },
-        { name: "My Test", href: "/my-tests", icon: ClipboardCheck, section: "explore", badge: "Active", guestVisible: false, testId: "mobile-drawer-my-tests" },
-        { name: "Video Courses", href: "/courses", icon: BookOpen, section: "explore", testId: "mobile-drawer-courses" },
-        { name: "Previous Year Papers (PYQs)", href: "/pyqs", icon: FileText, section: "explore", testId: "mobile-drawer-pyqs" },
-        { name: "Current Affairs & Quizzes", href: "/current-affairs-quizzes", icon: Newspaper, section: "explore", testId: "mobile-drawer-current-affairs" },
-        { name: "Tutorials & Articles", href: "/tutorials", icon: GraduationCap, section: "explore", testId: "mobile-drawer-tutorials" },
-        { name: "Question & Answers", href: "/question-answer", icon: HelpCircle, section: "explore", testId: "mobile-drawer-question-answer" },
-        { name: "Q&A in Hindi", href: "/hi/question-answer", icon: Languages, section: "explore", testId: "mobile-drawer-question-answer-hi" },
-        { name: "Coding Practice", href: "/practice", icon: Code2, section: "explore", testId: "mobile-drawer-practice" },
+        { name: MENU_LABELS.dashboard, href: "/dashboard", icon: Home, section: "main", guestVisible: false, testId: "mobile-drawer-dashboard" },
+        { name: MENU_LABELS.myBatches, href: "/my-learning", icon: Layers, section: "main", badge: "Enrolled", guestVisible: false, testId: "mobile-drawer-learning" },
+        { name: MENU_LABELS.book, href: MENU_PATHS.book, icon: Book, section: "main", testId: "mobile-drawer-books" },
+        { name: MENU_LABELS.testSeries, href: "/test-series", icon: ClipboardList, section: "explore", testId: "mobile-drawer-test-series" },
+        { name: MENU_LABELS.myTests, href: "/my-tests", icon: ClipboardCheck, section: "explore", badge: "Active", guestVisible: false, testId: "mobile-drawer-my-tests" },
+        { name: MENU_LABELS.courses, href: "/courses", icon: BookOpen, section: "explore", testId: "mobile-drawer-courses" },
+        { name: MENU_LABELS.pyqs, href: "/pyqs", icon: FileText, section: "explore", testId: "mobile-drawer-pyqs" },
+        { name: MENU_LABELS.currentAffairs, href: "/current-affairs-quizzes", icon: Newspaper, section: "explore", testId: "mobile-drawer-current-affairs" },
+        { name: MENU_LABELS.tutorials, href: "/tutorials", icon: GraduationCap, section: "explore", testId: "mobile-drawer-tutorials" },
+        { name: MENU_LABELS.questionAnswer, href: MENU_PATHS.questionAnswer, icon: HelpCircle, section: "explore", testId: "mobile-drawer-question-answer" },
+        { name: MENU_LABELS.codingPractice, href: "/practice", icon: Code2, section: "explore", testId: "mobile-drawer-practice" },
     ]
 
     // Landing-page exam tracks. The old pill row listed these; the row is gone
@@ -116,18 +109,6 @@ export default function MobileDrawer({ isOpen, onClose, hasActivePass }: MobileD
         { name: "School Prep", href: "/#all-courses-container", icon: School, testId: "mobile-drawer-school-prep" },
         { name: "UPSC", href: "/pyqs/upsc", icon: Target, testId: "mobile-drawer-upsc" },
         { name: "BPSC", href: "/pyqs/bpsc", icon: Target, testId: "mobile-drawer-bpsc" },
-    ]
-
-    // Legal, pricing and support pages. Razorpay live review requires every
-    // policy page to be reachable from any route on mobile (no desktop footer).
-    const policyItems = [
-        { name: "About Us", href: "/about", testId: "mobile-drawer-about" },
-        { name: "Pricing & Pass", href: "/pricing", testId: "mobile-drawer-pricing" },
-        { name: "Terms & Conditions", href: "/terms", testId: "mobile-drawer-terms" },
-        { name: "Privacy Policy", href: "/privacy", testId: "mobile-drawer-privacy" },
-        { name: "Refund Policy", href: "/refund", testId: "mobile-drawer-refund" },
-        { name: "Shipping & Delivery", href: "/shipping", testId: "mobile-drawer-shipping" },
-        { name: "Contact Us", href: "/contact", testId: "mobile-drawer-contact" },
     ]
 
     const visibleNavItems = drawerNavItems.filter((item) => !isGuest || item.guestVisible !== false)
@@ -226,31 +207,6 @@ export default function MobileDrawer({ isOpen, onClose, hasActivePass }: MobileD
                             </Link>
                         )
                     })}
-
-                    {/* Policies & Support — reachable from every route on mobile */}
-                    <p className="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                        Policies &amp; Help
-                    </p>
-                    <div className="grid grid-cols-2 gap-1.5 py-1">
-                        {policyItems.map((item) => {
-                            const isActive = pathname === item.href
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    onClick={onClose}
-                                    data-testid={item.testId}
-                                    className={`flex items-center min-h-11 px-3 rounded-xl text-[11px] font-semibold transition-colors ${
-                                        isActive
-                                            ? "bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 font-bold"
-                                            : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                                    }`}
-                                >
-                                    <span className="truncate">{item.name}</span>
-                                </Link>
-                            )
-                        })}
-                    </div>
 
                 </div>
 

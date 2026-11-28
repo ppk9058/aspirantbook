@@ -61,7 +61,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/hi/question-answer" className="hover:text-slate-950 dark:hover:text-white transition-colors">
+                <Link href="/question-answer/hi" className="hover:text-slate-950 dark:hover:text-white transition-colors">
                   Q&amp;A in Hindi
                 </Link>
               </li>
