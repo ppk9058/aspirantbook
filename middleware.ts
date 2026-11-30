@@ -168,7 +168,7 @@ export default auth((req) => {
 export const config = {
     matcher: [
         "/admin/:path*",
-        "/api/((?!auth).*)",
+        "/api/((?!auth|ping(?:/|$)).*)",
         "/teacher/:path*",
         "/dashboard/:path*",
         "/courses/:path*",
