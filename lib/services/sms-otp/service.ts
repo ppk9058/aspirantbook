@@ -259,10 +259,12 @@ export function createOtpService(
       } catch (error) {
         const mapped = mapProviderError(error, "send");
         console.warn(
-          "[otp] send failed provider=%s phone=%s providerCode=%s",
+          "[otp] send failed provider=%s phone=%s step=%s providerCode=%s reason=%s",
           provider.name,
           maskPhone(phone.e164),
-          error instanceof OtpProviderError ? error.providerCode ?? "none" : "unknown"
+          error instanceof OtpProviderError ? error.step ?? "send" : "send",
+          error instanceof OtpProviderError ? error.providerCode ?? "none" : "unknown",
+          error instanceof OtpProviderError ? error.reason ?? "none" : "unexpected_error"
         );
         return { ok: false, ...mapped };
       }

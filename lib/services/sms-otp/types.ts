@@ -61,6 +61,8 @@ export class OtpProviderError extends Error {
     | "provider_rate_limited"
     | "provider_misconfigured";
   readonly providerCode?: number;
+  readonly step?: "token" | "send";
+  readonly reason?: string;
 
   constructor(
     message: string,
@@ -69,11 +71,15 @@ export class OtpProviderError extends Error {
       | "provider_rejected"
       | "provider_rate_limited"
       | "provider_misconfigured" = "provider_unavailable",
-    providerCode?: number
+    providerCode?: number,
+    step?: "token" | "send",
+    reason?: string
   ) {
     super(message);
     this.name = "OtpProviderError";
     this.code = code;
     this.providerCode = providerCode;
+    this.step = step;
+    this.reason = reason;
   }
 }
