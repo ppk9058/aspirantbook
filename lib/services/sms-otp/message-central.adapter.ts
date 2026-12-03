@@ -75,10 +75,28 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}): Promise<Re
   }
 }
 
+function extractProviderReason(json: any, httpStatus?: number): string {
+  const raw =
+    typeof json?.message === "string"
+      ? json.message
+      : typeof json?.error === "string"
+        ? json.error
+        : "";
+  const trimmed = raw.trim();
+  if (trimmed) return trimmed.slice(0, 120);
+  return httpStatus !== undefined ? `HTTP ${httpStatus}` : "unknown";
+}
+
 async function requestToken(force = false): Promise<string> {
   const credentials = getCredentials();
   if (!credentials) {
-    throw new OtpProviderError("Message Central credentials are not configured", "provider_misconfigured");
+    throw new OtpProviderError(
+      "Message Central credentials are not configured",
+      "provider_misconfigured",
+      undefined,
+      "token",
+      "credentials_missing"
+    );
   }
 
   if (!force && tokenCache && tokenCache.expiresAtMs > Date.now()) {
@@ -97,8 +115,15 @@ async function requestToken(force = false): Promise<string> {
       method: "GET",
       headers: { accept: "*/*" },
     });
-  } catch {
-    throw new OtpProviderError("Message Central token request failed", "provider_unavailable");
+  } catch (error) {
+    const errName = error instanceof Error ? error.name.slice(0, 120) : "network_error";
+    throw new OtpProviderError(
+      "Message Central token request failed",
+      "provider_unavailable",
+      undefined,
+      "token",
+      errName
+    );
   }
 
   const json = await response.json().catch(() => null);
@@ -107,7 +132,9 @@ async function requestToken(force = false): Promise<string> {
     throw new OtpProviderError(
       "Message Central rejected the token request",
       "provider_misconfigured",
-      typeof json?.status === "number" ? json.status : response.status
+      typeof json?.status === "number" ? json.status : response.status,
+      "token",
+      extractProviderReason(json, response.status)
     );
   }
 
@@ -151,7 +178,14 @@ export class MessageCentralOtpProvider implements OtpProvider {
       }
     } catch (error) {
       if (error instanceof OtpProviderError) throw error;
-      throw new OtpProviderError("Message Central send request failed", "provider_unavailable");
+      const errName = error instanceof Error ? error.name.slice(0, 120) : "network_error";
+      throw new OtpProviderError(
+        "Message Central send request failed",
+        "provider_unavailable",
+        undefined,
+        "send",
+        errName
+      );
     }
 
     const json = await response.json().catch(() => null);
@@ -162,13 +196,20 @@ export class MessageCentralOtpProvider implements OtpProvider {
       return { verificationId: json.data.verificationId, timeoutSeconds: timeout };
     }
 
+    const reason = extractProviderReason(json, response.status);
     if (code === 800) {
-      throw new OtpProviderError("Message Central rate limit reached", "provider_rate_limited", code);
+      throw new OtpProviderError("Message Central rate limit reached", "provider_rate_limited", code, "send", reason);
     }
     if (code === 501 || code === 511) {
-      throw new OtpProviderError("Message Central rejected the sender configuration", "provider_misconfigured", code);
+      throw new OtpProviderError(
+        "Message Central rejected the sender configuration",
+        "provider_misconfigured",
+        code,
+        "send",
+        reason
+      );
     }
-    throw new OtpProviderError("Message Central could not send the OTP", "provider_rejected", code);
+    throw new OtpProviderError("Message Central could not send the OTP", "provider_rejected", code, "send", reason);
   }
 
   async verifyOtp(input: VerifyOtpInput): Promise<VerifyOtpResult> {
