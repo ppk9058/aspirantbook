@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
 import { ExpandableText } from "@/components/ui/ExpandableText"
+import { WhyChooseGrid } from "@/components/test-series/WhyChooseGrid"
 import { useParams, useRouter, notFound } from "next/navigation"
 import { useSession } from "next-auth/react"
 import {
@@ -773,9 +774,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                             Why Choose This Test Series?
                                         </h3>
                                     </div>
-                                    <div className="p-4 rounded-2xl bg-amber-50/40 dark:bg-amber-950/20 border border-amber-100/60 dark:border-amber-900/40 text-xs sm:text-sm text-gray-800 dark:text-gray-200 leading-relaxed whitespace-pre-line">
-                                        {currentSeries.whyThisSeries}
-                                    </div>
+                                    <WhyChooseGrid whyThisSeries={currentSeries.whyThisSeries} />
                                 </div>
                             )}
                         </div>
