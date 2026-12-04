@@ -938,7 +938,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                             aria-busy={passPending}
                             className={`w-full mt-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-[0.99] text-center min-h-[44px] flex items-center justify-center gap-1.5 ${passPending ? "opacity-70 cursor-wait" : "cursor-pointer"}`}
                         >
-                            <span>{passPending ? "Checking access…" : "Get Pass • ₹499 / year"}</span>
+                            <span>{passPending ? "Checking access…" : "Get Pass"}</span>
                         </button>
                     </div>
                     )}
