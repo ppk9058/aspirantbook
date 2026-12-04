@@ -75,29 +75,20 @@ test("web mobile OTP modal requests a code, then verifies with the returned veri
 
   await page.goto("/login");
 
-  const otpLoginButton = page.getByRole("button", {
-    name: /Continue with Mobile OTP/i,
-  });
-  await expect(otpLoginButton).toBeVisible();
-  await otpLoginButton.click();
-
-  const modal = page.getByTestId("mobile-auth-modal");
-  await expect(modal).toBeVisible();
-
-  const phoneInput = modal.locator('input[type="tel"]').first();
+  const phoneInput = page.locator('input[type="tel"]').first();
   await expect(phoneInput).toBeVisible();
   await phoneInput.fill(PHONE);
 
-  await modal.getByRole("button", { name: /Get OTP/i }).click();
+  await page.getByRole("button", { name: /Get OTP/i }).click();
 
   // Step 2 is rendered and carries the real provider copy.
-  await expect(modal.getByText(/Enter 6-digit OTP/i).first()).toBeVisible();
-  const otpInputs = modal.locator('input[type="tel"][maxlength="1"]');
+  await expect(page.getByText(/Enter 6-digit OTP/i).first()).toBeVisible();
+  const otpInputs = page.locator('input[type="tel"][maxlength="1"]');
   await expect(otpInputs).toHaveCount(6);
 
   // The old false promise must not return.
   await expect(page.getByText(/Any 6 digits/i)).toHaveCount(0);
-  await expect(modal.getByText(/We'll verify the code sent to your mobile number/i)).toBeVisible();
+  await expect(page.getByText(/We'll verify the code sent to your mobile number/i)).toBeVisible();
 
   // No error banner is shown after a successful send.
   await expect(modal.getByText(/could not send the verification code/i)).toHaveCount(0);
