@@ -26,6 +26,7 @@ test.describe("Step 2: Login Hardening & Reliability", () => {
     await clearLoginLockout(user.email, "127.0.0.1")
 
     await page.goto(`${BASE}/login`, { waitUntil: "networkidle" })
+    await page.getByRole("button", { name: "Log in with Password" }).click()
 
     const emailInput = page.locator('input[type="email"]')
     const passwordInput = page.locator('input[type="password"]')
@@ -57,6 +58,7 @@ test.describe("Step 2: Login Hardening & Reliability", () => {
 
   test("2. Show/hide password toggles visibility correctly", async ({ page }) => {
     await page.goto(`${BASE}/login`, { waitUntil: "networkidle" })
+    await page.getByRole("button", { name: "Log in with Password" }).click()
 
     const passwordInput = page.locator('input[name="password"]')
     const toggleBtn = page.locator('button[aria-label="Show password"], button[aria-label="Hide password"]')
@@ -74,6 +76,7 @@ test.describe("Step 2: Login Hardening & Reliability", () => {
 
     // A. Open-redirect attempt: https://evil.com
     await page.goto(`${BASE}/login?callbackUrl=https://evil.com/phishing`, { waitUntil: "networkidle" })
+    await page.getByRole("button", { name: "Log in with Password" }).click()
 
     await page.locator('input[type="email"]').fill(user.email)
     await page.locator('input[type="password"]').fill(PASSWORD)
@@ -92,6 +95,7 @@ test.describe("Step 2: Login Hardening & Reliability", () => {
     try {
       await clearLoginLockout(victimActor.email, "127.0.0.1")
       await page.goto(`${BASE}/login`, { waitUntil: "networkidle" })
+    await page.getByRole("button", { name: "Log in with Password" }).click()
 
       const emailInput = page.locator('input[type="email"]')
       const passwordInput = page.locator('input[name="password"]')

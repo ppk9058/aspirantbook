@@ -6,6 +6,7 @@ test.describe("Reproduction & Verification Suite for Bug 1 and Bug 2", () => {
   test("BUG 1 - Verification: Clicking Forgot Password on /login carries over email prefill", async ({ page }) => {
     await page.goto(`${BASE_URL}/login`)
     await page.waitForLoadState("networkidle")
+    await page.getByRole("button", { name: "Log in with Password" }).click()
 
     const emailInput = page.locator('input[type="email"]')
     await emailInput.fill("learner@example.com")
@@ -39,8 +40,8 @@ test.describe("Reproduction & Verification Suite for Bug 1 and Bug 2", () => {
       .first()
     await expect(authGate).toBeVisible({ timeout: 10000 })
 
-    // Switch to Email & Password tab
-    const emailTab = page.locator('button:has-text("Email & Password")')
+    // Switch to Password view
+    const emailTab = page.getByRole("button", { name: "Log in with Password" })
     await emailTab.click()
 
     // Find and click Forgot password link inside modal
