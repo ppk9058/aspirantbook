@@ -114,7 +114,7 @@ export default function PricingPlanButton({
                 ) : (
                     <>
                         <Crown className="mr-2 h-4 w-4 fill-amber-300 text-amber-300" />
-                        {buttonText || "Get Pass Now"}
+                        {buttonText || "Get Pass"}
                     </>
                 )}
             </Button>

@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
+import { ExpandableText } from "@/components/ui/ExpandableText"
+import { WhyChooseGrid } from "@/components/test-series/WhyChooseGrid"
 import { useParams, useRouter, notFound } from "next/navigation"
 import { useSession } from "next-auth/react"
 import {
@@ -757,8 +759,8 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                             Test Series Syllabus &amp; Curriculum Outline
                                         </h3>
                                     </div>
-                                    <div className="p-4 rounded-2xl bg-sky-50/40 dark:bg-sky-950/20 border border-sky-100/60 dark:border-sky-900/40 text-xs sm:text-sm text-gray-800 dark:text-gray-200 leading-relaxed whitespace-pre-line">
-                                        {currentSeries.syllabus}
+                                    <div className="p-4 rounded-2xl bg-sky-50/40 dark:bg-sky-950/20 border border-sky-100/60 dark:border-sky-900/40 text-xs sm:text-sm text-gray-800 dark:text-gray-200 leading-relaxed">
+                                        <ExpandableText text={currentSeries.syllabus} maxLines={5} />
                                     </div>
                                 </div>
                             )}
@@ -772,9 +774,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                             Why Choose This Test Series?
                                         </h3>
                                     </div>
-                                    <div className="p-4 rounded-2xl bg-amber-50/40 dark:bg-amber-950/20 border border-amber-100/60 dark:border-amber-900/40 text-xs sm:text-sm text-gray-800 dark:text-gray-200 leading-relaxed whitespace-pre-line">
-                                        {currentSeries.whyThisSeries}
-                                    </div>
+                                    <WhyChooseGrid whyThisSeries={currentSeries.whyThisSeries} />
                                 </div>
                             )}
                         </div>
@@ -938,7 +938,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                             aria-busy={passPending}
                             className={`w-full mt-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-[0.99] text-center min-h-[44px] flex items-center justify-center gap-1.5 ${passPending ? "opacity-70 cursor-wait" : "cursor-pointer"}`}
                         >
-                            <span>{passPending ? "Checking access…" : "Get Pass • ₹499 / year"}</span>
+                            <span>{passPending ? "Checking access…" : "Get Pass"}</span>
                         </button>
                     </div>
                     )}

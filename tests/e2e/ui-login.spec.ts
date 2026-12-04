@@ -22,6 +22,7 @@ test.describe("Real UI Login Form Flow", () => {
   test("UI form submits credentials, waits for hydration, and establishes session", async ({ page }) => {
     await page.context().clearCookies()
     await page.goto(`${BASE}/login`, { waitUntil: "networkidle" })
+    await page.getByRole("button", { name: "Log in with Password" }).click()
 
     const emailInput = page.locator('input[type="email"]')
     const passwordInput = page.locator('input[type="password"]')

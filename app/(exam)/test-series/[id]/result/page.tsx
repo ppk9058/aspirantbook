@@ -514,7 +514,7 @@ function ResultContent() {
           </div>
           <h2 style={{ fontSize: 20, fontWeight: 900, color: "#0f172a", margin: 0 }}>Sign In to View Exam Result</h2>
           <p style={{ fontSize: 13, color: "#64748b", margin: 0, lineHeight: 1.6 }}>
-            Please sign in with your mobile number to access your detailed scorecard, accuracy breakdown, and rank analysis.
+            To see your scorecard &amp; rank analysis, login
           </p>
           <button
             onClick={() => {

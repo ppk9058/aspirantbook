@@ -58,17 +58,14 @@ test("lib/payments/razorpay.ts: unused RAZORPAY_PLANS deleted", () => {
     assert.ok(!file.includes("14999"), "Must not contain 14999")
 })
 
-test("test-series surfaces show ₹499 / year next to Get Pass", () => {
-    // The list markup moved into the client component when /test-series became a
-    // static server shell (SEO PR A); read the shell + client union.
-    const pageFile =
-        fs.readFileSync(path.join(ROOT, "app/(dashboard)/test-series/page.tsx"), "utf8") +
-        fs.readFileSync(path.join(ROOT, "components/exam/TestSeriesListingClient.tsx"), "utf8")
-    assert.ok(pageFile.includes("₹499 / year"), "Test series page banner and modal must show ₹499 / year")
+test("test-series surfaces render Get Pass CTA without price concatenation", () => {
+    const listingFile = fs.readFileSync(path.join(ROOT, "components/exam/TestSeriesListingClient.tsx"), "utf8")
+    assert.ok(listingFile.includes('"Get Pass"'), "Test series listing banner must render Get Pass CTA")
+    assert.ok(!listingFile.includes("4999"), "Must not contain 4999")
 
     const clientFile = fs.readFileSync(path.join(ROOT, "app/(dashboard)/test-series/[id]/TestSeriesDetailClient.tsx"), "utf8")
-    assert.ok(clientFile.includes("Get Pass • ₹499 / year"), "Test series detail sticky card must show Get Pass • ₹499 / year")
-    assert.ok(clientFile.includes("₹499 / year"), "Test series detail modal must show ₹499 / year")
+    assert.ok(clientFile.includes('"Get Pass"'), "Test series detail sticky card must render Get Pass CTA")
+    assert.ok(!clientFile.includes("Get Pass • ₹499 / year"), "Test series detail sticky card must not concatenate price")
 })
 
 test("/refund and /terms policy wording: Pass is Rs 499, yearly only, 365 days, non-refundable except technical failure", () => {

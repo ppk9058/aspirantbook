@@ -279,11 +279,8 @@ export default function MyLearningClient({ courses, upcomingDemos = [], hasRealB
                         </div>
                         <div>
                             <h3 className="font-extrabold text-base text-gray-900">
-                                To view your enrolled batches &amp; watch history, login
+                                To see your enrolled batches &amp; watch history, login
                             </h3>
-                            <p className="text-xs text-gray-500 max-w-sm mx-auto mt-0.5">
-                                Sign in with your mobile OTP to continue watching your live batches and lessons.
-                            </p>
                         </div>
                         <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
                             <button
@@ -292,7 +289,7 @@ export default function MyLearningClient({ courses, upcomingDemos = [], hasRealB
                                 className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-md flex items-center gap-2 min-h-[40px] sm:min-h-[36px]"
                             >
                                 <LogIn className="w-4 h-4" />
-                                <span>Login with Mobile</span>
+                                <span>Login</span>
                             </button>
                             <Link
                                 href="/courses"

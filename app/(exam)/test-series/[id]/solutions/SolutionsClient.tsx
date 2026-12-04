@@ -345,7 +345,7 @@ export function SolutionsClient({
                     </div>
                     <h2 className="text-xl font-black text-gray-900">Sign In to View Solutions</h2>
                     <p className="text-xs text-gray-600 leading-relaxed">
-                        Please sign in with your mobile number to view detailed question explanations, correct answers, and analysis.
+                        To see your test solutions, login
                     </p>
                     <button
                         onClick={() => {

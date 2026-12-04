@@ -497,9 +497,6 @@ export default function TestSeriesListingClient({
                     </div>
 
                     <div className="shrink-0 flex items-center gap-3">
-                        <span className="text-xs sm:text-sm font-black text-amber-300">
-                            ₹499 / year
-                        </span>
                         <button
                             onClick={(e) => openPassModal(e.currentTarget)}
                             disabled={passPending}
