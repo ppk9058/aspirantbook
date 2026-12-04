@@ -149,7 +149,7 @@ export function AuthPanel({ isModal = false, initialCallbackUrl, onSuccess }: Au
                         <div 
                             className="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-xl text-xs text-red-600 dark:text-red-400 font-semibold text-center animate-in fade-in"
                             role="alert"
-                            data-testid="login-error-message"
+                            data-testid="oauth-error-message"
                         >
                             {oauthErrorMessage}
                         </div>

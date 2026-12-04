@@ -11,7 +11,7 @@ test.describe("Login OAuth Error Messages", () => {
   test("should show OAuthSignin error message", async ({ page }) => {
     await page.goto(`${BASE_URL}/login?error=OAuthSignin`)
     
-    const errorMsg = page.locator('[data-testid="login-error-message"]')
+    const errorMsg = page.locator('[data-testid="oauth-error-message"]')
     await expect(errorMsg).toBeVisible()
     await expect(errorMsg).toHaveText("Google login failed. Please try again or use mobile number / email.")
   })
@@ -19,7 +19,7 @@ test.describe("Login OAuth Error Messages", () => {
   test("should show AccessDenied error message", async ({ page }) => {
     await page.goto(`${BASE_URL}/login?error=AccessDenied`)
     
-    const errorMsg = page.locator('[data-testid="login-error-message"]')
+    const errorMsg = page.locator('[data-testid="oauth-error-message"]')
     await expect(errorMsg).toBeVisible()
     await expect(errorMsg).toHaveText("Access denied. Please use a different account or contact support.")
   })
@@ -27,7 +27,7 @@ test.describe("Login OAuth Error Messages", () => {
   test("should show Configuration error message", async ({ page }) => {
     await page.goto(`${BASE_URL}/login?error=Configuration`)
     
-    const errorMsg = page.locator('[data-testid="login-error-message"]')
+    const errorMsg = page.locator('[data-testid="oauth-error-message"]')
     await expect(errorMsg).toBeVisible()
     await expect(errorMsg).toHaveText("Login is temporarily unavailable. Please try again later.")
   })
@@ -36,7 +36,7 @@ test.describe("Login OAuth Error Messages", () => {
     const nonce = `NONCE_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`
     await page.goto(`${BASE_URL}/login?error=<script>${nonce}</script>`)
     
-    const errorMsg = page.locator('[data-testid="login-error-message"]')
+    const errorMsg = page.locator('[data-testid="oauth-error-message"]')
     await expect(errorMsg).toBeVisible()
     await expect(errorMsg).toHaveText("Login failed. Please try again.")
     
@@ -49,7 +49,7 @@ test.describe("Login OAuth Error Messages", () => {
   test("should not show error message when no error param", async ({ page }) => {
     await page.goto(`${BASE_URL}/login`)
     
-    const errorMsg = page.locator('[data-testid="login-error-message"]')
+    const errorMsg = page.locator('[data-testid="oauth-error-message"]')
     await expect(errorMsg).not.toBeVisible()
   })
 })
