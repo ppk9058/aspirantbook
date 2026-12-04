@@ -17,8 +17,8 @@ interface LoginGateProps {
 export function LoginGate({
     children,
     fallback,
-    message = "To access this section, please login with your mobile number.",
-    actionLabel = "Login with Mobile",
+    message = "To access this section, login",
+    actionLabel = "Login",
     callbackUrl,
     variant = "card",
 }: LoginGateProps) {

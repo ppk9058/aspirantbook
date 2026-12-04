@@ -232,9 +232,6 @@ export default function StudentDashboardClient({
               <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
                 To see your enrolled courses, login
               </h3>
-              <p className="text-[11px] text-gray-600 dark:text-gray-300 truncate">
-                Track your live batches, CBT test progress, certificates and notes.
-              </p>
             </div>
           </div>
           <button
@@ -243,7 +240,7 @@ export default function StudentDashboardClient({
             className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#1448d8] hover:bg-[#0f37a8] text-white text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 shrink-0 min-h-[40px] sm:min-h-[36px]"
           >
             <LogIn className="w-3.5 h-3.5" />
-            <span>Login with Mobile</span>
+            <span>Login</span>
           </button>
         </div>
       )}

@@ -42,7 +42,7 @@ export default async function SolutionsPage({
                     </div>
                     <h2 className="text-xl font-black text-gray-900">Sign In to View Solutions</h2>
                     <p className="text-xs text-gray-600 leading-relaxed">
-                        Please sign in with your account to view detailed question explanations, correct answers, and paper solutions.
+                        To see your test solutions, login
                     </p>
                     <div className="pt-2 flex flex-col gap-2">
                         <Link
