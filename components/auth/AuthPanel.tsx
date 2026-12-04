@@ -9,6 +9,7 @@ import { useMobileAuth } from "@/components/auth/MobileAuthContext"
 import { LoginForm } from "@/components/auth/LoginForm"
 import BrandLogo from "@/components/brand/BrandLogo"
 import { sanitizeReturnPath } from "@/lib/utils/return-path"
+import { shouldShowGoogleLogin } from "@/lib/auth/google-visibility"
 
 interface AuthPanelProps {
     isModal?: boolean
@@ -29,6 +30,7 @@ export function AuthPanel({ isModal = false, initialCallbackUrl, onSuccess }: Au
         errorMessage,
         successMessage,
         activeCourse,
+        actionType,
         callbackUrl: modalCallbackUrl,
         onSuccessCallback,
         closeMobileAuth,
@@ -89,6 +91,9 @@ export function AuthPanel({ isModal = false, initialCallbackUrl, onSuccess }: Au
         signIn("google", { callbackUrl: targetCallback || "/dashboard" })
     }
 
+    const showGoogleLogin =
+        !isModal || shouldShowGoogleLogin({ onSuccessCallback, actionType })
+
     const forgotPasswordHref = (() => {
         const params = new URLSearchParams()
         if (safeCallback) params.set("callbackUrl", safeCallback)
@@ -144,9 +149,11 @@ export function AuthPanel({ isModal = false, initialCallbackUrl, onSuccess }: Au
 
                     {step === "phone" ? (
                         <div className="space-y-4">
-                            {/* Continue with Google FIRST */}
+                            {/* Continue with Google FIRST (hidden in enroll/buy/callback flows) */}
+                            {showGoogleLogin && (
                             <button
                                 type="button"
+                                data-testid="auth-google-button"
                                 onClick={handleGoogleSignIn}
                                 className="w-full min-h-[44px] flex items-center justify-center gap-3 py-2.5 px-4 bg-white dark:bg-white/5 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-white/10 rounded-xl text-sm font-semibold text-gray-800 dark:text-gray-100 shadow-2xs transition-all cursor-pointer"
                             >
@@ -170,6 +177,7 @@ export function AuthPanel({ isModal = false, initialCallbackUrl, onSuccess }: Au
                                 </svg>
                                 <span>Continue with Google</span>
                             </button>
+                            )}
 
                             {/* Phone Number Input */}
                             <div>
