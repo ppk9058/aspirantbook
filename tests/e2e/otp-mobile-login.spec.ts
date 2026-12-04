@@ -91,7 +91,7 @@ test("web mobile OTP modal requests a code, then verifies with the returned veri
   await expect(page.getByText(/We'll verify the code sent to your mobile number/i)).toBeVisible();
 
   // No error banner is shown after a successful send.
-  await expect(modal.getByText(/could not send the verification code/i)).toHaveCount(0);
+  await expect(page.getByText(/could not send the verification code/i)).toHaveCount(0);
 
   // Fill the six digits; the modal auto-verifies on the sixth.
   for (let i = 0; i < 6; i += 1) {
