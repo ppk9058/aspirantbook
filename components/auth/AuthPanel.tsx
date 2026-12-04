@@ -10,6 +10,7 @@ import { LoginForm } from "@/components/auth/LoginForm"
 import BrandLogo from "@/components/brand/BrandLogo"
 import { sanitizeReturnPath } from "@/lib/utils/return-path"
 import { shouldShowGoogleLogin } from "@/lib/auth/google-visibility"
+import { mapOAuthErrorToMessage } from "@/lib/auth/oauth-error-messages"
 
 interface AuthPanelProps {
     isModal?: boolean
@@ -51,6 +52,10 @@ export function AuthPanel({ isModal = false, initialCallbackUrl, onSuccess }: Au
     const rawParamCallback = searchParams ? searchParams.get("callbackUrl") : null
     const rawCallback = initialCallbackUrl || (isModal ? modalCallbackUrl : rawParamCallback) || ""
     const safeCallback = rawCallback ? sanitizeReturnPath(rawCallback, "") : ""
+
+    // OAuth error handling (NextAuth v5 ?error= param)
+    const oauthErrorCode = searchParams ? searchParams.get("error") : null
+    const oauthErrorMessage = mapOAuthErrorToMessage(oauthErrorCode)
 
     // Reset to mobile view when modal opens
     useEffect(() => {
@@ -137,6 +142,16 @@ export function AuthPanel({ isModal = false, initialCallbackUrl, onSuccess }: Au
                     {errorMessage && (
                         <div className="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-xl text-xs text-red-600 dark:text-red-400 font-semibold text-center animate-in fade-in">
                             {errorMessage}
+                        </div>
+                    )}
+
+                    {oauthErrorMessage && (
+                        <div 
+                            className="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-xl text-xs text-red-600 dark:text-red-400 font-semibold text-center animate-in fade-in"
+                            role="alert"
+                            data-testid="login-error-message"
+                        >
+                            {oauthErrorMessage}
                         </div>
                     )}
 
