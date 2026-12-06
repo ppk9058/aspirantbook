@@ -1,0 +1,302 @@
+[
+  {
+    "id": "pdf-01-turtles-some",
+    "page": 3,
+    "pdf_answer": "d",
+    "pdf_rules": ["IET-1"],
+    "subject_area": "other",
+    "question": "Consider the following statements:\n1. Some species of turtles are herbivores.\n2. Some species of fish are herbivores.\n3. Some species of marine mammals are herbivores.\n4. Some species of snakes viviparous.\nWhich of the statements given above are correct?",
+    "options": ["1 and 3 only", "2, 3 and 4 only", "2 and 4 only", "1, 2, 3 and 4"]
+  },
+  {
+    "id": "pdf-02-sthaviravadins",
+    "page": 4,
+    "pdf_answer": "b",
+    "pdf_rules": ["IET-2"],
+    "subject_area": "other",
+    "question": "With reference to the religious history of India, consider the following statements:\n1. Sthaviravadins belong to Mahayana Buddhism.\n2. Lokottaravadin sect was an offshoot of Mahasanghika sect of Buddhism.\n3. The deification of Buddha by Mahasanghikas fostered the Mahayana Buddhism.\nWhich of the statements given above is/are correct?",
+    "options": ["1 and 2 only", "2 and 3 only", "3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-03-bodhisattva",
+    "page": 4,
+    "pdf_answer": "b",
+    "pdf_rules": ["IET-2"],
+    "subject_area": "other",
+    "question": "With reference to the religious history of India, consider the following statements:\n1. The concept of Bodhisattva is central to Hinayana sect of Buddhism.\n2. Bodhisattva is a compassionate one on his way to enlightenment.\n3. Bodhisattva delays achieving his own salvation to help all sentinent beings on their path to it.\nWhich of the statements given above is/are correct?",
+    "options": ["1 only", "2 and 3 only", "2 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-04-gst",
+    "page": 5,
+    "pdf_answer": "a",
+    "pdf_rules": ["IET-3"],
+    "subject_area": "polity_economy",
+    "question": "What is/are the most likely advantages of implementing 'Goods and Services Tax (GST)'?\n1. It will replace multiple taxes collected by multiple authorities and will thus create a single market in India.\n2. It will drastically reduce the 'Current Account Deficit' of India and will enable it to increase its foreign exchange reserves.\n3. It will enormously increase the growth and size of the economy of India and will enable it to overtake China in the near future.\nSelect the correct answer using the code given below:",
+    "options": ["1 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-05-agricultural-soils",
+    "page": 5,
+    "pdf_answer": "b",
+    "pdf_rules": ["IET-3", "IET-18"],
+    "subject_area": "other",
+    "question": "With reference to agricultural soils, consider the following statements:\n1. A high content of organic matter in soil drastically reduces its water holding capacity.\n2. Soil does not play any role in the sulphur cycle.\n3. Irrigation over a period of time can contribute to the salinization of some agricultural lands.\nWhich of the statements given above is/are correct?",
+    "options": ["1 and 2 only", "3 only", "1 and 3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-06-private-members-bill",
+    "page": 8,
+    "pdf_answer": "d",
+    "pdf_rules": ["IET-3"],
+    "subject_area": "polity_economy",
+    "question": "With reference to the Parliament of India, consider the following statements:\n1. A private member's bill is a bill presented by a Member of Parliament who is not elected but only nominated by the President of India.\n2. Recently, a private member's bill has been passed in the Parliament of India for the first time in its history.\nWhich of the statements given above is/are correct?",
+    "options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"]
+  },
+  {
+    "id": "pdf-07-rights-and-duties",
+    "page": 12,
+    "pdf_answer": "a",
+    "pdf_rules": ["IET-5"],
+    "subject_area": "polity_economy",
+    "question": "In the context of India, which one of the following is the correct relationship between Rights and Duties?",
+    "options": [
+      "Rights are correlative with Duties.",
+      "Rights are personal and hence independent of society and Duties.",
+      "Rights, not Duties, are important for the advancement of the personality of the citizen.",
+      "Duties, not Rights, are important for the stability of the State."
+    ]
+  },
+  {
+    "id": "pdf-08-astrosat",
+    "page": 13,
+    "pdf_answer": "d",
+    "pdf_rules": ["IET-6", "IET-3"],
+    "subject_area": "other",
+    "question": "With reference to 'Astrosat', the astronomical observatory launched by India, which of the following statements is/are correct?\n1. Other than the USA and Russia, India is the only country to have launched a similar observatory into space.\n2. Astrosat is a 2000 kg satellite placed in an orbit at 1650 km above the surface of the Earth.\nSelect the correct answer using the codes given below",
+    "options": ["1 only", "2 Only", "Both 1 and 2", "Neither 1 nor 2"]
+  },
+  {
+    "id": "pdf-09-lok-sabha-50pct",
+    "page": 16,
+    "pdf_answer": "d",
+    "pdf_rules": ["IET-6", "IET-25"],
+    "subject_area": "polity_economy",
+    "question": "Consider the following statements:\n1. In the election for Lok Sabha or State Assembly, the winning candidate must get at least 50 per cent of the votes polled, to be declared elected.\n2. According to the provisions laid down in the Constitution of India, in Lok Sabha, the Speaker's post goes to the majority party and the Deputy Speaker's to the Opposition.\nWhich of the statements given above is/are correct?",
+    "options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"]
+  },
+  {
+    "id": "pdf-10-barren-island",
+    "page": 17,
+    "pdf_answer": "a",
+    "pdf_rules": ["IET-6"],
+    "subject_area": "other",
+    "question": "Consider the following statements:\n1. The Barren Island volcano is an active volcano located in the Indian Territory.\n2. Barren Island lies about 140 km east of Great Nicobar.\n3. The last time the Barren Island volcano erupted was in 1991 and it has remained inactive since then.\nWhich of the statements given above is/are correct?",
+    "options": ["1 only", "2 and 3 only", "3 only", "1 and 3"]
+  },
+  {
+    "id": "pdf-11-mian-tansen",
+    "page": 18,
+    "pdf_answer": "a",
+    "pdf_rules": ["IET-7"],
+    "subject_area": "other",
+    "question": "With reference to Mian Tansen, which one of the following statements is not correct?",
+    "options": [
+      "Tansen was the title given to him by Emperor Akbar.",
+      "Tansen composed Dhrupads on Hindu gods and goddesses.",
+      "Tansen composed songs on his patrons.",
+      "Tansen invented many Ragas."
+    ]
+  },
+  {
+    "id": "pdf-12-bnhs",
+    "page": 19,
+    "pdf_answer": "c",
+    "pdf_rules": ["IET-8"],
+    "subject_area": "other",
+    "question": "With reference to Bombay Natural History Society (BNHS), consider the following statements:\n1. It is an autonomous organization under the Ministry of Environment and Forests.\n2. It strives to conserve nature through action-based research, education and public awareness.\n3. It organizes and conducts nature trails and camps for the general public.\nWhich of the statements given above is/are correct?",
+    "options": ["1 and 3 only", "2 only", "2 and 3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-13-maternity-benefit",
+    "page": 21,
+    "pdf_answer": "c",
+    "pdf_rules": ["IET-11"],
+    "subject_area": "polity_economy",
+    "question": "Which of the following statements is/are correct regarding the Maternity Benefit Amendment Act, 2017?\n1. Pregnant women are entitled for three months pre-delivery and three months post-delivery paid leave.\n2. Enterprises with creches must allow the mother minimum six creche visits daily.\n3. Women with two children get reduced entitlements.\nSelect the correct answer using the code given below.",
+    "options": ["1 and 2 only", "2 only", "3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-14-bank-rate",
+    "page": 24,
+    "pdf_answer": "d",
+    "pdf_rules": ["IET-13"],
+    "subject_area": "polity_economy",
+    "question": "An increase in the Bank Rate generally indicates that the",
+    "options": [
+      "the market rate of interest is likely to fall",
+      "Central Bank is no longer making loans to commercial banks",
+      "Central Bank is following an easy money policy",
+      "Central Bank is following a tight money policy"
+    ]
+  },
+  {
+    "id": "pdf-15-elisa",
+    "page": 25,
+    "pdf_answer": "b",
+    "pdf_rules": ["IET-14"],
+    "subject_area": "other",
+    "question": "What is the purpose of 'evolved Laser Interferometer Space Antenna (eLISA)' project?",
+    "options": [
+      "To detect neutrinos",
+      "To detect gravitational waves",
+      "To detect the effectiveness of missile defence system",
+      "To study the effect of solar flares on our communication systems"
+    ]
+  },
+  {
+    "id": "pdf-16-simon-commission",
+    "page": 26,
+    "pdf_answer": "c",
+    "pdf_rules": ["IET-15"],
+    "subject_area": "other",
+    "question": "The people of India agitated against the arrival of Simon Commission because",
+    "options": [
+      "Indians never wanted the review of the working of the Act of 1919",
+      "Simon Commission recommended the abolition of Dyarchy (Diarchy) in the provinces",
+      "There was no Indian member in the Simon Commission",
+      "The Simon Commission suggested the partition of the country"
+    ]
+  },
+  {
+    "id": "pdf-17-tortoise-schedule-1",
+    "page": 27,
+    "pdf_answer": "a",
+    "pdf_rules": ["IET-16", "IET-27"],
+    "subject_area": "other",
+    "question": "In India, if a species of tortoise is declared protected under Schedule I of the Wildlife (Protection) Act, 1972, what does it imply?",
+    "options": [
+      "It enjoys the same level of protection as the tiger.",
+      "It no longer exists in the wild, a few individuals are under captive protection; and now it is impossible to prevent its extinction.",
+      "It is endemic to a particular region of India.",
+      "Both (b) and (c) stated above are correct in this context."
+    ]
+  },
+  {
+    "id": "pdf-18-nanotech-health",
+    "page": 29,
+    "pdf_answer": "c",
+    "pdf_rules": ["IET-18"],
+    "subject_area": "other",
+    "question": "With reference to the use of nanotechnology in health sector, which of the following statements is/are correct?\n1. Targeted drug delivery is made possible by nanotechnology\n2. Nanotechnology can largely contribute to gene therapy\nSelect the correct answer using the code given below.",
+    "options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"]
+  },
+  {
+    "id": "pdf-19-genome-sequencing",
+    "page": 30,
+    "pdf_answer": "d",
+    "pdf_rules": ["IET-18"],
+    "subject_area": "other",
+    "question": "With reference to agriculture in India, how can the technique of 'genome sequencing', often seen in the news, be used in the immediate future?\n1. Genome sequencing can be used to identify genetic markers for disease resistance and drought tolerance in various crop plants.\n2. This technique helps in reducing the time required to develop new varieties of crop plants.\n3. It can be used to decipher the host-pathogen relationships in crops.\nSelect the correct answer using the code given below:",
+    "options": ["1 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-20-ions",
+    "page": 32,
+    "pdf_answer": "b",
+    "pdf_rules": ["IET-20", "IET-6"],
+    "subject_area": "other",
+    "question": "Consider the following in respect of the Indian Ocean Naval Symposium (IONS):\n1. Inaugural IONS was held in India in 2015 under the chairmanship of the Indian Navy.\n2. IONS is a voluntary initiative that seeks to increase maritime co-operation among navies of the littoral states of the Indian Ocean Region.\nWhich of the above statements is/are correct?",
+    "options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"]
+  },
+  {
+    "id": "pdf-21-oled",
+    "page": 34,
+    "pdf_answer": "c",
+    "pdf_rules": ["IET-18"],
+    "subject_area": "other",
+    "question": "Organic Light Emitting Diodes (OLEDs) are used to create digital display in many devices. What are the advantages of OLED displays over Liquid Crystal displays?\n1. OLED displays can be fabricated on flexible plastic substrates.\n2. Roll-up displays embedded in clothing can be made using OLEDs.\n3. Transparent displays are possible using OLEDs.\nSelect the correct answer using the code given below",
+    "options": ["1 and 3 only", "2 only", "1, 2 and 3", "None of the above statements is correct"]
+  },
+  {
+    "id": "pdf-22-vijayanagar-tax",
+    "page": 34,
+    "pdf_answer": "c",
+    "pdf_rules": ["IET-22"],
+    "subject_area": "other",
+    "question": "Regarding the taxation system of Krishna Deva, the ruler of Vijayanagar, consider the following statements:\n1. The tax rate on land was fixed depending on the quality of the land.\n2. Private owners of workshops paid an industries tax.\nWhich of the statements given above is/are correct?",
+    "options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"]
+  },
+  {
+    "id": "pdf-23-kharai-camel",
+    "page": 35,
+    "pdf_answer": "a",
+    "pdf_rules": ["IET-22", "IET-11"],
+    "subject_area": "other",
+    "question": "What is/are unique about 'Kharai Camel', a breed found in India?\n1. It is capable of swimming up to three kilometres in seawater.\n2. It survives by grazing on mangroves.\n3. It lives in the wild and cannot be domesticated.\nSelect the correct answer using the code given below.",
+    "options": ["1 and 2 only", "3 only", "1 and 3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-24-fcpf",
+    "page": 35,
+    "pdf_answer": "c",
+    "pdf_rules": ["IET-23"],
+    "subject_area": "other",
+    "question": "With reference to 'Forest Carbon Partnership Facility', which of the following statements is/are correct?\n1. It is global partnership of governments, businesses, civil society and indigenous peoples\n2. It provides financial aid to universities, individual scientists and institutions involved in scientific forestry research to develop eco-friendly and climate adaptation technologies for sustainable forest management.\n3. It assists the countries in their 'REDD+ (Reducing Emission from Deforestation and Forest Degradation+)' efforts by providing them with financial and technical assistance.\nSelect the correct answer using the code given below",
+    "options": ["1 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-25-fuel-cells",
+    "page": 36,
+    "pdf_answer": "a",
+    "pdf_rules": ["IET-24"],
+    "subject_area": "other",
+    "question": "With reference to 'fuel cells' in which hydrogen-rich fuel and oxygen are used to generate electricity, consider the following statements:\n1. If pure hydrogen is used as a fuel, the fuel cell emits heat and water as by-products.\n2. Fuel cells can be used for powering buildings and not for small devices like laptop computers.\n3. Fuel cells produce electricity in the form of Alternating Current (AC).\nWhich of the statements given above is / are correct?",
+    "options": ["1 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-26-gram-nyayalaya",
+    "page": 36,
+    "pdf_answer": "b",
+    "pdf_rules": ["IET-24"],
+    "subject_area": "polity_economy",
+    "question": "With reference to the 'Gram Nyayalaya Act', which of the following statements is/are correct?\n1. As per the Act, Gram Nyayalayas can hear only civil cases and not criminal cases.\n2. The Act allows local social activists as mediators/reconciliatory.\nSelect the correct answer using the code given below.",
+    "options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"]
+  },
+  {
+    "id": "pdf-27-indian-star-tortoise",
+    "page": 38,
+    "pdf_answer": "a",
+    "pdf_rules": ["IET-26"],
+    "subject_area": "other",
+    "question": "Consider the following statements about the 'Indian Star Tortoise':\n1. They are found only in the Indian subcontinent\n2. The exotic pet trade threatens their survival.\n3. They were recently downgraded to CITES Appendix II category.\nWhich of the statements given above are correct?",
+    "options": ["1 and 2 only", "1 and 3 only", "2 and 3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-28-soil-health-card",
+    "page": 39,
+    "pdf_answer": "b",
+    "pdf_rules": ["IET-28"],
+    "subject_area": "other",
+    "question": "Consider the following statements:\nThe nation-wide 'Soil Health Card Scheme' aims at\n1. Expanding the cultivable area under irrigation.\n2. Enabling the banks to assess the quantum of loans to be granted to farmers on the basis of soil quality.\n3. Checking the overuse of fertilizers in farmlands.\nWhich of the above statements is/are correct?",
+    "options": ["1 and 2 only", "3 only", "2 and 3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-29-teesta-river",
+    "page": 39,
+    "pdf_answer": "b",
+    "pdf_rules": ["IET-28"],
+    "subject_area": "other",
+    "question": "With reference to river Teesta, consider the following statements:\n1. The source of river Teesta is the same as that of Brahmaputra but it flows through Sikkim.\n2. River Rangeet originates in Sikkim and it is a tributary of river Teesta.\n3. River Teesta flows into Bay of Bengal on the border of India and Bangladesh.\nWhich of the statements given above is/are correct?",
+    "options": ["1 and 3 only", "2 only", "2 and 3 only", "1, 2 and 3"]
+  },
+  {
+    "id": "pdf-30-joint-sitting",
+    "page": 40,
+    "pdf_answer": "a",
+    "pdf_rules": ["IET-28"],
+    "subject_area": "polity_economy",
+    "question": "A deadlock between the LokSabha and the RajyaSabha calls for a joint sitting of the Parliament during the passage of\n1. Ordinary Legislation\n2. Money Bill\n3. Constitution Amendment Bill\nSelect the correct answer using the codes given below :",
+    "options": ["1 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"]
+  }
+]

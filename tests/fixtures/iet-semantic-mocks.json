@@ -1,0 +1,206 @@
+[
+  {
+    "id": "pdf-02-sthaviravadins",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "1",
+        "rule_id": "IET-2",
+        "quoted_span": "Sthaviravadins belong to Mahayana Buddhism",
+        "why": "PDF: swapped Mahasanghikas with Sthaviravadins."
+      }
+    ]
+  },
+  {
+    "id": "pdf-03-bodhisattva",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "1",
+        "rule_id": "IET-2",
+        "quoted_span": "Hinayana sect of Buddhism",
+        "why": "PDF: changed Mahayana to Hinayana."
+      }
+    ]
+  },
+  {
+    "id": "pdf-07-rights-and-duties",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "b",
+        "rule_id": "IET-5",
+        "quoted_span": "independent of society and Duties",
+        "why": "PDF: unfamiliar distractor choice."
+      },
+      {
+        "target": "c",
+        "rule_id": "IET-5",
+        "quoted_span": "Rights, not Duties",
+        "why": "PDF: unfamiliar distractor choice."
+      },
+      {
+        "target": "d",
+        "rule_id": "IET-5",
+        "quoted_span": "Duties, not Rights",
+        "why": "PDF: unfamiliar distractor choice."
+      }
+    ]
+  },
+  {
+    "id": "pdf-11-mian-tansen",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "a",
+        "rule_id": "IET-7",
+        "quoted_span": "Emperor Akbar",
+        "why": "PDF: replaced Raja Vikramjit with Akbar."
+      }
+    ]
+  },
+  {
+    "id": "pdf-12-bnhs",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "1",
+        "rule_id": "IET-30b",
+        "quoted_span": "Ministry of Environment and Forests",
+        "why": "PDF: autonomous body under ministry attribution trap."
+      },
+      {
+        "target": "2",
+        "rule_id": "IET-8",
+        "quoted_span": "action-based research, education and public awareness",
+        "why": "PDF: generalised statement about conservation organisation."
+      },
+      {
+        "target": "3",
+        "rule_id": "IET-8",
+        "quoted_span": "nature trails and camps for the general public",
+        "why": "PDF: generalised statement about conservation organisation."
+      }
+    ]
+  },
+  {
+    "id": "pdf-14-bank-rate",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "c",
+        "rule_id": "IET-13",
+        "quoted_span": "easy money policy",
+        "why": "PDF: C and D are opposite answer choices."
+      },
+      {
+        "target": "d",
+        "rule_id": "IET-13",
+        "quoted_span": "tight money policy",
+        "why": "PDF: C and D are opposite answer choices."
+      }
+    ]
+  },
+  {
+    "id": "pdf-15-elisa",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "a",
+        "rule_id": "IET-14",
+        "quoted_span": "To detect neutrinos",
+        "why": "PDF: A and B are look-alike choices."
+      },
+      {
+        "target": "b",
+        "rule_id": "IET-14",
+        "quoted_span": "To detect gravitational waves",
+        "why": "PDF: A and B are look-alike choices."
+      }
+    ]
+  },
+  {
+    "id": "pdf-17-tortoise-schedule-1",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "b",
+        "rule_id": "IET-16",
+        "quoted_span": "impossible to prevent its extinction",
+        "why": "PDF: artificially complicated option."
+      },
+      {
+        "target": "d",
+        "rule_id": "IET-20",
+        "quoted_span": "Both (b) and (c)",
+        "why": "PDF: if B is wrong, D too is wrong."
+      }
+    ]
+  },
+  {
+    "id": "pdf-22-vijayanagar-tax",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "1",
+        "rule_id": "IET-22",
+        "quoted_span": "tax rate on land was fixed",
+        "why": "PDF: specialised historical fact is likely true."
+      },
+      {
+        "target": "2",
+        "rule_id": "IET-22",
+        "quoted_span": "Private owners of workshops paid an industries tax",
+        "why": "PDF: specialised historical fact is likely true."
+      }
+    ]
+  },
+  {
+    "id": "pdf-23-kharai-camel",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "1",
+        "rule_id": "IET-22",
+        "quoted_span": "capable of swimming",
+        "why": "PDF: specialised wildlife fact is likely true."
+      },
+      {
+        "target": "2",
+        "rule_id": "IET-22",
+        "quoted_span": "survives by grazing on mangroves",
+        "why": "PDF: specialised wildlife fact is likely true."
+      }
+    ]
+  },
+  {
+    "id": "pdf-24-fcpf",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "2",
+        "rule_id": "IET-23",
+        "quoted_span": "provides financial aid",
+        "why": "PDF: too-generous financial aid to many stakeholders."
+      }
+    ]
+  },
+  {
+    "id": "pdf-27-indian-star-tortoise",
+    "source": "mock",
+    "hits": [
+      {
+        "target": "c",
+        "rule_id": "IET-26",
+        "quoted_span": "2 and 3 only",
+        "why": "PDF: statements 2 and 3 are mutually exclusive."
+      },
+      {
+        "target": "d",
+        "rule_id": "IET-26",
+        "quoted_span": "1, 2 and 3",
+        "why": "PDF: statements 2 and 3 are mutually exclusive."
+      }
+    ]
+  }
+]

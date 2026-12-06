@@ -5,6 +5,8 @@ import { useSession } from "next-auth/react";
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
+  Circle,
   Crown,
   History,
   Loader2,
@@ -37,9 +39,50 @@ import {
 } from "@/lib/iet/pending-claim";
 import {
   normalizeEliminationResult,
-  survivingOptionsLabel,
   type IetEliminationResult,
 } from "@/lib/iet/format";
+
+function renderHighlightedQuote(text: string, spans: string[]): React.ReactNode {
+  const uniqueSpans = Array.from(new Set(spans.map((s) => s.trim()).filter(Boolean)));
+  if (uniqueSpans.length === 0) return text;
+
+  // Find non-overlapping matches of exact spans in order of appearance.
+  const ranges: Array<{ start: number; end: number }> = [];
+  for (const span of uniqueSpans) {
+    let idx = text.indexOf(span);
+    while (idx !== -1) {
+      const end = idx + span.length;
+      const overlaps = ranges.some((r) => idx < r.end && end > r.start);
+      if (!overlaps) {
+        ranges.push({ start: idx, end });
+      }
+      idx = text.indexOf(span, end);
+    }
+  }
+  if (ranges.length === 0) return text;
+  ranges.sort((a, b) => a.start - b.start);
+
+  const nodes: React.ReactNode[] = [];
+  let cursor = 0;
+  ranges.forEach((range, i) => {
+    if (range.start > cursor) {
+      nodes.push(text.slice(cursor, range.start));
+    }
+    nodes.push(
+      <mark
+        key={`${range.start}-${i}`}
+        className="rounded bg-amber-200/80 px-0.5 text-foreground dark:bg-amber-500/30"
+      >
+        {text.slice(range.start, range.end)}
+      </mark>
+    );
+    cursor = range.end;
+  });
+  if (cursor < text.length) {
+    nodes.push(text.slice(cursor));
+  }
+  return nodes;
+}
 
 interface IetHistoryRun {
   id: string;
@@ -383,7 +426,7 @@ export default function IetClient() {
             </h1>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Analyze UPSC Prelims MCQs using 31 Intelligent Elimination Technique guidelines.
+            Analyze UPSC Prelims MCQs using 32 PDF-synced Intelligent Elimination Technique rules.
           </p>
         </div>
 
@@ -629,136 +672,244 @@ export default function IetClient() {
                 </p>
               </div>
 
-              {/* Recommendation / survivors header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-                <div>
-                  {activeRun.result.surviving_options.length >= 2 ? (
-                    <div data-testid="iet-survivors">
-                      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                        Options remaining
+              {/* a) Header strip: question type + confidence chip + Best IET pick */}
+              {(() => {
+                const recOpt = activeRun.result.options.find(
+                  (o) => o.option === activeRun.result.recommended_answer
+                );
+                const recPct = recOpt?.pct ?? 0;
+                return (
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3"
+                    data-testid="iet-header-strip"
+                  >
+                    <div className="flex flex-wrap items-center gap-2" data-testid="iet-recommended">
+                      <span className="rounded-md border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-semibold uppercase text-muted-foreground">
+                        {activeRun.result.question_type}
                       </span>
-                      <p className="mt-0.5 text-sm font-semibold text-foreground">
-                        These options remain; IET cannot separate them
+                      <p className="text-base font-bold text-primary sm:text-lg">
+                        Best IET pick: ({activeRun.result.recommended_answer.toUpperCase()}) {recPct}%
+                        {activeRun.result.tied ? (
+                          <span className="ml-1.5 text-xs font-medium text-muted-foreground">
+                            (tied)
+                          </span>
+                        ) : null}
                       </p>
-                      <p className="text-lg font-bold text-primary">
-                        ({survivingOptionsLabel(activeRun.result.surviving_options)})
-                      </p>
+                      {activeRun.result.too_close_to_call ? (
+                        <span
+                          className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300"
+                          data-testid="iet-too-close"
+                        >
+                          Too close to call
+                        </span>
+                      ) : null}
                     </div>
-                  ) : activeRun.result.recommended_answer ? (
-                    <div data-testid="iet-recommended">
-                      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                        Recommended Answer
-                      </span>
-                      <p className="mt-0.5 text-xl font-bold text-primary">
-                        Option ({activeRun.result.recommended_answer.toUpperCase()})
-                      </p>
-                    </div>
-                  ) : activeRun.result.surviving_options.length === 1 ? (
-                    <div data-testid="iet-single-survivor">
-                      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                        Option remaining
-                      </span>
-                      <p className="mt-0.5 text-lg font-bold text-primary">
-                        Option ({activeRun.result.surviving_options[0].toUpperCase()})
-                      </p>
-                    </div>
-                  ) : (
-                    <div data-testid="iet-no-survivor">
-                      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                        Result
-                      </span>
-                      <p className="mt-0.5 text-sm font-semibold text-foreground">
-                        No option survived IET screening
-                      </p>
-                    </div>
-                  )}
-                </div>
-                <span
-                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${confidenceBadgeClass(
-                    activeRun.result.confidence
-                  )}`}
-                >
-                  {activeRun.result.confidence} confidence
-                </span>
-              </div>
-
-              {/* Principles + framing */}
-              {activeRun.result.principle_used.length > 0 && (
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Principle used
-                  </h3>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {activeRun.result.principle_used.map((principle) => (
-                      <span
-                        key={principle}
-                        className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground"
-                      >
-                        {principle}
-                      </span>
-                    ))}
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${confidenceBadgeClass(
+                        activeRun.result.confidence
+                      )}`}
+                    >
+                      {activeRun.result.confidence} confidence
+                    </span>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
-              {activeRun.result.framing_note && (
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Framing
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-foreground">
-                    {activeRun.result.framing_note}
+              {/* Polity & Economy warning banner */}
+              {activeRun.result.polity_economy_warning && (
+                <div
+                  role="note"
+                  className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <p>
+                    The IET PDF advises against relying on elimination tricks for Polity &amp;
+                    Economy. Statement probabilities are dampened toward 50%.
                   </p>
                 </div>
               )}
 
-              {/* Per-option short lines */}
-              <div className="space-y-2">
-                {activeRun.result.per_option.map((item) => (
+              {/* b) Statement cards (code & assertion questions) */}
+              {activeRun.result.statements.length > 0 && (
+                <div className="space-y-2.5" data-testid="iet-statements-list">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Statement Analysis
+                  </h3>
+                  {activeRun.result.statements.map((stmt) => {
+                    const spans = stmt.hits.map((h) => h.quoted_span);
+                    const verdictChip =
+                      stmt.label === "likely_false" ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+                          <XCircle className="h-3.5 w-3.5" />
+                          Likely false · {100 - stmt.pct_true}% false
+                        </span>
+                      ) : stmt.label === "likely_true" ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Likely true · {stmt.pct_true}% true
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                          <AlertCircle className="h-3.5 w-3.5" />
+                          Uncertain · {stmt.pct_true}%
+                        </span>
+                      );
+
+                    return (
+                      <div
+                        key={stmt.index}
+                        className="rounded-xl border border-border bg-background/70 p-3 space-y-2"
+                        data-testid={`iet-statement-${stmt.index}`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-semibold text-muted-foreground">
+                              Statement {stmt.index}
+                            </span>
+                            {stmt.unstable ? (
+                              <span
+                                className="rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300"
+                                data-testid={`iet-statement-${stmt.index}-unstable`}
+                              >
+                                Unstable
+                              </span>
+                            ) : null}
+                          </div>
+                          {verdictChip}
+                        </div>
+
+                        <blockquote className="border-l-2 border-primary/40 bg-muted/30 py-1.5 pl-3 pr-2 rounded-r-lg text-sm leading-relaxed text-foreground">
+                          {renderHighlightedQuote(stmt.text, spans)}
+                        </blockquote>
+
+                        {stmt.hits.length === 0 ? (
+                          <p className="text-xs text-muted-foreground">No IET rule applies</p>
+                        ) : (
+                          <div className="space-y-1.5">
+                            {stmt.hits.map((hit, idx) => (
+                              <div key={`${hit.rule_id}-${idx}`} className="space-y-0.5">
+                                <span className="inline-flex items-center rounded-md border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-semibold text-foreground">
+                                  {hit.rule_id} · {hit.rule_name}
+                                </span>
+                                <p className="text-xs text-muted-foreground">
+                                  {hit.pdf_reasoning}
+                                </p>
+                                <p className="text-xs font-medium text-foreground">{hit.why}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* c) Options list with % bars */}
+              <div className="space-y-2" data-testid="iet-options-list">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Option Probabilities
+                </h3>
+                {activeRun.result.options.map((opt) => (
                   <div
-                    key={item.option}
+                    key={opt.option}
+                    data-testid={`iet-option-${opt.option}`}
                     className={`rounded-xl border p-3 transition-colors ${
-                      item.status === "eliminated"
-                        ? "border-rose-500/25 bg-rose-500/5"
-                        : "border-emerald-500/30 bg-emerald-500/5"
+                      opt.is_recommended
+                        ? "border-emerald-500/40 bg-emerald-500/5"
+                        : opt.is_low_prob
+                          ? "border-rose-500/25 bg-rose-500/5"
+                          : "border-border bg-background/60"
                     }`}
                   >
                     <div className="flex items-start gap-2">
-                      {item.status === "eliminated" ? (
-                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                      {opt.is_low_prob ? (
+                        <XCircle
+                          className="mt-0.5 h-4 w-4 shrink-0 text-rose-500"
+                          aria-label="Low probability"
+                        />
+                      ) : opt.is_recommended ? (
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"
+                          aria-label="Recommended pick"
+                        />
                       ) : (
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                        <Circle
+                          className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                          aria-label="Neutral"
+                        />
                       )}
-                      <div className="min-w-0 flex-1">
-                        <p className="break-words text-sm font-semibold text-foreground">
-                          ({item.option}) {optionTextFor(item.option)}
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                          {item.reason}
-                          {item.rule_id ? (
-                            <span className="ml-1 font-medium text-foreground/70">
-                              [{item.rule_id}]
-                            </span>
-                          ) : null}
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="break-words text-sm font-semibold text-foreground">
+                            ({opt.option}) {optionTextFor(opt.option)}
+                          </p>
+                          <span className="shrink-0 text-xs font-bold tabular-nums text-foreground">
+                            {opt.pct}%
+                          </span>
+                        </div>
+                        <div
+                          className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                          role="progressbar"
+                          aria-valuenow={opt.pct}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label={`Option ${opt.option.toUpperCase()} probability`}
+                        >
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              opt.is_recommended
+                                ? "bg-emerald-500"
+                                : opt.is_low_prob
+                                  ? "bg-rose-500"
+                                  : "bg-primary/60"
+                            }`}
+                            style={{ width: `${opt.pct}%` }}
+                          />
+                        </div>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          {opt.reason}
                         </p>
                       </div>
-                      <span
-                        className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                          item.status === "eliminated"
-                            ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-                            : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                        }`}
-                      >
-                        {item.status === "eliminated" ? "Eliminated" : "Kept"}
-                      </span>
                     </div>
                   </div>
                 ))}
               </div>
 
+              {/* d) Conclusion block */}
+              <div
+                className="rounded-xl border border-primary/20 bg-primary/5 p-3"
+                data-testid="iet-conclusion"
+              >
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  Conclusion
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-foreground">
+                  {activeRun.result.conclusion}
+                </p>
+              </div>
+
+              {/* e) Collapsible calculation details */}
+              {activeRun.result.calculation_notes.length > 0 && (
+                <details
+                  className="rounded-xl border border-border bg-muted/20 px-3 py-2"
+                  data-testid="iet-calc-details"
+                >
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs font-semibold text-muted-foreground hover:text-foreground">
+                    <span>How were these % calculated?</span>
+                    <ChevronDown className="h-4 w-4" />
+                  </summary>
+                  <ul className="mt-2 list-disc space-y-1 pl-4 pb-2 text-xs text-muted-foreground">
+                    {activeRun.result.calculation_notes.map((note, idx) => (
+                      <li key={idx}>{note}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+
               {/* Required Disclaimer */}
               <div className="space-y-0.5 text-xs text-muted-foreground italic">
-                <p>AI-assisted guidance, not a guaranteed answer.</p>
+                <p>{activeRun.result.disclaimer}</p>
                 <p>Your question is processed by third-party AI services.</p>
               </div>
             </div>

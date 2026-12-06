@@ -1,272 +1,394 @@
 [
-    {
-        "id": "IET-1",
-        "name": "Soft / Indefinite Words",
-        "description": "Statements containing words like 'some', 'sometimes', 'generally', 'may', 'can', 'possible' are usually correct. These words make a statement broad and hard to disprove.",
-        "signal_words": [
-            "some",
-            "sometimes",
-            "generally",
-            "may",
-            "can",
-            "possible",
-            "likely"
-        ]
-    },
-    {
-        "id": "IET-2",
-        "name": "Swapped Terms",
-        "description": "Examiners often swap the definitions or descriptions of two related terms (e.g., swapping definition of Western Ghats with Eastern Ghats, or zamindar with jagirdar). If two statements define two distinct terms, check if they are swapped.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-3",
-        "name": "Extreme / Absolute Words",
-        "description": "Statements with extreme words like 'always', 'never', 'all', 'none', 'drastically', 'completely', 'every', 'only' are mostly incorrect. Exceptions exist (e.g. in Science), but generally these are traps.",
-        "signal_words": [
-            "always",
-            "never",
-            "all",
-            "none",
-            "drastically",
-            "completely",
-            "entirely",
-            "only",
-            "must"
-        ]
-    },
-    {
-        "id": "IET-4",
-        "name": "Specific Data / Numbers",
-        "description": "Numerical data (years, percentages, growth rates, amounts) in statements is frequently changed by the examiner to make the statement wrong. Treat specific numbers with high suspicion.",
-        "signal_words": [
-            "%",
-            "percent",
-            "million",
-            "billion",
-            "crore",
-            "kg",
-            "km",
-            "year"
-        ]
-    },
-    {
-        "id": "IET-5",
-        "name": "Unfamiliar / Alien Choices",
-        "description": "If an option is completely unfamiliar or sounds like a 'distractor' that you have never heard of despite decent preparation, it is likely false. Examiners invent terms.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-6",
-        "name": "Modified Truth (Sach ke aas-paas ka juth)",
-        "description": "Examiners take a true statement and change one small key fact (e.g. changing 'President' to 'Governor', or 'Ministry of Finance' to 'RBI'). The statement looks 90% correct but is 10% wrong.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-7",
-        "name": "General vs Specific",
-        "description": "Generalized statements are more likely to be correct than specific ones. Specific statements require verifying exact facts, while general ones are broader truths.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-8",
-        "name": "Wider vs Narrower Scope",
-        "description": "Statements with a wider scope (inclusive of more possibilities) are more likely to be correct than those with a narrow, restrictive scope.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-9",
-        "name": "Parent / Nodal Ministry Trap",
-        "description": "Statements attributing a scheme or body to a specific Ministry or International Organization are often wrong. Examiners frequently swap the nodal ministry or organization.",
-        "signal_words": [
-            "ministry of",
-            "department of",
-            "organization"
-        ]
-    },
-    {
-        "id": "IET-10",
-        "name": "Modal Verbs (Must vs Can)",
-        "description": "Statements using 'must', 'should', 'will' (certainty) are often wrong. Statements using 'can', 'may', 'might' (possibility) are often correct, especially in Science & Tech.",
-        "signal_words": [
-            "must",
-            "should",
-            "will",
-            "can",
-            "may",
-            "might"
-        ]
-    },
-    {
-        "id": "IET-11",
-        "name": "Steadily/Consistently Increasing/Decreasing",
-        "description": "Trends described as 'steadily' or 'consistently' increasing/decreasing over a long period (e.g., 5-10 years) are usually incorrect because real-world data fluctuates.",
-        "signal_words": [
-            "steadily",
-            "consistently",
-            "continuously",
-            "invariably"
-        ]
-    },
-    {
-        "id": "IET-12",
-        "name": "Opposite / Mutually Exclusive Options",
-        "description": "If two statements or options are direct opposites or mutually exclusive, one of them is likely the correct answer (or one is definitely wrong). They cannot both be true.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-13",
-        "name": "Look-alike Choices",
-        "description": "If two options look very similar (e.g., differ by only one word or number), the answer is likely one of them. Examiners create a close distractor for the correct answer.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-14",
-        "name": "Never / Does Not",
-        "description": "Statements saying something 'never' happens or 'does not' exist are hard to prove and often wrong (similar to extreme words).",
-        "signal_words": [
-            "never",
-            "does not",
-            "cannot"
-        ]
-    },
-    {
-        "id": "IET-15",
-        "name": "Artificially Complicated Options",
-        "description": "Options that are overly wordy, complex, or filled with jargon to sound 'smart' are often distractors. Correct answers are often simple and clear.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-16",
-        "name": "Science & Tech: 'All of the above'",
-        "description": "In Science & Tech questions asking about applications or possibilities (e.g., 'Graphene can be used for...'), the answer is often 'All of the above' because future technologies have vast potential.",
-        "signal_words": [
-            "application",
-            "potential",
-            "use"
-        ]
-    },
-    {
-        "id": "IET-17",
-        "name": "Possibility in Future",
-        "description": "Statements referring to future possibilities or what 'could' happen are generally correct as they are hard to disprove.",
-        "signal_words": [
-            "future",
-            "potential",
-            "could"
-        ]
-    },
-    {
-        "id": "IET-18",
-        "name": "Single 'NO' Statement",
-        "description": "If a statement simply says 'No' or denies existence without nuance, it tends to be incorrect.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-19",
-        "name": "One Part False = All False",
-        "description": "If a statement has multiple parts (A and B and C), and even one small part is known to be false, the entire statement is false.",
-        "signal_words": [
-            "and",
-            "as well as"
-        ]
-    },
-    {
-        "id": "IET-20",
-        "name": "Hard to Verify Facts",
-        "description": "Obscure facts that are extremely specific and hard for a student to verify are sometimes actually True (examiner picked it from a specific source), UNLESS they contain numbers/data (which are usually swapped).",
-        "signal_words": []
-    },
-    {
-        "id": "IET-21",
-        "name": "Financial Aid / Free Stuff",
-        "description": "Schemes claimed to provide 'free' massive benefits or huge 'financial aid' to everyone are usually incorrect (too good to be true).",
-        "signal_words": [
-            "free",
-            "financial aid",
-            "unlimited"
-        ]
-    },
-    {
-        "id": "IET-22",
-        "name": "This but NOT That",
-        "description": "Statements claiming 'A applies to X but NOT to Y' are frequently traps. Exclusionary clauses are often incorrect.",
-        "signal_words": [
-            "but not",
-            "except"
-        ]
-    },
-    {
-        "id": "IET-23",
-        "name": "Polity: Specific Terms Trap",
-        "description": "In Polity, look for swaps between 'Constitution' vs 'Law/Act', 'Citizens' vs 'Residents', 'process of law' vs 'procedure established by law'. Every word matters.",
-        "signal_words": [
-            "constitution",
-            "defined in"
-        ]
-    },
-    {
-        "id": "IET-24",
-        "name": "Unnecessarily Complicated",
-        "description": "Statements that twist logic or use double negatives to sound complex are generally incorrect.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-25",
-        "name": "Common Statement Elimination",
-        "description": "If a statement appears in 3 out of 4 options, check if it's the 'wrong' one. If you can eliminate the one statement that appears in 3 options, you get the answer instantly.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-26",
-        "name": "Grammatical Context",
-        "description": "Sometimes the grammar of the question stem (singular/plural) gives a clue to the answer options (is/are, reason/reasons).",
-        "signal_words": []
-    },
-    {
-        "id": "IET-27",
-        "name": "Contemporary / Timeline Trap",
-        "description": "Statements claiming two historical figures were contemporaries or events happened simultaneously are often false.",
-        "signal_words": [
-            "contemporary",
-            "during the reign",
-            "same time"
-        ]
-    },
-    {
-        "id": "IET-28",
-        "name": "International Organizations / Bodies",
-        "description": "Attributing an initiative/index/report to a major International Org (World Bank, WEF, WTO) is a favorite swap trap. Verify the agency carefully.",
-        "signal_words": [
-            "world bank",
-            "imf",
-            "wto",
-            "released by"
-        ]
-    },
-    {
-        "id": "IET-29",
-        "name": "Pollution / Environment: All Correct",
-        "description": "In questions asking 'Which of these release pollutant X?' or 'Sources of X', the answer is often 'All of them', as it's hard to prove a source releases ZERO amount.",
-        "signal_words": [
-            "source",
-            "release",
-            "pollutant"
-        ]
-    },
-    {
-        "id": "IET-30",
-        "name": "Positive Input ≠ Negative Output",
-        "description": "Logic check: A positive action (e.g., using bio-fertilizers, sustainable practice) should not result in a negative outcome (e.g., pollution, degradation). If a statement implies this, it's false.",
-        "signal_words": []
-    },
-    {
-        "id": "IET-31",
-        "name": "Defined in Constitution",
-        "description": "Statements claiming a term/procedure is 'defined in the Constitution' are highly suspicious. Most things are mentioned but NOT 'defined' (e.g., Untouchability, Marshal Law, Cabinet - defined only later).",
-        "signal_words": [
-            "defined in the constitution",
-            "constitution defines"
-        ]
-    }
+  {
+    "id": "IET-1",
+    "name": "Soft / Indefinite Words",
+    "direction": "TRUE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Statements with soft or qualified words like 'sometimes', 'some', 'generally', 'complex', 'sustainable', 'can', 'under privilege', or 'trade-off' are generally correct.",
+    "example": "Soil organic matter can improve water retention and sometimes reduces erosion.",
+    "description": "Statements with 'Sometimes/Some/Generally/Complex/Sustainable/Can/under privilege/trade-off' are generally correct.",
+    "signal_words": ["sometimes", "some", "generally", "complex", "sustainable", "can", "under privilege", "trade-off"]
+  },
+  {
+    "id": "IET-2",
+    "name": "Swapped Terms / Definitions",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Examiners swap related terms or definitions; detect the swap between paired historical or conceptual terms.",
+    "example": "Jagirdar <-> Zamindar, Mahayana <-> Hinayana, Buddhism <-> Jainism.",
+    "description": "Switched terms or definitions (Jagirdar<->Zamindar, Mahayana<->Hinayana, Buddhism<->Jainism); detect the switch.",
+    "signal_words": ["jagirdar", "zamindar", "mahayana", "hinayana", "buddhism", "jainism"]
+  },
+  {
+    "id": "IET-3",
+    "name": "Extreme / Absolute Words",
+    "direction": "FALSE",
+    "strength": "strong",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Always eliminate extreme or absolute statements because examiners use absolute words to make true statements false.",
+    "example": "GST: statements with 'drastically reduce' and 'enormously increase' are eliminated.",
+    "description": "Always eliminate extreme statements using the PDF extreme word dictionary (always, drastically, all the time, all, completely, fully, enormously).",
+    "signal_words": [
+      "always",
+      "drastically",
+      "all the time",
+      "all",
+      "completely",
+      "fully",
+      "enormously"
+    ]
+  },
+  {
+    "id": "IET-5",
+    "name": "Unfamiliar / Alien Choices",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Unfamiliar answer choices never seen in standard books are mostly false distractors invented by the examiner.",
+    "example": "An obscure distractor term not found in standard NCERT/reference texts.",
+    "description": "Unfamiliar answer choices (never seen in standard books) are mostly false.",
+    "signal_words": []
+  },
+  {
+    "id": "IET-6",
+    "name": "Data / Numbers / Units",
+    "direction": "FALSE",
+    "strength": "weak",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Data, numbers, and units in the exam are mostly incorrect because examiners alter numerics, though not every number is wrong.",
+    "example": "Astrosat weighs 2000 kg / specific percentages or years changed by the examiner.",
+    "description": "Data/numbers/units in the actual exam are mostly incorrect (examiners change numerics); not every number is wrong.",
+    "signal_words": ["%", "percent", "million", "billion", "crore", "kg", "km", "seven", "twofold"]
+  },
+  {
+    "id": "IET-7",
+    "name": "Sach ke Aas-Paas ka Jhuth (Near-True Swap)",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "A true fact with one element swapped for a near-true neighbour is false ('sach ke aas-paas ka jhuth').",
+    "example": "Akbar swapped for Raja Vikramjit; Chandragupta swapped for Ashoka.",
+    "description": "\"Sach ke aas-paas ka jhuth\": a true fact with one element swapped for a near-true one (Akbar for Raja Vikramjit; Chandragupta for Ashoka).",
+    "signal_words": []
+  },
+  {
+    "id": "IET-8",
+    "name": "Generalised / Correlated Statements",
+    "direction": "TRUE",
+    "strength": "weak",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Generalised or correlated statements are more likely correct than narrow specific fact statements.",
+    "example": "General ecological or economic correlation rather than an exact isolated fact.",
+    "description": "Generalised/correlated statements are more likely correct than specific fact statements.",
+    "signal_words": ["associated with", "related to", "correlated"]
+  },
+  {
+    "id": "IET-9",
+    "name": "Wider vs Narrower Scope",
+    "direction": "MIXED",
+    "strength": "weak",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Wider scope (e.g., all-India) is more likely correct than narrow restrictive scope (e.g., Bengal region only).",
+    "example": "All-India applicability (TRUE) vs Bengal region only (FALSE).",
+    "description": "Wider scope is more likely correct than narrow scope (all-India vs Bengal region).",
+    "signal_words": ["region", "only in", "restricted to", "all-india", "across"]
+  },
+  {
+    "id": "IET-10",
+    "name": "Absolutely Wrong to Prevent Rescue",
+    "direction": "FALSE",
+    "strength": "strong",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Examiners make wrong statements absolutely wrong so no future research or exception can rescue them.",
+    "example": "Claiming a phenomenon has zero exceptions or never occurs under any condition.",
+    "description": "Examiner makes statements absolutely wrong so no future research can rescue them.",
+    "signal_words": ["no exception", "under no circumstances", "zero"]
+  },
+  {
+    "id": "IET-11",
+    "name": "Must / Should Be / Cannot Be",
+    "direction": "FALSE",
+    "strength": "strong",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Statements asserting 'must', 'should be', or 'cannot be' impose rigid compulsion and are mostly wrong.",
+    "example": "Maternity Benefit Act: creche facility must be provided by every establishment regardless of size.",
+    "description": "'must / should be / cannot be' statements are mostly wrong.",
+    "signal_words": ["must", "should be", "cannot be"]
+  },
+  {
+    "id": "IET-12",
+    "name": "Steadily Increased / Decreased",
+    "direction": "FALSE",
+    "strength": "strong",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Claims that an indicator 'steadily increased' or 'steadily decreased' over years are incorrect because real data fluctuates.",
+    "example": "India's fiscal deficit / forex reserves steadily increased over the last 5 years.",
+    "description": "'steadily increased/decreased' is incorrect.",
+    "signal_words": ["steadily increased", "steadily decreased", "steadily", "consistently increased", "consistently decreased"]
+  },
+  {
+    "id": "IET-13",
+    "name": "Opposite Answer Choices",
+    "direction": "OPTION",
+    "strength": "weak",
+    "level": "option",
+    "domain_warning": false,
+    "pdf_reasoning": "When two answer choices are direct opposites, one of them can be right.",
+    "example": "Bank Rate increase vs Bank Rate decrease in monetary policy options.",
+    "description": "Opposite answer choices: one of them can be right.",
+    "signal_words": []
+  },
+  {
+    "id": "IET-14",
+    "name": "Look-Alike Choices",
+    "direction": "OPTION",
+    "strength": "weak",
+    "level": "option",
+    "domain_warning": false,
+    "pdf_reasoning": "When two options look very similar, one of them is often the intended answer and the other its distractor.",
+    "example": "Two options differing by one word or one phrase.",
+    "description": "Look-alike choices: one of them can be the answer.",
+    "signal_words": []
+  },
+  {
+    "id": "IET-15",
+    "name": "Does Not / Never",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Choices claiming something 'does not' happen or 'never' happens are mostly wrong.",
+    "example": "A species does not occur in India / never migrates.",
+    "description": "Choices with 'does not' / 'never' are mostly wrong.",
+    "signal_words": ["does not", "never"]
+  },
+  {
+    "id": "IET-16",
+    "name": "Artificially Complicated Option",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "An artificially complicated or jargon-heavy option is wrong in most cases.",
+    "example": "Overly convoluted technical phrasing crafted as a distractor.",
+    "description": "Artificially complicated option is wrong in most cases.",
+    "signal_words": []
+  },
+  {
+    "id": "IET-17",
+    "name": "S&T Features / Uses: All of the Above",
+    "direction": "TRUE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "In Science & Tech questions on features, uses, or advantages, 'all of the above' is mostly the answer.",
+    "example": "Applications of graphene / drones / CRISPR — all listed uses are valid.",
+    "description": "Science & Tech features/uses/advantages: \"all of the above\" is mostly the answer.",
+    "signal_words": ["uses", "advantages", "features", "applications"]
+  },
+  {
+    "id": "IET-18",
+    "name": "S&T Possibility Modals (Can/May/Could/Might/Would)",
+    "direction": "TRUE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Science & Tech statements using 'can', 'may', 'could', 'might', or 'would' have a high probability of being correct.",
+    "example": "H-CNG can reduce carbon monoxide emissions and may be used in existing buses.",
+    "description": "S&T statements with 'can/may/could/might/would' have high probability of being correct.",
+    "signal_words": ["can", "may", "could", "might", "would"]
+  },
+  {
+    "id": "IET-19",
+    "name": "Single Statement with 'NO'",
+    "direction": "FALSE",
+    "strength": "strong",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "A single statement asserting 'NO' (blanket denial of presence or role) tends to be incorrect.",
+    "example": "Desert National Park: there is no human habitation inside the Park.",
+    "description": "Single statement with 'NO' tends to be incorrect.",
+    "signal_words": ["no ", "there is no", "there are no"]
+  },
+  {
+    "id": "IET-20",
+    "name": "One Part False = Whole Choice False",
+    "direction": "OPTION",
+    "strength": "strong",
+    "level": "option",
+    "domain_warning": false,
+    "pdf_reasoning": "If any part of a choice is false, the whole choice is wrong (true/false test).",
+    "example": "A combination option including one false statement is false overall.",
+    "description": "If any part of a choice is false, the whole choice is wrong (true/false test).",
+    "signal_words": []
+  },
+  {
+    "id": "IET-22",
+    "name": "Hard-to-Verify Specialised Facts",
+    "direction": "TRUE",
+    "strength": "weak",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Hard-to-verify specialised facts are mostly true because the examiner avoids having to refute obscure true sources.",
+    "example": "A specialised historical or scientific detail lifted directly from a reference source.",
+    "description": "Hard-to-verify specialised facts are mostly true (examiner avoids refuting them).",
+    "signal_words": []
+  },
+  {
+    "id": "IET-23",
+    "name": "Too-Generous Financial Aid / Free Stuff",
+    "direction": "FALSE",
+    "strength": "weak",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Claims of 'financial aid' or 'free' benefits that sound too generous and widely applicable are mostly incorrect.",
+    "example": "A scheme offering free universal financial aid to all citizens without conditions.",
+    "description": "'Financial aid' / 'free' stuff, too generous and widely applicable, is mostly incorrect.",
+    "signal_words": ["financial aid", "free"]
+  },
+  {
+    "id": "IET-24",
+    "name": "This but NOT That",
+    "direction": "FALSE",
+    "strength": "strong",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Exclusionary 'this but NOT that' statements are incorrect because examiners insert artificial exclusions.",
+    "example": "Applies to X but NOT to Y.",
+    "description": "\"This but NOT that\" is incorrect.",
+    "signal_words": ["but not", "not to"]
+  },
+  {
+    "id": "IET-25",
+    "name": "Polity Word-Swap Precision",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": true,
+    "pdf_reasoning": "Every word matters, especially in Polity: watch for swaps like Parliament vs CJI, citizen vs resident, assembly vs council, Constitution vs ordinary law, President vs Parliament.",
+    "example": "Swapping 'Constitution' with 'ordinary law' or 'citizen' with 'resident'.",
+    "description": "Every word matters, esp. Polity: parliament vs CJI, citizen vs resident, assembly vs council, constitution vs ordinary law, president vs parliament.",
+    "signal_words": ["parliament", "cji", "citizen", "resident", "assembly", "council", "constitution", "president"]
+  },
+  {
+    "id": "IET-26",
+    "name": "Contradictory / Mutually Exclusive",
+    "direction": "OPTION",
+    "strength": "medium",
+    "level": "option",
+    "domain_warning": false,
+    "pdf_reasoning": "Contradictory or mutually exclusive statements cannot both be true in the same option.",
+    "example": "Two statements claiming opposite outcomes cannot both be selected.",
+    "description": "Contradictory / mutually exclusive statements cannot both be true.",
+    "signal_words": []
+  },
+  {
+    "id": "IET-27",
+    "name": "Unnecessarily Complicated Statements",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Unnecessarily complicated statements with twisted logic or double negatives are generally incorrect.",
+    "example": "A statement using convoluted double negatives to obscure a false claim.",
+    "description": "Unnecessarily complicated statements are generally incorrect.",
+    "signal_words": []
+  },
+  {
+    "id": "IET-28",
+    "name": "Common Statement First",
+    "direction": "OPTION",
+    "strength": "weak",
+    "level": "option",
+    "domain_warning": false,
+    "pdf_reasoning": "A common statement present in 3 options is worked out first; resolving it eliminates multiple options at once.",
+    "example": "Earth Hour / Teesta: statement 2 appears in 3 options; resolving it decides the question.",
+    "description": "Common statement: a statement present in 3 options is worked out first; resolving it eliminates options.",
+    "signal_words": []
+  },
+  {
+    "id": "IET-29",
+    "name": "Grammatical Context Mismatch",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "A grammatical context mismatch (e.g., singular/plural or subject-verb mismatch) between stem and option eliminates that option.",
+    "example": "Stem asks for 'reasons' (plural) while an option gives a single incompatible noun.",
+    "description": "Grammatical context mismatch eliminates an option.",
+    "signal_words": []
+  },
+  {
+    "id": "IET-30a",
+    "name": "Historical Timeline / Contemporary Trap",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Comparisons of historic figures or events ('contemporary of', 'in the reign of', 'during the same period', 'patron of') are generally wrong.",
+    "example": "Saint X was a contemporary of ruler Y / built during the reign of Z.",
+    "description": "Comparisons of historic figures/events ('contemporary of', 'in the reign of', 'during the same period', 'patron of') are generally wrong.",
+    "signal_words": ["contemporary of", "in the reign of", "during the same period", "patron of"]
+  },
+  {
+    "id": "IET-30b",
+    "name": "Organ / Body / Ministry Attribution",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Statements attributing an 'organ/body/department/initiative' to an international organisation or ministry are mostly wrong.",
+    "example": "Index X is an initiative of World Bank / organ of UNEP.",
+    "description": "'organ/body/department/initiative' of an international organisation or ministry is mostly wrong.",
+    "signal_words": ["organ of", "body of", "department of", "initiative of", "ministry of"]
+  },
+  {
+    "id": "IET-31a",
+    "name": "Pollution / Gas Release: All Correct",
+    "direction": "TRUE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "In pollution questions, it is impossible to prove a source never releases a gas, so generally all listed sources are correct.",
+    "example": "Which of the following release CO2 / methane / nitrogen oxides? Generally all.",
+    "description": "Pollution questions: impossible to prove one gas is not released, so generally all are correct.",
+    "signal_words": ["pollutant", "pollution", "gas", "emission", "release"]
+  },
+  {
+    "id": "IET-31b",
+    "name": "Positive Input != Negative Output",
+    "direction": "FALSE",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "A positive input cannot produce a negative output and vice versa; contradictory cause-effect claims are false.",
+    "example": "Claiming sustainable conservation practice increases environmental degradation.",
+    "description": "Positive input cannot give negative output and vice versa.",
+    "signal_words": []
+  },
+  {
+    "id": "IET-N1",
+    "name": "Positive vs Negative Connotation",
+    "direction": "MIXED",
+    "strength": "medium",
+    "level": "statement",
+    "domain_warning": false,
+    "pdf_reasoning": "Negative connotation ('cannot', 'unsuccessfully') is mostly incorrect; positive connotation ('successfully') is mostly correct.",
+    "example": "Mission unsuccessfully attempted (FALSE) vs Mission successfully demonstrated (TRUE).",
+    "description": "Negative connotation ('cannot', 'unsuccessfully') mostly incorrect; positive ('successfully') mostly correct.",
+    "signal_words": ["cannot", "unsuccessfully", "successfully"]
+  }
 ]

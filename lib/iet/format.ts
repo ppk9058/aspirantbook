@@ -1,46 +1,93 @@
 /**
- * Result shape, post-processing and hard length caps for IET.
+ * Result shape, legacy normalization, and hard length caps for IET.
  *
- * The LLM is asked for a compact, rule-cited result. Because a model can still
- * return verbose strings (or a stale/legacy shape), everything goes through
- * `enforceResultLimits` + `applyResultInvariants` before it is stored or shown:
- *  - every reason is capped at 25 words,
- *  - the framing note is capped at 2 sentences,
- *  - total reasoning is capped at 150 words,
- *  - a recommendation only exists when exactly one option survives,
- *  - "high" confidence is downgraded when two or more options survive.
+ * All probabilities, rankings, confidence labels, and conclusions are computed
+ * deterministically in lib/iet/probability.ts. The LLM only supplies structured
+ * rule hits (`why` <= 20 words, total <= 100 words).
+ *
+ * Legacy stored runs (old `per_option` / `analysis` formats without
+ * probabilities) are normalized into the new shape so historical runs and
+ * existing fixtures continue to render without crashing.
  */
+import type { IetQuestionType } from "./parser";
 
 export type IetOptionLetter = "a" | "b" | "c" | "d";
 export type IetOptionStatus = "kept" | "eliminated";
 export type IetConfidence = "high" | "medium" | "low";
+export type IetSubjectArea = "polity_economy" | "other";
+export type IetStatementVerdictLabel = "likely_false" | "uncertain" | "likely_true";
 
 export const IET_OPTION_LETTERS: readonly IetOptionLetter[] = ["a", "b", "c", "d"];
 
+export const MAX_HIT_WHY_WORDS = 20;
+export const MAX_TOTAL_HIT_WHY_WORDS = 100;
 export const MAX_REASON_WORDS = 25;
 export const MAX_FRAMING_SENTENCES = 2;
 export const MAX_TOTAL_REASONING_WORDS = 150;
 export const MAX_PRINCIPLES = 5;
 export const MAX_PRINCIPLE_WORDS = 15;
 
+export const IET_PROBABILITY_DISCLAIMER =
+  "Estimated from IET heuristics; the PDF itself reports 60-70% reliability; not a guaranteed answer.";
+
 export interface IetPerOption {
   option: IetOptionLetter;
   status: IetOptionStatus;
-  /** Max 25 words once post-processed. */
   reason: string;
-  /** IET rule id that supports this verdict, or null when kept by default. */
   rule_id: string | null;
 }
 
+export interface IetStatementHitDetail {
+  rule_id: string;
+  rule_name: string;
+  direction: string;
+  quoted_span: string;
+  pdf_reasoning: string;
+  why: string;
+  weight: number;
+  source?: "detector" | "llm";
+}
+
+export interface IetStatementAnalysis {
+  index: number;
+  text: string;
+  p_true: number;
+  pct_true: number;
+  label: IetStatementVerdictLabel;
+  conflicting_signals: boolean;
+  unstable?: boolean;
+  hits: IetStatementHitDetail[];
+}
+
+export interface IetOptionProbability {
+  option: IetOptionLetter;
+  p: number;
+  pct: number;
+  rank: number;
+  is_recommended: boolean;
+  is_low_prob: boolean;
+  reason: string;
+}
+
 export interface IetEliminationResult {
-  /** IET rule ids/names actually used. */
+  version?: 2;
+  is_legacy?: boolean;
+  question_type: IetQuestionType;
+  subject_area: IetSubjectArea;
+  polity_economy_warning: boolean;
+  statements: IetStatementAnalysis[];
+  options: IetOptionProbability[];
+  recommended_answer: IetOptionLetter;
+  tied: boolean;
+  too_close_to_call?: boolean;
+  confidence: IetConfidence;
+  conclusion: string;
+  calculation_notes: string[];
+  disclaimer: string;
+  // Backward-compatible summary fields
   principle_used: string[];
-  /** Max 2 sentences. */
   framing_note: string;
   per_option: IetPerOption[];
-  surviving_options: IetOptionLetter[];
-  recommended_answer: IetOptionLetter | null;
-  confidence: IetConfidence;
 }
 
 export function countWords(value: string | null | undefined): number {
@@ -64,227 +111,239 @@ export function truncateSentences(value: string, maxSentences: number): string {
   return sentences.slice(0, Math.max(0, maxSentences)).join(" ");
 }
 
-function totalReasoningWords(result: IetEliminationResult): number {
-  const principleWords = result.principle_used.reduce(
-    (sum, principle) => sum + countWords(principle),
-    0
-  );
-  const reasonWords = result.per_option.reduce(
-    (sum, option) => sum + countWords(option.reason),
-    0
-  );
-  return countWords(result.framing_note) + principleWords + reasonWords;
-}
-
-/** Deterministically trim an over-long result down to the hard caps. */
-export function enforceResultLimits(result: IetEliminationResult): IetEliminationResult {
-  const principle_used = result.principle_used
-    .map((principle) => truncateWords(principle, MAX_PRINCIPLE_WORDS))
-    .filter((principle) => principle.length > 0)
-    .slice(0, MAX_PRINCIPLES);
-
-  let framing_note = truncateSentences(result.framing_note, MAX_FRAMING_SENTENCES);
-
-  const per_option = result.per_option.map((option) => {
-    const reason =
-      truncateWords(option.reason, MAX_REASON_WORDS) ||
-      (option.status === "eliminated" ? "Named IET rule supports elimination." : "No elimination rule applies.");
-    return { ...option, reason };
-  });
-
-  let limited: IetEliminationResult = {
-    ...result,
-    principle_used,
-    framing_note,
-    per_option,
-  };
-
-  // Trim the longest reason one word at a time until the total is under cap.
-  let guard = 0;
-  while (totalReasoningWords(limited) > MAX_TOTAL_REASONING_WORDS && guard < 500) {
-    guard += 1;
-    let longestIndex = -1;
-    let longestWords = 0;
-    limited.per_option.forEach((option, index) => {
-      const words = countWords(option.reason);
-      if (words > longestWords) {
-        longestWords = words;
-        longestIndex = index;
-      }
-    });
-
-    if (longestIndex !== -1 && longestWords > 4) {
-      const next = [...limited.per_option];
-      next[longestIndex] = {
-        ...next[longestIndex],
-        reason: truncateWords(next[longestIndex].reason, longestWords - 1),
-      };
-      limited = { ...limited, per_option: next };
-      continue;
-    }
-
-    if (countWords(limited.framing_note) > 8) {
-      framing_note = truncateWords(limited.framing_note, countWords(limited.framing_note) - 1);
-      limited = { ...limited, framing_note };
-      continue;
-    }
-
-    if (limited.principle_used.length > 0) {
-      limited = { ...limited, principle_used: limited.principle_used.slice(0, -1) };
-      continue;
-    }
-
-    if (longestIndex !== -1 && longestWords > 1) {
-      const next = [...limited.per_option];
-      next[longestIndex] = {
-        ...next[longestIndex],
-        reason: truncateWords(next[longestIndex].reason, longestWords - 1) || "n/a",
-      };
-      limited = { ...limited, per_option: next };
-      continue;
-    }
-
-    break;
-  }
-
-  return limited;
-}
-
 /**
- * Recompute survival/recommendation/confidence so the result can never claim a
- * recommendation while two or more options survive.
+ * Largest-remainder rounding so 4 option probabilities sum to exactly 100.
  */
-export function applyResultInvariants(result: IetEliminationResult): IetEliminationResult {
-  const byLetter = new Map<IetOptionLetter, IetPerOption>();
-  for (const option of result.per_option) {
-    byLetter.set(option.option, option);
+export function roundProbabilitiesTo100(probs: readonly number[]): number[] {
+  const safe = probs.map((p) => (Number.isFinite(p) && p > 0 ? p : 0));
+  const sum = safe.reduce((acc, v) => acc + v, 0);
+  if (sum <= 0) {
+    return [25, 25, 25, 25];
   }
+  const scaled = safe.map((p) => (p / sum) * 100);
+  const floors = scaled.map((v) => Math.floor(v));
+  let remainder = 100 - floors.reduce((acc, v) => acc + v, 0);
+  const order = scaled
+    .map((v, idx) => ({ idx, frac: v - floors[idx] }))
+    .sort((a, b) => b.frac - a.frac || a.idx - b.idx);
 
-  const per_option = IET_OPTION_LETTERS.map((letter) => byLetter.get(letter)).filter(
-    (option): option is IetPerOption => Boolean(option)
-  );
-
-  const surviving_options = per_option
-    .filter((option) => option.status === "kept")
-    .map((option) => option.option);
-
-  let recommended_answer = result.recommended_answer;
-  let confidence = result.confidence;
-
-  if (surviving_options.length === 1) {
-    // Exactly one survivor: keep the model's recommendation only if it is that
-    // survivor. Never promote a different option or a recommendation that
-    // pointed at an eliminated option.
-    if (!recommended_answer || !surviving_options.includes(recommended_answer)) {
-      recommended_answer = null;
-    }
-  } else {
-    recommended_answer = null;
-    if (confidence === "high") confidence = "medium";
-    if (surviving_options.length === 0) confidence = "low";
+  for (let i = 0; i < remainder; i += 1) {
+    floors[order[i % order.length].idx] += 1;
   }
-
-  return {
-    ...result,
-    per_option,
-    surviving_options,
-    recommended_answer,
-    confidence,
-  };
-}
-
-/** Full post-process pipeline used after JSON validation. */
-export function postProcessResult(result: IetEliminationResult): IetEliminationResult {
-  return applyResultInvariants(enforceResultLimits(result));
-}
-
-interface LegacyAnalysisItem {
-  option?: unknown;
-  eliminated?: unknown;
-  explanation?: unknown;
+  return floors;
 }
 
 /**
- * Accept both the new compact shape and the legacy `analysis` shape that may
- * still exist in previously stored runs. Returns null for unusable payloads.
+ * Normalize either a v2 probability result or a legacy stored result (`per_option`
+ * or `analysis`) into a valid `IetEliminationResult`. Returns null for unusable
+ * payloads.
  */
 export function normalizeEliminationResult(raw: unknown): IetEliminationResult | null {
   if (!raw || typeof raw !== "object") return null;
   const data = raw as Record<string, unknown>;
 
-  if (Array.isArray(data.per_option)) {
-    const per_option: IetPerOption[] = [];
-    for (const item of data.per_option) {
-      if (!item || typeof item !== "object") continue;
-      const entry = item as Record<string, unknown>;
-      const option = typeof entry.option === "string" ? entry.option.toLowerCase() : "";
-      if (!IET_OPTION_LETTERS.includes(option as IetOptionLetter)) continue;
-      const status = entry.status === "eliminated" ? "eliminated" : "kept";
-      per_option.push({
-        option: option as IetOptionLetter,
-        status,
-        reason: typeof entry.reason === "string" ? entry.reason : "",
-        rule_id:
-          typeof entry.rule_id === "string" && entry.rule_id.trim()
-            ? entry.rule_id.trim()
-            : null,
+  // V2 probability shape
+  if (Array.isArray(data.options) && data.options.length === 4 && typeof data.recommended_answer === "string") {
+    const rec = data.recommended_answer.toLowerCase() as IetOptionLetter;
+    if (!IET_OPTION_LETTERS.includes(rec)) return null;
+
+    const rawOptions = data.options as Array<Record<string, unknown>>;
+    const byLetter = new Map<IetOptionLetter, IetOptionProbability>();
+    for (const item of rawOptions) {
+      const opt = typeof item?.option === "string" ? (item.option.toLowerCase() as IetOptionLetter) : null;
+      if (!opt || !IET_OPTION_LETTERS.includes(opt)) continue;
+      const p = typeof item.p === "number" && Number.isFinite(item.p) ? item.p : 0.25;
+      const pct = typeof item.pct === "number" && Number.isFinite(item.pct) ? Math.round(item.pct) : Math.round(p * 100);
+      byLetter.set(opt, {
+        option: opt,
+        p,
+        pct,
+        rank: typeof item.rank === "number" ? item.rank : 1,
+        is_recommended: opt === rec,
+        is_low_prob: pct <= 15,
+        reason: typeof item.reason === "string" ? truncateWords(item.reason, MAX_REASON_WORDS) : "",
       });
     }
-    if (per_option.length !== 4) return null;
-    return postProcessResult({
+    if (byLetter.size !== 4) return null;
+
+    const options = IET_OPTION_LETTERS.map((l) => byLetter.get(l)!);
+    const statements: IetStatementAnalysis[] = Array.isArray(data.statements)
+      ? (data.statements as Array<Record<string, unknown>>).map((s, idx) => ({
+          index: typeof s.index === "number" ? s.index : idx + 1,
+          text: typeof s.text === "string" ? s.text : "",
+          p_true: typeof s.p_true === "number" ? s.p_true : 0.5,
+          pct_true: typeof s.pct_true === "number" ? s.pct_true : 50,
+          label:
+            s.label === "likely_false" || s.label === "likely_true" || s.label === "uncertain"
+              ? s.label
+              : "uncertain",
+          conflicting_signals: Boolean(s.conflicting_signals),
+          unstable: Boolean(s.unstable),
+          hits: Array.isArray(s.hits)
+            ? (s.hits as Array<Record<string, unknown>>).map((h) => ({
+                rule_id: typeof h.rule_id === "string" ? h.rule_id : "IET",
+                rule_name: typeof h.rule_name === "string" ? h.rule_name : typeof h.rule_id === "string" ? h.rule_id : "Legacy rule",
+                direction: typeof h.direction === "string" ? h.direction : "FALSE",
+                quoted_span: typeof h.quoted_span === "string" ? h.quoted_span : "",
+                pdf_reasoning: typeof h.pdf_reasoning === "string" ? h.pdf_reasoning : "",
+                why: typeof h.why === "string" ? truncateWords(h.why, MAX_HIT_WHY_WORDS) : "",
+                weight: typeof h.weight === "number" ? h.weight : 0.5,
+              }))
+            : [],
+        }))
+      : [];
+
+    const per_option: IetPerOption[] = options.map((o) => ({
+      option: o.option,
+      status: o.is_low_prob ? "eliminated" : "kept",
+      reason: o.reason,
+      rule_id: null,
+    }));
+
+    const sortedOpts = [...options].sort((a, b) => a.rank - b.rank || b.pct - a.pct);
+    const margin = (sortedOpts[0]?.pct ?? 0) - (sortedOpts[1]?.pct ?? 0);
+
+    return {
+      version: 2,
+      is_legacy: Boolean(data.is_legacy),
+      question_type:
+        data.question_type === "code" || data.question_type === "assertion" || data.question_type === "standard"
+          ? data.question_type
+          : "standard",
+      subject_area: data.subject_area === "polity_economy" ? "polity_economy" : "other",
+      polity_economy_warning: Boolean(data.polity_economy_warning),
+      statements,
+      options,
+      recommended_answer: rec,
+      tied: Boolean(data.tied),
+      too_close_to_call: typeof data.too_close_to_call === "boolean" ? data.too_close_to_call : margin < 5,
+      confidence:
+        data.confidence === "high" || data.confidence === "medium" || data.confidence === "low"
+          ? data.confidence
+          : "low",
+      conclusion:
+        typeof data.conclusion === "string" && data.conclusion.trim()
+          ? truncateSentences(data.conclusion, 2)
+          : `Best IET pick is Option (${rec.toUpperCase()}).`,
+      calculation_notes: Array.isArray(data.calculation_notes)
+        ? data.calculation_notes.filter((n): n is string => typeof n === "string")
+        : [],
+      disclaimer:
+        typeof data.disclaimer === "string" && data.disclaimer.trim()
+          ? data.disclaimer
+          : IET_PROBABILITY_DISCLAIMER,
       principle_used: Array.isArray(data.principle_used)
-        ? data.principle_used.filter((item): item is string => typeof item === "string")
+        ? data.principle_used.filter((p): p is string => typeof p === "string")
         : [],
       framing_note: typeof data.framing_note === "string" ? data.framing_note : "",
       per_option,
-      surviving_options: [],
-      recommended_answer:
-        typeof data.recommended_answer === "string" &&
-        IET_OPTION_LETTERS.includes(data.recommended_answer.toLowerCase() as IetOptionLetter)
-          ? (data.recommended_answer.toLowerCase() as IetOptionLetter)
-          : null,
-      confidence:
-        data.confidence === "high" || data.confidence === "medium" || data.confidence === "low"
-          ? data.confidence
-          : "low",
-    });
+    };
   }
 
-  if (Array.isArray(data.analysis)) {
-    const per_option: IetPerOption[] = [];
-    for (const item of data.analysis as LegacyAnalysisItem[]) {
-      const option = typeof item?.option === "string" ? item.option.toLowerCase() : "";
-      if (!IET_OPTION_LETTERS.includes(option as IetOptionLetter)) continue;
-      per_option.push({
-        option: option as IetOptionLetter,
+  // Legacy shape (`per_option` or `analysis`)
+  let per_option: IetPerOption[] = [];
+  if (Array.isArray(data.per_option)) {
+    const map = new Map<IetOptionLetter, IetPerOption>();
+    for (const item of data.per_option as Array<Record<string, unknown>>) {
+      const opt = typeof item?.option === "string" ? (item.option.toLowerCase() as IetOptionLetter) : null;
+      if (!opt || !IET_OPTION_LETTERS.includes(opt)) continue;
+      map.set(opt, {
+        option: opt,
+        status: item.status === "eliminated" ? "eliminated" : "kept",
+        reason: typeof item.reason === "string" ? truncateWords(item.reason, MAX_REASON_WORDS) : "",
+        rule_id: typeof item.rule_id === "string" && item.rule_id.trim() ? item.rule_id.trim() : null,
+      });
+    }
+    if (map.size === 4) {
+      per_option = IET_OPTION_LETTERS.map((l) => map.get(l)!);
+    }
+  } else if (Array.isArray(data.analysis)) {
+    const map = new Map<IetOptionLetter, IetPerOption>();
+    for (const item of data.analysis as Array<Record<string, unknown>>) {
+      const opt = typeof item?.option === "string" ? (item.option.toLowerCase() as IetOptionLetter) : null;
+      if (!opt || !IET_OPTION_LETTERS.includes(opt)) continue;
+      map.set(opt, {
+        option: opt,
         status: item.eliminated === true ? "eliminated" : "kept",
-        reason: typeof item.explanation === "string" ? item.explanation : "",
+        reason: typeof item.explanation === "string" ? truncateWords(item.explanation, MAX_REASON_WORDS) : "",
         rule_id: null,
       });
     }
-    if (per_option.length !== 4) return null;
-    return postProcessResult({
-      principle_used: [],
-      framing_note:
-        typeof data.overall_explanation === "string" ? data.overall_explanation : "",
-      per_option,
-      surviving_options: [],
-      recommended_answer:
-        typeof data.recommended_answer === "string" &&
-        IET_OPTION_LETTERS.includes(data.recommended_answer.toLowerCase() as IetOptionLetter)
-          ? (data.recommended_answer.toLowerCase() as IetOptionLetter)
-          : null,
-      confidence:
-        data.confidence === "high" || data.confidence === "medium" || data.confidence === "low"
-          ? data.confidence
-          : "low",
-    });
+    if (map.size === 4) {
+      per_option = IET_OPTION_LETTERS.map((l) => map.get(l)!);
+    }
   }
 
-  return null;
-}
+  if (per_option.length !== 4) return null;
 
-/** "These options remain; IET cannot separate them" helper for the UI. */
-export function survivingOptionsLabel(surviving: IetOptionLetter[]): string {
-  return surviving.map((letter) => letter.toUpperCase()).join(", ");
+  const rawRec =
+    typeof data.recommended_answer === "string" &&
+    IET_OPTION_LETTERS.includes(data.recommended_answer.toLowerCase() as IetOptionLetter)
+      ? (data.recommended_answer.toLowerCase() as IetOptionLetter)
+      : null;
+
+  // Synthesize deterministic fallback probabilities for legacy stored runs.
+  const rawWeights = per_option.map((item) => {
+    if (rawRec && item.option === rawRec) return 0.55;
+    return item.status === "kept" ? 0.35 : 0.10;
+  });
+  const sumW = rawWeights.reduce((a, b) => a + b, 0) || 1;
+  const normProbs = rawWeights.map((w) => w / sumW);
+  const pcts = roundProbabilitiesTo100(normProbs);
+
+  const sortedByP = IET_OPTION_LETTERS.map((l, idx) => ({ letter: l, p: normProbs[idx], pct: pcts[idx] })).sort(
+    (a, b) => b.p - a.p || IET_OPTION_LETTERS.indexOf(a.letter) - IET_OPTION_LETTERS.indexOf(b.letter)
+  );
+  const recommended_answer = rawRec ?? sortedByP[0].letter;
+
+  const options: IetOptionProbability[] = per_option.map((item, idx) => {
+    const rank = sortedByP.findIndex((s) => s.letter === item.option) + 1;
+    const ruleLabel = item.rule_id ? ` [${item.rule_id}]` : "";
+    return {
+      option: item.option,
+      p: normProbs[idx],
+      pct: pcts[idx],
+      rank,
+      is_recommended: item.option === recommended_answer,
+      is_low_prob: pcts[idx] <= 15,
+      reason: `${item.reason || (item.status === "eliminated" ? "Eliminated in legacy run." : "Kept in legacy run.")}${ruleLabel}`,
+    };
+  });
+
+  const framing =
+    typeof data.framing_note === "string"
+      ? data.framing_note
+      : typeof data.overall_explanation === "string"
+        ? data.overall_explanation
+        : "";
+
+  const confidence: IetConfidence =
+    data.confidence === "high" || data.confidence === "medium" || data.confidence === "low"
+      ? data.confidence
+      : "low";
+
+  return {
+    version: 2,
+    is_legacy: true,
+    question_type: "standard",
+    subject_area: "other",
+    polity_economy_warning: false,
+    statements: [],
+    options,
+    recommended_answer,
+    tied: false,
+    confidence,
+    conclusion:
+      truncateSentences(framing, 2) ||
+      `Legacy IET run: Option (${recommended_answer.toUpperCase()}) was the top pick.`,
+    calculation_notes: [
+      "Legacy run normalized from stored kept/eliminated statuses (pre-probability format).",
+    ],
+    disclaimer: IET_PROBABILITY_DISCLAIMER,
+    principle_used: Array.isArray(data.principle_used)
+      ? data.principle_used.filter((p): p is string => typeof p === "string")
+      : [],
+    framing_note: framing,
+    per_option,
+  };
 }

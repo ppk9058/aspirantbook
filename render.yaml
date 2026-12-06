@@ -205,6 +205,10 @@ services:
         sync: false
       - key: IET_MAX_TOKENS
         sync: false
+      - key: IET_VOTE_RUNS
+        sync: false
+      - key: IET_ESCALATE_MODEL
+        sync: false
 
   - type: cron
     name: email-outbox-cron

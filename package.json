@@ -30,7 +30,8 @@
     "test:proof:all": "tsx scripts/run-proof-suite.ts --mode=all",
     "dev:lan": "node scripts/dev-lan.mjs",
     "mobile:env": "node scripts/mobile-env.mjs",
-    "seed:mobile-test": "node --env-file=.env.test node_modules/.bin/tsx scripts/seed-mobile-test.ts"
+    "seed:mobile-test": "node --env-file=.env.test node_modules/.bin/tsx scripts/seed-mobile-test.ts",
+    "iet:eval": "npx tsx scripts/iet-eval.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.940.0",
