@@ -508,4 +508,47 @@ Which of the statements given above is/are correct?
       await context.close();
     }
   });
+
+  test("(j) Unstable statement badge and Too close to call indicator (1280x800 & 390x844)", async ({
+    browser,
+  }) => {
+    const user = await createActor(`IET-V2-BADGE-${Date.now()}`, "FREE", "student");
+    createdUserIds.push(user.id);
+
+    const unstableMcq = `With reference to UNSTABLE_MOCK, consider the following statements:
+1. It is a general concept.
+2. It is a specific concept.
+Which of the following is correct?
+(a) 1 only
+(b) 2 only
+(c) Both 1 and 2
+(d) Neither 1 nor 2`;
+
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 390, height: 844 },
+    ]) {
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      await loginAs(page, user.email);
+      await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+
+      await page.getByLabel("MCQ Input").fill(unstableMcq);
+      const elimBtn = page.getByRole("button", { name: /Eliminate Options/i });
+      await expect(elimBtn).toBeEnabled();
+      await elimBtn.click();
+
+      const resultView = page.getByTestId("iet-result-view");
+      await expect(resultView).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("iet-too-close")).toContainText("Too close to call");
+      await expect(page.getByTestId("iet-statement-1-unstable")).toContainText("Unstable");
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+
+      await context.close();
+    }
+  });
 });

@@ -695,6 +695,14 @@ export default function IetClient() {
                           </span>
                         ) : null}
                       </p>
+                      {activeRun.result.too_close_to_call ? (
+                        <span
+                          className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300"
+                          data-testid="iet-too-close"
+                        >
+                          Too close to call
+                        </span>
+                      ) : null}
                     </div>
                     <span
                       className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${confidenceBadgeClass(
@@ -754,9 +762,19 @@ export default function IetClient() {
                         data-testid={`iet-statement-${stmt.index}`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-muted-foreground">
-                            Statement {stmt.index}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-semibold text-muted-foreground">
+                              Statement {stmt.index}
+                            </span>
+                            {stmt.unstable ? (
+                              <span
+                                className="rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300"
+                                data-testid={`iet-statement-${stmt.index}-unstable`}
+                              >
+                                Unstable
+                              </span>
+                            ) : null}
+                          </div>
                           {verdictChip}
                         </div>
 

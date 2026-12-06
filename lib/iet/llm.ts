@@ -1,24 +1,31 @@
 /**
- * Multi-provider OpenAI-compatible LLM client for IET rule-hit extraction.
+ * Multi-provider OpenAI-compatible LLM client for IET semantic rule-hit extraction.
  * Ordered fallback chain: Gemini (Google AI Studio), OpenRouter, Groq.
  * Uses plain fetch, per-provider timeout (default 25s), overall deadline (60s),
  * in-memory cooldowns, <think>...</think> stripping, Zod validation, and
  * 1 retry on invalid JSON per provider.
  *
- * Probabilities, rankings, confidence, and conclusions are computed
- * deterministically in lib/iet/probability.ts from validated hits.
+ * L2 (lib/iet/detector.ts) extracts word/number-based hits deterministically.
+ * L3 (lib/iet/probability.ts) computes deterministic probabilities, rankings,
+ * confidence, and conclusions.
+ * L4 (this file) supports optional multi-run voting (IET_VOTE_RUNS, default 1
+ * because Gemini free tier is 5 RPM) and optional model escalation
+ * (IET_ESCALATE_MODEL) when top-2 gap < 10 points.
  *
  * IET_LLM_MOCK=1 is hard-disabled when NODE_ENV === "production".
  */
 import { z } from "zod";
 import { classifyQuestionText, type ParsedMcq } from "./parser";
-import { buildIetPrompts } from "./prompt";
+import { buildIetPrompts, type BuildPromptOptions } from "./prompt";
+import { detectDeterministicHits } from "./detector";
 import {
   countWords,
+  IET_OPTION_LETTERS,
   MAX_HIT_WHY_WORDS,
   MAX_TOTAL_HIT_WHY_WORDS,
   truncateWords,
   type IetEliminationResult,
+  type IetOptionLetter,
   type IetSubjectArea,
 } from "./format";
 import {
@@ -147,6 +154,40 @@ export function getIetProviderCooldownS(): number {
   return parsePositiveIntEnv("IET_PROVIDER_COOLDOWN_S", DEFAULT_IET_PROVIDER_COOLDOWN_S);
 }
 
+/**
+ * Number of sequential voting runs (1-3). Defaults to 1 because free-tier
+ * Gemini is limited to 5 RPM.
+ */
+export function getIetVoteRuns(): number {
+  const raw = process.env.IET_VOTE_RUNS?.trim();
+  if (!raw) return 1;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed < 1) return 1;
+  return Math.min(3, parsed);
+}
+
+export function getIetEscalateModel(): string | null {
+  const raw = process.env.IET_ESCALATE_MODEL?.trim();
+  return raw || null;
+}
+
+/**
+ * Deterministic seeded permutation of [0 .. length - 1].
+ */
+export function seededPermutation(length: number, seed: number): number[] {
+  const indices = Array.from({ length }, (_, i) => i);
+  if (length <= 1 || seed === 0) return indices;
+  let state = (seed * 2654435761) >>> 0;
+  for (let i = indices.length - 1; i > 0; i -= 1) {
+    state = (1664525 * state + 1013904223) >>> 0;
+    const j = state % (i + 1);
+    const tmp = indices[i];
+    indices[i] = indices[j];
+    indices[j] = tmp;
+  }
+  return indices;
+}
+
 export function getIetProviderOrder(): IetProviderName[] {
   const raw = process.env.IET_PROVIDER_ORDER?.trim();
   if (!raw) {
@@ -271,6 +312,7 @@ export function validateAndFilterHits(
       rule_id: ruleId,
       quoted_span: span,
       why: cappedWhy,
+      source: hit.source ?? "llm",
     });
   }
 
@@ -285,10 +327,130 @@ export function validateAndFilterHits(
   return { validHits: kept, droppedUnknownRule, droppedMissingSpan };
 }
 
-export function parseAndValidateEliminationOutput(
+/**
+ * Merge L2 deterministic detector hits with L1/LLM semantic hits,
+ * deduplicating by `target + rule_id` (detector hits take precedence).
+ */
+export function mergeAndDedupeHits(
+  detectorHits: readonly IetRuleHit[],
+  semanticHits: readonly IetRuleHit[]
+): IetRuleHit[] {
+  const seen = new Set<string>();
+  const merged: IetRuleHit[] = [];
+
+  for (const hit of detectorHits) {
+    const key = `${hit.target.trim().toLowerCase()}|${hit.rule_id.trim()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push({ ...hit, source: "detector" });
+  }
+
+  for (const hit of semanticHits) {
+    const key = `${hit.target.trim().toLowerCase()}|${hit.rule_id.trim()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push({ ...hit, source: hit.source ?? "llm" });
+  }
+
+  return merged;
+}
+
+/**
+ * Aggregate semantic hits across N voting runs:
+ *  - Keep a hit only if it appears in >= ceil(N / 2) runs (match on target+rule_id+quoted_span).
+ *  - A statement whose semantic hits disagree across runs gets marked unstable.
+ */
+export function aggregateVotedHits(
+  runHitsList: readonly (readonly IetRuleHit[])[]
+): {
+  consensusHits: IetRuleHit[];
+  unstableStatements: number[];
+} {
+  const n = runHitsList.length;
+  if (n === 0) return { consensusHits: [], unstableStatements: [] };
+  if (n === 1) {
+    return { consensusHits: [...runHitsList[0]], unstableStatements: [] };
+  }
+
+  const threshold = Math.ceil(n / 2);
+  const counts = new Map<string, { count: number; hit: IetRuleHit }>();
+  const perStatementKeys = new Map<number, Map<string, number>>();
+
+  for (const runHits of runHitsList) {
+    const seenInRun = new Set<string>();
+    for (const hit of runHits) {
+      const target = hit.target.trim().toLowerCase();
+      const key = `${target}|${hit.rule_id.trim()}|${hit.quoted_span.trim()}`;
+      if (seenInRun.has(key)) continue;
+      seenInRun.add(key);
+
+      const entry = counts.get(key);
+      if (entry) {
+        entry.count += 1;
+      } else {
+        counts.set(key, { count: 1, hit });
+      }
+
+      const stmtNum = Number.parseInt(target, 10);
+      if (Number.isFinite(stmtNum) && stmtNum >= 1) {
+        const stmtMap = perStatementKeys.get(stmtNum) ?? new Map<string, number>();
+        stmtMap.set(key, (stmtMap.get(key) ?? 0) + 1);
+        perStatementKeys.set(stmtNum, stmtMap);
+      }
+    }
+  }
+
+  const consensusHits: IetRuleHit[] = [];
+  for (const { count, hit } of counts.values()) {
+    if (count >= threshold) {
+      consensusHits.push(hit);
+    }
+  }
+
+  const unstableStatements: number[] = [];
+  for (const [stmtNum, stmtMap] of perStatementKeys.entries()) {
+    const hasDisagreement = Array.from(stmtMap.values()).some((c) => c < n);
+    if (hasDisagreement) {
+      unstableStatements.push(stmtNum);
+    }
+  }
+  unstableStatements.sort((a, b) => a - b);
+
+  return { consensusHits, unstableStatements };
+}
+
+function unmapShuffledHits(
+  hits: readonly IetRuleHit[],
+  stmtPerm: number[],
+  optPerm: number[]
+): IetRuleHit[] {
+  return hits.map((hit) => {
+    const targetLower = hit.target.trim().toLowerCase();
+    const optIdx = IET_OPTION_LETTERS.indexOf(targetLower as IetOptionLetter);
+    if (optIdx !== -1 && optPerm.length === 4) {
+      const origOpt = IET_OPTION_LETTERS[optPerm[optIdx]];
+      return { ...hit, target: origOpt };
+    }
+    const stmtPos = Number.parseInt(targetLower, 10);
+    if (Number.isFinite(stmtPos) && stmtPos >= 1 && stmtPos <= stmtPerm.length) {
+      const origStmt = stmtPerm[stmtPos - 1] + 1;
+      return { ...hit, target: String(origStmt) };
+    }
+    return hit;
+  });
+}
+
+function parseRawHitsResponse(
   raw: string,
-  mcq?: ParsedMcq
-): EliminationResult {
+  mcq?: ParsedMcq,
+  promptOptions?: BuildPromptOptions
+): {
+  questionType: "code" | "assertion" | "standard";
+  subject_area: IetSubjectArea;
+  statements: string[];
+  options: [string, string, string, string];
+  semanticHits: IetRuleHit[];
+} {
   const jsonText = stripThinkAndExtractJson(raw);
   const parsed = JSON.parse(jsonText);
   const validated = IetLlmHitsResponseSchema.parse(parsed);
@@ -313,98 +475,47 @@ export function parseAndValidateEliminationOutput(
 
   const questionType = validated.question_type ?? classified.questionType;
   const statements =
-    classified.statements.length > 0
-      ? classified.statements
-      : validated.statements ?? [];
+    classified.statements.length > 0 ? classified.statements : validated.statements ?? [];
+
+  const unmapped = promptOptions
+    ? unmapShuffledHits(
+        validated.hits.map((h) => ({ ...h, source: "llm" as const })),
+        promptOptions.statementPermutation ?? statements.map((_, i) => i),
+        promptOptions.optionPermutation ?? [0, 1, 2, 3]
+      )
+    : validated.hits.map((h) => ({ ...h, source: "llm" as const }));
 
   const fullInputText = `${fallbackMcq.question}\n${fallbackMcq.options.join("\n")}`;
-  const { validHits } = validateAndFilterHits(validated.hits, fullInputText);
+  const { validHits } = validateAndFilterHits(unmapped, fullInputText);
 
-  return computeIetProbabilities({
+  return {
     questionType,
     subject_area: validated.subject_area as IetSubjectArea,
     statements,
     options: fallbackMcq.options,
-    hits: validHits,
-  });
+    semanticHits: validHits,
+  };
 }
 
-function buildMockHits(mcq: ParsedMcq): {
-  subject_area: IetSubjectArea;
-  hits: IetRuleHit[];
-} {
-  const haystack = `${mcq.question} ${mcq.options.join(" ")}`.toLowerCase();
-
-  // AI Impact Summit fixture
-  if (
-    haystack.includes("ai impact") ||
-    haystack.includes("legally binding") ||
-    haystack.includes("seven chakras")
-  ) {
-    const hits: IetRuleHit[] = [];
-    if (mcq.question.includes("legally binding")) {
-      hits.push({
-        target: "2",
-        rule_id: "IET-3",
-        quoted_span: "legally binding",
-        why: "Unqualified absolute claim triggers extreme-word rule.",
-      });
-    }
-    if (mcq.question.includes("seven")) {
-      hits.push({
-        target: "3",
-        rule_id: "IET-6",
-        quoted_span: "seven",
-        why: "Specific numerical count is a weak data-swap signal.",
-      });
-    }
-    return { subject_area: "other", hits };
-  }
-
-  // Pali coins fixture: no strong rule separates the statements
-  if (
-    haystack.includes("emergence of urban life") ||
-    haystack.includes("transition to a money economy") ||
-    haystack.includes("pali")
-  ) {
-    return { subject_area: "other", hits: [] };
-  }
-
-  // Default Money Bill / sample MCQ fixture
-  const hits: IetRuleHit[] = [];
-  const letters = ["a", "b", "c", "d"] as const;
-  mcq.options.forEach((opt, idx) => {
-    const lower = opt.toLowerCase();
-    if (lower.includes("never")) {
-      hits.push({
-        target: letters[idx],
-        rule_id: "IET-15",
-        quoted_span: opt.match(/never/i)?.[0] ?? "never",
-        why: "Absolute denial 'never' is mostly incorrect.",
-      });
-    } else if (lower.includes("always")) {
-      hits.push({
-        target: letters[idx],
-        rule_id: "IET-3",
-        quoted_span: opt.match(/always/i)?.[0] ?? "always",
-        why: "Extreme word 'always' is usually a trap.",
-      });
-    } else if (lower.includes("only")) {
-      hits.push({
-        target: letters[idx],
-        rule_id: "IET-3",
-        quoted_span: opt.match(/only/i)?.[0] ?? "only",
-        why: "Restrictive word 'only' narrows the claim.",
-      });
-    }
+export function parseAndValidateEliminationOutput(
+  raw: string,
+  mcq?: ParsedMcq
+): EliminationResult {
+  const parsed = parseRawHitsResponse(raw, mcq);
+  const detectorHits = detectDeterministicHits({
+    questionType: parsed.questionType,
+    statements: parsed.statements,
+    options: parsed.options,
   });
+  const mergedHits = mergeAndDedupeHits(detectorHits, parsed.semanticHits);
 
-  const subject_area: IetSubjectArea =
-    haystack.includes("parliament") || haystack.includes("money bill") || haystack.includes("constitution")
-      ? "polity_economy"
-      : "other";
-
-  return { subject_area, hits };
+  return computeIetProbabilities({
+    questionType: parsed.questionType,
+    subject_area: parsed.subject_area,
+    statements: parsed.statements,
+    options: parsed.options,
+    hits: mergedHits,
+  });
 }
 
 function buildMockResult(mcq: ParsedMcq): EliminationResult {
@@ -416,16 +527,35 @@ function buildMockResult(mcq: ParsedMcq): EliminationResult {
         }
       : classifyQuestionText(mcq.question);
 
-  const { subject_area, hits } = buildMockHits(mcq);
+  const haystack = `${mcq.question} ${mcq.options.join(" ")}`.toLowerCase();
+  const detectorHits = detectDeterministicHits({
+    questionType: classified.questionType,
+    statements: classified.statements,
+    options: mcq.options,
+  });
+
+  const subject_area: IetSubjectArea =
+    haystack.includes("parliament") || haystack.includes("money bill") || haystack.includes("constitution")
+      ? "polity_economy"
+      : "other";
+
+  const semanticHits: IetRuleHit[] = [];
+  const unstableStatements: number[] = [];
+  if (haystack.includes("unstable_mock") && classified.statements.length >= 1) {
+    unstableStatements.push(1);
+  }
+
   const fullInputText = `${mcq.question}\n${mcq.options.join("\n")}`;
-  const { validHits } = validateAndFilterHits(hits, fullInputText);
+  const { validHits } = validateAndFilterHits(semanticHits, fullInputText);
+  const mergedHits = mergeAndDedupeHits(detectorHits, validHits);
 
   const result = computeIetProbabilities({
     questionType: classified.questionType,
     subject_area,
     statements: classified.statements,
     options: mcq.options,
-    hits: validHits,
+    hits: mergedHits,
+    unstableStatements,
   });
 
   const nonce = process.env.IET_LLM_MOCK_NONCE?.trim();
@@ -544,54 +674,22 @@ async function callProviderChatCompletions(
   }
 }
 
-export async function runIetElimination(
+async function runSingleProviderPass(
   mcq: ParsedMcq,
-  options: RunIetEliminationOptions = {}
+  activeConfigs: IetProviderConfig[],
+  promptOptions: BuildPromptOptions,
+  deadlineMs: number,
+  providerTimeoutMs: number,
+  maxTokens: number,
+  now: () => number,
+  fetchImpl: typeof fetch
 ): Promise<{
-  result: EliminationResult;
+  parsed: ReturnType<typeof parseRawHitsResponse>;
   modelUsed: string;
-  providerUsed?: IetProviderName | "mock";
+  providerUsed: IetProviderName;
   usage?: IetLlmUsage;
 }> {
-  if (isIetMockEnabled()) {
-    const model = getIetModelName();
-    return {
-      result: buildMockResult(mcq),
-      modelUsed: `${model}-mock`,
-      providerUsed: "mock",
-    };
-  }
-
-  const now = options.now ?? Date.now;
-  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
-  const deadlineMs = now() + IET_CHAIN_DEADLINE_MS;
-  const providerTimeoutMs = getIetProviderTimeoutMs();
-  const maxTokens = getIetMaxTokens();
-
-  const candidateOrder: IetProviderName[] = options.provider
-    ? [options.provider]
-    : getIetProviderOrder();
-
-  const activeConfigs: IetProviderConfig[] = [];
-  for (const name of candidateOrder) {
-    const cfg = getIetProviderConfig(name);
-    if (!cfg) continue;
-    const cooldownUntil = providerCooldowns.get(name);
-    if (cooldownUntil !== undefined && now() < cooldownUntil) {
-      continue;
-    }
-    if (cooldownUntil !== undefined && now() >= cooldownUntil) {
-      providerCooldowns.delete(name);
-    }
-    activeConfigs.push(cfg);
-  }
-
-  if (activeConfigs.length === 0) {
-    console.error("iet: no provider available");
-    throw new IetLlmError(NEUTRAL_UNAVAILABLE_MESSAGE, 503);
-  }
-
-  const { systemPrompt, userPrompt } = buildIetPrompts(mcq);
+  const { systemPrompt, userPrompt } = buildIetPrompts(mcq, promptOptions);
 
   for (const config of activeConfigs) {
     const remainingMs = deadlineMs - now();
@@ -684,7 +782,7 @@ export async function runIetElimination(
       }
 
       try {
-        const validated = parseAndValidateEliminationOutput(outcome.content, mcq);
+        const parsed = parseRawHitsResponse(outcome.content, mcq, promptOptions);
         console.info("iet-llm:", {
           provider: config.provider,
           model: config.model,
@@ -694,7 +792,7 @@ export async function runIetElimination(
           outcome: "success",
         });
         return {
-          result: validated,
+          parsed,
           modelUsed: config.model,
           providerUsed: config.provider,
           usage: outcome.usage,
@@ -713,4 +811,151 @@ export async function runIetElimination(
   }
 
   throw new IetLlmError(NEUTRAL_UNAVAILABLE_MESSAGE, 503);
+}
+
+export async function runIetElimination(
+  mcq: ParsedMcq,
+  options: RunIetEliminationOptions = {}
+): Promise<{
+  result: EliminationResult;
+  modelUsed: string;
+  providerUsed?: IetProviderName | "mock";
+  usage?: IetLlmUsage;
+}> {
+  if (isIetMockEnabled()) {
+    const model = getIetModelName();
+    return {
+      result: buildMockResult(mcq),
+      modelUsed: `${model}-mock`,
+      providerUsed: "mock",
+    };
+  }
+
+  const now = options.now ?? Date.now;
+  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+  const deadlineMs = now() + IET_CHAIN_DEADLINE_MS;
+  const providerTimeoutMs = getIetProviderTimeoutMs();
+  const maxTokens = getIetMaxTokens();
+  const voteRuns = getIetVoteRuns();
+  const escalateModel = getIetEscalateModel();
+
+  const candidateOrder: IetProviderName[] = options.provider
+    ? [options.provider]
+    : getIetProviderOrder();
+
+  const activeConfigs: IetProviderConfig[] = [];
+  for (const name of candidateOrder) {
+    const cfg = getIetProviderConfig(name);
+    if (!cfg) continue;
+    const cooldownUntil = providerCooldowns.get(name);
+    if (cooldownUntil !== undefined && now() < cooldownUntil) {
+      continue;
+    }
+    if (cooldownUntil !== undefined && now() >= cooldownUntil) {
+      providerCooldowns.delete(name);
+    }
+    activeConfigs.push(cfg);
+  }
+
+  if (activeConfigs.length === 0) {
+    console.error("iet: no provider available");
+    throw new IetLlmError(NEUTRAL_UNAVAILABLE_MESSAGE, 503);
+  }
+
+  const classified =
+    mcq.questionType && Array.isArray(mcq.statements)
+      ? { questionType: mcq.questionType, statements: mcq.statements }
+      : classifyQuestionText(mcq.question);
+
+  const runHitsList: IetRuleHit[][] = [];
+  let lastPass: Awaited<ReturnType<typeof runSingleProviderPass>> | null = null;
+
+  for (let runIdx = 0; runIdx < voteRuns; runIdx += 1) {
+    if (runIdx > 0 && now() >= deadlineMs) {
+      break;
+    }
+    const promptOptions: BuildPromptOptions = {
+      statementPermutation: seededPermutation(classified.statements.length, runIdx),
+      optionPermutation: seededPermutation(4, runIdx),
+    };
+    try {
+      const pass = await runSingleProviderPass(
+        mcq,
+        activeConfigs,
+        promptOptions,
+        deadlineMs,
+        providerTimeoutMs,
+        maxTokens,
+        now,
+        fetchImpl
+      );
+      lastPass = pass;
+      runHitsList.push(pass.parsed.semanticHits);
+    } catch (err) {
+      if (runHitsList.length === 0) throw err;
+      break;
+    }
+  }
+
+  if (!lastPass) {
+    throw new IetLlmError(NEUTRAL_UNAVAILABLE_MESSAGE, 503);
+  }
+
+  const detectorHits = detectDeterministicHits({
+    questionType: lastPass.parsed.questionType,
+    statements: lastPass.parsed.statements,
+    options: lastPass.parsed.options,
+  });
+
+  const { consensusHits, unstableStatements } = aggregateVotedHits(runHitsList);
+  let mergedHits = mergeAndDedupeHits(detectorHits, consensusHits);
+  let result = computeIetProbabilities({
+    questionType: lastPass.parsed.questionType,
+    subject_area: lastPass.parsed.subject_area,
+    statements: lastPass.parsed.statements,
+    options: lastPass.parsed.options,
+    hits: mergedHits,
+    unstableStatements,
+  });
+
+  // Optional escalation pass if top-2 gap < 10 points and deadline allows
+  if (escalateModel && now() < deadlineMs) {
+    const sorted = [...result.options].sort((a, b) => b.pct - a.pct);
+    const gap = (sorted[0]?.pct ?? 0) - (sorted[1]?.pct ?? 0);
+    if (gap < 10) {
+      const escalatedConfigs = activeConfigs.map((c) => ({ ...c, model: escalateModel }));
+      try {
+        const escPass = await runSingleProviderPass(
+          mcq,
+          escalatedConfigs,
+          {},
+          deadlineMs,
+          providerTimeoutMs,
+          maxTokens,
+          now,
+          fetchImpl
+        );
+        runHitsList.push(escPass.parsed.semanticHits);
+        const escAgg = aggregateVotedHits(runHitsList);
+        mergedHits = mergeAndDedupeHits(detectorHits, escAgg.consensusHits);
+        result = computeIetProbabilities({
+          questionType: escPass.parsed.questionType,
+          subject_area: escPass.parsed.subject_area,
+          statements: escPass.parsed.statements,
+          options: escPass.parsed.options,
+          hits: mergedHits,
+          unstableStatements: escAgg.unstableStatements,
+        });
+      } catch {
+        // Non-fatal: keep first-pass result if escalation fails or times out.
+      }
+    }
+  }
+
+  return {
+    result,
+    modelUsed: lastPass.modelUsed,
+    providerUsed: lastPass.providerUsed,
+    usage: lastPass.usage,
+  };
 }

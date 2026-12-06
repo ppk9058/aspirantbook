@@ -109,6 +109,7 @@ export interface IetRuleHit {
   rule_id: string;
   quoted_span: string;
   why: string;
+  source?: "detector" | "llm";
 }
 
 export interface ProbabilityEngineInput {
@@ -117,6 +118,7 @@ export interface ProbabilityEngineInput {
   statements: string[];
   options: [string, string, string, string];
   hits: IetRuleHit[];
+  unstableStatements?: number[];
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -153,11 +155,13 @@ function statementLabelFromProb(p: number): IetStatementVerdictLabel {
 
 function computeStatementOrEntityProbability(
   hits: IetRuleHit[],
-  subjectArea: IetSubjectArea
+  subjectArea: IetSubjectArea,
+  isUnstable = false
 ): {
   p_true: number;
   conflicting_signals: boolean;
   details: IetStatementHitDetail[];
+  optionLevelHits: IetStatementHitDetail[];
 } {
   // Deduplicate: same rule hitting the same statement/option counts once.
   const seenRules = new Set<string>();
@@ -174,10 +178,28 @@ function computeStatementOrEntityProbability(
   let hasTrue = false;
   let hasFalse = false;
   const details: IetStatementHitDetail[] = [];
+  const optionLevelHits: IetStatementHitDetail[] = [];
 
   for (const hit of deduped) {
     const rule = RULES_BY_ID.get(hit.rule_id)!;
     const weight = getRuleWeight(hit.rule_id);
+
+    // Option-level rules (IET-13, IET-14, IET-20, IET-26, IET-28) NEVER act as
+    // signed statement-level hits; they are applied as option multipliers.
+    if (rule.level === "option" || rule.direction === "OPTION") {
+      optionLevelHits.push({
+        rule_id: rule.id,
+        rule_name: rule.name,
+        direction: "OPTION",
+        quoted_span: hit.quoted_span,
+        pdf_reasoning: rule.pdf_reasoning,
+        why: truncateWords(hit.why, MAX_HIT_WHY_WORDS),
+        weight,
+        source: hit.source,
+      });
+      continue;
+    }
+
     const sign = resolveHitDirection(rule, hit);
     if (sign > 0) hasTrue = true;
     else hasFalse = true;
@@ -193,6 +215,7 @@ function computeStatementOrEntityProbability(
       pdf_reasoning: rule.pdf_reasoning,
       why: truncateWords(hit.why, MAX_HIT_WHY_WORDS),
       weight,
+      source: hit.source,
     });
   }
 
@@ -209,8 +232,13 @@ function computeStatementOrEntityProbability(
     p = 0.5 + 0.6 * (p - 0.5);
   }
 
+  if (isUnstable) {
+    // Voting disagreement across runs: shrink 25% toward 0.5.
+    p = 0.5 + 0.75 * (p - 0.5);
+  }
+
   p = clamp(p, STATEMENT_PROB_MIN, STATEMENT_PROB_MAX);
-  return { p_true: p, conflicting_signals, details };
+  return { p_true: p, conflicting_signals, details, optionLevelHits };
 }
 
 /**
@@ -392,7 +420,8 @@ function buildConclusion(
 }
 
 export function computeIetProbabilities(input: ProbabilityEngineInput): IetEliminationResult {
-  const { questionType, subject_area, statements, options, hits } = input;
+  const { questionType, subject_area, statements, options, hits, unstableStatements } = input;
+  const unstableSet = new Set<number>(unstableStatements ?? []);
 
   const statementHitsMap = new Map<number, IetRuleHit[]>();
   const optionHitsMap = new Map<IetOptionLetter, IetRuleHit[]>();
@@ -421,9 +450,11 @@ export function computeIetProbabilities(input: ProbabilityEngineInput): IetElimi
   const statementAnalyses: IetStatementAnalysis[] = statements.map((text, idx) => {
     const num = idx + 1;
     const stmtHits = statementHitsMap.get(num) ?? [];
+    const isUnstable = unstableSet.has(num);
     const { p_true, conflicting_signals, details } = computeStatementOrEntityProbability(
       stmtHits,
-      subject_area
+      subject_area,
+      isUnstable
     );
     const pct_true = Math.round(p_true * 100);
     const label = statementLabelFromProb(p_true);
@@ -436,6 +467,9 @@ export function computeIetProbabilities(input: ProbabilityEngineInput): IetElimi
     if (conflicting_signals) {
       calculationNotes.push(`Statement ${num} has conflicting rule signals; shrunk 50% toward 50%.`);
     }
+    if (isUnstable) {
+      calculationNotes.push(`Statement ${num} had unstable LLM hits across voting runs; shrunk 25% toward 50%.`);
+    }
 
     return {
       index: num,
@@ -444,6 +478,7 @@ export function computeIetProbabilities(input: ProbabilityEngineInput): IetElimi
       pct_true,
       label,
       conflicting_signals,
+      unstable: isUnstable,
       hits: details,
     };
   });
@@ -522,8 +557,11 @@ export function computeIetProbabilities(input: ProbabilityEngineInput): IetElimi
     // Standard 4-option question
     rawWeights = IET_OPTION_LETTERS.map((letter) => {
       const optHits = optionHitsMap.get(letter) ?? [];
-      const { p_true, details } = computeStatementOrEntityProbability(optHits, subject_area);
-      optionHitDetailsMap.set(letter, details);
+      const { p_true, details, optionLevelHits } = computeStatementOrEntityProbability(
+        optHits,
+        subject_area
+      );
+      optionHitDetailsMap.set(letter, [...details, ...optionLevelHits]);
       for (const d of details) {
         calculationNotes.push(
           `Option (${letter.toUpperCase()}) · ${d.rule_id} (${d.direction}, weight ${(d.weight * 100).toFixed(0)}%): "${d.quoted_span}"`
@@ -531,6 +569,38 @@ export function computeIetProbabilities(input: ProbabilityEngineInput): IetElimi
       }
       return p_true;
     }) as [number, number, number, number];
+
+    // Apply option-level rules (IET-13 opposite, IET-14 look-alike, IET-20, IET-26)
+    // as multipliers rather than signed statement-level hits.
+    for (const pairRule of ["IET-13", "IET-14"] as const) {
+      const affected = IET_OPTION_LETTERS.map((letter, idx) => ({
+        idx,
+        letter,
+        has: (optionHitDetailsMap.get(letter) ?? []).some((h) => h.rule_id === pairRule),
+      }));
+      const count = affected.filter((a) => a.has).length;
+      if (count >= 1 && count < 4) {
+        for (const a of affected) {
+          rawWeights[a.idx] *= a.has ? 1.35 : 0.8;
+        }
+        calculationNotes.push(
+          `${pairRule} applied as option multiplier (×1.35 on ${affected
+            .filter((a) => a.has)
+            .map((a) => a.letter.toUpperCase())
+            .join("/")}, ×0.80 on others).`
+        );
+      }
+    }
+
+    for (let o = 0; o < 4; o += 1) {
+      const letter = IET_OPTION_LETTERS[o];
+      for (const h of optionHitDetailsMap.get(letter) ?? []) {
+        if (h.rule_id === "IET-20" || h.rule_id === "IET-26") {
+          rawWeights[o] *= 0.35;
+          calculationNotes.push(`Option (${letter.toUpperCase()}) · ${h.rule_id} multiplier (×0.35).`);
+        }
+      }
+    }
   }
 
   const weightSum = rawWeights.reduce((acc, w) => acc + (Number.isFinite(w) && w > 0 ? w : 0), 0);
@@ -583,6 +653,7 @@ export function computeIetProbabilities(input: ProbabilityEngineInput): IetElimi
   const topPct = ranked[0].pct;
   const secondPct = ranked[1].pct;
   const margin = topPct - secondPct;
+  const too_close_to_call = margin < 5;
 
   const confidence: IetConfidence =
     topPct >= 55 && margin >= 20
@@ -648,6 +719,7 @@ export function computeIetProbabilities(input: ProbabilityEngineInput): IetElimi
     options: optionResults,
     recommended_answer,
     tied,
+    too_close_to_call,
     confidence,
     conclusion,
     calculation_notes: calculationNotes,

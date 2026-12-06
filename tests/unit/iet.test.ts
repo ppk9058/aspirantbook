@@ -95,9 +95,9 @@ test("IET prompt builder: includes all 32 PDF-synced rules and delimits untruste
     options: ["Always true", "May be true", "Never true", "100% certain"],
   });
   assert.match(systemPrompt, /UNTRUSTED DATA/i);
-  assert.match(userPrompt, /IET-1:/);
+  assert.match(userPrompt, /IET-2:/);
   assert.match(userPrompt, /IET-31a:/);
-  assert.match(userPrompt, /IET-N1:/);
+  assert.match(userPrompt, /IET-31b:/);
   assert.match(userPrompt, /<untrusted_mcq_input>/);
   assert.match(userPrompt, /\[untrusted_tag\]/);
   // Only the real outer tags should exist, not an injected closing tag inside

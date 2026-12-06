@@ -45,6 +45,7 @@ export interface IetStatementHitDetail {
   pdf_reasoning: string;
   why: string;
   weight: number;
+  source?: "detector" | "llm";
 }
 
 export interface IetStatementAnalysis {
@@ -54,6 +55,7 @@ export interface IetStatementAnalysis {
   pct_true: number;
   label: IetStatementVerdictLabel;
   conflicting_signals: boolean;
+  unstable?: boolean;
   hits: IetStatementHitDetail[];
 }
 
@@ -77,6 +79,7 @@ export interface IetEliminationResult {
   options: IetOptionProbability[];
   recommended_answer: IetOptionLetter;
   tied: boolean;
+  too_close_to_call?: boolean;
   confidence: IetConfidence;
   conclusion: string;
   calculation_notes: string[];
@@ -175,6 +178,7 @@ export function normalizeEliminationResult(raw: unknown): IetEliminationResult |
               ? s.label
               : "uncertain",
           conflicting_signals: Boolean(s.conflicting_signals),
+          unstable: Boolean(s.unstable),
           hits: Array.isArray(s.hits)
             ? (s.hits as Array<Record<string, unknown>>).map((h) => ({
                 rule_id: typeof h.rule_id === "string" ? h.rule_id : "IET",
@@ -196,6 +200,9 @@ export function normalizeEliminationResult(raw: unknown): IetEliminationResult |
       rule_id: null,
     }));
 
+    const sortedOpts = [...options].sort((a, b) => a.rank - b.rank || b.pct - a.pct);
+    const margin = (sortedOpts[0]?.pct ?? 0) - (sortedOpts[1]?.pct ?? 0);
+
     return {
       version: 2,
       is_legacy: Boolean(data.is_legacy),
@@ -209,6 +216,7 @@ export function normalizeEliminationResult(raw: unknown): IetEliminationResult |
       options,
       recommended_answer: rec,
       tied: Boolean(data.tied),
+      too_close_to_call: typeof data.too_close_to_call === "boolean" ? data.too_close_to_call : margin < 5,
       confidence:
         data.confidence === "high" || data.confidence === "medium" || data.confidence === "low"
           ? data.confidence

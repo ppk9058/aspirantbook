@@ -46,6 +46,7 @@ interface StatementAnalysis {
   text: string;
   pct_true: number;
   label: StatementLabel;
+  unstable?: boolean;
   hits: StatementHit[];
 }
 
@@ -64,6 +65,7 @@ interface EliminationResult {
   options: OptionProb[];
   recommended_answer: OptionLetter;
   tied: boolean;
+  too_close_to_call?: boolean;
   confidence: Confidence;
   conclusion: string;
   calculation_notes: string[];
@@ -145,6 +147,7 @@ function normalizeResult(raw: unknown): EliminationResult | null {
             s?.label === "likely_false" || s?.label === "likely_true" || s?.label === "uncertain"
               ? s.label
               : "uncertain",
+          unstable: Boolean(s?.unstable),
           hits: Array.isArray(s?.hits)
             ? s.hits.map((h: any) => ({
                 rule_id: typeof h?.rule_id === "string" ? h.rule_id : "IET",
@@ -157,6 +160,9 @@ function normalizeResult(raw: unknown): EliminationResult | null {
         }))
       : [];
 
+    const sortedOpts = [...options].sort((a, b) => b.pct - a.pct);
+    const margin = (sortedOpts[0]?.pct ?? 0) - (sortedOpts[1]?.pct ?? 0);
+
     return {
       question_type: typeof data.question_type === "string" ? data.question_type : "standard",
       polity_economy_warning: Boolean(data.polity_economy_warning),
@@ -164,6 +170,7 @@ function normalizeResult(raw: unknown): EliminationResult | null {
       options,
       recommended_answer: rec,
       tied: Boolean(data.tied),
+      too_close_to_call: typeof data.too_close_to_call === "boolean" ? data.too_close_to_call : margin < 5,
       confidence,
       conclusion:
         typeof data.conclusion === "string" && data.conclusion.trim()
@@ -648,6 +655,11 @@ export default function IetScreen() {
                       Best IET pick: ({result.recommended_answer.toUpperCase()}) {recPct}%
                       {result.tied ? " (tied)" : ""}
                     </Text>
+                    {result.too_close_to_call ? (
+                      <View style={styles.tooCloseBadge}>
+                        <Text style={styles.tooCloseText}>Too close to call</Text>
+                      </View>
+                    ) : null}
                   </View>
                   <Text style={[styles.confidence, { color: confidenceColor(result.confidence) }]}>
                     {result.confidence} confidence
@@ -675,7 +687,14 @@ export default function IetScreen() {
                   return (
                     <View key={stmt.index} style={styles.statementCard}>
                       <View style={styles.statementHeader}>
-                        <Text style={styles.statementIndex}>Statement {stmt.index}</Text>
+                        <View style={styles.statementIndexRow}>
+                          <Text style={styles.statementIndex}>Statement {stmt.index}</Text>
+                          {stmt.unstable ? (
+                            <View style={styles.tooCloseBadge}>
+                              <Text style={styles.tooCloseText}>Unstable</Text>
+                            </View>
+                          ) : null}
+                        </View>
                         <View style={styles.verdictRow}>
                           {stmt.label === "likely_false" ? (
                             <>
@@ -1030,7 +1049,17 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   statementHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 },
+  statementIndexRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   statementIndex: { fontSize: 12, fontWeight: "700", color: "#475569" },
+  tooCloseBadge: {
+    backgroundColor: "#fef3c7",
+    borderColor: "#fcd34d",
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  tooCloseText: { fontSize: 10, fontWeight: "700", color: "#92400e" },
   verdictRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   verdictText: { fontSize: 11, fontWeight: "700" },
   quoteBlock: {
