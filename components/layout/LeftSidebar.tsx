@@ -107,6 +107,7 @@ export default function LeftSidebar() {
             { name: MENU_LABELS.testSeries, href: "/test-series", icon: ClipboardList },
             { name: MENU_LABELS.myTests, href: "/my-tests", icon: ClipboardCheck },
             { name: MENU_LABELS.pyqs, href: "/pyqs", icon: FileText },
+            { name: MENU_LABELS.eliminationTechniques, href: MENU_PATHS.eliminationTechniques, icon: Sparkles },
             { name: MENU_LABELS.questionAnswer, href: MENU_PATHS.questionAnswer, icon: HelpCircle },
             { name: MENU_LABELS.codingPractice, href: "/practice", icon: Code2 },
             { name: "Payments", href: "/subscription", icon: CreditCard },

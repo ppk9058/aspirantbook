@@ -1938,3 +1938,49 @@ model CourseSyllabusSection {
   @@index([chapterId])
   @@index([pyqSubject, pyqTopic])
 }
+
+/// Intelligent Elimination Technique (IET) analysis run.
+model IetRun {
+  id           String    @id @default(cuid())
+  userId       String?
+  guestKeyHash String?
+  ipHash       String?
+  question     String    @db.Text
+  options      Json
+  resultJson   Json?
+  status       String    @default("completed")
+  modelUsed    String?
+  claimedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([guestKeyHash])
+  @@index([ipHash])
+}
+
+/// Atomic lifetime free MCQ counter for non-Pass logged-in users.
+model IetUserQuota {
+  userId    String   @id
+  usedCount Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+/// Atomic daily usage counter for Pass holders.
+model IetUsageDay {
+  id        String   @id @default(cuid())
+  userId    String
+  day       String
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, day])
+}
+
+/// Atomic guest quota ledger keyed by HMAC hashes (cookie/install-id and IP).
+model IetGuestQuota {
+  keyHash   String   @id
+  usedCount Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+

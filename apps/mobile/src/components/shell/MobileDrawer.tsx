@@ -25,6 +25,7 @@ import {
   Sun,
   Moon,
   ChevronDown,
+  Sparkles,
 } from "lucide-react-native";
 import { useRouter, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -107,6 +108,12 @@ export function MobileDrawer({ isOpen, onClose, testID }: MobileDrawerProps) {
       route: "/pyqs",
       icon: FileText,
       testId: "mobile-drawer-pyqs",
+    },
+    {
+      name: MENU_LABELS.eliminationTechniques,
+      route: "/iet",
+      icon: Sparkles,
+      testId: "mobile-drawer-iet",
     },
     {
       name: MENU_LABELS.currentAffairs,
