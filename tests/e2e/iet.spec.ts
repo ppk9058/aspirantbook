@@ -98,8 +98,16 @@ test.describe("IET Elimination End-to-End", () => {
     await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
     await expect(page.locator("body")).not.toContainText(NONCE);
 
-    // Click "Log in to see your result" to open the NEW AuthPanel modal
-    await page.getByTestId("iet-login-to-unlock").click();
+    // P6: the guest result modal appears automatically and keeps the
+    // right-panel lock card in place behind it.
+    const guestModal = page.getByTestId("iet-guest-modal");
+    await expect(guestModal).toBeVisible();
+    await expect(guestModal).toContainText("Log in to see your result");
+    await expect(guestModal.getByTestId("iet-guest-modal-login")).toBeVisible();
+
+    // Click the modal's Login button to open the NEW AuthPanel modal
+    await guestModal.getByTestId("iet-guest-modal-login").click();
+    await expect(guestModal).toBeHidden();
     const dialog = page.getByTestId("mobile-auth-modal");
     await expect(dialog).toBeVisible({ timeout: 10_000 });
 
@@ -118,6 +126,10 @@ test.describe("IET Elimination End-to-End", () => {
     // directly in the result view. No history click, no second action.
     await expect(page.getByTestId("iet-result-view")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId("iet-result-view")).toContainText(NONCE);
+    // P5: the question text is restored both in the result panel and in the
+    // input box after the login redirect / claim.
+    await expect(page.getByTestId("iet-question-text")).toContainText("Indian Polity");
+    await expect(page.getByLabel("MCQ Input")).toHaveValue(SAMPLE_MCQ);
     // Claim counts as exactly 1 of 5 free MCQs.
     await expect(page.getByText(/Free:\s*1\/5\s*used/)).toBeVisible();
     await page.screenshot({ path: "logs/iet-rebase/shots/iet-claimed-password.png", fullPage: false });
@@ -273,6 +285,12 @@ test.describe("IET Elimination End-to-End", () => {
     expect(elimRes.status()).toBe(200);
     await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
 
+    // P6: the guest modal opens automatically; use its Login button.
+    const guestModal = page.getByTestId("iet-guest-modal");
+    await expect(guestModal).toBeVisible();
+    await guestModal.getByTestId("iet-guest-modal-login").click();
+    await expect(guestModal).toBeHidden();
+
     let otpVerified = false;
     let claimCalled = false;
 
@@ -346,22 +364,23 @@ test.describe("IET Elimination End-to-End", () => {
             question: "With reference to Indian Polity, consider:",
             options: ["Always true statement", "May be true statement", "Never true statement", "100% certain statement"],
             result: {
-              analysis: [
-                { option: "a", option_text: "Always true statement", eliminated: true, explanation: `Eliminated [${NONCE}]` },
-                { option: "b", option_text: "May be true statement", eliminated: false, explanation: "Kept" },
-                { option: "c", option_text: "Never true statement", eliminated: true, explanation: "Eliminated" },
-                { option: "d", option_text: "100% certain statement", eliminated: true, explanation: "Eliminated" },
+              principle_used: ["IET-3: Extreme / Absolute Words"],
+              framing_note: `Claimed after OTP [${NONCE}]`,
+              per_option: [
+                { option: "a", status: "eliminated", reason: `Eliminated [${NONCE}]`, rule_id: "IET-3" },
+                { option: "b", status: "kept", reason: "No rule eliminates it.", rule_id: null },
+                { option: "c", status: "eliminated", reason: "Extreme wording.", rule_id: "IET-3" },
+                { option: "d", status: "eliminated", reason: "Absolute wording.", rule_id: "IET-3" },
               ],
+              surviving_options: ["b"],
               recommended_answer: "b",
               confidence: "medium",
-              overall_explanation: `Claimed after OTP [${NONCE}]`,
             },
           },
         }),
       });
     });
 
-    await page.getByTestId("iet-login-to-unlock").click();
     const dialog = page.getByTestId("mobile-auth-modal");
     await expect(dialog).toBeVisible({ timeout: 10_000 });
     await expect(dialog.getByTestId("auth-google-button")).toBeVisible();
@@ -382,5 +401,53 @@ test.describe("IET Elimination End-to-End", () => {
     await page.screenshot({ path: "logs/iet-rebase/shots/iet-claimed-otp.png", fullPage: false });
 
     await context.close();
+  });
+
+  test("(h) guest result modal: Login CTA, focus trap, Esc close, lock card kept, no horizontal scroll (1280x800 & 390x844)", async ({
+    browser,
+  }) => {
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 390, height: 844 },
+    ]) {
+      await prisma.ietGuestQuota.deleteMany({});
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+
+      await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+      await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
+      await page.getByRole("button", { name: /Eliminate Options/i }).click();
+
+      const modal = page.getByTestId("iet-guest-modal");
+      await expect(modal).toBeVisible({ timeout: 15_000 });
+      await expect(modal).toContainText("Log in to see your result");
+      const loginBtn = modal.getByTestId("iet-guest-modal-login");
+      await expect(loginBtn).toBeVisible();
+      // Let the Radix zoom-in animation settle so the measured box is the
+      // final rendered one (the animation briefly scales the dialog to 95%).
+      await page.waitForTimeout(400);
+      const loginBox = await loginBtn.boundingBox();
+      expect(loginBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+      // Radix traps focus inside the dialog.
+      const focusInside = await page.evaluate(() => {
+        const active = document.activeElement;
+        return Boolean(active?.closest('[data-testid="iet-guest-modal"]'));
+      });
+      expect(focusInside).toBe(true);
+
+      // No horizontal page scroll at either width.
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+
+      // Esc closes the modal, and the right-panel lock card is still there.
+      await page.keyboard.press("Escape");
+      await expect(modal).toBeHidden();
+      await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
+
+      await context.close();
+    }
   });
 });

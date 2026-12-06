@@ -10,6 +10,11 @@
 import { z } from "zod";
 import type { ParsedMcq } from "./parser";
 import { buildIetPrompts } from "./prompt";
+import {
+  postProcessResult,
+  type IetEliminationResult,
+  type IetPerOption,
+} from "./format";
 
 export type IetProviderName = "gemini" | "openrouter" | "groq";
 
@@ -43,25 +48,27 @@ const NEUTRAL_UNAVAILABLE_MESSAGE =
 
 export const EliminationOptionSchema = z.object({
   option: z.enum(["a", "b", "c", "d"]),
-  option_text: z.string(),
-  eliminated: z.boolean(),
-  explanation: z.string().min(1),
+  status: z.enum(["kept", "eliminated"]),
+  reason: z.string().min(1),
+  rule_id: z.string().nullable().optional(),
 });
 
 export const EliminationResultSchema = z.object({
-  analysis: z
+  principle_used: z.array(z.string()).default([]),
+  framing_note: z.string().default(""),
+  per_option: z
     .array(EliminationOptionSchema)
     .length(4)
     .refine(
       (items) => new Set(items.map((item) => item.option)).size === 4,
-      "analysis must contain each of options a, b, c, d exactly once"
+      "per_option must contain each of options a, b, c, d exactly once"
     ),
+  surviving_options: z.array(z.enum(["a", "b", "c", "d"])).optional().default([]),
   recommended_answer: z.enum(["a", "b", "c", "d"]).nullable(),
   confidence: z.enum(["high", "medium", "low"]),
-  overall_explanation: z.string().min(1),
 });
 
-export type EliminationResult = z.infer<typeof EliminationResultSchema>;
+export type EliminationResult = IetEliminationResult;
 
 export interface IetLlmUsage {
   prompt_tokens?: number;
@@ -225,11 +232,23 @@ export function parseAndValidateEliminationOutput(raw: string): EliminationResul
   const parsed = JSON.parse(jsonText);
 
   if (parsed && typeof parsed === "object") {
-    if (Array.isArray(parsed.analysis)) {
-      parsed.analysis = parsed.analysis.map((item: any) => ({
+    if (Array.isArray(parsed.per_option)) {
+      parsed.per_option = parsed.per_option.map((item: any) => ({
         ...item,
-        option: typeof item?.option === "string" ? item.option.trim().toLowerCase() : item?.option,
+        option:
+          typeof item?.option === "string" ? item.option.trim().toLowerCase() : item?.option,
+        status:
+          typeof item?.status === "string" ? item.status.trim().toLowerCase() : item?.status,
+        rule_id:
+          typeof item?.rule_id === "string" && item.rule_id.trim()
+            ? item.rule_id.trim()
+            : null,
       }));
+    }
+    if (Array.isArray(parsed.surviving_options)) {
+      parsed.surviving_options = parsed.surviving_options.map((option: any) =>
+        typeof option === "string" ? option.trim().toLowerCase() : option
+      );
     }
     if (typeof parsed.recommended_answer === "string") {
       const norm = parsed.recommended_answer.trim().toLowerCase();
@@ -242,53 +261,153 @@ export function parseAndValidateEliminationOutput(raw: string): EliminationResul
 
   const validated = EliminationResultSchema.parse(parsed);
 
-  const surviving = new Set(
-    validated.analysis.filter((item) => !item.eliminated).map((item) => item.option)
-  );
-  if (
-    validated.recommended_answer !== null &&
-    (surviving.size === 0 || !surviving.has(validated.recommended_answer))
-  ) {
-    console.warn("iet: recommended_answer nulled (eliminated option)");
-    validated.recommended_answer = null;
-  }
+  const result: IetEliminationResult = {
+    principle_used: validated.principle_used ?? [],
+    framing_note: validated.framing_note ?? "",
+    per_option: validated.per_option.map(
+      (item): IetPerOption => ({
+        option: item.option,
+        status: item.status,
+        reason: item.reason,
+        rule_id: item.rule_id ?? null,
+      })
+    ),
+    surviving_options: validated.surviving_options ?? [],
+    recommended_answer: validated.recommended_answer,
+    confidence: validated.confidence,
+  };
 
-  return validated;
+  const processed = postProcessResult(result);
+  if (
+    processed.recommended_answer !== result.recommended_answer &&
+    result.recommended_answer !== null
+  ) {
+    console.warn("iet: recommended_answer adjusted to match surviving options");
+  }
+  return processed;
 }
 
 function buildMockResult(mcq: ParsedMcq): EliminationResult {
   const nonce = process.env.IET_LLM_MOCK_NONCE?.trim();
   const nonceSuffix = nonce ? ` [${nonce}]` : "";
+  const haystack = `${mcq.question} ${mcq.options.join(" ")}`.toLowerCase();
+
+  // Fixture P1: the two numbered statements are descriptive and interdependent;
+  // no rule separates them, so the "Both" option (C) is the sole survivor.
+  if (
+    haystack.includes("emergence of urban life") ||
+    haystack.includes("transition to a money economy") ||
+    haystack.includes("pali")
+  ) {
+    return {
+      principle_used: ["IET-1: Soft / Indefinite Words", "IET-19: One Part False = All False"],
+      framing_note: `Statements 1 and 2 are descriptive and not separable by an extreme word; they stand together.${nonceSuffix}`,
+      per_option: [
+        {
+          option: "a",
+          status: "eliminated",
+          reason: "Omitting statement 2 is not supported by a named rule; both statements stand together.",
+          rule_id: "IET-19",
+        },
+        {
+          option: "b",
+          status: "eliminated",
+          reason: "Omitting statement 1 is not supported by a named rule; both statements stand together.",
+          rule_id: "IET-19",
+        },
+        {
+          option: "c",
+          status: "kept",
+          reason: "Both statements are linked by interdependence; neither is suspect under an extreme-word rule.",
+          rule_id: null,
+        },
+        {
+          option: "d",
+          status: "eliminated",
+          reason: "Denying both statements needs an extreme reading the text does not support.",
+          rule_id: "IET-3",
+        },
+      ],
+      surviving_options: ["c"],
+      recommended_answer: "c",
+      confidence: "medium",
+    };
+  }
+
+  // Fixture P2/P7: "legally binding" is an unqualified absolute claim, so
+  // statement 2 is suspect and every option carrying it (A, D) is eliminated.
+  if (
+    haystack.includes("ai impact") ||
+    haystack.includes("legally binding") ||
+    haystack.includes("1 and 2 only")
+  ) {
+    return {
+      principle_used: ["IET-3: Extreme / Absolute Words", "IET-19: One Part False = All False"],
+      framing_note: `The unqualified "legally binding" claim in statement 2 is an absolute assertion; options carrying it inherit the risk.${nonceSuffix}`,
+      per_option: [
+        {
+          option: "a",
+          status: "eliminated",
+          reason: "Carries suspect statement 2; the absolute legally-binding wording is not rule-supported.",
+          rule_id: "IET-3",
+        },
+        {
+          option: "b",
+          status: "kept",
+          reason: "Contains statements 1 and 3 only; no named rule eliminates either statement.",
+          rule_id: null,
+        },
+        {
+          option: "c",
+          status: "kept",
+          reason: "Contains statement 3 only; no named rule eliminates it.",
+          rule_id: null,
+        },
+        {
+          option: "d",
+          status: "eliminated",
+          reason: "Contains suspect statement 2, so the whole combination inherits the IET-3 risk.",
+          rule_id: "IET-19",
+        },
+      ],
+      surviving_options: ["b", "c"],
+      recommended_answer: null,
+      confidence: "medium",
+    };
+  }
+
   return {
-    analysis: [
+    principle_used: ["IET-3: Extreme / Absolute Words"],
+    framing_note: `Option (a) uses restrictive framing; broad statements remain easier to defend.${nonceSuffix}`,
+    per_option: [
       {
         option: "a",
-        option_text: mcq.options[0],
-        eliminated: true,
-        explanation: `According to IET guidelines, absolute or restrictive phrasing here is a classic trap.${nonceSuffix}`,
+        status: "eliminated",
+        reason: "Absolute or restrictive phrasing is a classic trap under the extreme-word rule.",
+        rule_id: "IET-3",
       },
       {
         option: "b",
-        option_text: mcq.options[1],
-        eliminated: false,
-        explanation: "No specific elimination guideline applies; broad and plausible phrasing.",
+        status: "kept",
+        reason: "Broad, plausible phrasing; no named rule eliminates it.",
+        rule_id: null,
       },
       {
         option: "c",
-        option_text: mcq.options[2],
-        eliminated: true,
-        explanation: "According to IET guidelines, specific unverified figures are frequently altered.",
+        status: "eliminated",
+        reason: "Specific unverified wording is suspect under the modified-truth rule.",
+        rule_id: "IET-6",
       },
       {
         option: "d",
-        option_text: mcq.options[3],
-        eliminated: true,
-        explanation: "According to IET guidelines, extreme certainty markers tend to be incorrect.",
+        status: "eliminated",
+        reason: "Extreme certainty markers tend to be incorrect.",
+        rule_id: "IET-3",
       },
     ],
+    surviving_options: ["b"],
     recommended_answer: "b",
     confidence: "medium",
-    overall_explanation: `Eliminated options (a), (c), and (d) using IET heuristics; option (b) remains.${nonceSuffix}`,
   };
 }
 
@@ -413,7 +532,7 @@ export async function runIetElimination(
   if (isIetMockEnabled()) {
     const model = getIetModelName();
     return {
-      result: buildMockResult(mcq),
+      result: postProcessResult(buildMockResult(mcq)),
       modelUsed: `${model}-mock`,
       providerUsed: "mock",
     };

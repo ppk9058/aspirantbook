@@ -110,15 +110,17 @@ Let me analyze each option carefully...
 </think>
 \`\`\`json
 {
-  "analysis": [
-    {"option": "A", "option_text": "Opt A", "eliminated": true, "explanation": "Extreme word."},
-    {"option": "b", "option_text": "Opt B", "eliminated": false, "explanation": "Plausible."},
-    {"option": "c", "option_text": "Opt C", "eliminated": true, "explanation": "Swapped."},
-    {"option": "d", "option_text": "Opt D", "eliminated": true, "explanation": "Never."}
+  "principle_used": ["IET-3: Extreme / Absolute Words"],
+  "framing_note": "Option a is absolute. Option b survives.",
+  "per_option": [
+    {"option": "A", "status": "Eliminated", "reason": "Extreme word.", "rule_id": "IET-3"},
+    {"option": "b", "status": "kept", "reason": "Plausible.", "rule_id": null},
+    {"option": "c", "status": "eliminated", "reason": "Swapped.", "rule_id": "IET-6"},
+    {"option": "d", "status": "eliminated", "reason": "Never.", "rule_id": "IET-3"}
   ],
+  "surviving_options": ["B"],
   "recommended_answer": "B",
-  "confidence": "HIGH",
-  "overall_explanation": "Option b is best."
+  "confidence": "HIGH"
 }
 \`\`\``;
   const stripped = stripThinkAndExtractJson(raw);
@@ -126,7 +128,7 @@ Let me analyze each option carefully...
   const validated = parseAndValidateEliminationOutput(raw);
   assert.equal(validated.recommended_answer, "b");
   assert.equal(validated.confidence, "high");
-  assert.equal(validated.analysis[0].option, "a");
+  assert.equal(validated.per_option[0].option, "a");
 });
 
 test("IET LLM client: retries once on invalid JSON, then succeeds; fails with 503 after 2 bad responses", async () => {
@@ -139,15 +141,17 @@ test("IET LLM client: retries once on invalid JSON, then succeeds; fails with 50
   try {
     let calls = 0;
     const validPayload = JSON.stringify({
-      analysis: [
-        { option: "a", option_text: "A", eliminated: true, explanation: "Bad" },
-        { option: "b", option_text: "B", eliminated: false, explanation: "Good" },
-        { option: "c", option_text: "C", eliminated: true, explanation: "Bad" },
-        { option: "d", option_text: "D", eliminated: true, explanation: "Bad" },
+      principle_used: ["IET-3: Extreme / Absolute Words"],
+      framing_note: "Only b survives.",
+      per_option: [
+        { option: "a", status: "eliminated", reason: "Bad", rule_id: "IET-3" },
+        { option: "b", status: "kept", reason: "Good", rule_id: null },
+        { option: "c", status: "eliminated", reason: "Bad", rule_id: "IET-6" },
+        { option: "d", status: "eliminated", reason: "Bad", rule_id: "IET-3" },
       ],
+      surviving_options: ["b"],
       recommended_answer: "b",
       confidence: "medium",
-      overall_explanation: "B wins",
     });
 
     globalThis.fetch = (async () => {
@@ -228,15 +232,17 @@ test("IET guest identity: signed cookie verification and clearing cookies preser
 
 test("IET consistency: recommended_answer pointing to an eliminated option is nulled", () => {
   const payload = JSON.stringify({
-    analysis: [
-      { option: "a", option_text: "A", eliminated: true, explanation: "Eliminated" },
-      { option: "b", option_text: "B", eliminated: false, explanation: "Surviving" },
-      { option: "c", option_text: "C", eliminated: true, explanation: "Eliminated" },
-      { option: "d", option_text: "D", eliminated: true, explanation: "Eliminated" },
+    principle_used: ["IET-3: Extreme / Absolute Words"],
+    framing_note: "Only b survives.",
+    per_option: [
+      { option: "a", status: "eliminated", reason: "Eliminated", rule_id: "IET-3" },
+      { option: "b", status: "kept", reason: "Surviving", rule_id: null },
+      { option: "c", status: "eliminated", reason: "Eliminated", rule_id: "IET-6" },
+      { option: "d", status: "eliminated", reason: "Eliminated", rule_id: "IET-3" },
     ],
+    surviving_options: ["b"],
     recommended_answer: "a",
     confidence: "high",
-    overall_explanation: "Summary",
   });
   const parsed = parseAndValidateEliminationOutput(payload);
   assert.equal(parsed.recommended_answer, null);
@@ -245,73 +251,83 @@ test("IET consistency: recommended_answer pointing to an eliminated option is nu
 test("IET consistency: recommended_answer kept when surviving, null stays null, all-eliminated -> null, uppercase normalizes", () => {
   const surviving = parseAndValidateEliminationOutput(
     JSON.stringify({
-      analysis: [
-        { option: "A", option_text: "A", eliminated: true, explanation: "Eliminated" },
-        { option: " b ", option_text: "B", eliminated: false, explanation: "Surviving" },
-        { option: "C", option_text: "C", eliminated: true, explanation: "Eliminated" },
-        { option: "D", option_text: "D", eliminated: true, explanation: "Eliminated" },
+      principle_used: ["IET-3: Extreme / Absolute Words"],
+      framing_note: "B survives.",
+      per_option: [
+        { option: "A", status: "eliminated", reason: "Eliminated", rule_id: "IET-3" },
+        { option: " b ", status: "kept", reason: "Surviving", rule_id: null },
+        { option: "C", status: "eliminated", reason: "Eliminated", rule_id: "IET-6" },
+        { option: "D", status: "eliminated", reason: "Eliminated", rule_id: "IET-3" },
       ],
+      surviving_options: [" B "],
       recommended_answer: " B ",
       confidence: "high",
-      overall_explanation: "B survives",
     })
   );
   assert.equal(surviving.recommended_answer, "b");
 
   const alreadyNull = parseAndValidateEliminationOutput(
     JSON.stringify({
-      analysis: [
-        { option: "a", option_text: "A", eliminated: false, explanation: "Surviving" },
-        { option: "b", option_text: "B", eliminated: false, explanation: "Surviving" },
-        { option: "c", option_text: "C", eliminated: true, explanation: "Eliminated" },
-        { option: "d", option_text: "D", eliminated: true, explanation: "Eliminated" },
+      principle_used: ["IET-3: Extreme / Absolute Words"],
+      framing_note: "Two options remain.",
+      per_option: [
+        { option: "a", status: "kept", reason: "Surviving", rule_id: null },
+        { option: "b", status: "kept", reason: "Surviving", rule_id: null },
+        { option: "c", status: "eliminated", reason: "Eliminated", rule_id: "IET-6" },
+        { option: "d", status: "eliminated", reason: "Eliminated", rule_id: "IET-3" },
       ],
+      surviving_options: ["a", "b"],
       recommended_answer: null,
       confidence: "low",
-      overall_explanation: "Unclear",
     })
   );
   assert.equal(alreadyNull.recommended_answer, null);
 
   const allEliminated = parseAndValidateEliminationOutput(
     JSON.stringify({
-      analysis: [
-        { option: "a", option_text: "A", eliminated: true, explanation: "Eliminated" },
-        { option: "b", option_text: "B", eliminated: true, explanation: "Eliminated" },
-        { option: "c", option_text: "C", eliminated: true, explanation: "Eliminated" },
-        { option: "d", option_text: "D", eliminated: true, explanation: "Eliminated" },
+      principle_used: ["IET-3: Extreme / Absolute Words"],
+      framing_note: "All eliminated.",
+      per_option: [
+        { option: "a", status: "eliminated", reason: "Eliminated", rule_id: "IET-3" },
+        { option: "b", status: "eliminated", reason: "Eliminated", rule_id: "IET-3" },
+        { option: "c", status: "eliminated", reason: "Eliminated", rule_id: "IET-6" },
+        { option: "d", status: "eliminated", reason: "Eliminated", rule_id: "IET-3" },
       ],
+      surviving_options: [],
       recommended_answer: "c",
       confidence: "low",
-      overall_explanation: "All eliminated",
     })
   );
   assert.equal(allEliminated.recommended_answer, null);
 });
 
-test("IET structural check: rejects analysis missing an option or containing duplicate options", () => {
+test("IET structural check: rejects per_option missing an option or containing duplicate options", () => {
   const missingOption = JSON.stringify({
-    analysis: [
-      { option: "a", option_text: "A", eliminated: true, explanation: "Bad" },
-      { option: "b", option_text: "B", eliminated: false, explanation: "Good" },
-      { option: "c", option_text: "C", eliminated: true, explanation: "Bad" },
+    principle_used: ["IET-3: Extreme / Absolute Words"],
+    framing_note: "Missing d.",
+    per_option: [
+      { option: "a", status: "eliminated", reason: "Bad", rule_id: "IET-3" },
+      { option: "b", status: "kept", reason: "Good", rule_id: null },
+      { option: "c", status: "eliminated", reason: "Bad", rule_id: "IET-6" },
     ],
+    surviving_options: ["b"],
     recommended_answer: "b",
     confidence: "medium",
-    overall_explanation: "Missing d",
   });
   assert.throws(() => parseAndValidateEliminationOutput(missingOption));
 
   const duplicateOption = JSON.stringify({
-    analysis: [
-      { option: "a", option_text: "A", eliminated: true, explanation: "Bad" },
-      { option: "b", option_text: "B", eliminated: false, explanation: "Good" },
-      { option: "b", option_text: "B2", eliminated: true, explanation: "Dup" },
-      { option: "d", option_text: "D", eliminated: true, explanation: "Bad" },
+    principle_used: ["IET-3: Extreme / Absolute Words"],
+    framing_note: "Duplicate b.",
+    per_option: [
+      { option: "a", status: "eliminated", reason: "Bad", rule_id: "IET-3" },
+      { option: "b", status: "kept", reason: "Good", rule_id: null },
+      { option: "b", status: "eliminated", reason: "Dup", rule_id: "IET-6" },
+      { option: "d", status: "eliminated", reason: "Bad", rule_id: "IET-3" },
     ],
+    surviving_options: ["b"],
     recommended_answer: "b",
     confidence: "medium",
-    overall_explanation: "Duplicate b",
   });
   assert.throws(() => parseAndValidateEliminationOutput(duplicateOption));
 });
@@ -325,25 +341,29 @@ test("IET structural check: missing/duplicate analysis triggers single retry the
 
     let calls = 0;
     const validPayload = JSON.stringify({
-      analysis: [
-        { option: "a", option_text: "A", eliminated: true, explanation: "Bad" },
-        { option: "b", option_text: "B", eliminated: false, explanation: "Good" },
-        { option: "c", option_text: "C", eliminated: true, explanation: "Bad" },
-        { option: "d", option_text: "D", eliminated: true, explanation: "Bad" },
+      principle_used: ["IET-3: Extreme / Absolute Words"],
+      framing_note: "Only b survives.",
+      per_option: [
+        { option: "a", status: "eliminated", reason: "Bad", rule_id: "IET-3" },
+        { option: "b", status: "kept", reason: "Good", rule_id: null },
+        { option: "c", status: "eliminated", reason: "Bad", rule_id: "IET-6" },
+        { option: "d", status: "eliminated", reason: "Bad", rule_id: "IET-3" },
       ],
+      surviving_options: ["b"],
       recommended_answer: "b",
       confidence: "medium",
-      overall_explanation: "B wins",
     });
     const missingOptionPayload = JSON.stringify({
-      analysis: [
-        { option: "a", option_text: "A", eliminated: true, explanation: "Bad" },
-        { option: "b", option_text: "B", eliminated: false, explanation: "Good" },
-        { option: "c", option_text: "C", eliminated: true, explanation: "Bad" },
+      principle_used: ["IET-3: Extreme / Absolute Words"],
+      framing_note: "Missing d.",
+      per_option: [
+        { option: "a", status: "eliminated", reason: "Bad", rule_id: "IET-3" },
+        { option: "b", status: "kept", reason: "Good", rule_id: null },
+        { option: "c", status: "eliminated", reason: "Bad", rule_id: "IET-6" },
       ],
+      surviving_options: ["b"],
       recommended_answer: "b",
       confidence: "medium",
-      overall_explanation: "Missing d",
     });
 
     globalThis.fetch = (async () => {
@@ -390,8 +410,13 @@ test("IET LLM mock: mock result passes full structural and consistency validatio
       options: ["A", "B", "C", "D"],
     });
     const revalidated = parseAndValidateEliminationOutput(JSON.stringify(res.result));
-    assert.equal(revalidated.analysis.length, 4);
+    assert.equal(revalidated.per_option.length, 4);
+    assert.deepEqual(revalidated.surviving_options, ["b"]);
     assert.equal(revalidated.recommended_answer, "b");
+    assert.ok(
+      revalidated.per_option.some((item) => item.status === "eliminated" && item.rule_id),
+      "at least one elimination must cite an IET rule"
+    );
   } finally {
     (process.env as Record<string, string | undefined>).NODE_ENV = prevNodeEnv;
     process.env.IET_LLM_MOCK = prevMock;
@@ -405,26 +430,30 @@ test("IET LLM mock: mock result passes full structural and consistency validatio
 import * as llmModule from "../../lib/iet/llm";
 
 const VALID_CHAIN_PAYLOAD = JSON.stringify({
-  analysis: [
-    { option: "a", option_text: "A", eliminated: true, explanation: "Bad" },
-    { option: "b", option_text: "B", eliminated: false, explanation: "Good" },
-    { option: "c", option_text: "C", eliminated: true, explanation: "Bad" },
-    { option: "d", option_text: "D", eliminated: true, explanation: "Bad" },
+  principle_used: ["IET-3: Extreme / Absolute Words"],
+  framing_note: "Only option b survives the rule pass.",
+  per_option: [
+    { option: "a", status: "eliminated", reason: "Extreme wording.", rule_id: "IET-3" },
+    { option: "b", status: "kept", reason: "No rule eliminates it.", rule_id: null },
+    { option: "c", status: "eliminated", reason: "Modified truth.", rule_id: "IET-6" },
+    { option: "d", status: "eliminated", reason: "Absolute wording.", rule_id: "IET-3" },
   ],
+  surviving_options: ["b"],
   recommended_answer: "b",
   confidence: "medium",
-  overall_explanation: "B wins",
 });
 
 const MISSING_OPT_PAYLOAD = JSON.stringify({
-  analysis: [
-    { option: "a", option_text: "A", eliminated: true, explanation: "Bad" },
-    { option: "b", option_text: "B", eliminated: false, explanation: "Good" },
-    { option: "c", option_text: "C", eliminated: true, explanation: "Bad" },
+  principle_used: ["IET-3: Extreme / Absolute Words"],
+  framing_note: "Missing option d.",
+  per_option: [
+    { option: "a", status: "eliminated", reason: "Bad", rule_id: "IET-3" },
+    { option: "b", status: "kept", reason: "Good", rule_id: null },
+    { option: "c", status: "eliminated", reason: "Bad", rule_id: "IET-6" },
   ],
+  surviving_options: ["b"],
   recommended_answer: "b",
   confidence: "medium",
-  overall_explanation: "Missing d",
 });
 
 function setupChainEnv(overrides: Record<string, string | undefined> = {}): () => void {

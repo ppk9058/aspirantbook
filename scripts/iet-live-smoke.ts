@@ -97,7 +97,9 @@ async function main(): Promise<void> {
   try {
     const output = await runIetElimination(mcq, provider ? { provider } : {});
     const latencyMs = Date.now() - startedAt;
-    const eliminated = output.result.analysis.filter((item) => item.eliminated).length;
+    const eliminated = output.result.per_option.filter(
+      (item) => item.status === "eliminated"
+    ).length;
 
     console.log(`provider: ${output.providerUsed ?? provider ?? "unknown"}`);
     console.log(`model: ${output.modelUsed}`);
@@ -116,7 +118,7 @@ async function main(): Promise<void> {
     console.log(`recommended_option: ${output.result.recommended_answer ?? "none"}`);
     console.log(
       `first_surviving_option: ${
-        output.result.analysis.find((item) => !item.eliminated)?.option ?? "none"
+        output.result.per_option.find((item) => item.status === "kept")?.option ?? "none"
       }`
     );
   } catch (err) {
