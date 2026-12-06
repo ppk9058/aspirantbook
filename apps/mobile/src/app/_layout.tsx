@@ -71,6 +71,7 @@ export default function RootLayout() {
                   <Stack.Screen name="my-tests" />
                   <Stack.Screen name="my-learning" />
                   <Stack.Screen name="pyqs/index" />
+                  <Stack.Screen name="iet" />
                   <Stack.Screen name="current-affairs/index" />
                   <Stack.Screen name="subscription" />
                   <Stack.Screen name="settings" />

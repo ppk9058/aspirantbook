@@ -20,6 +20,7 @@ import {
     School,
     Target,
     HelpCircle,
+    Sparkles,
 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { safeSignOut } from "@/lib/auth-client"
@@ -97,6 +98,7 @@ export default function MobileDrawer({ isOpen, onClose, hasActivePass }: MobileD
         { name: MENU_LABELS.myTests, href: "/my-tests", icon: ClipboardCheck, section: "explore", badge: "Active", guestVisible: false, testId: "mobile-drawer-my-tests" },
         { name: MENU_LABELS.courses, href: "/courses", icon: BookOpen, section: "explore", testId: "mobile-drawer-courses" },
         { name: MENU_LABELS.pyqs, href: "/pyqs", icon: FileText, section: "explore", testId: "mobile-drawer-pyqs" },
+        { name: MENU_LABELS.eliminationTechniques, href: MENU_PATHS.eliminationTechniques, icon: Sparkles, section: "explore", testId: "mobile-drawer-iet" },
         { name: MENU_LABELS.currentAffairs, href: "/current-affairs-quizzes", icon: Newspaper, section: "explore", testId: "mobile-drawer-current-affairs" },
         { name: MENU_LABELS.tutorials, href: "/tutorials", icon: GraduationCap, section: "explore", testId: "mobile-drawer-tutorials" },
         { name: MENU_LABELS.questionAnswer, href: MENU_PATHS.questionAnswer, icon: HelpCircle, section: "explore", testId: "mobile-drawer-question-answer" },

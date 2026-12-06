@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Mail, Lock, Phone, Eye, EyeOff, Sparkles, ArrowRight, AlertCircle, KeyRound, MessageSquare } from "lucide-react-native";
 import { Button } from "../../components/primitives/Button";
@@ -19,7 +19,19 @@ import { registerForPushNotificationsAsync, setLastPushRegistrationError } from 
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { redirect } = useLocalSearchParams<{ redirect?: string }>();
   const { colors, tokens } = useTheme();
+
+  // Only same-app absolute paths are allowed; open redirects are ignored.
+  const redirectTarget =
+    typeof redirect === "string" && redirect.startsWith("/") && !redirect.startsWith("//")
+      ? redirect
+      : null;
+
+  const finishAuthNavigation = () => {
+    const destination = redirectTarget ?? "/(tabs)/home";
+    router.replace(destination as Parameters<typeof router.replace>[0]);
+  };
 
   // Mode: password vs OTP
   const [authMode, setAuthMode] = useState<"password" | "otp">("password");
@@ -99,7 +111,7 @@ export default function LoginScreen() {
       }, (err: unknown) => {
         setLastPushRegistrationError(err instanceof Error ? err.message : "Push token registration failed");
       });
-      router.replace("/(tabs)/home");
+      finishAuthNavigation();
     } catch {
       setErrorMessage("Network connection error. Please try again.");
     } finally {
@@ -207,7 +219,7 @@ export default function LoginScreen() {
       }, (err: unknown) => {
         setLastPushRegistrationError(err instanceof Error ? err.message : "Push token registration failed");
       });
-      router.replace("/(tabs)/home");
+      finishAuthNavigation();
     } catch {
       setErrorMessage("Network connection error verifying OTP.");
     } finally {

@@ -1,0 +1,692 @@
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useSession } from "next-auth/react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Crown,
+  History,
+  Loader2,
+  Lock,
+  LogIn,
+  RotateCcw,
+  Sparkles,
+  Target,
+  XCircle,
+} from "lucide-react";
+import { useLoginGate } from "@/components/auth/LoginGate";
+import { usePassStatus } from "@/lib/auth/usePassStatus";
+import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal";
+import PassPurchaseModal from "@/components/pass/PassPurchaseModal";
+import {
+  clearClaimedRun,
+  clearPendingClaim,
+  readClaimedRun,
+  readPendingClaim,
+  rememberClaimedRun,
+  rememberPendingClaim,
+} from "@/lib/iet/pending-claim";
+
+interface EliminationOptionAnalysis {
+  option: "a" | "b" | "c" | "d";
+  option_text: string;
+  eliminated: boolean;
+  explanation: string;
+}
+
+interface EliminationResult {
+  analysis: EliminationOptionAnalysis[];
+  recommended_answer: "a" | "b" | "c" | "d" | null;
+  confidence: "high" | "medium" | "low";
+  overall_explanation: string;
+}
+
+interface IetHistoryRun {
+  id: string;
+  question: string;
+  options: string[];
+  result: EliminationResult | null;
+  status: string;
+  createdAt: string;
+}
+
+interface QuotaStatus {
+  hasActivePass: boolean;
+  freeUsed: number;
+  freeLimit: number;
+  dailyUsed: number;
+  dailyCap: number;
+}
+
+const SAMPLE_MCQ = `With reference to the Indian Parliament, consider the following statements:
+(a) A Money Bill can only be introduced in the Lok Sabha.
+(b) The Rajya Sabha can amend or reject a Money Bill within 14 days.
+(c) The Speaker of the Lok Sabha never decides whether a bill is a Money Bill.
+(d) A Money Bill always requires a joint sitting of both Houses.`;
+
+export default function IetClient() {
+  const { data: session, status: sessionStatus } = useSession();
+  const isAuthenticated = sessionStatus === "authenticated" && Boolean(session?.user?.id);
+  const { requireLogin } = useLoginGate();
+  const { hasActivePass } = usePassStatus();
+
+  const {
+    isOpen: isPassModalOpen,
+    openPassModal,
+    closePassModal,
+  } = usePassPurchaseModal({
+    isAuthenticated,
+    hasActivePass,
+    redirectGuests: false,
+    onSuccess: () => {
+      void fetchHistory();
+    },
+  });
+
+  const [inputText, setInputText] = useState("");
+  const [mobileTab, setMobileTab] = useState<"input" | "analysis">("input");
+  const [loading, setLoading] = useState(false);
+  const [claiming, setClaiming] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [dailyCapReached, setDailyCapReached] = useState(false);
+  const [guestLockedRunId, setGuestLockedRunId] = useState<string | null>(null);
+
+  const [activeRun, setActiveRun] = useState<{
+    id: string;
+    question: string;
+    options: string[];
+    result: EliminationResult;
+  } | null>(null);
+
+  const [history, setHistory] = useState<IetHistoryRun[]>([]);
+  const [quota, setQuota] = useState<QuotaStatus | null>(null);
+
+  const fetchHistory = useCallback(async () => {
+    if (!isAuthenticated) return;
+    try {
+      const res = await fetch("/api/iet/history", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.runs)) {
+        setHistory(data.runs);
+      }
+      if (data.quota) {
+        setQuota(data.quota);
+      }
+    } catch {
+      // Non-fatal
+    }
+  }, [isAuthenticated]);
+
+  const applyRun = useCallback(
+    (run: { id: string; question: string; options: unknown; result: EliminationResult }) => {
+      setGuestLockedRunId(null);
+      setErrorMsg(null);
+      setActiveRun({
+        id: run.id,
+        question: run.question,
+        options: Array.isArray(run.options) ? run.options : [],
+        result: run.result,
+      });
+      setMobileTab("analysis");
+    },
+    []
+  );
+
+  const claimGuestRun = useCallback(async () => {
+    if (!isAuthenticated) return;
+    setClaiming(true);
+    try {
+      const res = await fetch("/api/iet/claim", { method: "POST" });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (data?.quota) {
+        setQuota(data.quota);
+      }
+      if (data?.claimed && data.run && data.run.result) {
+        applyRun({
+          id: data.run.id,
+          question: data.run.question,
+          options: data.run.options,
+          result: data.run.result,
+        });
+        rememberClaimedRun({
+          id: data.run.id,
+          question: data.run.question,
+          options: Array.isArray(data.run.options) ? data.run.options : [],
+          result: data.run.result,
+          savedAt: Date.now(),
+        });
+        clearPendingClaim();
+        void fetchHistory();
+        return;
+      }
+
+      // A previous mount may already have claimed the run (the claim route is
+      // idempotent and clears the guest cookie). The pending marker survives
+      // that remount; resolve it from history by runId and show it directly.
+      const pending = readPendingClaim();
+      if (!pending) return;
+      const historyRes = await fetch("/api/iet/history", { cache: "no-store" });
+      if (!historyRes.ok) return;
+      const historyData = await historyRes.json().catch(() => null);
+      if (Array.isArray(historyData?.runs)) {
+        setHistory(historyData.runs);
+      }
+      if (historyData?.quota) {
+        setQuota(historyData.quota);
+      }
+      const runs: IetHistoryRun[] = Array.isArray(historyData?.runs) ? historyData.runs : [];
+      const match =
+        (pending.runId ? runs.find((r) => r.id === pending.runId) : undefined) ??
+        runs.find((r) => r.status === "completed" && r.result);
+      if (match?.result) {
+        applyRun({
+          id: match.id,
+          question: match.question,
+          options: match.options,
+          result: match.result,
+        });
+        rememberClaimedRun({
+          id: match.id,
+          question: match.question,
+          options: Array.isArray(match.options) ? match.options : [],
+          result: match.result,
+          savedAt: Date.now(),
+        });
+        clearPendingClaim();
+      }
+    } catch {
+      // Non-fatal: the result is still available in Recent Analyses.
+    } finally {
+      setClaiming(false);
+    }
+  }, [applyRun, fetchHistory, isAuthenticated]);
+
+  const autoClaimStartedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    // Restore a result claimed before a post-login remount wiped React state.
+    const cached = readClaimedRun();
+    if (cached) {
+      applyRun(cached as unknown as {
+        id: string;
+        question: string;
+        options: unknown;
+        result: EliminationResult;
+      });
+    }
+
+    if (autoClaimStartedRef.current) return;
+    autoClaimStartedRef.current = true;
+
+    // The guest cookie is httpOnly, so JS cannot check it. Always attempt the
+    // claim once per authenticated mount; the server decides whether there is
+    // anything to claim and is idempotent for concurrent calls.
+    void claimGuestRun();
+    void fetchHistory();
+  }, [applyRun, claimGuestRun, fetchHistory, isAuthenticated]);
+
+  const handleAnalyze = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (loading) return;
+
+    const trimmed = inputText.trim();
+    if (!trimmed) {
+      setErrorMsg("Please paste a UPSC Prelims MCQ with 4 options (a, b, c, d).");
+      return;
+    }
+
+    setLoading(true);
+    setErrorMsg(null);
+    setDailyCapReached(false);
+    // A new analysis supersedes any cached claimed result.
+    clearClaimedRun();
+
+    try {
+      const res = await fetch("/api/iet/eliminate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: trimmed }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        if (data?.code === "GUEST_LIMIT_REACHED" || (res.status === 403 && data?.loginRequired)) {
+          setGuestLockedRunId(guestLockedRunId || "limit");
+          setMobileTab("analysis");
+          setErrorMsg(data.error || "Log in to see your result and continue.");
+          return;
+        }
+        if (data?.code === "FREE_QUOTA_EXCEEDED" || data?.passRequired) {
+          setErrorMsg(data.error || "Free limit reached. Get AspirantBook Pass to continue.");
+          openPassModal();
+          return;
+        }
+        if (data?.code === "PASS_DAILY_CAP_REACHED" || data?.dailyCapReached) {
+          setDailyCapReached(true);
+          setErrorMsg(data.error || "Daily limit reached, try tomorrow.");
+          return;
+        }
+        setErrorMsg(data.error || "Unable to analyze this question right now.");
+        return;
+      }
+
+      if (data.locked) {
+        // Guest run: stored server-side, NO result returned to guest.
+        setActiveRun(null);
+        setGuestLockedRunId(data.runId || "locked");
+        setMobileTab("analysis");
+        return;
+      }
+
+      if (data.result) {
+        setGuestLockedRunId(null);
+        setActiveRun({
+          id: data.runId,
+          question: data.question,
+          options: Array.isArray(data.options) ? data.options : [],
+          result: data.result,
+        });
+        setMobileTab("analysis");
+        void fetchHistory();
+      }
+    } catch {
+      setErrorMsg("Network error while analyzing question. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReset = () => {
+    setInputText("");
+    setActiveRun(null);
+    setGuestLockedRunId(null);
+    setErrorMsg(null);
+    setDailyCapReached(false);
+    setMobileTab("input");
+    clearPendingClaim();
+    clearClaimedRun();
+  };
+
+  const handleLoginClick = () => {
+    // Remember the locked guest run before the login modal navigates away.
+    rememberPendingClaim(guestLockedRunId);
+    requireLogin(undefined, "/iet");
+  };
+
+  const confidenceBadgeClass = (confidence: string) => {
+    if (confidence === "high") {
+      return "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30";
+    }
+    if (confidence === "medium") {
+      return "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30";
+    }
+    return "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30";
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
+      {/* Header */}
+      <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              Elimination Techniques (IET)
+            </h1>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Analyze UPSC Prelims MCQs using 31 Intelligent Elimination Technique guidelines.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {isAuthenticated && quota && (
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground">
+              {quota.hasActivePass ? (
+                <>
+                  <Crown className="h-3.5 w-3.5 text-amber-500" />
+                  <span>
+                    Pass: {quota.dailyUsed}/{quota.dailyCap} today
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Target className="h-3.5 w-3.5 text-primary" />
+                  <span>
+                    Free: {quota.freeUsed}/{quota.freeLimit} used
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+
+          {isAuthenticated && !hasActivePass && (
+            <button
+              type="button"
+              onClick={() => openPassModal()}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-amber-600 transition-colors"
+            >
+              <Crown className="h-3.5 w-3.5" />
+              Get Pass
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile Tabs (< md) */}
+      <div className="mb-4 flex rounded-xl border border-border bg-muted/40 p-1 md:hidden" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === "input"}
+          onClick={() => setMobileTab("input")}
+          className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
+            mobileTab === "input"
+              ? "bg-background text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          Input
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === "analysis"}
+          onClick={() => setMobileTab("analysis")}
+          className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
+            mobileTab === "analysis"
+              ? "bg-background text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          Analysis
+        </button>
+      </div>
+
+      {/* Main Two-Pane Grid on Desktop, Tabbed on Mobile */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+        {/* Left Pane: Input */}
+        <section
+          className={`${
+            mobileTab === "input" ? "block" : "hidden"
+          } md:block rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm`}
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-foreground">Paste UPSC Prelims MCQ</h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setInputText(SAMPLE_MCQ);
+                  setErrorMsg(null);
+                }}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Load sample
+              </button>
+              {inputText && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+
+          <form onSubmit={handleAnalyze} className="space-y-3">
+            <textarea
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              rows={10}
+              maxLength={4000}
+              placeholder={`Paste question and 4 options, e.g.:\nQuestion text...\n(a) Option A\n(b) Option B\n(c) Option C\n(d) Option D`}
+              className="w-full rounded-xl border border-border bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              aria-label="MCQ Input"
+            />
+
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>Supports (a)/(b)/(c)/(d), a./b./c./d., 1)/2)/3)/4) or 5 lines</span>
+              <span>{inputText.length}/4000</span>
+            </div>
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <div className="flex-1">
+                  <p className="font-medium">{errorMsg}</p>
+                  {dailyCapReached && (
+                    <p className="mt-1 text-muted-foreground">
+                      Your Pass daily quota resets at 00:00 UTC.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading || claiming}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60 transition-colors"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Analyzing options...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  Eliminate Options
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* Recent History (Logged-in only) */}
+          {isAuthenticated && history.length > 0 && (
+            <div className="mt-6 border-t border-border pt-4">
+              <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                <History className="h-3.5 w-3.5" />
+                Recent Analyses
+              </div>
+              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                {history.slice(0, 8).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      if (!item.result) return;
+                      setGuestLockedRunId(null);
+                      setActiveRun({
+                        id: item.id,
+                        question: item.question,
+                        options: Array.isArray(item.options) ? item.options : [],
+                        result: item.result,
+                      });
+                      setMobileTab("analysis");
+                    }}
+                    className={`w-full rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
+                      activeRun?.id === item.id
+                        ? "border-primary bg-primary/5 text-foreground"
+                        : "border-border bg-background/60 text-muted-foreground hover:bg-accent hover:text-foreground"
+                    }`}
+                  >
+                    <p className="truncate font-medium text-foreground">{item.question}</p>
+                    {item.result?.recommended_answer && (
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        Recommended: ({item.result.recommended_answer}) · {item.result.confidence}
+                      </p>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Right Pane: Analysis */}
+        <section
+          className={`${
+            mobileTab === "analysis" ? "block" : "hidden"
+          } md:block rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm`}
+          data-testid="iet-analysis-pane"
+        >
+          {claiming ? (
+            <div className="flex min-h-[320px] flex-col items-center justify-center text-center">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <p className="mt-3 text-sm font-medium text-foreground">
+                Unlocking your analysis...
+              </p>
+            </div>
+          ) : guestLockedRunId && !isAuthenticated ? (
+            <div
+              className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 p-6 text-center"
+              data-testid="iet-guest-lock"
+            >
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Lock className="h-6 w-6" />
+              </div>
+              <h2 className="text-lg font-bold text-foreground">Log in to see your result</h2>
+              <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+                Your MCQ has been analyzed and saved. Sign in now to unlock the option-by-option
+                elimination breakdown.
+              </p>
+              <button
+                type="button"
+                onClick={handleLoginClick}
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+                data-testid="iet-login-to-unlock"
+              >
+                <LogIn className="h-4 w-4" />
+                Log in to see your result
+              </button>
+            </div>
+          ) : activeRun ? (
+            <div className="space-y-4" data-testid="iet-result-view">
+              {/* Summary Header */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                <div>
+                  <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    Recommended Answer
+                  </span>
+                  <div className="mt-0.5 flex items-center gap-2">
+                    <span className="text-xl font-bold text-primary">
+                      {activeRun.result.recommended_answer
+                        ? `Option (${activeRun.result.recommended_answer.toUpperCase()})`
+                        : "Inconclusive"}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${confidenceBadgeClass(
+                        activeRun.result.confidence
+                      )}`}
+                    >
+                      {activeRun.result.confidence} confidence
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Per-option cards */}
+              <div className="space-y-2.5">
+                {activeRun.result.analysis.map((item) => (
+                  <div
+                    key={item.option}
+                    className={`rounded-xl border p-3.5 transition-colors ${
+                      item.eliminated
+                        ? "border-rose-500/25 bg-rose-500/5"
+                        : "border-emerald-500/30 bg-emerald-500/5"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2">
+                        {item.eliminated ? (
+                          <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                        ) : (
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                        )}
+                        <div>
+                          <p className="text-sm font-semibold text-foreground">
+                            ({item.option}) {item.option_text}
+                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                            {item.explanation}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          item.eliminated
+                            ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                            : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        }`}
+                      >
+                        {item.eliminated ? "Eliminated" : "Kept"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Overall Explanation */}
+              <div className="rounded-xl border border-border bg-muted/30 p-3.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Overall Summary
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-foreground">
+                  {activeRun.result.overall_explanation}
+                </p>
+              </div>
+
+              {/* Required Disclaimer */}
+              <div className="space-y-0.5 text-xs text-muted-foreground italic">
+                <p>AI-assisted guidance, not a guaranteed answer.</p>
+                <p>Your question is processed by third-party AI services.</p>
+              </div>
+            </div>
+          ) : (
+            <div className="flex min-h-[320px] flex-col items-center justify-center text-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <Target className="h-6 w-6" />
+              </div>
+              <h2 className="text-base font-semibold text-foreground">
+                Ready to analyze your MCQ
+              </h2>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                Paste a 4-option UPSC Prelims question on the left and click{" "}
+                <span className="font-medium text-foreground">Eliminate Options</span> to see
+                which options can be ruled out.
+              </p>
+              <div className="mt-4 space-y-0.5 text-xs text-muted-foreground italic">
+                <p>AI-assisted guidance, not a guaranteed answer.</p>
+                <p>Your question is processed by third-party AI services.</p>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+
+      <PassPurchaseModal
+        isOpen={isPassModalOpen}
+        onClose={closePassModal}
+        onSuccess={() => {
+          void fetchHistory();
+        }}
+      />
+    </div>
+  );
+}

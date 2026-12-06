@@ -178,6 +178,34 @@ services:
       - key: REQUIRE_EMAIL_VERIFICATION_FOR_PURCHASE
         sync: false
 
+      # --- IET Elimination Techniques ---
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: IET_GEMINI_MODEL
+        sync: false
+      - key: IET_OPENROUTER_MODEL
+        sync: false
+      - key: IET_GROQ_MODEL
+        sync: false
+      - key: IET_GEMINI_BASE_URL
+        sync: false
+      - key: IET_OPENROUTER_BASE_URL
+        sync: false
+      - key: IET_GROQ_BASE_URL
+        sync: false
+      - key: IET_PROVIDER_ORDER
+        sync: false
+      - key: IET_PROVIDER_COOLDOWN_S
+        sync: false
+      - key: IET_PROVIDER_TIMEOUT_MS
+        sync: false
+      - key: IET_MAX_TOKENS
+        sync: false
+
   - type: cron
     name: email-outbox-cron
     runtime: docker

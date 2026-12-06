@@ -1,0 +1,386 @@
+import dotenv from "dotenv";
+dotenv.config({ path: ".env.test" });
+
+import { test, expect, type BrowserContext } from "@playwright/test";
+import { createActor, loginAs, PASSWORD, prisma } from "./test-series-e2e-helpers";
+
+const BASE = process.env.BASE_URL || "http://127.0.0.1:3045";
+const NONCE = process.env.IET_LLM_MOCK_NONCE || "IET_NONCE_VERIFY_9911";
+
+/**
+ * Establish a NextAuth credentials session WITHOUT clearing existing cookies.
+ * Used to simulate the return leg of a full-page Google OAuth redirect: the
+ * guest cookie from /api/iet/eliminate must survive, and the next /iet load is
+ * a fresh document with no React state.
+ */
+async function loginPreservingCookies(context: BrowserContext, email: string): Promise<void> {
+  const csrfRes = await fetch(`${BASE}/api/auth/csrf`);
+  const { csrfToken } = await csrfRes.json();
+  const csrfCookies = csrfRes.headers.getSetCookie();
+  const loginRes = await fetch(`${BASE}/api/auth/callback/credentials`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Cookie: csrfCookies.join("; "),
+    },
+    body: new URLSearchParams({ email, password: PASSWORD, csrfToken, json: "true" }),
+    redirect: "manual",
+  });
+  const tokenCookie = loginRes.headers
+    .getSetCookie()
+    .find((c) => c.startsWith("authjs.session-token=") || c.startsWith("__Secure-authjs.session-token="));
+  if (!tokenCookie) {
+    throw new Error(`loginPreservingCookies: no session token (status ${loginRes.status})`);
+  }
+  const [cookieKeyVal] = tokenCookie.split(";");
+  const [cookieName, tokenVal] = cookieKeyVal.split("=");
+  await context.addCookies([
+    {
+      name: cookieName,
+      value: tokenVal,
+      domain: new URL(BASE).hostname,
+      path: "/",
+      httpOnly: true,
+      secure: cookieName.startsWith("__Secure-"),
+      sameSite: "Lax",
+    },
+  ]);
+}
+
+const SAMPLE_MCQ = `With reference to Indian Polity, consider:
+(a) Always true statement
+(b) May be true statement
+(c) Never true statement
+(d) 100% certain statement`;
+
+test.describe("IET Elimination End-to-End", () => {
+  const createdUserIds: string[] = [];
+
+  test.beforeEach(async () => {
+    // Clear guest quota for localhost IP so each test starts clean
+    await prisma.ietGuestQuota.deleteMany({});
+  });
+
+  test.afterAll(async () => {
+    if (createdUserIds.length > 0) {
+      await prisma.ietRun.deleteMany({ where: { userId: { in: createdUserIds } } }).catch(() => {});
+      await prisma.ietUserQuota.deleteMany({ where: { userId: { in: createdUserIds } } }).catch(() => {});
+      await prisma.ietUsageDay.deleteMany({ where: { userId: { in: createdUserIds } } }).catch(() => {});
+      await prisma.subscription.deleteMany({ where: { userId: { in: createdUserIds } } }).catch(() => {});
+      await prisma.user.deleteMany({ where: { id: { in: createdUserIds } } }).catch(() => {});
+    }
+    await prisma.ietGuestQuota.deleteMany({}).catch(() => {});
+  });
+
+  test("(a)+(b) Guest sees NO nonce; after password login the claimed result shows WITHOUT a click (desktop 1280x800 & mobile 390x844)", async ({
+    browser,
+  }) => {
+    const user = await createActor(`IET-CLAIM-${Date.now()}`, "FREE", "student");
+    createdUserIds.push(user.id);
+
+    // 1. Desktop 1280x800
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+
+    await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
+
+    const [elimRes] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/api/iet/eliminate") && r.request().method() === "POST"),
+      page.getByRole("button", { name: /Eliminate Options/i }).click(),
+    ]);
+    const elimBody = await elimRes.text();
+    expect(elimRes.status()).toBe(200);
+    expect(elimBody).not.toContain(NONCE);
+    expect(JSON.parse(elimBody).locked).toBe(true);
+
+    // Guest page must show lock prompt and NOT contain nonce
+    await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(NONCE);
+
+    // Click "Log in to see your result" to open the NEW AuthPanel modal
+    await page.getByTestId("iet-login-to-unlock").click();
+    const dialog = page.getByTestId("mobile-auth-modal");
+    await expect(dialog).toBeVisible({ timeout: 10_000 });
+
+    // Step 4 observation: Google button visibility in /iet login modal
+    const googleBtn = dialog.getByTestId("auth-google-button");
+    await expect(googleBtn).toBeVisible();
+    await page.screenshot({ path: "logs/iet-rebase/shots/iet-authpanel-modal.png", fullPage: false });
+
+    // Switch to View B (email/password) via "Log in with Password"
+    await dialog.getByRole("button", { name: "Log in with Password" }).click();
+    await dialog.locator('input[type="email"]').fill(user.email);
+    await dialog.locator('input[type="password"]').fill(PASSWORD);
+    await dialog.locator('button[type="submit"]').click();
+
+    // REAL EXPECTATION: after password login, the claimed result is rendered
+    // directly in the result view. No history click, no second action.
+    await expect(page.getByTestId("iet-result-view")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("iet-result-view")).toContainText(NONCE);
+    // Claim counts as exactly 1 of 5 free MCQs.
+    await expect(page.getByText(/Free:\s*1\/5\s*used/)).toBeVisible();
+    await page.screenshot({ path: "logs/iet-rebase/shots/iet-claimed-password.png", fullPage: false });
+
+    // 2. Mobile 390x844 check (tabbed UI)
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByRole("tab", { name: "Input" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Analysis" })).toBeVisible();
+    await expect(page.getByTestId("iet-result-view")).toBeVisible();
+    await expect(page.getByTestId("iet-result-view")).toContainText(NONCE);
+    await page.screenshot({ path: "logs/iet-rebase/shots/iet-mobile-390x844.png", fullPage: false });
+
+    await context.close();
+  });
+
+  test("(g) Google-style full redirect return: fresh /iet load after session shows claimed result + quota 1/5 (1280x800 & 390x844)", async ({
+    browser,
+  }) => {
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 390, height: 844 },
+    ]) {
+      // The guest quota is per-IP + per-cookie; reset it so each viewport gets a
+      // fresh guest run from the same localhost IP.
+      await prisma.ietGuestQuota.deleteMany({});
+      const user = await createActor(`IET-GRET-${viewport.width}-${Date.now()}`, "FREE", "student");
+      createdUserIds.push(user.id);
+
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+
+      await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+      await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
+      const [elimRes] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/api/iet/eliminate") && r.request().method() === "POST"),
+        page.getByRole("button", { name: /Eliminate Options/i }).click(),
+      ]);
+      expect(elimRes.status()).toBe(200);
+      expect(await elimRes.text()).not.toContain(NONCE);
+      await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
+      await expect(page.locator("body")).not.toContainText(NONCE);
+
+      // Return leg of a real Google redirect: session cookie is established,
+      // guest cookie kept, then a fresh full document load of /iet.
+      await loginPreservingCookies(context, user.email);
+      await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+
+      await expect(page.getByTestId("iet-result-view")).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("iet-result-view")).toContainText(NONCE);
+      await expect(page.getByText(/Free:\s*1\/5\s*used/)).toBeVisible();
+      await expect(page.getByText(/Free:\s*2\/5\s*used/)).toHaveCount(0);
+      await page.screenshot({
+        path: `logs/iet-rebase/shots/iet-google-return-${viewport.width}.png`,
+        fullPage: false,
+      });
+
+      await context.close();
+    }
+  });
+
+  test("(c) 6th run for non-Pass user opens Buy Pass flow", async ({ page }) => {
+    const user = await createActor(`IET-FREE5-${Date.now()}`, "FREE", "student");
+    createdUserIds.push(user.id);
+
+    // Seed 5 already-used runs
+    await prisma.ietUserQuota.create({
+      data: { userId: user.id, usedCount: 5 },
+    });
+
+    await loginAs(page, user.email);
+    await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
+    await page.getByRole("button", { name: /Eliminate Options/i }).click();
+
+    // Expect PassPurchaseModal to open
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 10_000 });
+  });
+
+  test("(d) Pass user over daily cap is blocked with friendly message", async ({ page }) => {
+    const user = await createActor(`IET-PASSCAP-${Date.now()}`, "FREE", "student");
+    createdUserIds.push(user.id);
+
+    await prisma.subscription.create({
+      data: {
+        userId: user.id,
+        plan: "YEARLY",
+        status: "ACTIVE",
+        provider: "RAZORPAY",
+        providerId: `sub_${user.id}`,
+        startDate: new Date(Date.now() - 86_400_000),
+        endDate: new Date(Date.now() + 86_400_000 * 30),
+      },
+    });
+
+    const today = new Date().toISOString().slice(0, 10);
+    await prisma.ietUsageDay.create({
+      data: {
+        id: `ietday_${user.id}_${today}`,
+        userId: user.id,
+        day: today,
+        count: 50,
+      },
+    });
+
+    await loginAs(page, user.email);
+    await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
+    await page.getByRole("button", { name: /Eliminate Options/i }).click();
+
+    await expect(
+      page.getByRole("alert").filter({ hasText: /Daily limit reached, try tomorrow/i })
+    ).toBeVisible();
+  });
+
+  test("(e) One user cannot read another user's run", async ({ page }) => {
+    const owner = await createActor(`IET-OWNER-${Date.now()}`, "FREE", "owner");
+    const other = await createActor(`IET-OTHER-${Date.now()}`, "FREE", "other");
+    createdUserIds.push(owner.id, other.id);
+
+    const run = await prisma.ietRun.create({
+      data: {
+        userId: owner.id,
+        question: "Owner secret Q",
+        options: ["A", "B", "C", "D"],
+        resultJson: { recommended_answer: "b" },
+        status: "completed",
+      },
+    });
+
+    await loginAs(page, other.email);
+    await page.goto(`${BASE}/iet`, { waitUntil: "domcontentloaded" });
+    const status = await page.evaluate(async (runId) => {
+      const res = await fetch(`/api/iet/runs/${runId}`);
+      return res.status;
+    }, run.id);
+
+    expect(status).toBe(404);
+  });
+
+  test("(f) OTP login from /iet AuthPanel modal (View A) triggers auto-claim", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+
+    await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
+
+    const [elimRes] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/api/iet/eliminate") && r.request().method() === "POST"),
+      page.getByRole("button", { name: /Eliminate Options/i }).click(),
+    ]);
+    expect(elimRes.status()).toBe(200);
+    await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
+
+    let otpVerified = false;
+    let claimCalled = false;
+
+    await page.route("**/api/auth/csrf", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ csrfToken: "iet-otp-csrf" }),
+      });
+    });
+    await page.route("**/api/auth/mobile-login", async (route) => {
+      const body = route.request().postDataJSON();
+      if (body.code) {
+        otpVerified = true;
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            success: true,
+            proof: "proof-iet-otp",
+            email: "mobile_9876543210@aspirantbook.local",
+            userId: "e2e-iet-otp-user",
+            name: "E2E OTP User",
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          step: "otp",
+          verificationId: "vid-iet-otp",
+          expiresIn: 120,
+          resendAfter: 30,
+          devBypass: false,
+        }),
+      });
+    });
+    await page.route("**/api/auth/callback/mobile", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ url: "/iet" }),
+      });
+    });
+    await page.route("**/api/auth/session", async (route) => {
+      if (otpVerified) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            user: { id: "e2e-iet-otp-user", email: "mobile_9876543210@aspirantbook.local", role: "FREE" },
+            expires: new Date(Date.now() + 86_400_000).toISOString(),
+          }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+    await page.route("**/api/iet/claim", async (route) => {
+      claimCalled = true;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          claimed: true,
+          run: {
+            id: "run-otp-claimed",
+            question: "With reference to Indian Polity, consider:",
+            options: ["Always true statement", "May be true statement", "Never true statement", "100% certain statement"],
+            result: {
+              analysis: [
+                { option: "a", option_text: "Always true statement", eliminated: true, explanation: `Eliminated [${NONCE}]` },
+                { option: "b", option_text: "May be true statement", eliminated: false, explanation: "Kept" },
+                { option: "c", option_text: "Never true statement", eliminated: true, explanation: "Eliminated" },
+                { option: "d", option_text: "100% certain statement", eliminated: true, explanation: "Eliminated" },
+              ],
+              recommended_answer: "b",
+              confidence: "medium",
+              overall_explanation: `Claimed after OTP [${NONCE}]`,
+            },
+          },
+        }),
+      });
+    });
+
+    await page.getByTestId("iet-login-to-unlock").click();
+    const dialog = page.getByTestId("mobile-auth-modal");
+    await expect(dialog).toBeVisible({ timeout: 10_000 });
+    await expect(dialog.getByTestId("auth-google-button")).toBeVisible();
+
+    const phoneInput = dialog.locator('input[type="tel"]').first();
+    await phoneInput.fill("9876543210");
+    await dialog.getByRole("button", { name: /Get OTP/i }).click();
+
+    const otpInputs = dialog.locator('input[type="tel"][maxlength="1"]');
+    await expect(otpInputs).toHaveCount(6);
+    for (let i = 0; i < 6; i += 1) {
+      await otpInputs.nth(i).fill(String(i + 1));
+    }
+
+    await expect(page.getByTestId("iet-result-view")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("iet-result-view")).toContainText(NONCE);
+    expect(claimCalled).toBe(true);
+    await page.screenshot({ path: "logs/iet-rebase/shots/iet-claimed-otp.png", fullPage: false });
+
+    await context.close();
+  });
+});

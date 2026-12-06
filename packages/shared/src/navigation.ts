@@ -17,6 +17,7 @@ export const MENU_LABELS = {
   pyqs: "Previous Year Papers (PYQs)",
   questionAnswer: "Question & Answer",
   codingPractice: "Coding Practice",
+  eliminationTechniques: "Elimination Techniques",
   myTransactions: "My Transactions",
 } as const;
 
@@ -26,5 +27,6 @@ export type MenuLabelKey = keyof typeof MENU_LABELS;
 export const MENU_PATHS = {
   book: "/books",
   questionAnswer: "/question-answer",
+  eliminationTechniques: "/iet",
   myTransactions: "/transactions",
 } as const;
