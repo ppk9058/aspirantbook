@@ -20,6 +20,14 @@ import { usePassStatus } from "@/lib/auth/usePassStatus";
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal";
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   clearClaimedRun,
   clearPendingClaim,
   readClaimedRun,
@@ -27,26 +35,17 @@ import {
   rememberClaimedRun,
   rememberPendingClaim,
 } from "@/lib/iet/pending-claim";
-
-interface EliminationOptionAnalysis {
-  option: "a" | "b" | "c" | "d";
-  option_text: string;
-  eliminated: boolean;
-  explanation: string;
-}
-
-interface EliminationResult {
-  analysis: EliminationOptionAnalysis[];
-  recommended_answer: "a" | "b" | "c" | "d" | null;
-  confidence: "high" | "medium" | "low";
-  overall_explanation: string;
-}
+import {
+  normalizeEliminationResult,
+  survivingOptionsLabel,
+  type IetEliminationResult,
+} from "@/lib/iet/format";
 
 interface IetHistoryRun {
   id: string;
   question: string;
   options: string[];
-  result: EliminationResult | null;
+  result: IetEliminationResult | null;
   status: string;
   createdAt: string;
 }
@@ -91,12 +90,13 @@ export default function IetClient() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [dailyCapReached, setDailyCapReached] = useState(false);
   const [guestLockedRunId, setGuestLockedRunId] = useState<string | null>(null);
+  const [showGuestModal, setShowGuestModal] = useState(false);
 
   const [activeRun, setActiveRun] = useState<{
     id: string;
     question: string;
     options: string[];
-    result: EliminationResult;
+    result: IetEliminationResult;
   } | null>(null);
 
   const [history, setHistory] = useState<IetHistoryRun[]>([]);
@@ -109,26 +109,42 @@ export default function IetClient() {
       if (!res.ok) return;
       const data = await res.json();
       if (Array.isArray(data.runs)) {
-        setHistory(data.runs);
+        setHistory(
+          data.runs.map((run: Record<string, unknown>) => ({
+            id: String(run.id),
+            question: typeof run.question === "string" ? run.question : "",
+            options: Array.isArray(run.options) ? (run.options as string[]) : [],
+            result: normalizeEliminationResult(run.result),
+            status: typeof run.status === "string" ? run.status : "completed",
+            createdAt: typeof run.createdAt === "string" ? run.createdAt : "",
+          }))
+        );
       }
       if (data.quota) {
         setQuota(data.quota);
       }
     } catch {
-      // Non-fatal
+      // Non-fatal: history is secondary to the current analysis.
     }
   }, [isAuthenticated]);
 
   const applyRun = useCallback(
-    (run: { id: string; question: string; options: unknown; result: EliminationResult }) => {
+    (run: { id: string; question: string; options: unknown; result: unknown }) => {
+      const result = normalizeEliminationResult(run.result);
+      if (!result) return;
       setGuestLockedRunId(null);
+      setShowGuestModal(false);
       setErrorMsg(null);
       setActiveRun({
         id: run.id,
         question: run.question,
         options: Array.isArray(run.options) ? run.options : [],
-        result: run.result,
+        result,
       });
+      // Keep the pasted text across a login redirect / claim.
+      if (run.question) {
+        setInputText((current) => current || run.question);
+      }
       setMobileTab("analysis");
     },
     []
@@ -172,7 +188,16 @@ export default function IetClient() {
       if (!historyRes.ok) return;
       const historyData = await historyRes.json().catch(() => null);
       if (Array.isArray(historyData?.runs)) {
-        setHistory(historyData.runs);
+        setHistory(
+          historyData.runs.map((run: Record<string, unknown>) => ({
+            id: String(run.id),
+            question: typeof run.question === "string" ? run.question : "",
+            options: Array.isArray(run.options) ? (run.options as string[]) : [],
+            result: normalizeEliminationResult(run.result),
+            status: typeof run.status === "string" ? run.status : "completed",
+            createdAt: typeof run.createdAt === "string" ? run.createdAt : "",
+          }))
+        );
       }
       if (historyData?.quota) {
         setQuota(historyData.quota);
@@ -216,8 +241,15 @@ export default function IetClient() {
         id: string;
         question: string;
         options: unknown;
-        result: EliminationResult;
+        result: unknown;
       });
+    }
+
+    // P5: the pasted text is stashed before the login redirect; restore it even
+    // if the claim response itself is delayed.
+    const pending = readPendingClaim();
+    if (pending?.inputText) {
+      setInputText((current) => current || pending.inputText || "");
     }
 
     if (autoClaimStartedRef.current) return;
@@ -258,6 +290,7 @@ export default function IetClient() {
       if (!res.ok) {
         if (data?.code === "GUEST_LIMIT_REACHED" || (res.status === 403 && data?.loginRequired)) {
           setGuestLockedRunId(guestLockedRunId || "limit");
+          setShowGuestModal(true);
           setMobileTab("analysis");
           setErrorMsg(data.error || "Log in to see your result and continue.");
           return;
@@ -280,19 +313,18 @@ export default function IetClient() {
         // Guest run: stored server-side, NO result returned to guest.
         setActiveRun(null);
         setGuestLockedRunId(data.runId || "locked");
+        setShowGuestModal(true);
         setMobileTab("analysis");
         return;
       }
 
       if (data.result) {
-        setGuestLockedRunId(null);
-        setActiveRun({
+        applyRun({
           id: data.runId,
           question: data.question,
-          options: Array.isArray(data.options) ? data.options : [],
+          options: data.options,
           result: data.result,
         });
-        setMobileTab("analysis");
         void fetchHistory();
       }
     } catch {
@@ -306,6 +338,7 @@ export default function IetClient() {
     setInputText("");
     setActiveRun(null);
     setGuestLockedRunId(null);
+    setShowGuestModal(false);
     setErrorMsg(null);
     setDailyCapReached(false);
     setMobileTab("input");
@@ -314,8 +347,9 @@ export default function IetClient() {
   };
 
   const handleLoginClick = () => {
-    // Remember the locked guest run before the login modal navigates away.
-    rememberPendingClaim(guestLockedRunId);
+    // Remember the locked guest run + pasted text before the login modal
+    // navigates away (P5/P6).
+    rememberPendingClaim(guestLockedRunId, inputText);
     requireLogin(undefined, "/iet");
   };
 
@@ -327,6 +361,12 @@ export default function IetClient() {
       return "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30";
     }
     return "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30";
+  };
+
+  const optionTextFor = (letter: "a" | "b" | "c" | "d") => {
+    if (!activeRun) return "";
+    const index = ["a", "b", "c", "d"].indexOf(letter);
+    return activeRun.options[index] ?? "";
   };
 
   return (
@@ -388,7 +428,7 @@ export default function IetClient() {
           role="tab"
           aria-selected={mobileTab === "input"}
           onClick={() => setMobileTab("input")}
-          className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
+          className={`min-h-11 flex-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
             mobileTab === "input"
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
@@ -401,7 +441,7 @@ export default function IetClient() {
           role="tab"
           aria-selected={mobileTab === "analysis"}
           onClick={() => setMobileTab("analysis")}
-          className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
+          className={`min-h-11 flex-1 rounded-lg py-2 text-xs font-semibold transition-colors ${
             mobileTab === "analysis"
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
@@ -457,7 +497,7 @@ export default function IetClient() {
             />
 
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Supports (a)/(b)/(c)/(d), a./b./c./d., 1)/2)/3)/4) or 5 lines</span>
+              <span>Supports (a)-(d), a.-d., 1)-4), code and Statement I/II/III formats</span>
               <span>{inputText.length}/4000</span>
             </div>
 
@@ -481,7 +521,7 @@ export default function IetClient() {
             <button
               type="submit"
               disabled={loading || claiming}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60 transition-colors"
+              className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60 transition-colors"
             >
               {loading ? (
                 <>
@@ -511,14 +551,12 @@ export default function IetClient() {
                     type="button"
                     onClick={() => {
                       if (!item.result) return;
-                      setGuestLockedRunId(null);
-                      setActiveRun({
+                      applyRun({
                         id: item.id,
                         question: item.question,
-                        options: Array.isArray(item.options) ? item.options : [],
+                        options: item.options,
                         result: item.result,
                       });
-                      setMobileTab("analysis");
                     }}
                     className={`w-full rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
                       activeRun?.id === item.id
@@ -569,7 +607,7 @@ export default function IetClient() {
               <button
                 type="button"
                 onClick={handleLoginClick}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+                className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
                 data-testid="iet-login-to-unlock"
               >
                 <LogIn className="h-4 w-4" />
@@ -578,78 +616,144 @@ export default function IetClient() {
             </div>
           ) : activeRun ? (
             <div className="space-y-4" data-testid="iet-result-view">
-              {/* Summary Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-                <div>
-                  <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                    Recommended Answer
-                  </span>
-                  <div className="mt-0.5 flex items-center gap-2">
-                    <span className="text-xl font-bold text-primary">
-                      {activeRun.result.recommended_answer
-                        ? `Option (${activeRun.result.recommended_answer.toUpperCase()})`
-                        : "Inconclusive"}
-                    </span>
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${confidenceBadgeClass(
-                        activeRun.result.confidence
-                      )}`}
-                    >
-                      {activeRun.result.confidence} confidence
-                    </span>
-                  </div>
-                </div>
+              {/* Question text (restored after claim) */}
+              <div className="rounded-xl border border-border bg-muted/20 p-3.5">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Question
+                </h2>
+                <p
+                  className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground"
+                  data-testid="iet-question-text"
+                >
+                  {activeRun.question}
+                </p>
               </div>
 
-              {/* Per-option cards */}
-              <div className="space-y-2.5">
-                {activeRun.result.analysis.map((item) => (
+              {/* Recommendation / survivors header */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                <div>
+                  {activeRun.result.surviving_options.length >= 2 ? (
+                    <div data-testid="iet-survivors">
+                      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Options remaining
+                      </span>
+                      <p className="mt-0.5 text-sm font-semibold text-foreground">
+                        These options remain; IET cannot separate them
+                      </p>
+                      <p className="text-lg font-bold text-primary">
+                        ({survivingOptionsLabel(activeRun.result.surviving_options)})
+                      </p>
+                    </div>
+                  ) : activeRun.result.recommended_answer ? (
+                    <div data-testid="iet-recommended">
+                      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Recommended Answer
+                      </span>
+                      <p className="mt-0.5 text-xl font-bold text-primary">
+                        Option ({activeRun.result.recommended_answer.toUpperCase()})
+                      </p>
+                    </div>
+                  ) : activeRun.result.surviving_options.length === 1 ? (
+                    <div data-testid="iet-single-survivor">
+                      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Option remaining
+                      </span>
+                      <p className="mt-0.5 text-lg font-bold text-primary">
+                        Option ({activeRun.result.surviving_options[0].toUpperCase()})
+                      </p>
+                    </div>
+                  ) : (
+                    <div data-testid="iet-no-survivor">
+                      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Result
+                      </span>
+                      <p className="mt-0.5 text-sm font-semibold text-foreground">
+                        No option survived IET screening
+                      </p>
+                    </div>
+                  )}
+                </div>
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${confidenceBadgeClass(
+                    activeRun.result.confidence
+                  )}`}
+                >
+                  {activeRun.result.confidence} confidence
+                </span>
+              </div>
+
+              {/* Principles + framing */}
+              {activeRun.result.principle_used.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Principle used
+                  </h3>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {activeRun.result.principle_used.map((principle) => (
+                      <span
+                        key={principle}
+                        className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground"
+                      >
+                        {principle}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeRun.result.framing_note && (
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Framing
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-foreground">
+                    {activeRun.result.framing_note}
+                  </p>
+                </div>
+              )}
+
+              {/* Per-option short lines */}
+              <div className="space-y-2">
+                {activeRun.result.per_option.map((item) => (
                   <div
                     key={item.option}
-                    className={`rounded-xl border p-3.5 transition-colors ${
-                      item.eliminated
+                    className={`rounded-xl border p-3 transition-colors ${
+                      item.status === "eliminated"
                         ? "border-rose-500/25 bg-rose-500/5"
                         : "border-emerald-500/30 bg-emerald-500/5"
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-start gap-2">
-                        {item.eliminated ? (
-                          <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
-                        ) : (
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                        )}
-                        <div>
-                          <p className="text-sm font-semibold text-foreground">
-                            ({item.option}) {item.option_text}
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                            {item.explanation}
-                          </p>
-                        </div>
+                    <div className="flex items-start gap-2">
+                      {item.status === "eliminated" ? (
+                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                      ) : (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-sm font-semibold text-foreground">
+                          ({item.option}) {optionTextFor(item.option)}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                          {item.reason}
+                          {item.rule_id ? (
+                            <span className="ml-1 font-medium text-foreground/70">
+                              [{item.rule_id}]
+                            </span>
+                          ) : null}
+                        </p>
                       </div>
                       <span
                         className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                          item.eliminated
+                          item.status === "eliminated"
                             ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                             : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                         }`}
                       >
-                        {item.eliminated ? "Eliminated" : "Kept"}
+                        {item.status === "eliminated" ? "Eliminated" : "Kept"}
                       </span>
                     </div>
                   </div>
                 ))}
-              </div>
-
-              {/* Overall Explanation */}
-              <div className="rounded-xl border border-border bg-muted/30 p-3.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Overall Summary
-                </h3>
-                <p className="mt-1 text-sm leading-relaxed text-foreground">
-                  {activeRun.result.overall_explanation}
-                </p>
               </div>
 
               {/* Required Disclaimer */}
@@ -679,6 +783,52 @@ export default function IetClient() {
           )}
         </section>
       </div>
+
+      {/* P6: guest result modal. Radix traps focus, closes on Esc and restores
+          focus to the trigger. The right-panel lock card stays in place. */}
+      <Dialog
+        open={showGuestModal && !isAuthenticated}
+        onOpenChange={(open) => {
+          if (!open) setShowGuestModal(false);
+        }}
+      >
+        <DialogContent
+          className="w-[calc(100%-1.5rem)] max-w-md rounded-2xl"
+          data-testid="iet-guest-modal"
+        >
+          <DialogHeader>
+            <div className="mx-auto mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary sm:mx-0">
+              <Lock className="h-6 w-6" />
+            </div>
+            <DialogTitle>Log in to see your result</DialogTitle>
+            <DialogDescription>
+              Your MCQ has been analyzed and saved. Sign in to unlock the option-by-option
+              elimination breakdown.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setShowGuestModal(false)}
+              className="min-h-11 rounded-xl border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent transition-colors"
+            >
+              Not now
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowGuestModal(false);
+                handleLoginClick();
+              }}
+              className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+              data-testid="iet-guest-modal-login"
+            >
+              <LogIn className="h-4 w-4" />
+              Login
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <PassPurchaseModal
         isOpen={isPassModalOpen}

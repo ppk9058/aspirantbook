@@ -16,6 +16,8 @@ const CLAIMED_RUN_TTL_MS = 5 * 60 * 1000;
 
 export interface PendingClaimMarker {
   runId: string | null;
+  /** Raw MCQ text the guest pasted, restored after the login redirect. */
+  inputText: string | null;
   createdAt: number;
 }
 
@@ -35,10 +37,17 @@ function canUseStorage(): boolean {
   }
 }
 
-export function rememberPendingClaim(runId: string | null): void {
+export function rememberPendingClaim(
+  runId: string | null,
+  inputText: string | null = null
+): void {
   if (!canUseStorage()) return;
   try {
-    const marker: PendingClaimMarker = { runId, createdAt: Date.now() };
+    const marker: PendingClaimMarker = {
+      runId,
+      inputText: typeof inputText === "string" && inputText.trim() ? inputText : null,
+      createdAt: Date.now(),
+    };
     window.sessionStorage.setItem(IET_PENDING_CLAIM_ENTRY, JSON.stringify(marker));
   } catch {
     // Non-fatal: the claim-on-mount fallback still runs.
@@ -58,6 +67,10 @@ export function readPendingClaim(): PendingClaimMarker | null {
     }
     return {
       runId: typeof parsed.runId === "string" ? parsed.runId : null,
+      inputText:
+        typeof parsed.inputText === "string" && parsed.inputText.trim()
+          ? parsed.inputText
+          : null,
       createdAt: parsed.createdAt,
     };
   } catch {
