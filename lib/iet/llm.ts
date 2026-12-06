@@ -1,20 +1,31 @@
 /**
- * Multi-provider OpenAI-compatible LLM client for IET elimination.
+ * Multi-provider OpenAI-compatible LLM client for IET rule-hit extraction.
  * Ordered fallback chain: Gemini (Google AI Studio), OpenRouter, Groq.
  * Uses plain fetch, per-provider timeout (default 25s), overall deadline (60s),
  * in-memory cooldowns, <think>...</think> stripping, Zod validation, and
- * 1 retry on invalid/inconsistent JSON per provider.
+ * 1 retry on invalid JSON per provider.
+ *
+ * Probabilities, rankings, confidence, and conclusions are computed
+ * deterministically in lib/iet/probability.ts from validated hits.
  *
  * IET_LLM_MOCK=1 is hard-disabled when NODE_ENV === "production".
  */
 import { z } from "zod";
-import type { ParsedMcq } from "./parser";
+import { classifyQuestionText, type ParsedMcq } from "./parser";
 import { buildIetPrompts } from "./prompt";
 import {
-  postProcessResult,
+  countWords,
+  MAX_HIT_WHY_WORDS,
+  MAX_TOTAL_HIT_WHY_WORDS,
+  truncateWords,
   type IetEliminationResult,
-  type IetPerOption,
+  type IetSubjectArea,
 } from "./format";
+import {
+  computeIetProbabilities,
+  getIetRuleById,
+  type IetRuleHit,
+} from "./probability";
 
 export type IetProviderName = "gemini" | "openrouter" | "groq";
 
@@ -46,26 +57,19 @@ export const IET_LLM_TEMPERATURE = 0.1;
 const NEUTRAL_UNAVAILABLE_MESSAGE =
   "Elimination service is temporarily unavailable.";
 
-export const EliminationOptionSchema = z.object({
-  option: z.enum(["a", "b", "c", "d"]),
-  status: z.enum(["kept", "eliminated"]),
-  reason: z.string().min(1),
-  rule_id: z.string().nullable().optional(),
+export const IetLlmHitSchema = z.object({
+  target: z.string().min(1),
+  rule_id: z.string().min(1),
+  quoted_span: z.string().min(1),
+  why: z.string().min(1),
 });
 
-export const EliminationResultSchema = z.object({
-  principle_used: z.array(z.string()).default([]),
-  framing_note: z.string().default(""),
-  per_option: z
-    .array(EliminationOptionSchema)
-    .length(4)
-    .refine(
-      (items) => new Set(items.map((item) => item.option)).size === 4,
-      "per_option must contain each of options a, b, c, d exactly once"
-    ),
-  surviving_options: z.array(z.enum(["a", "b", "c", "d"])).optional().default([]),
-  recommended_answer: z.enum(["a", "b", "c", "d"]).nullable(),
-  confidence: z.enum(["high", "medium", "low"]),
+export const IetLlmHitsResponseSchema = z.object({
+  question_type: z.enum(["code", "assertion", "standard"]).optional(),
+  subject_area: z.enum(["polity_economy", "other"]).optional().default("other"),
+  statements: z.array(z.string()).optional(),
+  options: z.array(z.string()).optional(),
+  hits: z.array(IetLlmHitSchema).default([]),
 });
 
 export type EliminationResult = IetEliminationResult;
@@ -227,188 +231,209 @@ export function stripThinkAndExtractJson(raw: string): string {
   return cleaned;
 }
 
-export function parseAndValidateEliminationOutput(raw: string): EliminationResult {
-  const jsonText = stripThinkAndExtractJson(raw);
-  const parsed = JSON.parse(jsonText);
+/**
+ * Validate LLM-returned hits against rules.json and exact substring presence
+ * in the user's input. Never logs question text or spans.
+ */
+export function validateAndFilterHits(
+  rawHits: readonly IetRuleHit[],
+  fullInputText: string
+): {
+  validHits: IetRuleHit[];
+  droppedUnknownRule: number;
+  droppedMissingSpan: number;
+} {
+  let droppedUnknownRule = 0;
+  let droppedMissingSpan = 0;
+  const kept: IetRuleHit[] = [];
+  let remainingWords = MAX_TOTAL_HIT_WHY_WORDS;
 
-  if (parsed && typeof parsed === "object") {
-    if (Array.isArray(parsed.per_option)) {
-      parsed.per_option = parsed.per_option.map((item: any) => ({
-        ...item,
-        option:
-          typeof item?.option === "string" ? item.option.trim().toLowerCase() : item?.option,
-        status:
-          typeof item?.status === "string" ? item.status.trim().toLowerCase() : item?.status,
-        rule_id:
-          typeof item?.rule_id === "string" && item.rule_id.trim()
-            ? item.rule_id.trim()
-            : null,
-      }));
+  for (const hit of rawHits) {
+    const ruleId = hit.rule_id.trim();
+    if (!getIetRuleById(ruleId)) {
+      droppedUnknownRule += 1;
+      continue;
     }
-    if (Array.isArray(parsed.surviving_options)) {
-      parsed.surviving_options = parsed.surviving_options.map((option: any) =>
-        typeof option === "string" ? option.trim().toLowerCase() : option
-      );
+
+    const span = hit.quoted_span.trim();
+    if (!span || !fullInputText.includes(span)) {
+      droppedMissingSpan += 1;
+      continue;
     }
-    if (typeof parsed.recommended_answer === "string") {
-      const norm = parsed.recommended_answer.trim().toLowerCase();
-      parsed.recommended_answer = norm === "null" || norm === "" ? null : norm;
-    }
-    if (typeof parsed.confidence === "string") {
-      parsed.confidence = parsed.confidence.trim().toLowerCase();
-    }
+
+    const cappedWhy = truncateWords(hit.why, Math.min(MAX_HIT_WHY_WORDS, remainingWords));
+    const whyWords = countWords(cappedWhy);
+    if (whyWords === 0) continue;
+    remainingWords = Math.max(0, remainingWords - whyWords);
+
+    kept.push({
+      target: hit.target.trim(),
+      rule_id: ruleId,
+      quoted_span: span,
+      why: cappedWhy,
+    });
   }
 
-  const validated = EliminationResultSchema.parse(parsed);
-
-  const result: IetEliminationResult = {
-    principle_used: validated.principle_used ?? [],
-    framing_note: validated.framing_note ?? "",
-    per_option: validated.per_option.map(
-      (item): IetPerOption => ({
-        option: item.option,
-        status: item.status,
-        reason: item.reason,
-        rule_id: item.rule_id ?? null,
-      })
-    ),
-    surviving_options: validated.surviving_options ?? [],
-    recommended_answer: validated.recommended_answer,
-    confidence: validated.confidence,
-  };
-
-  const processed = postProcessResult(result);
-  if (
-    processed.recommended_answer !== result.recommended_answer &&
-    result.recommended_answer !== null
-  ) {
-    console.warn("iet: recommended_answer adjusted to match surviving options");
+  if (droppedUnknownRule > 0 || droppedMissingSpan > 0) {
+    console.info("iet-hits:", {
+      keptHits: kept.length,
+      droppedUnknownRule,
+      droppedMissingSpan,
+    });
   }
-  return processed;
+
+  return { validHits: kept, droppedUnknownRule, droppedMissingSpan };
 }
 
-function buildMockResult(mcq: ParsedMcq): EliminationResult {
-  const nonce = process.env.IET_LLM_MOCK_NONCE?.trim();
-  const nonceSuffix = nonce ? ` [${nonce}]` : "";
+export function parseAndValidateEliminationOutput(
+  raw: string,
+  mcq?: ParsedMcq
+): EliminationResult {
+  const jsonText = stripThinkAndExtractJson(raw);
+  const parsed = JSON.parse(jsonText);
+  const validated = IetLlmHitsResponseSchema.parse(parsed);
+
+  const fallbackMcq: ParsedMcq = mcq ?? {
+    question: (validated.statements ?? []).join("\n"),
+    options: [
+      validated.options?.[0] ?? "Option A",
+      validated.options?.[1] ?? "Option B",
+      validated.options?.[2] ?? "Option C",
+      validated.options?.[3] ?? "Option D",
+    ],
+  };
+
+  const classified =
+    fallbackMcq.questionType && Array.isArray(fallbackMcq.statements)
+      ? {
+          questionType: fallbackMcq.questionType,
+          statements: fallbackMcq.statements,
+        }
+      : classifyQuestionText(fallbackMcq.question);
+
+  const questionType = validated.question_type ?? classified.questionType;
+  const statements =
+    classified.statements.length > 0
+      ? classified.statements
+      : validated.statements ?? [];
+
+  const fullInputText = `${fallbackMcq.question}\n${fallbackMcq.options.join("\n")}`;
+  const { validHits } = validateAndFilterHits(validated.hits, fullInputText);
+
+  return computeIetProbabilities({
+    questionType,
+    subject_area: validated.subject_area as IetSubjectArea,
+    statements,
+    options: fallbackMcq.options,
+    hits: validHits,
+  });
+}
+
+function buildMockHits(mcq: ParsedMcq): {
+  subject_area: IetSubjectArea;
+  hits: IetRuleHit[];
+} {
   const haystack = `${mcq.question} ${mcq.options.join(" ")}`.toLowerCase();
 
-  // Fixture P1: the two numbered statements are descriptive and interdependent;
-  // no rule separates them, so the "Both" option (C) is the sole survivor.
+  // AI Impact Summit fixture
+  if (
+    haystack.includes("ai impact") ||
+    haystack.includes("legally binding") ||
+    haystack.includes("seven chakras")
+  ) {
+    const hits: IetRuleHit[] = [];
+    if (mcq.question.includes("legally binding")) {
+      hits.push({
+        target: "2",
+        rule_id: "IET-3",
+        quoted_span: "legally binding",
+        why: "Unqualified absolute claim triggers extreme-word rule.",
+      });
+    }
+    if (mcq.question.includes("seven")) {
+      hits.push({
+        target: "3",
+        rule_id: "IET-6",
+        quoted_span: "seven",
+        why: "Specific numerical count is a weak data-swap signal.",
+      });
+    }
+    return { subject_area: "other", hits };
+  }
+
+  // Pali coins fixture: no strong rule separates the statements
   if (
     haystack.includes("emergence of urban life") ||
     haystack.includes("transition to a money economy") ||
     haystack.includes("pali")
   ) {
-    return {
-      principle_used: ["IET-1: Soft / Indefinite Words", "IET-19: One Part False = All False"],
-      framing_note: `Statements 1 and 2 are descriptive and not separable by an extreme word; they stand together.${nonceSuffix}`,
-      per_option: [
-        {
-          option: "a",
-          status: "eliminated",
-          reason: "Omitting statement 2 is not supported by a named rule; both statements stand together.",
-          rule_id: "IET-19",
-        },
-        {
-          option: "b",
-          status: "eliminated",
-          reason: "Omitting statement 1 is not supported by a named rule; both statements stand together.",
-          rule_id: "IET-19",
-        },
-        {
-          option: "c",
-          status: "kept",
-          reason: "Both statements are linked by interdependence; neither is suspect under an extreme-word rule.",
-          rule_id: null,
-        },
-        {
-          option: "d",
-          status: "eliminated",
-          reason: "Denying both statements needs an extreme reading the text does not support.",
-          rule_id: "IET-3",
-        },
-      ],
-      surviving_options: ["c"],
-      recommended_answer: "c",
-      confidence: "medium",
-    };
+    return { subject_area: "other", hits: [] };
   }
 
-  // Fixture P2/P7: "legally binding" is an unqualified absolute claim, so
-  // statement 2 is suspect and every option carrying it (A, D) is eliminated.
-  if (
-    haystack.includes("ai impact") ||
-    haystack.includes("legally binding") ||
-    haystack.includes("1 and 2 only")
-  ) {
-    return {
-      principle_used: ["IET-3: Extreme / Absolute Words", "IET-19: One Part False = All False"],
-      framing_note: `The unqualified "legally binding" claim in statement 2 is an absolute assertion; options carrying it inherit the risk.${nonceSuffix}`,
-      per_option: [
-        {
-          option: "a",
-          status: "eliminated",
-          reason: "Carries suspect statement 2; the absolute legally-binding wording is not rule-supported.",
-          rule_id: "IET-3",
-        },
-        {
-          option: "b",
-          status: "kept",
-          reason: "Contains statements 1 and 3 only; no named rule eliminates either statement.",
-          rule_id: null,
-        },
-        {
-          option: "c",
-          status: "kept",
-          reason: "Contains statement 3 only; no named rule eliminates it.",
-          rule_id: null,
-        },
-        {
-          option: "d",
-          status: "eliminated",
-          reason: "Contains suspect statement 2, so the whole combination inherits the IET-3 risk.",
-          rule_id: "IET-19",
-        },
-      ],
-      surviving_options: ["b", "c"],
-      recommended_answer: null,
-      confidence: "medium",
-    };
-  }
+  // Default Money Bill / sample MCQ fixture
+  const hits: IetRuleHit[] = [];
+  const letters = ["a", "b", "c", "d"] as const;
+  mcq.options.forEach((opt, idx) => {
+    const lower = opt.toLowerCase();
+    if (lower.includes("never")) {
+      hits.push({
+        target: letters[idx],
+        rule_id: "IET-15",
+        quoted_span: opt.match(/never/i)?.[0] ?? "never",
+        why: "Absolute denial 'never' is mostly incorrect.",
+      });
+    } else if (lower.includes("always")) {
+      hits.push({
+        target: letters[idx],
+        rule_id: "IET-3",
+        quoted_span: opt.match(/always/i)?.[0] ?? "always",
+        why: "Extreme word 'always' is usually a trap.",
+      });
+    } else if (lower.includes("only")) {
+      hits.push({
+        target: letters[idx],
+        rule_id: "IET-3",
+        quoted_span: opt.match(/only/i)?.[0] ?? "only",
+        why: "Restrictive word 'only' narrows the claim.",
+      });
+    }
+  });
 
-  return {
-    principle_used: ["IET-3: Extreme / Absolute Words"],
-    framing_note: `Option (a) uses restrictive framing; broad statements remain easier to defend.${nonceSuffix}`,
-    per_option: [
-      {
-        option: "a",
-        status: "eliminated",
-        reason: "Absolute or restrictive phrasing is a classic trap under the extreme-word rule.",
-        rule_id: "IET-3",
-      },
-      {
-        option: "b",
-        status: "kept",
-        reason: "Broad, plausible phrasing; no named rule eliminates it.",
-        rule_id: null,
-      },
-      {
-        option: "c",
-        status: "eliminated",
-        reason: "Specific unverified wording is suspect under the modified-truth rule.",
-        rule_id: "IET-6",
-      },
-      {
-        option: "d",
-        status: "eliminated",
-        reason: "Extreme certainty markers tend to be incorrect.",
-        rule_id: "IET-3",
-      },
-    ],
-    surviving_options: ["b"],
-    recommended_answer: "b",
-    confidence: "medium",
-  };
+  const subject_area: IetSubjectArea =
+    haystack.includes("parliament") || haystack.includes("money bill") || haystack.includes("constitution")
+      ? "polity_economy"
+      : "other";
+
+  return { subject_area, hits };
+}
+
+function buildMockResult(mcq: ParsedMcq): EliminationResult {
+  const classified =
+    mcq.questionType && Array.isArray(mcq.statements)
+      ? {
+          questionType: mcq.questionType,
+          statements: mcq.statements,
+        }
+      : classifyQuestionText(mcq.question);
+
+  const { subject_area, hits } = buildMockHits(mcq);
+  const fullInputText = `${mcq.question}\n${mcq.options.join("\n")}`;
+  const { validHits } = validateAndFilterHits(hits, fullInputText);
+
+  const result = computeIetProbabilities({
+    questionType: classified.questionType,
+    subject_area,
+    statements: classified.statements,
+    options: mcq.options,
+    hits: validHits,
+  });
+
+  const nonce = process.env.IET_LLM_MOCK_NONCE?.trim();
+  if (nonce) {
+    result.conclusion = `${result.conclusion.replace(/\.$/, "")} [${nonce}].`;
+    result.framing_note = result.conclusion;
+  }
+  return result;
 }
 
 function readUsage(data: unknown): IetLlmUsage | undefined {
@@ -490,7 +515,6 @@ async function callProviderChatCompletions(
         const cooldownS = retryAfterS !== null ? retryAfterS : getIetProviderCooldownS();
         return { kind: "retryable_http", status, cooldownS, latencyMs };
       }
-      // Any other 4xx (e.g. 400, 404)
       return {
         kind: "auth_or_client_http",
         status,
@@ -532,7 +556,7 @@ export async function runIetElimination(
   if (isIetMockEnabled()) {
     const model = getIetModelName();
     return {
-      result: postProcessResult(buildMockResult(mcq)),
+      result: buildMockResult(mcq),
       modelUsed: `${model}-mock`,
       providerUsed: "mock",
     };
@@ -660,7 +684,7 @@ export async function runIetElimination(
       }
 
       try {
-        const validated = parseAndValidateEliminationOutput(outcome.content);
+        const validated = parseAndValidateEliminationOutput(outcome.content, mcq);
         console.info("iet-llm:", {
           provider: config.provider,
           model: config.model,

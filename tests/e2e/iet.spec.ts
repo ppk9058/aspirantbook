@@ -202,7 +202,9 @@ test.describe("IET Elimination End-to-End", () => {
     await loginAs(page, user.email);
     await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
     await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
-    await page.getByRole("button", { name: /Eliminate Options/i }).click();
+    const elimBtnC = page.getByRole("button", { name: /Eliminate Options/i });
+    await expect(elimBtnC).toBeEnabled();
+    await elimBtnC.click();
 
     // Expect PassPurchaseModal to open
     await expect(page.getByRole("dialog")).toBeVisible({ timeout: 10_000 });
@@ -237,7 +239,9 @@ test.describe("IET Elimination End-to-End", () => {
     await loginAs(page, user.email);
     await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
     await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
-    await page.getByRole("button", { name: /Eliminate Options/i }).click();
+    const elimBtnD = page.getByRole("button", { name: /Eliminate Options/i });
+    await expect(elimBtnD).toBeEnabled();
+    await elimBtnD.click();
 
     await expect(
       page.getByRole("alert").filter({ hasText: /Daily limit reached, try tomorrow/i })
@@ -446,6 +450,60 @@ test.describe("IET Elimination End-to-End", () => {
       await page.keyboard.press("Escape");
       await expect(modal).toBeHidden();
       await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
+
+      await context.close();
+    }
+  });
+
+  test("(i) NotebookLM probability UI: statement cards with highlight, option % bars, conclusion, calc collapsible (1280x800 & 390x844)", async ({
+    browser,
+  }) => {
+    const user = await createActor(`IET-PROB-${Date.now()}`, "FREE", "student");
+    createdUserIds.push(user.id);
+
+    const aiSummitMcq = `With reference to the AI Impact Summit, consider the following statements:
+1. Sutras: People, Planning, Progress
+2. It is a legally binding framework.
+3. It has seven Chakras.
+Which of the statements given above is/are correct?
+(a) 1 and 2 only
+(b) 1 and 3 only
+(c) 3 only
+(d) 1, 2 and 3`;
+
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 390, height: 844 },
+    ]) {
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      await loginAs(page, user.email);
+      await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+
+      await page.getByLabel("MCQ Input").fill(aiSummitMcq);
+      const elimBtnI = page.getByRole("button", { name: /Eliminate Options/i });
+      await expect(elimBtnI).toBeEnabled();
+      await elimBtnI.click();
+
+      const resultView = page.getByTestId("iet-result-view");
+      await expect(resultView).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("iet-header-strip")).toContainText("Best IET pick:");
+      await expect(page.getByTestId("iet-statements-list")).toBeVisible();
+      await expect(page.locator('[data-testid="iet-statements-list"] mark').first()).toContainText(
+        "legally binding"
+      );
+      await expect(page.getByTestId("iet-options-list")).toBeVisible();
+      await expect(page.getByTestId("iet-conclusion")).toBeVisible();
+
+      const details = page.getByTestId("iet-calc-details");
+      await expect(details).toBeVisible();
+      await details.locator("summary").click();
+      await expect(details).toHaveAttribute("open", "");
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
 
       await context.close();
     }

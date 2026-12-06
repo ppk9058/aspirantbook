@@ -16,6 +16,9 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Circle,
   Crown,
   Lock,
   Sparkles,
@@ -27,23 +30,44 @@ import { resolveApiBaseUrl } from "../lib/api-url";
 import { openWebUrl } from "../lib/web-links";
 
 type OptionLetter = "a" | "b" | "c" | "d";
-type OptionStatus = "kept" | "eliminated";
 type Confidence = "high" | "medium" | "low";
+type StatementLabel = "likely_false" | "uncertain" | "likely_true";
 
-interface PerOption {
+interface StatementHit {
+  rule_id: string;
+  rule_name: string;
+  quoted_span: string;
+  pdf_reasoning: string;
+  why: string;
+}
+
+interface StatementAnalysis {
+  index: number;
+  text: string;
+  pct_true: number;
+  label: StatementLabel;
+  hits: StatementHit[];
+}
+
+interface OptionProb {
   option: OptionLetter;
-  status: OptionStatus;
+  pct: number;
+  is_recommended: boolean;
+  is_low_prob: boolean;
   reason: string;
-  rule_id: string | null;
 }
 
 interface EliminationResult {
-  principle_used: string[];
-  framing_note: string;
-  per_option: PerOption[];
-  surviving_options: OptionLetter[];
-  recommended_answer: OptionLetter | null;
+  question_type: string;
+  polity_economy_warning: boolean;
+  statements: StatementAnalysis[];
+  options: OptionProb[];
+  recommended_answer: OptionLetter;
+  tied: boolean;
   confidence: Confidence;
+  conclusion: string;
+  calculation_notes: string[];
+  disclaimer: string;
 }
 
 interface CachedClaimedView {
@@ -64,72 +88,176 @@ function isOptionLetter(value: unknown): value is OptionLetter {
   return typeof value === "string" && OPTION_LETTERS.includes(value as OptionLetter);
 }
 
+const DEFAULT_DISCLAIMER =
+  "Estimated from IET heuristics; the PDF itself reports 60-70% reliability; not a guaranteed answer.";
+
+function roundTo100(weights: number[]): number[] {
+  const sum = weights.reduce((a, b) => a + b, 0) || 1;
+  const scaled = weights.map((w) => (w / sum) * 100);
+  const floors = scaled.map((v) => Math.floor(v));
+  const rem = 100 - floors.reduce((a, b) => a + b, 0);
+  const order = scaled
+    .map((v, idx) => ({ idx, frac: v - floors[idx] }))
+    .sort((a, b) => b.frac - a.frac || a.idx - b.idx);
+  for (let i = 0; i < rem; i += 1) {
+    floors[order[i % order.length].idx] += 1;
+  }
+  return floors;
+}
+
 /**
- * Accept both the new compact result and the legacy `analysis` shape that may
- * still be stored for older runs.
+ * Accept both the v2 probability result and legacy `per_option` / `analysis`
+ * shapes that may still be stored for older runs.
  */
 function normalizeResult(raw: unknown): EliminationResult | null {
   if (!raw || typeof raw !== "object") return null;
   const data = raw as Record<string, any>;
 
-  let perOption: PerOption[] = [];
-  if (Array.isArray(data.per_option)) {
-    perOption = data.per_option
-      .filter((item: any) => isOptionLetter(item?.option))
-      .map((item: any) => ({
-        option: item.option as OptionLetter,
-        status: item.status === "eliminated" ? "eliminated" : "kept",
-        reason: typeof item.reason === "string" ? item.reason : "",
-        rule_id: typeof item.rule_id === "string" && item.rule_id.trim() ? item.rule_id : null,
-      }));
-  } else if (Array.isArray(data.analysis)) {
-    perOption = data.analysis
-      .filter((item: any) => isOptionLetter(item?.option))
-      .map((item: any) => ({
-        option: item.option as OptionLetter,
-        status: item.eliminated === true ? "eliminated" : "kept",
-        reason: typeof item.explanation === "string" ? item.explanation : "",
-        rule_id: null,
-      }));
-  }
-
-  if (perOption.length !== 4) return null;
-  perOption.sort((a, b) => OPTION_LETTERS.indexOf(a.option) - OPTION_LETTERS.indexOf(b.option));
-
-  const surviving = perOption
-    .filter((item) => item.status === "kept")
-    .map((item) => item.option);
-
-  let confidence: Confidence =
+  const confidence: Confidence =
     data.confidence === "high" || data.confidence === "medium" || data.confidence === "low"
       ? data.confidence
       : "low";
-  let recommended: OptionLetter | null =
-    isOptionLetter(data.recommended_answer) ? data.recommended_answer : null;
 
-  if (surviving.length === 1) {
-    recommended = surviving[0];
-  } else {
-    recommended = null;
-    if (confidence === "high") confidence = "medium";
-    if (surviving.length === 0) confidence = "low";
+  // V2 shape
+  if (Array.isArray(data.options) && data.options.length === 4 && isOptionLetter(data.recommended_answer)) {
+    const rec = data.recommended_answer as OptionLetter;
+    const byOpt = new Map<OptionLetter, OptionProb>();
+    for (const item of data.options) {
+      if (!isOptionLetter(item?.option)) continue;
+      const pct = typeof item.pct === "number" ? Math.round(item.pct) : 25;
+      byOpt.set(item.option, {
+        option: item.option,
+        pct,
+        is_recommended: item.option === rec,
+        is_low_prob: pct <= 15,
+        reason: typeof item.reason === "string" ? item.reason : "",
+      });
+    }
+    if (byOpt.size !== 4) return null;
+    const options = OPTION_LETTERS.map((l) => byOpt.get(l)!);
+
+    const statements: StatementAnalysis[] = Array.isArray(data.statements)
+      ? data.statements.map((s: any, idx: number) => ({
+          index: typeof s?.index === "number" ? s.index : idx + 1,
+          text: typeof s?.text === "string" ? s.text : "",
+          pct_true: typeof s?.pct_true === "number" ? s.pct_true : 50,
+          label:
+            s?.label === "likely_false" || s?.label === "likely_true" || s?.label === "uncertain"
+              ? s.label
+              : "uncertain",
+          hits: Array.isArray(s?.hits)
+            ? s.hits.map((h: any) => ({
+                rule_id: typeof h?.rule_id === "string" ? h.rule_id : "IET",
+                rule_name: typeof h?.rule_name === "string" ? h.rule_name : "IET Rule",
+                quoted_span: typeof h?.quoted_span === "string" ? h.quoted_span : "",
+                pdf_reasoning: typeof h?.pdf_reasoning === "string" ? h.pdf_reasoning : "",
+                why: typeof h?.why === "string" ? h.why : "",
+              }))
+            : [],
+        }))
+      : [];
+
+    return {
+      question_type: typeof data.question_type === "string" ? data.question_type : "standard",
+      polity_economy_warning: Boolean(data.polity_economy_warning),
+      statements,
+      options,
+      recommended_answer: rec,
+      tied: Boolean(data.tied),
+      confidence,
+      conclusion:
+        typeof data.conclusion === "string" && data.conclusion.trim()
+          ? data.conclusion
+          : `Best IET pick is (${rec.toUpperCase()}).`,
+      calculation_notes: Array.isArray(data.calculation_notes)
+        ? data.calculation_notes.filter((n: unknown): n is string => typeof n === "string")
+        : [],
+      disclaimer:
+        typeof data.disclaimer === "string" && data.disclaimer.trim()
+          ? data.disclaimer
+          : DEFAULT_DISCLAIMER,
+    };
   }
 
+  // Legacy shape (`per_option` or `analysis`)
+  let legacyItems: Array<{ option: OptionLetter; eliminated: boolean; reason: string }> = [];
+  if (Array.isArray(data.per_option)) {
+    legacyItems = data.per_option
+      .filter((item: any) => isOptionLetter(item?.option))
+      .map((item: any) => ({
+        option: item.option as OptionLetter,
+        eliminated: item.status === "eliminated",
+        reason: typeof item.reason === "string" ? item.reason : "",
+      }));
+  } else if (Array.isArray(data.analysis)) {
+    legacyItems = data.analysis
+      .filter((item: any) => isOptionLetter(item?.option))
+      .map((item: any) => ({
+        option: item.option as OptionLetter,
+        eliminated: item.eliminated === true,
+        reason: typeof item.explanation === "string" ? item.explanation : "",
+      }));
+  }
+
+  if (legacyItems.length !== 4) return null;
+  legacyItems.sort((a, b) => OPTION_LETTERS.indexOf(a.option) - OPTION_LETTERS.indexOf(b.option));
+  const rawRec = isOptionLetter(data.recommended_answer) ? data.recommended_answer : null;
+  const weights = legacyItems.map((i) => (rawRec && i.option === rawRec ? 0.55 : i.eliminated ? 0.1 : 0.35));
+  const pcts = roundTo100(weights);
+  const rec = rawRec ?? legacyItems[pcts.indexOf(Math.max(...pcts))].option;
+
   return {
-    principle_used: Array.isArray(data.principle_used)
-      ? data.principle_used.filter((item: unknown) => typeof item === "string")
-      : [],
-    framing_note:
-      typeof data.framing_note === "string"
-        ? data.framing_note
-        : typeof data.overall_explanation === "string"
-          ? data.overall_explanation
-          : "",
-    per_option: perOption,
-    surviving_options: surviving,
-    recommended_answer: recommended,
+    question_type: "standard",
+    polity_economy_warning: false,
+    statements: [],
+    options: legacyItems.map((i, idx) => ({
+      option: i.option,
+      pct: pcts[idx],
+      is_recommended: i.option === rec,
+      is_low_prob: pcts[idx] <= 15,
+      reason: i.reason || (i.eliminated ? "Eliminated in legacy run." : "Kept in legacy run."),
+    })),
+    recommended_answer: rec,
+    tied: false,
     confidence,
+    conclusion:
+      typeof data.framing_note === "string" && data.framing_note.trim()
+        ? data.framing_note
+        : `Legacy IET run: Option (${rec.toUpperCase()}) was the top pick.`,
+    calculation_notes: ["Legacy run normalized from stored kept/eliminated statuses."],
+    disclaimer: DEFAULT_DISCLAIMER,
   };
+}
+
+function renderHighlightedSegments(text: string, spans: string[]) {
+  const clean = Array.from(new Set(spans.map((s) => s.trim()).filter(Boolean)));
+  if (clean.length === 0) return text;
+  const ranges: Array<{ start: number; end: number }> = [];
+  for (const span of clean) {
+    let idx = text.indexOf(span);
+    while (idx !== -1) {
+      const end = idx + span.length;
+      if (!ranges.some((r) => idx < r.end && end > r.start)) {
+        ranges.push({ start: idx, end });
+      }
+      idx = text.indexOf(span, end);
+    }
+  }
+  if (ranges.length === 0) return text;
+  ranges.sort((a, b) => a.start - b.start);
+  const parts: React.ReactNode[] = [];
+  let cursor = 0;
+  ranges.forEach((r, i) => {
+    if (r.start > cursor) parts.push(text.slice(cursor, r.start));
+    parts.push(
+      <Text key={`${r.start}-${i}`} style={styles.highlightMark}>
+        {text.slice(r.start, r.end)}
+      </Text>
+    );
+    cursor = r.end;
+  });
+  if (cursor < text.length) parts.push(text.slice(cursor));
+  return parts;
 }
 
 async function readCachedClaimedView(): Promise<CachedClaimedView | null> {
@@ -240,6 +368,7 @@ export default function IetScreen() {
   const [result, setResult] = useState<EliminationResult | null>(null);
   const [activeQuestion, setActiveQuestion] = useState("");
   const [activeOptions, setActiveOptions] = useState<string[]>([]);
+  const [showCalc, setShowCalc] = useState(false);
   const autoClaimStartedRef = useRef(false);
 
   const buildHeaders = useCallback(async (withAuth: boolean) => {
@@ -505,86 +634,180 @@ export default function IetScreen() {
               <Text style={styles.questionText}>{activeQuestion}</Text>
             </View>
 
-            {result.surviving_options.length >= 2 ? (
-              <View>
-                <Text style={styles.recLabel}>Options remaining</Text>
-                <Text style={styles.recValue}>
-                  These options remain; IET cannot separate them (
-                  {result.surviving_options.map((letter) => letter.toUpperCase()).join(", ")})
-                </Text>
-              </View>
-            ) : result.recommended_answer ? (
-              <Text style={styles.recValue}>
-                Recommended: Option ({result.recommended_answer.toUpperCase()})
-              </Text>
-            ) : result.surviving_options.length === 1 ? (
-              <Text style={styles.recValue}>
-                Option ({result.surviving_options[0].toUpperCase()}) is the only survivor
-              </Text>
-            ) : (
-              <Text style={styles.recValue}>No option survived IET screening</Text>
-            )}
-
-            <Text style={[styles.confidence, { color: confidenceColor(result.confidence) }]}>
-              {result.confidence} confidence
-            </Text>
-
-            {result.principle_used.length > 0 && (
-              <View>
-                <Text style={styles.sectionLabel}>Principle used</Text>
-                <View style={styles.chipRow}>
-                  {result.principle_used.map((principle) => (
-                    <View key={principle} style={styles.chip}>
-                      <Text style={styles.chipText}>{principle}</Text>
+            {/* Header strip */}
+            {(() => {
+              const recOpt = result.options.find((o) => o.option === result.recommended_answer);
+              const recPct = recOpt?.pct ?? 0;
+              return (
+                <View style={styles.headerStrip}>
+                  <View style={styles.headerStripLeft}>
+                    <View style={styles.typeBadge}>
+                      <Text style={styles.typeBadgeText}>{result.question_type.toUpperCase()}</Text>
                     </View>
-                  ))}
-                </View>
-              </View>
-            )}
-
-            {result.framing_note ? (
-              <View>
-                <Text style={styles.sectionLabel}>Framing</Text>
-                <Text style={styles.summaryText}>{result.framing_note}</Text>
-              </View>
-            ) : null}
-
-            {result.per_option.map((item) => (
-              <View
-                key={item.option}
-                style={[
-                  styles.optionCard,
-                  item.status === "eliminated" ? styles.eliminatedCard : styles.keptCard,
-                ]}
-              >
-                <View style={styles.optionHeader}>
-                  {item.status === "eliminated" ? (
-                    <XCircle size={16} color="#e11d48" />
-                  ) : (
-                    <CheckCircle2 size={16} color="#16a34a" />
-                  )}
-                  <Text style={styles.optionTitle}>
-                    ({item.option}) {optionText(item.option)}
+                    <Text style={styles.recValue}>
+                      Best IET pick: ({result.recommended_answer.toUpperCase()}) {recPct}%
+                      {result.tied ? " (tied)" : ""}
+                    </Text>
+                  </View>
+                  <Text style={[styles.confidence, { color: confidenceColor(result.confidence) }]}>
+                    {result.confidence} confidence
                   </Text>
                 </View>
-                <Text style={styles.optionExpl}>
-                  {item.reason}
-                  {item.rule_id ? ` [${item.rule_id}]` : ""}
-                </Text>
-                <Text
-                  style={[
-                    styles.optionStatus,
-                    item.status === "eliminated"
-                      ? styles.optionStatusEliminated
-                      : styles.optionStatusKept,
-                  ]}
-                >
-                  {item.status === "eliminated" ? "Eliminated" : "Kept"}
+              );
+            })()}
+
+            {result.polity_economy_warning && (
+              <View style={styles.warningBox}>
+                <AlertCircle size={16} color="#d97706" />
+                <Text style={styles.warningText}>
+                  The IET PDF advises against relying on elimination tricks for Polity &amp; Economy.
+                  Probabilities are dampened toward 50%.
                 </Text>
               </View>
-            ))}
+            )}
 
-            <Text style={styles.disclaimer}>AI-assisted guidance, not a guaranteed answer.</Text>
+            {/* Statement cards */}
+            {result.statements.length > 0 && (
+              <View style={styles.sectionBlock}>
+                <Text style={styles.sectionLabel}>Statement Analysis</Text>
+                {result.statements.map((stmt) => {
+                  const spans = stmt.hits.map((h) => h.quoted_span);
+                  return (
+                    <View key={stmt.index} style={styles.statementCard}>
+                      <View style={styles.statementHeader}>
+                        <Text style={styles.statementIndex}>Statement {stmt.index}</Text>
+                        <View style={styles.verdictRow}>
+                          {stmt.label === "likely_false" ? (
+                            <>
+                              <XCircle size={14} color="#e11d48" />
+                              <Text style={[styles.verdictText, { color: "#be123c" }]}>
+                                Likely false · {100 - stmt.pct_true}% false
+                              </Text>
+                            </>
+                          ) : stmt.label === "likely_true" ? (
+                            <>
+                              <CheckCircle2 size={14} color="#16a34a" />
+                              <Text style={[styles.verdictText, { color: "#15803d" }]}>
+                                Likely true · {stmt.pct_true}% true
+                              </Text>
+                            </>
+                          ) : (
+                            <>
+                              <AlertCircle size={14} color="#d97706" />
+                              <Text style={[styles.verdictText, { color: "#b45309" }]}>
+                                Uncertain · {stmt.pct_true}%
+                              </Text>
+                            </>
+                          )}
+                        </View>
+                      </View>
+                      <View style={styles.quoteBlock}>
+                        <Text style={styles.quoteText}>
+                          {renderHighlightedSegments(stmt.text, spans)}
+                        </Text>
+                      </View>
+                      {stmt.hits.length === 0 ? (
+                        <Text style={styles.noRuleText}>No IET rule applies</Text>
+                      ) : (
+                        stmt.hits.map((h, idx) => (
+                          <View key={`${h.rule_id}-${idx}`} style={styles.hitBlock}>
+                            <View style={styles.chip}>
+                              <Text style={styles.chipText}>
+                                {h.rule_id} · {h.rule_name}
+                              </Text>
+                            </View>
+                            <Text style={styles.pdfReasonText}>{h.pdf_reasoning}</Text>
+                            <Text style={styles.whyText}>{h.why}</Text>
+                          </View>
+                        ))
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+
+            {/* Options list with % bars */}
+            <View style={styles.sectionBlock}>
+              <Text style={styles.sectionLabel}>Option Probabilities</Text>
+              {result.options.map((opt) => (
+                <View
+                  key={opt.option}
+                  style={[
+                    styles.optionCard,
+                    opt.is_recommended
+                      ? styles.keptCard
+                      : opt.is_low_prob
+                        ? styles.eliminatedCard
+                        : styles.neutralCard,
+                  ]}
+                >
+                  <View style={styles.optionHeader}>
+                    {opt.is_low_prob ? (
+                      <XCircle size={16} color="#e11d48" />
+                    ) : opt.is_recommended ? (
+                      <CheckCircle2 size={16} color="#16a34a" />
+                    ) : (
+                      <Circle size={16} color="#64748b" />
+                    )}
+                    <Text style={styles.optionTitle}>
+                      ({opt.option}) {optionText(opt.option)}
+                    </Text>
+                    <Text style={styles.optionPct}>{opt.pct}%</Text>
+                  </View>
+                  <View style={styles.barTrack}>
+                    <View
+                      style={[
+                        styles.barFill,
+                        {
+                          width: `${opt.pct}%`,
+                          backgroundColor: opt.is_recommended
+                            ? "#16a34a"
+                            : opt.is_low_prob
+                              ? "#e11d48"
+                              : "#0284c7",
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text style={styles.optionExpl}>{opt.reason}</Text>
+                </View>
+              ))}
+            </View>
+
+            {/* Conclusion block */}
+            <View style={styles.conclusionBox}>
+              <Text style={styles.conclusionLabel}>Conclusion</Text>
+              <Text style={styles.summaryText}>{result.conclusion}</Text>
+            </View>
+
+            {/* Collapsible calculation notes */}
+            {result.calculation_notes.length > 0 && (
+              <View style={styles.calcBox}>
+                <TouchableOpacity
+                  style={styles.calcToggle}
+                  onPress={() => setShowCalc((prev) => !prev)}
+                >
+                  <Text style={styles.calcToggleText}>How were these % calculated?</Text>
+                  {showCalc ? (
+                    <ChevronUp size={16} color="#64748b" />
+                  ) : (
+                    <ChevronDown size={16} color="#64748b" />
+                  )}
+                </TouchableOpacity>
+                {showCalc && (
+                  <View style={styles.calcNotes}>
+                    {result.calculation_notes.map((note, idx) => (
+                      <Text key={idx} style={styles.calcNoteItem}>
+                        • {note}
+                      </Text>
+                    ))}
+                  </View>
+                )}
+              </View>
+            )}
+
+            <Text style={styles.disclaimer}>{result.disclaimer}</Text>
             <Text style={styles.disclaimer}>Your question is processed by third-party AI services.</Text>
           </View>
         ) : (
@@ -765,12 +988,90 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   chipText: { fontSize: 11, color: "#0f172a", fontWeight: "600" },
-  optionCard: { borderRadius: 10, padding: 12, borderWidth: 1, gap: 4 },
+  optionCard: { borderRadius: 10, padding: 12, borderWidth: 1, gap: 6 },
   eliminatedCard: { backgroundColor: "#fff1f2", borderColor: "#fecdd3" },
   keptCard: { backgroundColor: "#f0fdf4", borderColor: "#bbf7d0" },
+  neutralCard: { backgroundColor: "#f8fafc", borderColor: "#e2e8f0" },
   optionHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
   optionTitle: { flex: 1, fontSize: 13, fontWeight: "700", color: "#0f172a" },
+  optionPct: { fontSize: 12, fontWeight: "700", color: "#0f172a" },
+  barTrack: { height: 6, borderRadius: 999, backgroundColor: "#e2e8f0", overflow: "hidden" },
+  barFill: { height: "100%", borderRadius: 999 },
   optionExpl: { fontSize: 12, color: "#334155", lineHeight: 18 },
+  headerStrip: { gap: 4, borderBottomWidth: 1, borderBottomColor: "#e2e8f0", paddingBottom: 10 },
+  headerStripLeft: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  typeBadge: {
+    backgroundColor: "#f1f5f9",
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+  },
+  typeBadgeText: { fontSize: 10, fontWeight: "700", color: "#475569" },
+  warningBox: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    backgroundColor: "#fffbeb",
+    borderWidth: 1,
+    borderColor: "#fde68a",
+    borderRadius: 10,
+    padding: 10,
+  },
+  warningText: { flex: 1, fontSize: 12, color: "#92400e", lineHeight: 17 },
+  sectionBlock: { gap: 8 },
+  statementCard: {
+    backgroundColor: "#f8fafc",
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    padding: 10,
+    gap: 6,
+  },
+  statementHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 },
+  statementIndex: { fontSize: 12, fontWeight: "700", color: "#475569" },
+  verdictRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  verdictText: { fontSize: 11, fontWeight: "700" },
+  quoteBlock: {
+    borderLeftWidth: 3,
+    borderLeftColor: "#0284c7",
+    backgroundColor: "#ffffff",
+    paddingLeft: 8,
+    paddingVertical: 6,
+    borderRadius: 4,
+  },
+  quoteText: { fontSize: 13, color: "#0f172a", lineHeight: 19 },
+  highlightMark: { backgroundColor: "#fde68a", color: "#0f172a" },
+  noRuleText: { fontSize: 12, color: "#64748b" },
+  hitBlock: { gap: 3, marginTop: 2 },
+  pdfReasonText: { fontSize: 11, color: "#64748b", lineHeight: 16 },
+  whyText: { fontSize: 12, color: "#0f172a", fontWeight: "500", lineHeight: 17 },
+  conclusionBox: {
+    backgroundColor: "#f0f9ff",
+    borderWidth: 1,
+    borderColor: "#bae6fd",
+    borderRadius: 10,
+    padding: 12,
+    gap: 4,
+  },
+  conclusionLabel: { fontSize: 11, fontWeight: "700", color: "#0284c7", textTransform: "uppercase" },
+  calcBox: {
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    borderRadius: 10,
+    backgroundColor: "#f8fafc",
+    paddingHorizontal: 10,
+  },
+  calcToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 44,
+  },
+  calcToggleText: { fontSize: 12, fontWeight: "600", color: "#475569" },
+  calcNotes: { paddingBottom: 10, gap: 4 },
+  calcNoteItem: { fontSize: 11, color: "#475569", lineHeight: 16 },
   optionStatus: {
     alignSelf: "flex-start",
     fontSize: 10,
