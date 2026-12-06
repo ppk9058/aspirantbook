@@ -7,9 +7,8 @@
  *
  * Word-based rules owned by the detector:
  *  - IET-1:  some, sometimes, generally, complex, sustainable, under privilege, trade-off
- *  - IET-3:  extreme words (always, drastically, all the time, all, completely,
- *            fully, enormously, none, totally absent, any, most, eliminate/elimination)
- *            and "only" EXCEPT "only some" / "some ... only"
+ *  - IET-3:  extreme words (PDF dictionary: always, drastically, all the time,
+ *            all, completely, fully, enormously)
  *  - IET-6:  digits, percentages, units, years, "more than N"
  *  - IET-11: must, should be, cannot be
  *  - IET-12: steadily increased/decreased (or increasing/decreasing)
@@ -78,23 +77,8 @@ interface PatternSpec {
 const IET3_EXTREME_PATTERNS: PatternSpec[] = [
   {
     rule_id: "IET-3",
-    regex: /\b(all the time|totally absent|legally binding|always|drastically|completely|fully|enormously|none|elimination|eliminate|all|any|most)\b/i,
+    regex: /\b(all the time|always|drastically|completely|fully|enormously|all)\b/i,
     why: "Extreme or absolute phrasing detected.",
-  },
-  {
-    rule_id: "IET-3",
-    regex: /\bonly\b/i,
-    why: "Restrictive word 'only' detected.",
-    guard: (text, match) => {
-      const lower = text.toLowerCase();
-      // Exception: "only some"
-      const after = lower.slice(match.index);
-      if (/^only\s+some\b/.test(after)) return false;
-      // Exception: "some ... only" within the same statement/option
-      const before = lower.slice(0, match.index);
-      if (/\bsome\b/.test(before)) return false;
-      return true;
-    },
   },
 ];
 

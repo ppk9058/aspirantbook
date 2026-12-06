@@ -11,11 +11,11 @@ import {
 import { computeIetProbabilities } from "../../lib/iet/probability";
 import { selectFewShotExamples, MAX_FEW_SHOT_EXAMPLES } from "../../lib/iet/prompt";
 
-test("L2 detector: detects all word-based rules and respects 'only some' / 'some ... only' exceptions", () => {
+test("L2 detector: detects all word-based rules and syncs IET-3 to PDF 7-word dictionary", () => {
   const cases: Array<{ stmt: string; expectedRule: string; shouldMatch: boolean }> = [
     { stmt: "1. This generally helps sustainable growth.", expectedRule: "IET-1", shouldMatch: true },
     { stmt: "1. It is always completely wrong.", expectedRule: "IET-3", shouldMatch: true },
-    { stmt: "1. It applies only to citizens.", expectedRule: "IET-3", shouldMatch: true },
+    { stmt: "1. It applies only to citizens.", expectedRule: "IET-3", shouldMatch: false },
     { stmt: "1. Only some states participate.", expectedRule: "IET-3", shouldMatch: false },
     { stmt: "1. Some members only attend.", expectedRule: "IET-3", shouldMatch: false },
     { stmt: "1. Weighs 2000 kg in 2015.", expectedRule: "IET-6", shouldMatch: true },

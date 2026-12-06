@@ -540,6 +540,14 @@ function buildMockResult(mcq: ParsedMcq): EliminationResult {
       : "other";
 
   const semanticHits: IetRuleHit[] = [];
+  if (haystack.includes("legally binding") && mcq.question.includes("legally binding")) {
+    semanticHits.push({
+      target: "2",
+      rule_id: "IET-3",
+      quoted_span: "legally binding",
+      why: "Unqualified absolute claim triggers extreme-word rule.",
+    });
+  }
   const unstableStatements: number[] = [];
   if (haystack.includes("unstable_mock") && classified.statements.length >= 1) {
     unstableStatements.push(1);

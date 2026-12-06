@@ -31,8 +31,8 @@
     "level": "statement",
     "domain_warning": false,
     "pdf_reasoning": "Always eliminate extreme or absolute statements because examiners use absolute words to make true statements false.",
-    "example": "GST has completely eliminated all cascading taxes; 'only', 'always', 'drastically', 'all the time'.",
-    "description": "Always eliminate extreme statements using the extreme word dictionary (always, drastically, all, completely, only, none, etc.).",
+    "example": "GST: statements with 'drastically reduce' and 'enormously increase' are eliminated.",
+    "description": "Always eliminate extreme statements using the PDF extreme word dictionary (always, drastically, all the time, all, completely, fully, enormously).",
     "signal_words": [
       "always",
       "drastically",
@@ -40,15 +40,7 @@
       "all",
       "completely",
       "fully",
-      "enormously",
-      "none",
-      "totally absent",
-      "any",
-      "only",
-      "most",
-      "eliminate",
-      "elimination",
-      "legally binding"
+      "enormously"
     ]
   },
   {
