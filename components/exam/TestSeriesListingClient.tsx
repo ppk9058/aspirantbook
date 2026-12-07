@@ -8,7 +8,6 @@ import {
     Zap,
     Plus,
     Bookmark,
-    ArrowRight,
     Award,
     Clock,
     FileText,
@@ -33,6 +32,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { SHOW_PREMIUM_PLAN } from "@/lib/config/premium"
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal"
+import { PassHeroBanner } from "@/components/pass/PassHeroBanner"
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal"
 import { usePassStatus } from "@/lib/auth/usePassStatus"
 
@@ -480,35 +480,10 @@ export default function TestSeriesListingClient({
                 Hidden for pass holders and never rendered as "Get Pass" while
                 the database value is still loading. */}
             {SHOW_PREMIUM_PLAN && !passStatus.hasActivePass && (
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#003B73] via-[#005B96] to-[#00A896] text-white shadow-lg p-4 sm:p-6 border border-white/10">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-                    <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-700 text-white uppercase tracking-wider">
-                                PASS
-                            </span>
-                            <span className="text-sm sm:text-base font-extrabold text-white tracking-tight">
-                                Unlock All Exam Test Series with Pass
-                            </span>
-                        </div>
-                        <p className="text-xs text-white/80 line-clamp-1">
-                            Full-length mocks, sectional tests, AI analytics, AIR leaderboards
-                        </p>
-                    </div>
-
-                    <div className="shrink-0 flex items-center gap-3">
-                        <button
-                            onClick={(e) => openPassModal(e.currentTarget)}
-                            disabled={passPending}
-                            aria-busy={passPending}
-                            className={`w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-1.5 min-h-[44px] ${passPending ? "opacity-70 cursor-wait" : "cursor-pointer"}`}
-                        >
-                            <span>{passPending ? "Checking access…" : "Get Pass"}</span>
-                            <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                    </div>
-                </div>
-            </div>
+              <PassHeroBanner
+                onGetPass={(el) => openPassModal(el)}
+                passPending={passPending}
+              />
             )}
 
             {/* Section Header with Search Bar */}

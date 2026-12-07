@@ -202,20 +202,33 @@ test("UI safety & book links: web and Expo IET components have book CTA, locked 
   const root = process.cwd();
   const webClient = fs.readFileSync(path.join(root, "components/iet/IetClient.tsx"), "utf8");
   const webModel = fs.readFileSync(path.join(root, "components/iet/IetEvidenceModel.tsx"), "utf8");
+  const passBanner = fs.readFileSync(path.join(root, "components/pass/PassHeroBanner.tsx"), "utf8");
+  const testSeriesClient = fs.readFileSync(
+    path.join(root, "components/exam/TestSeriesListingClient.tsx"),
+    "utf8"
+  );
   const expoScreen = fs.readFileSync(path.join(root, "apps/mobile/src/app/iet.tsx"), "utf8");
 
   for (const [name, src] of [
     ["IetClient.tsx", webClient],
     ["IetEvidenceModel.tsx", webModel],
+    ["PassHeroBanner.tsx", passBanner],
     ["iet.tsx", expoScreen],
   ] as const) {
     assert.equal(src.includes("dangerouslySetInnerHTML"), false, `${name} uses dangerouslySetInnerHTML`);
   }
+
+  assert.ok(testSeriesClient.includes("PassHeroBanner"));
+  assert.ok(webClient.includes("PassHeroBanner"));
 
   for (const src of [webClient, expoScreen]) {
     assert.ok(src.includes("https://aspirantbook.com/books/upsc-elimination-technique"));
     assert.ok(src.includes("Think like the examiner"));
     assert.ok(src.includes("Unlock your option-by-option analysis"));
     assert.ok(src.includes("Go deeper: the complete"));
+    assert.ok(src.includes("Get Pass and unlock the Intelligent Elimination Technique to practice"));
+    assert.ok(src.includes("Prelims majorly depends on 3 things:"));
+    assert.equal(src.includes("32 PDF-synced"), false);
+    assert.equal(src.includes("10-15 marks"), false);
   }
 });

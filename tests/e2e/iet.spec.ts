@@ -574,4 +574,52 @@ Which of the following is correct?
       await context.close();
     }
   });
+
+  test("(k) Get Pass banner on /iet (visible for guest, hidden for Pass user, /test-series unchanged)", async ({
+    browser,
+  }) => {
+    // 1. Guest view: banner visible with new copy, old subtitle absent, /test-series unchanged
+    const guestCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const guestPage = await guestCtx.newPage();
+
+    await guestPage.goto(`${BASE}/test-series`, { waitUntil: "networkidle" });
+    await expect(
+      guestPage.getByText("Unlock All Exam Test Series with Pass")
+    ).toBeVisible();
+
+    await guestPage.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    const banner = guestPage.getByTestId("iet-pass-banner");
+    await expect(banner).toBeVisible();
+    await expect(banner).toContainText(
+      "Get Pass and unlock the Intelligent Elimination Technique to practice"
+    );
+    await expect(banner).toContainText("Prelims majorly depends on 3 things:");
+    await expect(guestPage.locator("body")).not.toContainText("32 PDF-synced");
+
+    // Clicking Get Pass navigates/opens the same guest login/pass target as /test-series
+    await banner.getByRole("button", { name: /Get Pass/i }).click();
+    await expect(guestPage).toHaveURL(/\/login|passPopup=1/, { timeout: 10_000 });
+    await guestCtx.close();
+
+    // 2. Active Pass holder: banner hidden on /iet
+    const passUser = await createActor(`IET-PASS-BANNER-${Date.now()}`, "FREE", "student");
+    createdUserIds.push(passUser.id);
+    await prisma.subscription.create({
+      data: {
+        userId: passUser.id,
+        plan: "YEARLY",
+        status: "ACTIVE",
+        provider: "RAZORPAY",
+        providerId: `sub_${passUser.id}`,
+        startDate: new Date(Date.now() - 86_400_000),
+        endDate: new Date(Date.now() + 86_400_000 * 30),
+      },
+    });
+    const passCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const passPage = await passCtx.newPage();
+    await loginAs(passPage, passUser.email);
+    await passPage.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    await expect(passPage.getByTestId("iet-pass-banner")).toBeHidden();
+    await passCtx.close();
+  });
 });

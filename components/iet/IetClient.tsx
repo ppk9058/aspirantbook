@@ -22,6 +22,7 @@ import { useLoginGate } from "@/components/auth/LoginGate";
 import { usePassStatus } from "@/lib/auth/usePassStatus";
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal";
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal";
+import { PassHeroBanner } from "@/components/pass/PassHeroBanner";
 import {
   Dialog,
   DialogContent,
@@ -128,7 +129,9 @@ export default function IetClient() {
   const { data: session, status: sessionStatus } = useSession();
   const isAuthenticated = sessionStatus === "authenticated" && Boolean(session?.user?.id);
   const { requireLogin } = useLoginGate();
-  const { hasActivePass } = usePassStatus();
+  const passStatus = usePassStatus();
+  const hasActivePass = Boolean(passStatus.hasActivePass);
+  const passPending = passStatus.isLoading || passStatus.error;
 
   const {
     isOpen: isPassModalOpen,
@@ -137,7 +140,6 @@ export default function IetClient() {
   } = usePassPurchaseModal({
     isAuthenticated,
     hasActivePass,
-    redirectGuests: false,
     onSuccess: () => {
       void fetchHistory();
     },
@@ -442,11 +444,6 @@ export default function IetClient() {
               <IetBookLink label="Elimination Techniques (IET)" />
             </h1>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Analyze UPSC Prelims MCQs with structured{" "}
-            <IetBookLink label="Elimination Technique" /> heuristics. Master the full{" "}
-            <IetBookLink label="Elimination Technique" /> system in the book.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -482,6 +479,34 @@ export default function IetClient() {
           )}
         </div>
       </div>
+
+      {/* Get Pass Hero Banner (visible to guests and non-Pass users; hidden for Pass holders) */}
+      {!hasActivePass && (
+        <PassHeroBanner
+          className="mb-4 sm:mb-6"
+          testId="iet-pass-banner"
+          pillText="PASS"
+          title="Get Pass and unlock the Intelligent Elimination Technique to practice"
+          body={
+            <div className="space-y-1.5 text-xs text-white/90">
+              <p className="font-semibold text-white">Prelims majorly depends on 3 things:</p>
+              <ol className="list-decimal space-y-0.5 pl-4">
+                <li>Consolidation &amp; Revision.</li>
+                <li>Test paper practice every day for exam temperament.</li>
+                <li>Developing methods to solve UPSC-type questions with elimination.</li>
+              </ol>
+              <p className="pt-0.5 leading-relaxed">
+                This practice will help with #3. If you feel you are on the edge or at risk,
+                regular elimination practice can help you gain crucial marks. This practice set
+                covers many important elimination techniques.
+              </p>
+            </div>
+          }
+          buttonText="Get Pass"
+          passPending={passPending}
+          onGetPass={(el) => openPassModal(el)}
+        />
+      )}
 
       {/* Mobile Tabs (< md) */}
       <div className="mb-4 flex rounded-xl border border-border bg-muted/40 p-1 md:hidden" role="tablist">

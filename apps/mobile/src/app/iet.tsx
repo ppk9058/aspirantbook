@@ -17,6 +17,7 @@ import * as SecureStore from "expo-secure-store";
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -573,6 +574,42 @@ export default function IetScreen() {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Get Pass Banner (hidden for active Pass holders) */}
+      {!hasActivePass && (
+        <View style={styles.passHeroBanner}>
+          <View style={styles.passHeroHeaderRow}>
+            <View style={styles.passPill}>
+              <Text style={styles.passPillText}>PASS</Text>
+            </View>
+            <Text style={styles.passHeroTitle}>
+              Get Pass and unlock the Intelligent Elimination Technique to practice
+            </Text>
+          </View>
+          <View style={styles.passHeroBody}>
+            <Text style={styles.passHeroLead}>Prelims majorly depends on 3 things:</Text>
+            <Text style={styles.passHeroBullet}>1. Consolidation &amp; Revision.</Text>
+            <Text style={styles.passHeroBullet}>
+              2. Test paper practice every day for exam temperament.
+            </Text>
+            <Text style={styles.passHeroBullet}>
+              3. Developing methods to solve UPSC-type questions with elimination.
+            </Text>
+            <Text style={styles.passHeroFoot}>
+              This practice will help with #3. If you feel you are on the edge or at risk, regular
+              elimination practice can help you gain crucial marks. This practice set covers many
+              important elimination techniques.
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={styles.passHeroBtn}
+            onPress={() => void openWebUrl("/pricing", "iet_banner")}
+          >
+            <Text style={styles.passHeroBtnText}>Get Pass</Text>
+            <ArrowRight size={15} color="#ffffff" />
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* Tabs */}
       <View style={styles.tabBar}>
@@ -1410,4 +1447,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   bookCtaBtnText: { fontSize: 12, fontWeight: "700", color: "#0284c7" },
+  passHeroBanner: {
+    marginHorizontal: 12,
+    marginTop: 12,
+    backgroundColor: "#005B96",
+    borderRadius: 16,
+    padding: 14,
+    gap: 10,
+  },
+  passHeroHeaderRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  passPill: {
+    backgroundColor: "#b45309",
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  passPillText: { fontSize: 10, fontWeight: "900", color: "#ffffff", letterSpacing: 0.8 },
+  passHeroTitle: { flex: 1, fontSize: 14, fontWeight: "800", color: "#ffffff", lineHeight: 19 },
+  passHeroBody: { gap: 3 },
+  passHeroLead: { fontSize: 12, fontWeight: "700", color: "#ffffff" },
+  passHeroBullet: { fontSize: 11, color: "rgba(255,255,255,0.92)", paddingLeft: 6, lineHeight: 16 },
+  passHeroFoot: { fontSize: 11, color: "rgba(255,255,255,0.9)", marginTop: 4, lineHeight: 16 },
+  passHeroBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#047857",
+    borderRadius: 10,
+    minHeight: 44,
+    paddingHorizontal: 16,
+  },
+  passHeroBtnText: { fontSize: 13, fontWeight: "800", color: "#ffffff" },
 });
