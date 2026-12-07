@@ -194,6 +194,7 @@ export default function IetClient() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [dailyCapReached, setDailyCapReached] = useState(false);
   const [guestLockedRunId, setGuestLockedRunId] = useState<string | null>(null);
+  const [guestQuotaExhausted, setGuestQuotaExhausted] = useState(false);
   const [guestPartial, setGuestPartial] = useState<{
     question: string;
     partial: GuestPartialResult | null;
@@ -240,6 +241,7 @@ export default function IetClient() {
       const result = normalizeEliminationResult(run.result);
       if (!result) return;
       setGuestLockedRunId(null);
+      setGuestQuotaExhausted(false);
       setGuestPartial(null);
       setErrorMsg(null);
       setActiveRun({
@@ -382,6 +384,7 @@ export default function IetClient() {
     setLoading(true);
     setErrorMsg(null);
     setDailyCapReached(false);
+    setGuestQuotaExhausted(false);
     // A new analysis supersedes any cached claimed result.
     clearClaimedRun();
 
@@ -396,9 +399,11 @@ export default function IetClient() {
 
       if (!res.ok) {
         if (data?.code === "GUEST_LIMIT_REACHED" || (res.status === 403 && data?.loginRequired)) {
-          setGuestLockedRunId(guestLockedRunId || "limit");
+          setActiveRun(null);
+          setGuestPartial(null);
+          setGuestQuotaExhausted(true);
           setMobileTab("analysis");
-          setErrorMsg(data.error || "Log in to see your result and continue.");
+          setErrorMsg("Free guest limit reached.");
           return;
         }
         if (data?.code === "FREE_QUOTA_EXCEEDED" || data?.passRequired) {
@@ -447,6 +452,7 @@ export default function IetClient() {
     setInputText("");
     setActiveRun(null);
     setGuestLockedRunId(null);
+    setGuestQuotaExhausted(false);
     setGuestPartial(null);
     setErrorMsg(null);
     setDailyCapReached(false);
@@ -724,6 +730,35 @@ export default function IetClient() {
               <p className="mt-3 text-sm font-medium text-foreground">
                 Unlocking your analysis...
               </p>
+            </div>
+          ) : guestQuotaExhausted && !isAuthenticated ? (
+            <div className="space-y-4" data-testid="iet-guest-exhausted">
+              <div className="rounded-xl border border-primary/25 bg-card p-4 sm:p-5 text-center shadow-sm">
+                <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Lock className="h-5 w-5" />
+                </div>
+                <h2 className="text-base sm:text-lg font-bold text-foreground">
+                  Your free guest trial is used
+                </h2>
+                <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+                  Log in to get 5 free MCQ analyses.
+                </p>
+                <div className="sticky bottom-2 z-10 mt-4 rounded-xl bg-card/95 pt-1 backdrop-blur md:static md:bg-transparent md:pt-0">
+                  <button
+                    type="button"
+                    onClick={handleLoginClick}
+                    className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+                    data-testid="iet-guest-exhausted-login"
+                  >
+                    <LogIn className="h-4 w-4" />
+                    Log in to get 5 free analyses
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-dashed border-border bg-muted/20 p-4 sm:p-5 text-left">
+                <ThinkLikeExaminerContent />
+              </div>
             </div>
           ) : guestLockedRunId && !isAuthenticated ? (
             <div className="space-y-4" data-testid="iet-guest-partial">

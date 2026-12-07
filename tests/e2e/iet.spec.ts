@@ -660,4 +660,49 @@ Which of the following is correct?
     await expect(passPage.getByTestId("iet-pass-banner")).toBeHidden();
     await passCtx.close();
   });
+
+  test("(l) exhausted guest shows 'Your free guest trial is used' + 'Think like the examiner' with NO blur gate", async ({
+    browser,
+  }) => {
+    // 1. Fresh guest uses their 1 free MCQ -> sees 2 visible option cards + blur gate
+    const ctx1 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page1 = await ctx1.newPage();
+    await page1.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    await page1.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
+    await Promise.all([
+      page1.waitForResponse((r) => r.url().includes("/api/iet/eliminate") && r.request().method() === "POST"),
+      page1.getByRole("button", { name: /Eliminate Options/i }).click(),
+    ]);
+    await expect(page1.getByTestId("iet-guest-partial")).toBeVisible();
+    await expect(page1.getByTestId("iet-guest-blur-gate")).toBeVisible();
+    await ctx1.close();
+
+    // 2. Second guest context from same IP (cookies cleared, IP quota exhausted) -> 403 GUEST_LIMIT_REACHED
+    const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page2 = await ctx2.newPage();
+    await page2.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    await page2.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
+    const [res2] = await Promise.all([
+      page2.waitForResponse((r) => r.url().includes("/api/iet/eliminate") && r.request().method() === "POST"),
+      page2.getByRole("button", { name: /Eliminate Options/i }).click(),
+    ]);
+    expect(res2.status()).toBe(403);
+    const body2 = await res2.json();
+    expect(body2.code).toBe("GUEST_LIMIT_REACHED");
+    expect(body2.partial).toBeUndefined();
+
+    const exhaustedCard = page2.getByTestId("iet-guest-exhausted");
+    await expect(exhaustedCard).toBeVisible();
+    await expect(exhaustedCard).toContainText("Your free guest trial is used");
+    await expect(exhaustedCard).toContainText("Log in to get 5 free MCQ analyses.");
+    await expect(exhaustedCard).toContainText("Think like the examiner");
+    await expect(page2.getByTestId("iet-guest-blur-gate")).toHaveCount(0);
+    await expect(page2.getByTestId("iet-guest-lock")).toHaveCount(0);
+
+    const loginBtn = page2.getByTestId("iet-guest-exhausted-login");
+    await expect(loginBtn).toBeVisible();
+    await loginBtn.click();
+    await expect(page2.getByTestId("mobile-auth-modal")).toBeVisible({ timeout: 10_000 });
+    await ctx2.close();
+  });
 });

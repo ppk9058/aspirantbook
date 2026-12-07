@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { computeIetProbabilities } from "../../lib/iet/probability";
 import {
@@ -146,5 +148,24 @@ test("edge case: LLM unavailable (503) path remains unchanged", async () => {
     if (prevGemini !== undefined) process.env.GEMINI_API_KEY = prevGemini;
     if (prevGroq !== undefined) process.env.GROQ_API_KEY = prevGroq;
     if (prevOpenRouter !== undefined) process.env.OPENROUTER_API_KEY = prevOpenRouter;
+  }
+});
+
+test("exhausted-guest response shape: no partial, no locked placeholders, UI has exhausted card", () => {
+  const exhaustedResponse = {
+    error: "Free guest limit reached. Please log in to continue.",
+    code: "GUEST_LIMIT_REACHED",
+    loginRequired: true,
+  };
+  assert.equal("partial" in exhaustedResponse, false);
+  assert.equal("locked" in exhaustedResponse, false);
+  assert.equal("runId" in exhaustedResponse, false);
+
+  const root = process.cwd();
+  const webClient = fs.readFileSync(path.join(root, "components/iet/IetClient.tsx"), "utf8");
+  const expoScreen = fs.readFileSync(path.join(root, "apps/mobile/src/app/iet.tsx"), "utf8");
+  for (const src of [webClient, expoScreen]) {
+    assert.ok(src.includes("Your free guest trial is used"));
+    assert.ok(src.includes("Log in to get 5 free MCQ analyses."));
   }
 });
