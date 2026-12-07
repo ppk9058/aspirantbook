@@ -400,6 +400,7 @@ export default function IetScreen() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [guestLocked, setGuestLocked] = useState(false);
+  const [guestQuotaExhausted, setGuestQuotaExhausted] = useState(false);
   const [guestPartial, setGuestPartial] = useState<GuestPartialData | null>(null);
   const [passRequired, setPassRequired] = useState(false);
   const [result, setResult] = useState<EliminationResult | null>(null);
@@ -501,6 +502,7 @@ export default function IetScreen() {
     setLoading(true);
     setErrorMsg(null);
     setPassRequired(false);
+    setGuestQuotaExhausted(false);
     void clearCachedClaimedResult();
 
     try {
@@ -514,11 +516,13 @@ export default function IetScreen() {
 
       if (!res.ok) {
         if (data?.code === "GUEST_LIMIT_REACHED" || data?.loginRequired) {
-          setGuestLocked(true);
-          setActiveQuestion(inputText.trim());
+          setResult(null);
+          setGuestLocked(false);
+          setGuestPartial(null);
+          setGuestQuotaExhausted(true);
           setTab("analysis");
           await writePendingInput(inputText);
-          setErrorMsg(data.error || "Log in to see your result.");
+          setErrorMsg("Free guest limit reached.");
           return;
         }
         if (data?.code === "FREE_QUOTA_EXCEEDED" || data?.passRequired) {
@@ -687,6 +691,53 @@ export default function IetScreen() {
                 </>
               )}
             </TouchableOpacity>
+          </View>
+        ) : guestQuotaExhausted && !isAuthenticated ? (
+          <View style={styles.lockedWrapper}>
+            <View style={styles.lockedCard}>
+              <View style={styles.lockedHeaderRow}>
+                <Lock size={20} color="#0284c7" />
+                <Text style={styles.lockTitleLeft}>Your free guest trial is used</Text>
+              </View>
+              <Text style={styles.lockSubLeft}>Log in to get 5 free MCQ analyses.</Text>
+              <TouchableOpacity style={styles.primaryBtn} onPress={goToLogin}>
+                <Text style={styles.primaryBtnText}>Log in to get 5 free analyses</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.lockedCard}>
+              <View style={styles.lockedHeaderRow}>
+                <Sparkles size={20} color="#0284c7" />
+                <Text style={styles.lockTitleLeft}>Think like the examiner</Text>
+              </View>
+              <View style={styles.lockedList}>
+                <Text style={styles.lockedItem}>1. Prelims is about identifying correct answers.</Text>
+                <Text style={styles.lockedItem}>2. Common mistakes:</Text>
+                <Text style={styles.lockedSubItem}>• Not using common sense</Text>
+                <Text style={styles.lockedSubItem}>• Over-thinking, which ends in a wrong answer</Text>
+                <Text style={styles.lockedItem}>
+                  3. Understand the mindset of the question setter. A statement is either correct or incorrect; as an aspirant you must detect the incorrect statement.
+                </Text>
+                <Text style={styles.lockedItem}>
+                  4. Psychology of an incorrect statement: the examiner&apos;s task is to design a statement that is absolutely wrong. They design it to be less controversial, so there is no chance of it being correct in future.
+                </Text>
+                <Text style={styles.lockedItem}>
+                  5. The{" "}
+                  <Text
+                    style={styles.bookLink}
+                    onPress={() => void Linking.openURL(IET_BOOK_URL)}
+                  >
+                    Elimination Technique Book
+                  </Text>{" "}
+                  will help you build the Art of Solving papers.
+                </Text>
+                <Text style={styles.lockedItem}>6. Understand paper solving, the game of probability:</Text>
+                <Text style={styles.lockedSubItem}>• 35 questions are easy</Text>
+                <Text style={styles.lockedSubItem}>• 10-15 are difficult</Text>
+                <Text style={styles.lockedSubItem}>• In 50-55 you can easily eliminate 2 options</Text>
+                <Text style={styles.lockedSubItem}>• Total target: about 90 attempts</Text>
+                <Text style={styles.lockedSubItem}>• Logical guessing and a little luck</Text>
+              </View>
+            </View>
           </View>
         ) : guestLocked && !isAuthenticated ? (
           <View style={styles.lockedWrapper}>
