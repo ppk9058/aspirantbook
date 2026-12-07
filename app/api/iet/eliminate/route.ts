@@ -6,7 +6,7 @@ import {
   IetGuardrailError,
   sanitizeAndValidateIetInput,
 } from "@/lib/iet/guardrails";
-import { redactIetResult } from "@/lib/iet/redaction";
+import { buildGuestPartialResult, redactIetResult } from "@/lib/iet/redaction";
 import { prisma } from "@/lib/prisma";
 import {
   IetParseError,
@@ -141,12 +141,16 @@ export async function POST(req: NextRequest) {
         select: { id: true },
       });
 
-      // Security invariant: NEVER include result/analysis/recommended_answer in guest response.
+      // Security invariant: NEVER include locked options, statements, conclusion,
+      // recommended_answer, confidence, or S/S' scores in guest response.
+      const partial = buildGuestPartialResult(llmOutput.result, mcq.options);
       const res = NextResponse.json(
         {
           runId: run.id,
           locked: true,
           loginRequired: true,
+          question: mcq.question,
+          partial,
         },
         { status: 200 }
       );

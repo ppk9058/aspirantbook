@@ -265,3 +265,97 @@ export function redactIetResult(raw: unknown): RedactedIetResult | null {
 
   return redactUnknownRecursive(redacted) as RedactedIetResult;
 }
+
+export interface GuestVisibleOption {
+  option: IetOptionLetter;
+  text: string;
+  pct: number;
+  verdict: "likely_option" | "neutral" | "low_prob";
+  reason: string;
+  badges: string[];
+}
+
+export interface GuestPartialResult {
+  visible_options: GuestVisibleOption[];
+  locked_count: number;
+  disclaimer: string;
+}
+
+const DISPLAY_NAME_VALUES = Object.values(IET_RULE_DISPLAY_NAMES);
+
+/**
+ * Build the strict guest partial-result payload:
+ * - Only the top-2 options in descending % order (ties broken deterministically by p desc, then letter).
+ * - NO locked options, NO S/S' scores, NO statements, NO recommended_answer, NO confidence, NO conclusion.
+ */
+export function buildGuestPartialResult(
+  raw: unknown,
+  optionTexts: readonly string[] = []
+): GuestPartialResult | null {
+  const normalized = normalizeEliminationResult(raw);
+  let rawOptions: Array<{
+    option: IetOptionLetter;
+    p: number;
+    pct: number;
+    is_low_prob: boolean;
+    reason: string;
+  }> = [];
+
+  if (normalized) {
+    rawOptions = normalized.options;
+  } else if (raw && typeof raw === "object" && Array.isArray((raw as Record<string, unknown>).options)) {
+    // Edge case: partial/fewer-than-4 options input
+    const list = (raw as { options: Array<Record<string, unknown>> }).options;
+    rawOptions = list
+      .filter((o) => typeof o?.option === "string" && IET_OPTION_LETTERS.includes(o.option.toLowerCase() as IetOptionLetter))
+      .map((o) => {
+        const opt = (o.option as string).toLowerCase() as IetOptionLetter;
+        const pct = typeof o.pct === "number" && Number.isFinite(o.pct) ? Math.round(o.pct) : 25;
+        const p = typeof o.p === "number" && Number.isFinite(o.p) ? o.p : pct / 100;
+        return {
+          option: opt,
+          p,
+          pct,
+          is_low_prob: typeof o.is_low_prob === "boolean" ? o.is_low_prob : pct <= 15,
+          reason: typeof o.reason === "string" ? o.reason : "",
+        };
+      });
+  }
+
+  if (rawOptions.length === 0) return null;
+
+  const sorted = [...rawOptions].sort(
+    (a, b) =>
+      b.pct - a.pct ||
+      b.p - a.p ||
+      IET_OPTION_LETTERS.indexOf(a.option) - IET_OPTION_LETTERS.indexOf(b.option)
+  );
+
+  const visible = sorted.slice(0, 2).map((opt) => {
+    const idx = IET_OPTION_LETTERS.indexOf(opt.option);
+    const reason = sanitizeIetText(opt.reason);
+    const badges = DISPLAY_NAME_VALUES.filter((name) => reason.includes(name));
+    const verdict: GuestVisibleOption["verdict"] = opt.is_low_prob
+      ? "low_prob"
+      : opt.pct >= 30
+        ? "likely_option"
+        : "neutral";
+
+    return {
+      option: opt.option,
+      text: sanitizeIetText(optionTexts[idx] ?? ""),
+      pct: opt.pct,
+      verdict,
+      reason,
+      badges,
+    };
+  });
+
+  const payload: GuestPartialResult = {
+    visible_options: visible,
+    locked_count: Math.max(0, rawOptions.length - visible.length),
+    disclaimer: PUBLIC_IET_DISCLAIMER,
+  };
+
+  return redactUnknownRecursive(payload) as GuestPartialResult;
+}

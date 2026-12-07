@@ -24,14 +24,6 @@ import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal";
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal";
 import { PassHeroBanner } from "@/components/pass/PassHeroBanner";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   clearClaimedRun,
   clearPendingClaim,
   readClaimedRun,
@@ -43,6 +35,7 @@ import {
   normalizeEliminationResult,
   type IetEliminationResult,
 } from "@/lib/iet/format";
+import type { GuestPartialResult } from "@/lib/iet/redaction";
 import { IetEvidenceModel } from "./IetEvidenceModel";
 
 const IET_BOOK_URL = "https://aspirantbook.com/books/upsc-elimination-technique";
@@ -119,6 +112,55 @@ interface QuotaStatus {
   dailyCap: number;
 }
 
+function ThinkLikeExaminerContent() {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2.5">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Target className="h-4 w-4" />
+        </div>
+        <h2 className="text-base sm:text-lg font-bold text-foreground">
+          Think like the examiner
+        </h2>
+      </div>
+
+      <ol className="list-decimal space-y-2 pl-5 text-xs sm:text-sm leading-relaxed text-foreground">
+        <li>Prelims is about identifying correct answers.</li>
+        <li>
+          Common mistakes:
+          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
+            <li>Not using common sense</li>
+            <li>Over-thinking, which ends in a wrong answer</li>
+          </ul>
+        </li>
+        <li>
+          Understand the mindset of the question setter. A statement is either correct or incorrect;
+          as an aspirant you must detect the incorrect statement.
+        </li>
+        <li>
+          Psychology of an incorrect statement: the examiner&apos;s task is to design a statement
+          that is absolutely wrong. They design it to be less controversial, so there is no chance
+          of it being correct in future.
+        </li>
+        <li>
+          The <IetBookLink label="Elimination Technique Book" /> will help you build the Art of
+          Solving papers.
+        </li>
+        <li>
+          Understand paper solving, the game of probability:
+          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
+            <li>35 questions are easy</li>
+            <li>10-15 are difficult</li>
+            <li>In 50-55 you can easily eliminate 2 options</li>
+            <li>Total target: about 90 attempts</li>
+            <li>Logical guessing and a little luck</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  );
+}
+
 const SAMPLE_MCQ = `With reference to the Indian Parliament, consider the following statements:
 (a) A Money Bill can only be introduced in the Lok Sabha.
 (b) The Rajya Sabha can amend or reject a Money Bill within 14 days.
@@ -152,7 +194,10 @@ export default function IetClient() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [dailyCapReached, setDailyCapReached] = useState(false);
   const [guestLockedRunId, setGuestLockedRunId] = useState<string | null>(null);
-  const [showGuestModal, setShowGuestModal] = useState(false);
+  const [guestPartial, setGuestPartial] = useState<{
+    question: string;
+    partial: GuestPartialResult | null;
+  } | null>(null);
 
   const [activeRun, setActiveRun] = useState<{
     id: string;
@@ -195,7 +240,7 @@ export default function IetClient() {
       const result = normalizeEliminationResult(run.result);
       if (!result) return;
       setGuestLockedRunId(null);
-      setShowGuestModal(false);
+      setGuestPartial(null);
       setErrorMsg(null);
       setActiveRun({
         id: run.id,
@@ -352,7 +397,6 @@ export default function IetClient() {
       if (!res.ok) {
         if (data?.code === "GUEST_LIMIT_REACHED" || (res.status === 403 && data?.loginRequired)) {
           setGuestLockedRunId(guestLockedRunId || "limit");
-          setShowGuestModal(true);
           setMobileTab("analysis");
           setErrorMsg(data.error || "Log in to see your result and continue.");
           return;
@@ -372,10 +416,13 @@ export default function IetClient() {
       }
 
       if (data.locked) {
-        // Guest run: stored server-side, NO result returned to guest.
+        // Guest run: server returns only top-2 visible options; locked parts are absent.
         setActiveRun(null);
         setGuestLockedRunId(data.runId || "locked");
-        setShowGuestModal(true);
+        setGuestPartial({
+          question: typeof data.question === "string" ? data.question : trimmed,
+          partial: data.partial ?? null,
+        });
         setMobileTab("analysis");
         return;
       }
@@ -400,7 +447,7 @@ export default function IetClient() {
     setInputText("");
     setActiveRun(null);
     setGuestLockedRunId(null);
-    setShowGuestModal(false);
+    setGuestPartial(null);
     setErrorMsg(null);
     setDailyCapReached(false);
     setMobileTab("input");
@@ -679,65 +726,164 @@ export default function IetClient() {
               </p>
             </div>
           ) : guestLockedRunId && !isAuthenticated ? (
-            <div
-              className="flex flex-col justify-between rounded-xl border border-dashed border-border bg-muted/20 p-4 sm:p-5 text-left"
-              data-testid="iet-guest-lock"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Lock className="h-4 w-4" />
-                  </div>
-                  <h2 className="text-base sm:text-lg font-bold text-foreground">
-                    Think like the examiner
+            <div className="space-y-4" data-testid="iet-guest-partial">
+              {guestPartial?.question && (
+                <div className="rounded-xl border border-border bg-muted/20 p-3.5">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Question
                   </h2>
+                  <p
+                    className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground"
+                    data-testid="iet-question-text"
+                  >
+                    {guestPartial.question}
+                  </p>
+                </div>
+              )}
+
+              {/* Top-2 highest-probability options clearly visible */}
+              {guestPartial?.partial && guestPartial.partial.visible_options.length > 0 && (
+                <div className="space-y-2" data-testid="iet-guest-visible-options">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Top Option Signals
+                  </h3>
+                  {guestPartial.partial.visible_options.map((opt) => (
+                    <div
+                      key={opt.option}
+                      data-testid={`iet-guest-visible-option-${opt.option}`}
+                      className={`rounded-xl border p-3 ${
+                        opt.verdict === "low_prob"
+                          ? "border-rose-500/25 bg-rose-500/5"
+                          : opt.verdict === "likely_option"
+                            ? "border-emerald-500/35 bg-emerald-500/5"
+                            : "border-border bg-background/60"
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        {opt.verdict === "low_prob" ? (
+                          <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                        ) : opt.verdict === "likely_option" ? (
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                        ) : (
+                          <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                        )}
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="break-words text-sm font-semibold text-foreground">
+                              ({opt.option}) {opt.text}
+                            </p>
+                            <span className="shrink-0 text-xs font-bold tabular-nums text-foreground">
+                              {opt.pct}%
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                opt.verdict === "low_prob"
+                                  ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                                  : opt.verdict === "likely_option"
+                                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                    : "bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              {opt.verdict === "low_prob"
+                                ? "Low probability"
+                                : opt.verdict === "likely_option"
+                                  ? "Higher signal"
+                                  : "Neutral signal"}
+                            </span>
+                            {opt.badges.map((badge) => (
+                              <span
+                                key={badge}
+                                className="inline-flex items-center rounded-md border border-border bg-muted/50 px-2 py-0.5 text-[10px] font-semibold text-foreground"
+                              >
+                                {badge}
+                              </span>
+                            ))}
+                          </div>
+                          <div
+                            className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                            role="progressbar"
+                            aria-valuenow={opt.pct}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label={`Option ${opt.option.toUpperCase()} probability`}
+                          >
+                            <div
+                              className={`h-full rounded-full ${
+                                opt.verdict === "low_prob"
+                                  ? "bg-rose-500"
+                                  : opt.verdict === "likely_option"
+                                    ? "bg-emerald-500"
+                                    : "bg-primary/60"
+                              }`}
+                              style={{ width: `${opt.pct}%` }}
+                            />
+                          </div>
+                          <p className="text-xs leading-relaxed text-muted-foreground">
+                            {opt.reason}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Inline Blur Gate: client-side dummy placeholders only */}
+              <div className="relative rounded-xl border border-border bg-muted/20 p-3 sm:p-4" data-testid="iet-guest-blur-gate">
+                <div aria-hidden="true" className="select-none pointer-events-none space-y-2.5 blur-sm opacity-60">
+                  {Array.from({ length: guestPartial?.partial?.locked_count ?? 2 }).map((_, idx) => (
+                    <div
+                      key={`locked-placeholder-${idx}`}
+                      className="rounded-xl border border-border bg-background/60 p-3 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-foreground">
+                          Option breakdown locked for preview
+                        </span>
+                        <span className="text-xs font-bold text-muted-foreground">--%</span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-muted" />
+                      <p className="text-xs text-muted-foreground">
+                        Sign in to view remaining option reasoning and signal badges.
+                      </p>
+                    </div>
+                  ))}
+                  <div className="rounded-xl border border-border bg-background/60 p-3">
+                    <p className="text-xs font-semibold text-foreground">Conclusion &amp; Recommendation</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Recommended pick, confidence level, and evidence model are unlocked after login.
+                    </p>
+                  </div>
                 </div>
 
-                <ol className="list-decimal space-y-2 pl-5 text-xs sm:text-sm leading-relaxed text-foreground">
-                  <li>Prelims is about identifying correct answers.</li>
-                  <li>
-                    Common mistakes:
-                    <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
-                      <li>Not using common sense</li>
-                      <li>Over-thinking, which ends in a wrong answer</li>
-                    </ul>
-                  </li>
-                  <li>
-                    Understand the mindset of the question setter. A statement is either correct or
-                    incorrect; as an aspirant you must detect the incorrect statement.
-                  </li>
-                  <li>
-                    Psychology of an incorrect statement: the examiner&apos;s task is to design a
-                    statement that is absolutely wrong. They design it to be less controversial, so
-                    there is no chance of it being correct in future.
-                  </li>
-                  <li>
-                    The <IetBookLink label="Elimination Technique Book" /> will help you build the
-                    Art of Solving papers.
-                  </li>
-                  <li>
-                    Understand paper solving, the game of probability:
-                    <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
-                      <li>35 questions are easy</li>
-                      <li>10-15 are difficult</li>
-                      <li>In 50-55 you can easily eliminate 2 options</li>
-                      <li>Total target: about 90 attempts</li>
-                      <li>Logical guessing and a little luck</li>
-                    </ul>
-                  </li>
-                </ol>
-              </div>
-
-              <div className="sticky bottom-2 z-10 mt-4 rounded-xl bg-card/95 pt-2 backdrop-blur md:static md:bg-transparent md:pt-0">
-                <button
-                  type="button"
-                  onClick={handleLoginClick}
-                  className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
-                  data-testid="iet-login-to-unlock"
+                {/* Inline login card in normal page flow */}
+                <div
+                  className="mt-3 rounded-xl border border-primary/25 bg-card/95 p-4 text-center shadow-sm backdrop-blur"
+                  data-testid="iet-guest-lock"
                 >
-                  <LogIn className="h-4 w-4" />
-                  Unlock your option-by-option analysis
-                </button>
+                  <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Lock className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-base font-bold text-foreground">
+                    Log in to see the full analysis
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
+                    Your analysis is saved and will open right after you log in.
+                  </p>
+                  <div className="sticky bottom-2 z-10 mt-3 rounded-xl bg-card/95 pt-1 backdrop-blur md:static md:bg-transparent md:pt-0">
+                    <button
+                      type="button"
+                      onClick={handleLoginClick}
+                      className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+                      data-testid="iet-login-to-unlock"
+                    >
+                      <LogIn className="h-4 w-4" />
+                      Log in to see the full analysis
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           ) : activeRun ? (
@@ -1011,72 +1157,21 @@ export default function IetClient() {
               </div>
             </div>
           ) : (
-            <div className="flex min-h-[320px] flex-col items-center justify-center text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Target className="h-6 w-6" />
-              </div>
-              <h2 className="text-base font-semibold text-foreground">
-                Ready to analyze your MCQ
-              </h2>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                Paste a 4-option UPSC Prelims question on the left and click{" "}
-                <span className="font-medium text-foreground">Eliminate Options</span> to see
-                which options can be ruled out.
-              </p>
-              <div className="mt-4 space-y-0.5 text-xs text-muted-foreground italic">
-                <p>AI-assisted guidance, not a guaranteed answer.</p>
-                <p>Your question is processed by third-party AI services.</p>
+            <div
+              className="flex flex-col justify-between rounded-xl border border-dashed border-border bg-muted/20 p-4 sm:p-5 text-left"
+              data-testid="iet-empty-state"
+            >
+              <ThinkLikeExaminerContent />
+              <div className="mt-5 border-t border-border/60 pt-3 space-y-0.5 text-xs text-muted-foreground italic">
+                <p>
+                  AI-assisted guidance, not a guaranteed answer. Your question is processed by
+                  third-party AI services.
+                </p>
               </div>
             </div>
           )}
         </section>
       </div>
-
-      {/* P6: guest result modal. Radix traps focus, closes on Esc and restores
-          focus to the trigger. The right-panel lock card stays in place. */}
-      <Dialog
-        open={showGuestModal && !isAuthenticated}
-        onOpenChange={(open) => {
-          if (!open) setShowGuestModal(false);
-        }}
-      >
-        <DialogContent
-          className="w-[calc(100%-1.5rem)] max-w-md rounded-2xl"
-          data-testid="iet-guest-modal"
-        >
-          <DialogHeader>
-            <div className="mx-auto mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary sm:mx-0">
-              <Lock className="h-6 w-6" />
-            </div>
-            <DialogTitle>Think like the examiner</DialogTitle>
-            <DialogDescription>
-              Your MCQ has been analyzed and saved. Sign in to unlock the option-by-option
-              elimination breakdown.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2 sm:justify-end">
-            <button
-              type="button"
-              onClick={() => setShowGuestModal(false)}
-              className="min-h-11 rounded-xl border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent transition-colors"
-            >
-              Not now
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setShowGuestModal(false);
-                handleLoginClick();
-              }}
-              className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
-              data-testid="iet-guest-modal-login"
-            >
-              <LogIn className="h-4 w-4" />
-              Unlock your option-by-option analysis
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <PassPurchaseModal
         isOpen={isPassModalOpen}

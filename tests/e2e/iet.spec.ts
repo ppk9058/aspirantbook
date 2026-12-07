@@ -83,6 +83,13 @@ test.describe("IET Elimination End-to-End", () => {
     const page = await context.newPage();
 
     await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    // Empty state shows "Think like the examiner", no "Ready to analyze", and no Login button
+    const emptyState = page.getByTestId("iet-empty-state");
+    await expect(emptyState).toBeVisible();
+    await expect(emptyState).toContainText("Think like the examiner");
+    await expect(page.locator("body")).not.toContainText("Ready to analyze your MCQ");
+    await expect(emptyState.getByRole("button", { name: /Log in/i })).toHaveCount(0);
+
     await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
 
     const [elimRes] = await Promise.all([
@@ -94,31 +101,31 @@ test.describe("IET Elimination End-to-End", () => {
     expect(elimBody).not.toContain(NONCE);
     const elimJson = JSON.parse(elimBody);
     expect(elimJson.locked).toBe(true);
+    expect(elimJson.partial?.visible_options).toHaveLength(2);
+    expect(elimJson.partial?.locked_count).toBe(2);
+    expect(elimJson.recommended_answer).toBeUndefined();
+    expect(elimJson.conclusion).toBeUndefined();
+    expect(elimJson.statements).toBeUndefined();
     const guestRunId: string = elimJson.runId;
     expect(typeof guestRunId).toBe("string");
 
-    // Guest page must show structured locked panel ("Think like the examiner") and NOT contain nonce
+    // No popup modal opens automatically; inline partial + blur gate renders instead
+    await expect(page.getByTestId("iet-guest-modal")).toHaveCount(0);
+    const guestPartial = page.getByTestId("iet-guest-partial");
+    await expect(guestPartial).toBeVisible();
+    await expect(
+      guestPartial.locator('[data-testid^="iet-guest-visible-option-"]')
+    ).toHaveCount(2);
+    await expect(page.getByTestId("iet-guest-blur-gate")).toBeVisible();
     const guestLock = page.getByTestId("iet-guest-lock");
     await expect(guestLock).toBeVisible();
-    await expect(guestLock).toContainText("Think like the examiner");
     await expect(guestLock.getByTestId("iet-login-to-unlock")).toContainText(
-      "Unlock your option-by-option analysis"
+      "Log in to see the full analysis"
     );
-    await expect(
-      guestLock.locator('a[href="https://aspirantbook.com/books/upsc-elimination-technique"]')
-    ).toBeVisible();
     await expect(page.locator("body")).not.toContainText(NONCE);
 
-    // P6: the guest result modal appears automatically and keeps the
-    // right-panel lock card in place behind it.
-    const guestModal = page.getByTestId("iet-guest-modal");
-    await expect(guestModal).toBeVisible();
-    await expect(guestModal).toContainText("Think like the examiner");
-    await expect(guestModal.getByTestId("iet-guest-modal-login")).toBeVisible();
-
-    // Click the modal's Login button to open the NEW AuthPanel modal
-    await guestModal.getByTestId("iet-guest-modal-login").click();
-    await expect(guestModal).toBeHidden();
+    // Click the inline Login button to open the AuthPanel modal
+    await guestLock.getByTestId("iet-login-to-unlock").click();
     const dialog = page.getByTestId("mobile-auth-modal");
     await expect(dialog).toBeVisible({ timeout: 10_000 });
 
@@ -327,13 +334,9 @@ test.describe("IET Elimination End-to-End", () => {
       page.getByRole("button", { name: /Eliminate Options/i }).click(),
     ]);
     expect(elimRes.status()).toBe(200);
-    await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
-
-    // P6: the guest modal opens automatically; use its Login button.
-    const guestModal = page.getByTestId("iet-guest-modal");
-    await expect(guestModal).toBeVisible();
-    await guestModal.getByTestId("iet-guest-modal-login").click();
-    await expect(guestModal).toBeHidden();
+    const guestLock = page.getByTestId("iet-guest-lock");
+    await expect(guestLock).toBeVisible();
+    await guestLock.getByTestId("iet-login-to-unlock").click();
 
     let otpVerified = false;
     let claimCalled = false;
@@ -447,7 +450,7 @@ test.describe("IET Elimination End-to-End", () => {
     await context.close();
   });
 
-  test("(h) guest result modal: Login CTA, focus trap, Esc close, lock card kept, no horizontal scroll (1280x800 & 390x844)", async ({
+  test("(h) inline blur gate & logged-in empty state: 2 visible options, 44px Login CTA, no horizontal scroll (1280x800 & 390x844)", async ({
     browser,
   }) => {
     for (const viewport of [
@@ -462,37 +465,38 @@ test.describe("IET Elimination End-to-End", () => {
       await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
       await page.getByRole("button", { name: /Eliminate Options/i }).click();
 
-      const modal = page.getByTestId("iet-guest-modal");
-      await expect(modal).toBeVisible({ timeout: 15_000 });
-      await expect(modal).toContainText("Think like the examiner");
-      const loginBtn = modal.getByTestId("iet-guest-modal-login");
+      await expect(page.getByTestId("iet-guest-modal")).toHaveCount(0);
+      const guestPartial = page.getByTestId("iet-guest-partial");
+      await expect(guestPartial).toBeVisible({ timeout: 15_000 });
+      await expect(
+        guestPartial.locator('[data-testid^="iet-guest-visible-option-"]')
+      ).toHaveCount(2);
+
+      const loginBtn = page.getByTestId("iet-login-to-unlock");
       await expect(loginBtn).toBeVisible();
-      // Let the Radix zoom-in animation settle so the measured box is the
-      // final rendered one (the animation briefly scales the dialog to 95%).
-      await page.waitForTimeout(400);
       const loginBox = await loginBtn.boundingBox();
       expect(loginBox?.height ?? 0).toBeGreaterThanOrEqual(44);
 
-      // Radix traps focus inside the dialog.
-      const focusInside = await page.evaluate(() => {
-        const active = document.activeElement;
-        return Boolean(active?.closest('[data-testid="iet-guest-modal"]'));
-      });
-      expect(focusInside).toBe(true);
-
-      // No horizontal page scroll at either width.
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth
       );
       expect(overflow).toBeLessThanOrEqual(0);
 
-      // Esc closes the modal, and the right-panel lock card is still there.
-      await page.keyboard.press("Escape");
-      await expect(modal).toBeHidden();
-      await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
-
       await context.close();
     }
+
+    // Logged-in empty state also shows "Think like the examiner" and no "Ready to analyze"
+    const user = await createActor(`IET-EMPTY-${Date.now()}`, "FREE", "student");
+    createdUserIds.push(user.id);
+    const authCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const authPage = await authCtx.newPage();
+    await loginAs(authPage, user.email);
+    await authPage.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    const emptyState = authPage.getByTestId("iet-empty-state");
+    await expect(emptyState).toBeVisible();
+    await expect(emptyState).toContainText("Think like the examiner");
+    await expect(authPage.locator("body")).not.toContainText("Ready to analyze your MCQ");
+    await authCtx.close();
   });
 
   test("(i) NotebookLM probability UI: statement cards with highlight, option % bars, conclusion, calc collapsible (1280x800 & 390x844)", async ({

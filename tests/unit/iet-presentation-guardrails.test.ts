@@ -224,7 +224,7 @@ test("UI safety & book links: web and Expo IET components have book CTA, locked 
   for (const src of [webClient, expoScreen]) {
     assert.ok(src.includes("https://aspirantbook.com/books/upsc-elimination-technique"));
     assert.ok(src.includes("Think like the examiner"));
-    assert.ok(src.includes("Unlock your option-by-option analysis"));
+    assert.ok(src.includes("Log in to see the full analysis"));
     assert.ok(src.includes("Go deeper: the complete"));
     assert.ok(src.includes("Get Pass and unlock the Intelligent Elimination Technique to practice"));
     assert.ok(src.includes("Prelims majorly depends on 3 things:"));
