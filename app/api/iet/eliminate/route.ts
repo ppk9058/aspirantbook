@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getViewer } from "@/lib/api/v1/viewer";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/rate-limit";
+import { checkIetRateLimit } from "../_rate-limit";
+import {
+  IetGuardrailError,
+  sanitizeAndValidateIetInput,
+} from "@/lib/iet/guardrails";
+import { redactIetResult } from "@/lib/iet/redaction";
 import { prisma } from "@/lib/prisma";
 import {
   IetParseError,
@@ -28,7 +34,7 @@ export async function POST(req: NextRequest) {
 
     const ipHash = hmacSha256(`ip:${getClientIp(req)}`);
     const rlKey = isGuest ? `iet:elim:ip:${ipHash}` : `iet:elim:user:${viewer.userId}`;
-    const rl = await checkRateLimit(rlKey, 20, 60, { failClosed: true });
+    const rl = await checkIetRateLimit(rlKey, 20, 60, { failClosed: true });
     if (!rl.allowed) {
       return NextResponse.json(
         { error: "Too many requests. Please wait a moment and try again.", code: "RATE_LIMITED" },
@@ -51,11 +57,27 @@ export async function POST(req: NextRequest) {
     let mcq: ParsedMcq;
     try {
       if (typeof payload.text === "string" && payload.text.trim().length > 0 && !payload.options) {
-        mcq = parseQuestionText(payload.text);
+        const cleanedText = sanitizeAndValidateIetInput(payload.text);
+        mcq = parseQuestionText(cleanedText);
       } else if (payload.question !== undefined && payload.options !== undefined) {
-        mcq = validateParsedMcq(payload.question, payload.options);
+        const qStr = typeof payload.question === "string" ? payload.question : "";
+        const optArr = Array.isArray(payload.options)
+          ? payload.options.map((o) => (typeof o === "string" ? o : ""))
+          : [];
+        const combined = `${qStr}\n${optArr.join("\n")}`;
+        sanitizeAndValidateIetInput(combined);
+        mcq = validateParsedMcq(
+          typeof payload.question === "string" ? sanitizeAndValidateIetInput(payload.question) : payload.question,
+          Array.isArray(payload.options)
+            ? payload.options.map((o) => (typeof o === "string" ? sanitizeAndValidateIetInput(o) : o))
+            : payload.options
+        );
       } else if (payload.text !== undefined) {
-        mcq = parseQuestionText(payload.text);
+        const cleanedText =
+          typeof payload.text === "string"
+            ? sanitizeAndValidateIetInput(payload.text)
+            : payload.text;
+        mcq = parseQuestionText(cleanedText);
       } else {
         return NextResponse.json(
           { error: "Provide either 'text' or both 'question' and 4 'options'." },
@@ -63,6 +85,9 @@ export async function POST(req: NextRequest) {
         );
       }
     } catch (err) {
+      if (err instanceof IetGuardrailError) {
+        return NextResponse.json({ error: err.message, code: err.code }, { status: err.statusCode });
+      }
       if (err instanceof IetParseError) {
         return NextResponse.json({ error: err.message, code: "INVALID_INPUT" }, { status: 400 });
       }
@@ -185,7 +210,7 @@ export async function POST(req: NextRequest) {
       locked: false,
       question: mcq.question,
       options: mcq.options,
-      result: llmOutput.result,
+      result: redactIetResult(llmOutput.result),
       quota: {
         kind: reservation.kind,
         used: reservation.used,

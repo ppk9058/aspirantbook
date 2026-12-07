@@ -94,15 +94,23 @@ test.describe("IET Elimination End-to-End", () => {
     expect(elimBody).not.toContain(NONCE);
     expect(JSON.parse(elimBody).locked).toBe(true);
 
-    // Guest page must show lock prompt and NOT contain nonce
-    await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
+    // Guest page must show structured locked panel ("Think like the examiner") and NOT contain nonce
+    const guestLock = page.getByTestId("iet-guest-lock");
+    await expect(guestLock).toBeVisible();
+    await expect(guestLock).toContainText("Think like the examiner");
+    await expect(guestLock.getByTestId("iet-login-to-unlock")).toContainText(
+      "Unlock your option-by-option analysis"
+    );
+    await expect(
+      guestLock.locator('a[href="https://aspirantbook.com/books/upsc-elimination-technique"]')
+    ).toBeVisible();
     await expect(page.locator("body")).not.toContainText(NONCE);
 
     // P6: the guest result modal appears automatically and keeps the
     // right-panel lock card in place behind it.
     const guestModal = page.getByTestId("iet-guest-modal");
     await expect(guestModal).toBeVisible();
-    await expect(guestModal).toContainText("Log in to see your result");
+    await expect(guestModal).toContainText("Think like the examiner");
     await expect(guestModal.getByTestId("iet-guest-modal-login")).toBeVisible();
 
     // Click the modal's Login button to open the NEW AuthPanel modal
@@ -424,7 +432,7 @@ test.describe("IET Elimination End-to-End", () => {
 
       const modal = page.getByTestId("iet-guest-modal");
       await expect(modal).toBeVisible({ timeout: 15_000 });
-      await expect(modal).toContainText("Log in to see your result");
+      await expect(modal).toContainText("Think like the examiner");
       const loginBtn = modal.getByTestId("iet-guest-modal-login");
       await expect(loginBtn).toBeVisible();
       // Let the Radix zoom-in animation settle so the measured box is the
@@ -499,6 +507,21 @@ Which of the statements given above is/are correct?
       await expect(details).toBeVisible();
       await details.locator("summary").click();
       await expect(details).toHaveAttribute("open", "");
+
+      // Verify % in "how calculated" table equals % in option bars
+      for (const letter of ["a", "b", "c", "d"] as const) {
+        const tablePct = (await page.getByTestId(`iet-calc-pct-${letter}`).innerText()).trim();
+        const barPctText = await page.getByTestId(`iet-option-${letter}`).innerText();
+        expect(barPctText).toContain(tablePct);
+      }
+
+      // Verify compact book CTA card under result
+      const bookCta = page.getByTestId("iet-book-cta");
+      await expect(bookCta).toBeVisible();
+      await expect(bookCta).toContainText("Go deeper: the complete Elimination Technique Book");
+      await expect(
+        bookCta.locator('a[href="https://aspirantbook.com/books/upsc-elimination-technique"]').first()
+      ).toBeVisible();
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth

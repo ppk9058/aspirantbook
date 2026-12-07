@@ -40,6 +40,7 @@ export interface IetPerOption {
 export interface IetStatementHitDetail {
   rule_id: string;
   rule_name: string;
+  display_name?: string;
   direction: string;
   quoted_span: string;
   pdf_reasoning: string;
@@ -67,6 +68,8 @@ export interface IetOptionProbability {
   is_recommended: boolean;
   is_low_prob: boolean;
   reason: string;
+  evidence_s?: number;
+  evidence_s_prime?: number;
 }
 
 export interface IetEliminationResult {
@@ -162,6 +165,12 @@ export function normalizeEliminationResult(raw: unknown): IetEliminationResult |
         is_recommended: opt === rec,
         is_low_prob: pct <= 15,
         reason: typeof item.reason === "string" ? truncateWords(item.reason, MAX_REASON_WORDS) : "",
+        ...(typeof item.evidence_s === "number" && Number.isFinite(item.evidence_s)
+          ? { evidence_s: item.evidence_s }
+          : {}),
+        ...(typeof item.evidence_s_prime === "number" && Number.isFinite(item.evidence_s_prime)
+          ? { evidence_s_prime: item.evidence_s_prime }
+          : {}),
       });
     }
     if (byLetter.size !== 4) return null;
@@ -182,7 +191,13 @@ export function normalizeEliminationResult(raw: unknown): IetEliminationResult |
           hits: Array.isArray(s.hits)
             ? (s.hits as Array<Record<string, unknown>>).map((h) => ({
                 rule_id: typeof h.rule_id === "string" ? h.rule_id : "IET",
-                rule_name: typeof h.rule_name === "string" ? h.rule_name : typeof h.rule_id === "string" ? h.rule_id : "Legacy rule",
+                rule_name:
+                  typeof h.display_name === "string"
+                    ? h.display_name
+                    : typeof h.rule_name === "string"
+                      ? h.rule_name
+                      : "Elimination Signal",
+                ...(typeof h.display_name === "string" ? { display_name: h.display_name } : {}),
                 direction: typeof h.direction === "string" ? h.direction : "FALSE",
                 quoted_span: typeof h.quoted_span === "string" ? h.quoted_span : "",
                 pdf_reasoning: typeof h.pdf_reasoning === "string" ? h.pdf_reasoning : "",
