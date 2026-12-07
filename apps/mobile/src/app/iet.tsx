@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Linking,
-  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -65,6 +64,20 @@ interface OptionProb {
   reason: string;
   evidence_s?: number;
   evidence_s_prime?: number;
+}
+
+interface GuestVisibleOption {
+  option: OptionLetter;
+  text: string;
+  pct: number;
+  verdict: "likely_option" | "neutral" | "low_prob";
+  reason: string;
+  badges: string[];
+}
+
+interface GuestPartialData {
+  visible_options: GuestVisibleOption[];
+  locked_count: number;
 }
 
 interface EliminationResult {
@@ -387,7 +400,7 @@ export default function IetScreen() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [guestLocked, setGuestLocked] = useState(false);
-  const [showGuestModal, setShowGuestModal] = useState(false);
+  const [guestPartial, setGuestPartial] = useState<GuestPartialData | null>(null);
   const [passRequired, setPassRequired] = useState(false);
   const [result, setResult] = useState<EliminationResult | null>(null);
   const [activeQuestion, setActiveQuestion] = useState("");
@@ -503,7 +516,6 @@ export default function IetScreen() {
         if (data?.code === "GUEST_LIMIT_REACHED" || data?.loginRequired) {
           setGuestLocked(true);
           setActiveQuestion(inputText.trim());
-          setShowGuestModal(true);
           setTab("analysis");
           await writePendingInput(inputText);
           setErrorMsg(data.error || "Log in to see your result.");
@@ -521,8 +533,8 @@ export default function IetScreen() {
       if (data?.locked) {
         setResult(null);
         setGuestLocked(true);
-        setActiveQuestion(inputText.trim());
-        setShowGuestModal(true);
+        setGuestPartial(data.partial ?? null);
+        setActiveQuestion(typeof data.question === "string" ? data.question : inputText.trim());
         setTab("analysis");
         await writePendingInput(inputText);
         return;
@@ -531,7 +543,7 @@ export default function IetScreen() {
       const normalized = normalizeResult(data?.result);
       if (normalized) {
         setGuestLocked(false);
-        setShowGuestModal(false);
+        setGuestPartial(null);
         setResult(normalized);
         setActiveQuestion(typeof data.question === "string" ? data.question : inputText.trim());
         setActiveOptions(Array.isArray(data.options) ? (data.options as string[]) : []);
@@ -546,7 +558,6 @@ export default function IetScreen() {
   };
 
   const goToLogin = () => {
-    setShowGuestModal(false);
     router.push({ pathname: "/(auth)/login", params: { redirect: "/iet" } });
   };
 
@@ -679,43 +690,94 @@ export default function IetScreen() {
           </View>
         ) : guestLocked && !isAuthenticated ? (
           <View style={styles.lockedWrapper}>
+            {activeQuestion ? (
+              <View style={styles.questionBox}>
+                <Text style={styles.sectionLabel}>Question</Text>
+                <Text style={styles.questionText}>{activeQuestion}</Text>
+              </View>
+            ) : null}
+
+            {guestPartial && guestPartial.visible_options.length > 0 && (
+              <View style={styles.sectionBlock}>
+                <Text style={styles.sectionLabel}>Top Option Signals</Text>
+                {guestPartial.visible_options.map((opt) => (
+                  <View
+                    key={opt.option}
+                    style={[
+                      styles.optionCard,
+                      opt.verdict === "low_prob"
+                        ? styles.eliminatedCard
+                        : opt.verdict === "likely_option"
+                          ? styles.keptCard
+                          : styles.neutralCard,
+                    ]}
+                  >
+                    <View style={styles.optionHeader}>
+                      {opt.verdict === "low_prob" ? (
+                        <XCircle size={16} color="#e11d48" />
+                      ) : opt.verdict === "likely_option" ? (
+                        <CheckCircle2 size={16} color="#16a34a" />
+                      ) : (
+                        <Circle size={16} color="#64748b" />
+                      )}
+                      <Text style={styles.optionTitle}>
+                        ({opt.option}) {opt.text}
+                      </Text>
+                      <Text style={styles.optionPct}>{opt.pct}%</Text>
+                    </View>
+                    {opt.badges.length > 0 && (
+                      <View style={styles.chipRow}>
+                        {opt.badges.map((b) => (
+                          <View key={b} style={styles.chip}>
+                            <Text style={styles.chipText}>{b}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    )}
+                    <View style={styles.barTrack}>
+                      <View
+                        style={[
+                          styles.barFill,
+                          {
+                            width: `${opt.pct}%`,
+                            backgroundColor:
+                              opt.verdict === "low_prob"
+                                ? "#e11d48"
+                                : opt.verdict === "likely_option"
+                                  ? "#16a34a"
+                                  : "#0284c7",
+                          },
+                        ]}
+                      />
+                    </View>
+                    <Text style={styles.optionExpl}>{opt.reason}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Locked dummy placeholders + inline login card */}
             <View style={styles.lockedCard}>
+              {Array.from({ length: guestPartial?.locked_count ?? 2 }).map((_, idx) => (
+                <View key={`mob-locked-${idx}`} style={styles.lockedPlaceholderCard}>
+                  <View style={styles.optionHeader}>
+                    <Text style={styles.lockedPlaceholderTitle}>
+                      Option breakdown locked for preview
+                    </Text>
+                    <Text style={styles.lockedPlaceholderPct}>--%</Text>
+                  </View>
+                  <View style={styles.barTrack} />
+                </View>
+              ))}
               <View style={styles.lockedHeaderRow}>
                 <Lock size={20} color="#0284c7" />
-                <Text style={styles.lockTitleLeft}>Think like the examiner</Text>
+                <Text style={styles.lockTitleLeft}>Log in to see the full analysis</Text>
               </View>
-              <View style={styles.lockedList}>
-                <Text style={styles.lockedItem}>1. Prelims is about identifying correct answers.</Text>
-                <Text style={styles.lockedItem}>2. Common mistakes:</Text>
-                <Text style={styles.lockedSubItem}>• Not using common sense</Text>
-                <Text style={styles.lockedSubItem}>• Over-thinking, which ends in a wrong answer</Text>
-                <Text style={styles.lockedItem}>
-                  3. Understand the mindset of the question setter. A statement is either correct or incorrect; as an aspirant you must detect the incorrect statement.
-                </Text>
-                <Text style={styles.lockedItem}>
-                  4. Psychology of an incorrect statement: the examiner&apos;s task is to design a statement that is absolutely wrong. They design it to be less controversial, so there is no chance of it being correct in future.
-                </Text>
-                <Text style={styles.lockedItem}>
-                  5. The{" "}
-                  <Text
-                    style={styles.bookLink}
-                    onPress={() => void Linking.openURL(IET_BOOK_URL)}
-                  >
-                    Elimination Technique Book
-                  </Text>{" "}
-                  will help you build the Art of Solving papers.
-                </Text>
-                <Text style={styles.lockedItem}>6. Understand paper solving, the game of probability:</Text>
-                <Text style={styles.lockedSubItem}>• 35 questions are easy</Text>
-                <Text style={styles.lockedSubItem}>• 10-15 are difficult</Text>
-                <Text style={styles.lockedSubItem}>• In 50-55 you can easily eliminate 2 options</Text>
-                <Text style={styles.lockedSubItem}>• Total target: about 90 attempts</Text>
-                <Text style={styles.lockedSubItem}>• Logical guessing and a little luck</Text>
-              </View>
-            </View>
-            <View style={styles.stickyLoginBar}>
+              <Text style={styles.lockSubLeft}>
+                Your analysis is saved and will open right after you log in.
+              </Text>
               <TouchableOpacity style={styles.primaryBtn} onPress={goToLogin}>
-                <Text style={styles.primaryBtnText}>Unlock your option-by-option analysis</Text>
+                <Text style={styles.primaryBtnText}>Log in to see the full analysis</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1065,44 +1127,45 @@ export default function IetScreen() {
             </Text>
           </View>
         ) : (
-          <View style={styles.centerCard}>
-            <Text style={styles.lockSub}>
-              Paste a 4-option UPSC Prelims MCQ in the Input tab to analyze.
+          <View style={styles.lockedCard}>
+            <View style={styles.lockedHeaderRow}>
+              <Sparkles size={20} color="#0284c7" />
+              <Text style={styles.lockTitleLeft}>Think like the examiner</Text>
+            </View>
+            <View style={styles.lockedList}>
+              <Text style={styles.lockedItem}>1. Prelims is about identifying correct answers.</Text>
+              <Text style={styles.lockedItem}>2. Common mistakes:</Text>
+              <Text style={styles.lockedSubItem}>• Not using common sense</Text>
+              <Text style={styles.lockedSubItem}>• Over-thinking, which ends in a wrong answer</Text>
+              <Text style={styles.lockedItem}>
+                3. Understand the mindset of the question setter. A statement is either correct or incorrect; as an aspirant you must detect the incorrect statement.
+              </Text>
+              <Text style={styles.lockedItem}>
+                4. Psychology of an incorrect statement: the examiner&apos;s task is to design a statement that is absolutely wrong. They design it to be less controversial, so there is no chance of it being correct in future.
+              </Text>
+              <Text style={styles.lockedItem}>
+                5. The{" "}
+                <Text
+                  style={styles.bookLink}
+                  onPress={() => void Linking.openURL(IET_BOOK_URL)}
+                >
+                  Elimination Technique Book
+                </Text>{" "}
+                will help you build the Art of Solving papers.
+              </Text>
+              <Text style={styles.lockedItem}>6. Understand paper solving, the game of probability:</Text>
+              <Text style={styles.lockedSubItem}>• 35 questions are easy</Text>
+              <Text style={styles.lockedSubItem}>• 10-15 are difficult</Text>
+              <Text style={styles.lockedSubItem}>• In 50-55 you can easily eliminate 2 options</Text>
+              <Text style={styles.lockedSubItem}>• Total target: about 90 attempts</Text>
+              <Text style={styles.lockedSubItem}>• Logical guessing and a little luck</Text>
+            </View>
+            <Text style={styles.disclaimer}>
+              AI-assisted guidance, not a guaranteed answer. Your question is processed by third-party AI services.
             </Text>
           </View>
         )}
       </ScrollView>
-
-      {/* P6: guest result modal (Expo equivalent of the web dialog). Keeping the
-          in-tab locked card as well, matching the web behaviour. */}
-      <Modal
-        visible={showGuestModal && !isAuthenticated}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowGuestModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard} accessibilityViewIsModal>
-            <Lock size={32} color="#0284c7" />
-            <Text style={styles.lockTitle}>Think like the examiner</Text>
-            <Text style={styles.lockSub}>
-              Your MCQ has been analyzed and saved. Sign in to unlock the option-by-option
-              breakdown.
-            </Text>
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={styles.secondaryBtn}
-                onPress={() => setShowGuestModal(false)}
-              >
-                <Text style={styles.secondaryBtnText}>Not now</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.primaryBtn} onPress={goToLogin}>
-                <Text style={styles.primaryBtnText}>Unlock analysis</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -1479,4 +1542,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   passHeroBtnText: { fontSize: 13, fontWeight: "800", color: "#ffffff" },
+  lockedPlaceholderCard: {
+    backgroundColor: "#f1f5f9",
+    borderRadius: 10,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    opacity: 0.55,
+    gap: 6,
+  },
+  lockedPlaceholderTitle: { flex: 1, fontSize: 12, fontWeight: "600", color: "#64748b" },
+  lockedPlaceholderPct: { fontSize: 12, fontWeight: "700", color: "#94a3b8" },
+  lockSubLeft: { fontSize: 13, color: "#475569", lineHeight: 18 },
 });
