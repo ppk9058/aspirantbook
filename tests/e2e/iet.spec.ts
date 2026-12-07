@@ -92,7 +92,10 @@ test.describe("IET Elimination End-to-End", () => {
     const elimBody = await elimRes.text();
     expect(elimRes.status()).toBe(200);
     expect(elimBody).not.toContain(NONCE);
-    expect(JSON.parse(elimBody).locked).toBe(true);
+    const elimJson = JSON.parse(elimBody);
+    expect(elimJson.locked).toBe(true);
+    const guestRunId: string = elimJson.runId;
+    expect(typeof guestRunId).toBe("string");
 
     // Guest page must show structured locked panel ("Think like the examiner") and NOT contain nonce
     const guestLock = page.getByTestId("iet-guest-lock");
@@ -128,11 +131,25 @@ test.describe("IET Elimination End-to-End", () => {
     await dialog.getByRole("button", { name: "Log in with Password" }).click();
     await dialog.locator('input[type="email"]').fill(user.email);
     await dialog.locator('input[type="password"]').fill(PASSWORD);
+    let claimedRunIdFromApi: string | null = null;
+    const onClaimOrHistory = async (r: import("@playwright/test").Response) => {
+      if (r.url().includes("/api/iet/claim") && r.request().method() === "POST") {
+        const j = await r.json().catch(() => null);
+        if (j?.claimed && j?.run?.id) claimedRunIdFromApi = j.run.id;
+      } else if (r.url().includes("/api/iet/history") && r.request().method() === "GET") {
+        const j = await r.json().catch(() => null);
+        const match = Array.isArray(j?.runs) ? j.runs.find((x: any) => x?.id === guestRunId) : null;
+        if (match?.id) claimedRunIdFromApi = match.id;
+      }
+    };
+    page.on("response", onClaimOrHistory);
     await dialog.locator('button[type="submit"]').click();
 
     // REAL EXPECTATION: after password login, the claimed result is rendered
     // directly in the result view. No history click, no second action.
     await expect(page.getByTestId("iet-result-view")).toBeVisible({ timeout: 20_000 });
+    page.off("response", onClaimOrHistory);
+    expect(claimedRunIdFromApi).toBe(guestRunId);
     await expect(page.getByTestId("iet-result-view")).toContainText(NONCE);
     // P5: the question text is restored both in the result panel and in the
     // input box after the login redirect / claim.
@@ -175,15 +192,22 @@ test.describe("IET Elimination End-to-End", () => {
         page.waitForResponse((r) => r.url().includes("/api/iet/eliminate") && r.request().method() === "POST"),
         page.getByRole("button", { name: /Eliminate Options/i }).click(),
       ]);
+      const elimBodyG = await elimRes.text();
       expect(elimRes.status()).toBe(200);
-      expect(await elimRes.text()).not.toContain(NONCE);
+      expect(elimBodyG).not.toContain(NONCE);
+      const guestRunIdG: string = JSON.parse(elimBodyG).runId;
       await expect(page.getByTestId("iet-guest-lock")).toBeVisible();
       await expect(page.locator("body")).not.toContainText(NONCE);
 
       // Return leg of a real Google redirect: session cookie is established,
       // guest cookie kept, then a fresh full document load of /iet.
       await loginPreservingCookies(context, user.email);
+      const claimPromiseG = page.waitForResponse(
+        (r) => r.url().includes("/api/iet/claim") && r.request().method() === "POST"
+      );
       await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+      const claimJsonG = await (await claimPromiseG).json();
+      expect(claimJsonG.run?.id).toBe(guestRunIdG);
 
       await expect(page.getByTestId("iet-result-view")).toBeVisible({ timeout: 20_000 });
       await expect(page.getByTestId("iet-result-view")).toContainText(NONCE);
@@ -209,10 +233,14 @@ test.describe("IET Elimination End-to-End", () => {
 
     await loginAs(page, user.email);
     await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    await expect(page.getByText(/Free:\s*5\/5\s*used/)).toBeVisible();
     await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
     const elimBtnC = page.getByRole("button", { name: /Eliminate Options/i });
     await expect(elimBtnC).toBeEnabled();
-    await elimBtnC.click();
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/api/iet/eliminate") && r.request().method() === "POST"),
+      elimBtnC.click(),
+    ]);
 
     // Expect PassPurchaseModal to open
     await expect(page.getByRole("dialog")).toBeVisible({ timeout: 10_000 });
@@ -246,10 +274,14 @@ test.describe("IET Elimination End-to-End", () => {
 
     await loginAs(page, user.email);
     await page.goto(`${BASE}/iet`, { waitUntil: "networkidle" });
+    await expect(page.getByText(/Pass:\s*\d+\/\d+\s*today/)).toBeVisible();
     await page.getByLabel("MCQ Input").fill(SAMPLE_MCQ);
     const elimBtnD = page.getByRole("button", { name: /Eliminate Options/i });
     await expect(elimBtnD).toBeEnabled();
-    await elimBtnD.click();
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/api/iet/eliminate") && r.request().method() === "POST"),
+      elimBtnD.click(),
+    ]);
 
     await expect(
       page.getByRole("alert").filter({ hasText: /Daily limit reached, try tomorrow/i })
@@ -597,7 +629,9 @@ Which of the following is correct?
     await expect(guestPage.locator("body")).not.toContainText("32 PDF-synced");
 
     // Clicking Get Pass navigates/opens the same guest login/pass target as /test-series
-    await banner.getByRole("button", { name: /Get Pass/i }).click();
+    const getPassBtn = banner.getByRole("button", { name: /Get Pass/i });
+    await expect(getPassBtn).toBeEnabled();
+    await getPassBtn.click();
     await expect(guestPage).toHaveURL(/\/login|passPopup=1/, { timeout: 10_000 });
     await guestCtx.close();
 

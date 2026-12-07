@@ -131,7 +131,7 @@ export default function IetClient() {
   const { requireLogin } = useLoginGate();
   const passStatus = usePassStatus();
   const hasActivePass = Boolean(passStatus.hasActivePass);
-  const passPending = passStatus.isLoading || passStatus.error;
+  const passPending = passStatus.isLoading || passStatus.error || sessionStatus === "loading";
 
   const {
     isOpen: isPassModalOpen,
