@@ -4,10 +4,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
   AlertCircle,
+  BookOpen,
   CheckCircle2,
-  ChevronDown,
   Circle,
   Crown,
+  ExternalLink,
   History,
   Loader2,
   Lock,
@@ -21,6 +22,7 @@ import { useLoginGate } from "@/components/auth/LoginGate";
 import { usePassStatus } from "@/lib/auth/usePassStatus";
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal";
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal";
+import { PassHeroBanner } from "@/components/pass/PassHeroBanner";
 import {
   Dialog,
   DialogContent,
@@ -41,6 +43,22 @@ import {
   normalizeEliminationResult,
   type IetEliminationResult,
 } from "@/lib/iet/format";
+import { IetEvidenceModel } from "./IetEvidenceModel";
+
+const IET_BOOK_URL = "https://aspirantbook.com/books/upsc-elimination-technique";
+
+function IetBookLink({ label }: { label: string }) {
+  return (
+    <a
+      href={IET_BOOK_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-semibold text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+    >
+      {label}
+    </a>
+  );
+}
 
 function renderHighlightedQuote(text: string, spans: string[]): React.ReactNode {
   const uniqueSpans = Array.from(new Set(spans.map((s) => s.trim()).filter(Boolean)));
@@ -111,7 +129,9 @@ export default function IetClient() {
   const { data: session, status: sessionStatus } = useSession();
   const isAuthenticated = sessionStatus === "authenticated" && Boolean(session?.user?.id);
   const { requireLogin } = useLoginGate();
-  const { hasActivePass } = usePassStatus();
+  const passStatus = usePassStatus();
+  const hasActivePass = Boolean(passStatus.hasActivePass);
+  const passPending = passStatus.isLoading || passStatus.error || sessionStatus === "loading";
 
   const {
     isOpen: isPassModalOpen,
@@ -120,7 +140,6 @@ export default function IetClient() {
   } = usePassPurchaseModal({
     isAuthenticated,
     hasActivePass,
-    redirectGuests: false,
     onSuccess: () => {
       void fetchHistory();
     },
@@ -422,12 +441,9 @@ export default function IetClient() {
               <Sparkles className="h-4 w-4" />
             </span>
             <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              Elimination Techniques (IET)
+              <IetBookLink label="Elimination Techniques (IET)" />
             </h1>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Analyze UPSC Prelims MCQs using 32 PDF-synced Intelligent Elimination Technique rules.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -463,6 +479,34 @@ export default function IetClient() {
           )}
         </div>
       </div>
+
+      {/* Get Pass Hero Banner (visible to guests and non-Pass users; hidden for Pass holders) */}
+      {!hasActivePass && (
+        <PassHeroBanner
+          className="mb-4 sm:mb-6"
+          testId="iet-pass-banner"
+          pillText="PASS"
+          title="Get Pass and unlock the Intelligent Elimination Technique to practice"
+          body={
+            <div className="space-y-1.5 text-xs text-white/90">
+              <p className="font-semibold text-white">Prelims majorly depends on 3 things:</p>
+              <ol className="list-decimal space-y-0.5 pl-4">
+                <li>Consolidation &amp; Revision.</li>
+                <li>Test paper practice every day for exam temperament.</li>
+                <li>Developing methods to solve UPSC-type questions with elimination.</li>
+              </ol>
+              <p className="pt-0.5 leading-relaxed">
+                This practice will help with #3. If you feel you are on the edge or at risk,
+                regular elimination practice can help you gain crucial marks. This practice set
+                covers many important elimination techniques.
+              </p>
+            </div>
+          }
+          buttonText="Get Pass"
+          passPending={passPending}
+          onGetPass={(el) => openPassModal(el)}
+        />
+      )}
 
       {/* Mobile Tabs (< md) */}
       <div className="mb-4 flex rounded-xl border border-border bg-muted/40 p-1 md:hidden" role="tablist">
@@ -636,26 +680,65 @@ export default function IetClient() {
             </div>
           ) : guestLockedRunId && !isAuthenticated ? (
             <div
-              className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 p-6 text-center"
+              className="flex flex-col justify-between rounded-xl border border-dashed border-border bg-muted/20 p-4 sm:p-5 text-left"
               data-testid="iet-guest-lock"
             >
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Lock className="h-6 w-6" />
+              <div className="space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Lock className="h-4 w-4" />
+                  </div>
+                  <h2 className="text-base sm:text-lg font-bold text-foreground">
+                    Think like the examiner
+                  </h2>
+                </div>
+
+                <ol className="list-decimal space-y-2 pl-5 text-xs sm:text-sm leading-relaxed text-foreground">
+                  <li>Prelims is about identifying correct answers.</li>
+                  <li>
+                    Common mistakes:
+                    <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
+                      <li>Not using common sense</li>
+                      <li>Over-thinking, which ends in a wrong answer</li>
+                    </ul>
+                  </li>
+                  <li>
+                    Understand the mindset of the question setter. A statement is either correct or
+                    incorrect; as an aspirant you must detect the incorrect statement.
+                  </li>
+                  <li>
+                    Psychology of an incorrect statement: the examiner&apos;s task is to design a
+                    statement that is absolutely wrong. They design it to be less controversial, so
+                    there is no chance of it being correct in future.
+                  </li>
+                  <li>
+                    The <IetBookLink label="Elimination Technique Book" /> will help you build the
+                    Art of Solving papers.
+                  </li>
+                  <li>
+                    Understand paper solving, the game of probability:
+                    <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
+                      <li>35 questions are easy</li>
+                      <li>10-15 are difficult</li>
+                      <li>In 50-55 you can easily eliminate 2 options</li>
+                      <li>Total target: about 90 attempts</li>
+                      <li>Logical guessing and a little luck</li>
+                    </ul>
+                  </li>
+                </ol>
               </div>
-              <h2 className="text-lg font-bold text-foreground">Log in to see your result</h2>
-              <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-                Your MCQ has been analyzed and saved. Sign in now to unlock the option-by-option
-                elimination breakdown.
-              </p>
-              <button
-                type="button"
-                onClick={handleLoginClick}
-                className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
-                data-testid="iet-login-to-unlock"
-              >
-                <LogIn className="h-4 w-4" />
-                Log in to see your result
-              </button>
+
+              <div className="sticky bottom-2 z-10 mt-4 rounded-xl bg-card/95 pt-2 backdrop-blur md:static md:bg-transparent md:pt-0">
+                <button
+                  type="button"
+                  onClick={handleLoginClick}
+                  className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+                  data-testid="iet-login-to-unlock"
+                >
+                  <LogIn className="h-4 w-4" />
+                  Unlock your option-by-option analysis
+                </button>
+              </div>
             </div>
           ) : activeRun ? (
             <div className="space-y-4" data-testid="iet-result-view">
@@ -688,7 +771,8 @@ export default function IetClient() {
                         {activeRun.result.question_type}
                       </span>
                       <p className="text-base font-bold text-primary sm:text-lg">
-                        Best IET pick: ({activeRun.result.recommended_answer.toUpperCase()}) {recPct}%
+                        Best <IetBookLink label="IET" /> pick: (
+                        {activeRun.result.recommended_answer.toUpperCase()}) {recPct}%
                         {activeRun.result.tied ? (
                           <span className="ml-1.5 text-xs font-medium text-muted-foreground">
                             (tied)
@@ -723,8 +807,8 @@ export default function IetClient() {
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <p>
-                    The IET PDF advises against relying on elimination tricks for Polity &amp;
-                    Economy. Statement probabilities are dampened toward 50%.
+                    <IetBookLink label="Elimination Technique" /> heuristics are less reliable for
+                    Polity &amp; Economy. Statement probabilities are dampened toward 50%.
                   </p>
                 </div>
               )}
@@ -783,17 +867,16 @@ export default function IetClient() {
                         </blockquote>
 
                         {stmt.hits.length === 0 ? (
-                          <p className="text-xs text-muted-foreground">No IET rule applies</p>
+                          <p className="text-xs text-muted-foreground">
+                            No <IetBookLink label="Elimination Technique" /> signal applies
+                          </p>
                         ) : (
                           <div className="space-y-1.5">
                             {stmt.hits.map((hit, idx) => (
-                              <div key={`${hit.rule_id}-${idx}`} className="space-y-0.5">
+                              <div key={`${hit.display_name ?? hit.rule_name}-${idx}`} className="space-y-0.5">
                                 <span className="inline-flex items-center rounded-md border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-semibold text-foreground">
-                                  {hit.rule_id} · {hit.rule_name}
+                                  {hit.display_name ?? hit.rule_name}
                                 </span>
-                                <p className="text-xs text-muted-foreground">
-                                  {hit.pdf_reasoning}
-                                </p>
                                 <p className="text-xs font-medium text-foreground">{hit.why}</p>
                               </div>
                             ))}
@@ -889,28 +972,42 @@ export default function IetClient() {
                 </p>
               </div>
 
-              {/* e) Collapsible calculation details */}
-              {activeRun.result.calculation_notes.length > 0 && (
-                <details
-                  className="rounded-xl border border-border bg-muted/20 px-3 py-2"
-                  data-testid="iet-calc-details"
+              {/* e) Collapsible Evidence Aggregation Model */}
+              <IetEvidenceModel result={activeRun.result} />
+
+              {/* Compact CTA card under every result */}
+              <div
+                className="flex flex-col gap-2 rounded-xl border border-primary/25 bg-primary/5 p-3 sm:flex-row sm:items-center sm:justify-between"
+                data-testid="iet-book-cta"
+              >
+                <div className="flex items-start gap-2.5">
+                  <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <div>
+                    <p className="text-xs font-semibold text-foreground">
+                      Go deeper: the complete{" "}
+                      <IetBookLink label="Elimination Technique Book" />
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Master the full{" "}
+                      <IetBookLink label="Elimination Technique" /> system in the book.
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={IET_BOOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-background px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors"
                 >
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs font-semibold text-muted-foreground hover:text-foreground">
-                    <span>How were these % calculated?</span>
-                    <ChevronDown className="h-4 w-4" />
-                  </summary>
-                  <ul className="mt-2 list-disc space-y-1 pl-4 pb-2 text-xs text-muted-foreground">
-                    {activeRun.result.calculation_notes.map((note, idx) => (
-                      <li key={idx}>{note}</li>
-                    ))}
-                  </ul>
-                </details>
-              )}
+                  Read the book
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
 
               {/* Required Disclaimer */}
               <div className="space-y-0.5 text-xs text-muted-foreground italic">
                 <p>{activeRun.result.disclaimer}</p>
-                <p>Your question is processed by third-party AI services.</p>
+                <p>Heuristic guidance, not a guarantee. Processed by third-party AI services.</p>
               </div>
             </div>
           ) : (
@@ -951,7 +1048,7 @@ export default function IetClient() {
             <div className="mx-auto mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary sm:mx-0">
               <Lock className="h-6 w-6" />
             </div>
-            <DialogTitle>Log in to see your result</DialogTitle>
+            <DialogTitle>Think like the examiner</DialogTitle>
             <DialogDescription>
               Your MCQ has been analyzed and saved. Sign in to unlock the option-by-option
               elimination breakdown.
@@ -975,7 +1072,7 @@ export default function IetClient() {
               data-testid="iet-guest-modal-login"
             >
               <LogIn className="h-4 w-4" />
-              Login
+              Unlock your option-by-option analysis
             </button>
           </DialogFooter>
         </DialogContent>

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Linking,
   Modal,
   ScrollView,
   StyleSheet,
@@ -9,17 +10,21 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Svg, { Circle as SvgCircle, Line as SvgLine, Polyline as SvgPolyline, Text as SvgText } from "react-native-svg";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Circle,
   Crown,
+  ExternalLink,
   Lock,
   Sparkles,
   XCircle,
@@ -33,11 +38,12 @@ type OptionLetter = "a" | "b" | "c" | "d";
 type Confidence = "high" | "medium" | "low";
 type StatementLabel = "likely_false" | "uncertain" | "likely_true";
 
+const IET_BOOK_URL = "https://aspirantbook.com/books/upsc-elimination-technique";
+const POLITY_ALPHA = 0.4;
+
 interface StatementHit {
-  rule_id: string;
-  rule_name: string;
+  display_name: string;
   quoted_span: string;
-  pdf_reasoning: string;
   why: string;
 }
 
@@ -53,9 +59,12 @@ interface StatementAnalysis {
 interface OptionProb {
   option: OptionLetter;
   pct: number;
+  p: number;
   is_recommended: boolean;
   is_low_prob: boolean;
   reason: string;
+  evidence_s?: number;
+  evidence_s_prime?: number;
 }
 
 interface EliminationResult {
@@ -91,7 +100,7 @@ function isOptionLetter(value: unknown): value is OptionLetter {
 }
 
 const DEFAULT_DISCLAIMER =
-  "Estimated from IET heuristics; the PDF itself reports 60-70% reliability; not a guaranteed answer.";
+  "Heuristic guidance based on elimination signals, not a guarantee.";
 
 function roundTo100(weights: number[]): number[] {
   const sum = weights.reduce((a, b) => a + b, 0) || 1;
@@ -127,12 +136,16 @@ function normalizeResult(raw: unknown): EliminationResult | null {
     for (const item of data.options) {
       if (!isOptionLetter(item?.option)) continue;
       const pct = typeof item.pct === "number" ? Math.round(item.pct) : 25;
+      const p = typeof item.p === "number" && Number.isFinite(item.p) ? item.p : Math.max(0.01, pct / 100);
       byOpt.set(item.option, {
         option: item.option,
         pct,
+        p,
         is_recommended: item.option === rec,
         is_low_prob: pct <= 15,
         reason: typeof item.reason === "string" ? item.reason : "",
+        ...(typeof item.evidence_s === "number" ? { evidence_s: item.evidence_s } : {}),
+        ...(typeof item.evidence_s_prime === "number" ? { evidence_s_prime: item.evidence_s_prime } : {}),
       });
     }
     if (byOpt.size !== 4) return null;
@@ -150,10 +163,13 @@ function normalizeResult(raw: unknown): EliminationResult | null {
           unstable: Boolean(s?.unstable),
           hits: Array.isArray(s?.hits)
             ? s.hits.map((h: any) => ({
-                rule_id: typeof h?.rule_id === "string" ? h.rule_id : "IET",
-                rule_name: typeof h?.rule_name === "string" ? h.rule_name : "IET Rule",
+                display_name:
+                  typeof h?.display_name === "string"
+                    ? h.display_name
+                    : typeof h?.rule_name === "string"
+                      ? h.rule_name
+                      : "Elimination Signal",
                 quoted_span: typeof h?.quoted_span === "string" ? h.quoted_span : "",
-                pdf_reasoning: typeof h?.pdf_reasoning === "string" ? h.pdf_reasoning : "",
                 why: typeof h?.why === "string" ? h.why : "",
               }))
             : [],
@@ -220,6 +236,7 @@ function normalizeResult(raw: unknown): EliminationResult | null {
     options: legacyItems.map((i, idx) => ({
       option: i.option,
       pct: pcts[idx],
+      p: pcts[idx] / 100,
       is_recommended: i.option === rec,
       is_low_prob: pcts[idx] <= 15,
       reason: i.reason || (i.eliminated ? "Eliminated in legacy run." : "Kept in legacy run."),
@@ -552,9 +569,47 @@ export default function IetScreen() {
         </TouchableOpacity>
         <View style={styles.headerTitleRow}>
           <Sparkles size={18} color="#0284c7" />
-          <Text style={styles.headerTitle}>Elimination Techniques</Text>
+          <TouchableOpacity onPress={() => void Linking.openURL(IET_BOOK_URL)}>
+            <Text style={[styles.headerTitle, styles.bookLink]}>Elimination Techniques</Text>
+          </TouchableOpacity>
         </View>
       </View>
+
+      {/* Get Pass Banner (hidden for active Pass holders) */}
+      {!hasActivePass && (
+        <View style={styles.passHeroBanner}>
+          <View style={styles.passHeroHeaderRow}>
+            <View style={styles.passPill}>
+              <Text style={styles.passPillText}>PASS</Text>
+            </View>
+            <Text style={styles.passHeroTitle}>
+              Get Pass and unlock the Intelligent Elimination Technique to practice
+            </Text>
+          </View>
+          <View style={styles.passHeroBody}>
+            <Text style={styles.passHeroLead}>Prelims majorly depends on 3 things:</Text>
+            <Text style={styles.passHeroBullet}>1. Consolidation &amp; Revision.</Text>
+            <Text style={styles.passHeroBullet}>
+              2. Test paper practice every day for exam temperament.
+            </Text>
+            <Text style={styles.passHeroBullet}>
+              3. Developing methods to solve UPSC-type questions with elimination.
+            </Text>
+            <Text style={styles.passHeroFoot}>
+              This practice will help with #3. If you feel you are on the edge or at risk, regular
+              elimination practice can help you gain crucial marks. This practice set covers many
+              important elimination techniques.
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={styles.passHeroBtn}
+            onPress={() => void openWebUrl("/pricing", "iet_banner")}
+          >
+            <Text style={styles.passHeroBtnText}>Get Pass</Text>
+            <ArrowRight size={15} color="#ffffff" />
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* Tabs */}
       <View style={styles.tabBar}>
@@ -623,15 +678,46 @@ export default function IetScreen() {
             </TouchableOpacity>
           </View>
         ) : guestLocked && !isAuthenticated ? (
-          <View style={styles.centerCard}>
-            <Lock size={32} color="#0284c7" />
-            <Text style={styles.lockTitle}>Log in to see your result</Text>
-            <Text style={styles.lockSub}>
-              Your MCQ analysis is saved. Sign in to unlock the option-by-option breakdown.
-            </Text>
-            <TouchableOpacity style={styles.primaryBtn} onPress={goToLogin}>
-              <Text style={styles.primaryBtnText}>Log in to see your result</Text>
-            </TouchableOpacity>
+          <View style={styles.lockedWrapper}>
+            <View style={styles.lockedCard}>
+              <View style={styles.lockedHeaderRow}>
+                <Lock size={20} color="#0284c7" />
+                <Text style={styles.lockTitleLeft}>Think like the examiner</Text>
+              </View>
+              <View style={styles.lockedList}>
+                <Text style={styles.lockedItem}>1. Prelims is about identifying correct answers.</Text>
+                <Text style={styles.lockedItem}>2. Common mistakes:</Text>
+                <Text style={styles.lockedSubItem}>• Not using common sense</Text>
+                <Text style={styles.lockedSubItem}>• Over-thinking, which ends in a wrong answer</Text>
+                <Text style={styles.lockedItem}>
+                  3. Understand the mindset of the question setter. A statement is either correct or incorrect; as an aspirant you must detect the incorrect statement.
+                </Text>
+                <Text style={styles.lockedItem}>
+                  4. Psychology of an incorrect statement: the examiner&apos;s task is to design a statement that is absolutely wrong. They design it to be less controversial, so there is no chance of it being correct in future.
+                </Text>
+                <Text style={styles.lockedItem}>
+                  5. The{" "}
+                  <Text
+                    style={styles.bookLink}
+                    onPress={() => void Linking.openURL(IET_BOOK_URL)}
+                  >
+                    Elimination Technique Book
+                  </Text>{" "}
+                  will help you build the Art of Solving papers.
+                </Text>
+                <Text style={styles.lockedItem}>6. Understand paper solving, the game of probability:</Text>
+                <Text style={styles.lockedSubItem}>• 35 questions are easy</Text>
+                <Text style={styles.lockedSubItem}>• 10-15 are difficult</Text>
+                <Text style={styles.lockedSubItem}>• In 50-55 you can easily eliminate 2 options</Text>
+                <Text style={styles.lockedSubItem}>• Total target: about 90 attempts</Text>
+                <Text style={styles.lockedSubItem}>• Logical guessing and a little luck</Text>
+              </View>
+            </View>
+            <View style={styles.stickyLoginBar}>
+              <TouchableOpacity style={styles.primaryBtn} onPress={goToLogin}>
+                <Text style={styles.primaryBtnText}>Unlock your option-by-option analysis</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         ) : result ? (
           <View style={styles.card}>
@@ -652,7 +738,14 @@ export default function IetScreen() {
                       <Text style={styles.typeBadgeText}>{result.question_type.toUpperCase()}</Text>
                     </View>
                     <Text style={styles.recValue}>
-                      Best IET pick: ({result.recommended_answer.toUpperCase()}) {recPct}%
+                      Best{" "}
+                      <Text
+                        style={styles.bookLink}
+                        onPress={() => void Linking.openURL(IET_BOOK_URL)}
+                      >
+                        IET
+                      </Text>{" "}
+                      pick: ({result.recommended_answer.toUpperCase()}) {recPct}%
                       {result.tied ? " (tied)" : ""}
                     </Text>
                     {result.too_close_to_call ? (
@@ -672,8 +765,13 @@ export default function IetScreen() {
               <View style={styles.warningBox}>
                 <AlertCircle size={16} color="#d97706" />
                 <Text style={styles.warningText}>
-                  The IET PDF advises against relying on elimination tricks for Polity &amp; Economy.
-                  Probabilities are dampened toward 50%.
+                  <Text
+                    style={styles.bookLink}
+                    onPress={() => void Linking.openURL(IET_BOOK_URL)}
+                  >
+                    Elimination Technique
+                  </Text>{" "}
+                  heuristics are less reliable for Polity &amp; Economy. Probabilities are dampened toward 50%.
                 </Text>
               </View>
             )}
@@ -726,16 +824,22 @@ export default function IetScreen() {
                         </Text>
                       </View>
                       {stmt.hits.length === 0 ? (
-                        <Text style={styles.noRuleText}>No IET rule applies</Text>
+                        <Text style={styles.noRuleText}>
+                          No{" "}
+                          <Text
+                            style={styles.bookLink}
+                            onPress={() => void Linking.openURL(IET_BOOK_URL)}
+                          >
+                            Elimination Technique
+                          </Text>{" "}
+                          signal applies
+                        </Text>
                       ) : (
                         stmt.hits.map((h, idx) => (
-                          <View key={`${h.rule_id}-${idx}`} style={styles.hitBlock}>
+                          <View key={`${h.display_name}-${idx}`} style={styles.hitBlock}>
                             <View style={styles.chip}>
-                              <Text style={styles.chipText}>
-                                {h.rule_id} · {h.rule_name}
-                              </Text>
+                              <Text style={styles.chipText}>{h.display_name}</Text>
                             </View>
-                            <Text style={styles.pdfReasonText}>{h.pdf_reasoning}</Text>
                             <Text style={styles.whyText}>{h.why}</Text>
                           </View>
                         ))
@@ -800,34 +904,165 @@ export default function IetScreen() {
               <Text style={styles.summaryText}>{result.conclusion}</Text>
             </View>
 
-            {/* Collapsible calculation notes */}
-            {result.calculation_notes.length > 0 && (
-              <View style={styles.calcBox}>
-                <TouchableOpacity
-                  style={styles.calcToggle}
-                  onPress={() => setShowCalc((prev) => !prev)}
-                >
-                  <Text style={styles.calcToggleText}>How were these % calculated?</Text>
-                  {showCalc ? (
-                    <ChevronUp size={16} color="#64748b" />
-                  ) : (
-                    <ChevronDown size={16} color="#64748b" />
-                  )}
-                </TouchableOpacity>
-                {showCalc && (
-                  <View style={styles.calcNotes}>
-                    {result.calculation_notes.map((note, idx) => (
-                      <Text key={idx} style={styles.calcNoteItem}>
-                        • {note}
+            {/* Collapsible Evidence Aggregation Model */}
+            {(() => {
+              const logs = result.options.map((o) => Math.log(Math.max(1e-6, o.p || o.pct / 100 || 0.01)));
+              const meanLog = logs.reduce((a, b) => a + b, 0) / logs.length;
+              const factor = result.polity_economy_warning ? 1 - POLITY_ALPHA : 1;
+              const rows = result.options.map((o, idx) => {
+                const sPrime = typeof o.evidence_s_prime === "number" ? o.evidence_s_prime : logs[idx] - meanLog;
+                const s = typeof o.evidence_s === "number" ? o.evidence_s : sPrime / factor;
+                return { ...o, s, sPrime };
+              });
+              const maxAbs = Math.max(1, ...rows.map((r) => Math.max(Math.abs(r.s), Math.abs(r.sPrime))));
+              const curvePts: string[] = [];
+              for (let i = 0; i <= 24; i += 1) {
+                const sv = -3 + (i / 24) * 6;
+                const pv = 1 / (1 + Math.exp(-sv));
+                curvePts.push(`${(20 + ((sv + 3) / 6) * 220).toFixed(1)},${(86 - pv * 68).toFixed(1)}`);
+              }
+              return (
+                <View style={styles.calcBox}>
+                  <TouchableOpacity
+                    style={styles.calcToggle}
+                    onPress={() => setShowCalc((prev) => !prev)}
+                  >
+                    <Text style={styles.calcToggleText}>
+                      How were these % calculated? · Evidence Aggregation Model
+                    </Text>
+                    {showCalc ? (
+                      <ChevronUp size={16} color="#64748b" />
+                    ) : (
+                      <ChevronDown size={16} color="#64748b" />
+                    )}
+                  </TouchableOpacity>
+                  {showCalc && (
+                    <View style={styles.calcNotes}>
+                      <Text style={styles.calcSubHeading}>
+                        Parser → Signal screening → Evidence aggregation → Normalization → Pick
                       </Text>
-                    ))}
-                  </View>
-                )}
+                      <View style={styles.formulaCard}>
+                        <Text style={styles.formulaText}>
+                          Sₒ = λ₀ + Σ fᵣ · logit(w̃ᵣ), λ₀ = 0, w̃ᵣ ∈ [0.25, 0.75]
+                        </Text>
+                        <Text style={styles.formulaText}>
+                          S′ₒ = (1 − α) · Sₒ (α = {result.polity_economy_warning ? "0.40" : "0.00"})
+                        </Text>
+                        <Text style={styles.formulaText}>
+                          P(o) = exp(S′ₒ) / Σ exp(S′ₒ′)
+                        </Text>
+                      </View>
+                      <View style={styles.tableBox}>
+                        <View style={styles.tableHeader}>
+                          <Text style={[styles.tableCell, styles.tableHeadText]}>Opt</Text>
+                          <Text style={[styles.tableCell, styles.tableHeadText]}>Sₒ</Text>
+                          <Text style={[styles.tableCell, styles.tableHeadText]}>S′ₒ</Text>
+                          <Text style={[styles.tableCell, styles.tableHeadText]}>P(o)</Text>
+                        </View>
+                        {rows.map((r) => (
+                          <View key={r.option} style={styles.tableRow}>
+                            <Text style={styles.tableCell}>({r.option.toUpperCase()})</Text>
+                            <Text style={styles.tableCell}>{r.s >= 0 ? `+${r.s.toFixed(2)}` : r.s.toFixed(2)}</Text>
+                            <Text style={styles.tableCell}>{r.sPrime >= 0 ? `+${r.sPrime.toFixed(2)}` : r.sPrime.toFixed(2)}</Text>
+                            <Text style={[styles.tableCell, { fontWeight: "700" }]}>{r.pct}%</Text>
+                          </View>
+                        ))}
+                      </View>
+
+                      <Text style={styles.calcSubHeading}>Diverging Evidence Score Sₒ</Text>
+                      {rows.map((r) => (
+                        <View key={`div-${r.option}`} style={styles.divBarRow}>
+                          <Text style={styles.divBarLabel}>({r.option.toUpperCase()})</Text>
+                          <View style={styles.divBarTrack}>
+                            <View
+                              style={[
+                                styles.divBarFill,
+                                {
+                                  width: `${Math.min(100, (Math.abs(r.s) / maxAbs) * 100)}%`,
+                                  backgroundColor: r.s >= 0 ? "#16a34a" : "#e11d48",
+                                },
+                              ]}
+                            />
+                          </View>
+                          <Text style={styles.divBarVal}>
+                            {r.s >= 0 ? `+${r.s.toFixed(2)}` : r.s.toFixed(2)}
+                          </Text>
+                        </View>
+                      ))}
+
+                      <Text style={styles.calcSubHeading}>Logit Response Curve σ⁻¹(p)</Text>
+                      <Svg width="100%" height={100} viewBox="0 0 260 100">
+                        <SvgLine x1={20} y1={18} x2={20} y2={86} stroke="#cbd5e1" strokeWidth={1} />
+                        <SvgLine x1={20} y1={86} x2={240} y2={86} stroke="#cbd5e1" strokeWidth={1} />
+                        <SvgPolyline fill="none" stroke="#0284c7" strokeWidth={1.5} points={curvePts.join(" ")} />
+                        {rows.map((r) => {
+                          const cs = Math.max(-3, Math.min(3, r.sPrime));
+                          const px = 20 + ((cs + 3) / 6) * 220;
+                          const py = 86 - r.p * 68;
+                          return (
+                            <React.Fragment key={`pt-${r.option}`}>
+                              <SvgCircle
+                                cx={px}
+                                cy={py}
+                                r={3.5}
+                                fill={r.is_recommended ? "#16a34a" : r.is_low_prob ? "#e11d48" : "#0284c7"}
+                              />
+                              <SvgText x={px + 4} y={py - 3} fontSize={9} fill="#0f172a">
+                                {r.option.toUpperCase()}
+                              </SvgText>
+                            </React.Fragment>
+                          );
+                        })}
+                      </Svg>
+
+                      {result.polity_economy_warning && (
+                        <View style={styles.shrinkNote}>
+                          <Text style={styles.calcSubHeading}>
+                            Polity/Economy Shrinkage Applied (α = 0.40)
+                          </Text>
+                          {rows.map((r) => (
+                            <Text key={`sh-${r.option}`} style={styles.calcNoteItem}>
+                              ({r.option.toUpperCase()}) Sₒ {r.s.toFixed(2)} → S′ₒ {r.sPrime.toFixed(2)}
+                            </Text>
+                          ))}
+                        </View>
+                      )}
+
+                      <Text style={styles.calcNoteItem}>
+                        Reading this result: Heuristic guidance based on rule evidence strength, not a guarantee. Elimination heuristics are not reliable for every subject.
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })()}
+
+            {/* Compact Book CTA Card */}
+            <View style={styles.bookCtaCard}>
+              <View style={styles.bookCtaTextWrap}>
+                <View style={styles.bookCtaTitleRow}>
+                  <BookOpen size={15} color="#0284c7" />
+                  <Text style={styles.bookCtaTitle}>
+                    Go deeper: the complete Elimination Technique Book
+                  </Text>
+                </View>
+                <Text style={styles.bookCtaSub}>
+                  Master the full Elimination Technique system in the book.
+                </Text>
               </View>
-            )}
+              <TouchableOpacity
+                style={styles.bookCtaBtn}
+                onPress={() => void Linking.openURL(IET_BOOK_URL)}
+              >
+                <Text style={styles.bookCtaBtnText}>Read the book</Text>
+                <ExternalLink size={14} color="#0284c7" />
+              </TouchableOpacity>
+            </View>
 
             <Text style={styles.disclaimer}>{result.disclaimer}</Text>
-            <Text style={styles.disclaimer}>Your question is processed by third-party AI services.</Text>
+            <Text style={styles.disclaimer}>
+              Heuristic guidance, not a guarantee. Processed by third-party AI services.
+            </Text>
           </View>
         ) : (
           <View style={styles.centerCard}>
@@ -849,7 +1084,7 @@ export default function IetScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard} accessibilityViewIsModal>
             <Lock size={32} color="#0284c7" />
-            <Text style={styles.lockTitle}>Log in to see your result</Text>
+            <Text style={styles.lockTitle}>Think like the examiner</Text>
             <Text style={styles.lockSub}>
               Your MCQ has been analyzed and saved. Sign in to unlock the option-by-option
               breakdown.
@@ -862,7 +1097,7 @@ export default function IetScreen() {
                 <Text style={styles.secondaryBtnText}>Not now</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.primaryBtn} onPress={goToLogin}>
-                <Text style={styles.primaryBtnText}>Login</Text>
+                <Text style={styles.primaryBtnText}>Unlock analysis</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1131,4 +1366,117 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalActions: { flexDirection: "row", gap: 8, marginTop: 6, alignSelf: "stretch" },
+  bookLink: { color: "#0284c7", textDecorationLine: "underline", fontWeight: "700" },
+  lockedWrapper: { gap: 10 },
+  lockedCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: 14,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    gap: 10,
+  },
+  lockedHeaderRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  lockTitleLeft: { fontSize: 17, fontWeight: "700", color: "#0f172a" },
+  lockedList: { gap: 6 },
+  lockedItem: { fontSize: 13, color: "#0f172a", lineHeight: 19 },
+  lockedSubItem: { fontSize: 12, color: "#475569", paddingLeft: 14, lineHeight: 18 },
+  stickyLoginBar: {
+    backgroundColor: "#ffffff",
+    borderRadius: 12,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+  },
+  calcSubHeading: { fontSize: 11, fontWeight: "700", color: "#475569", marginTop: 4 },
+  formulaCard: {
+    backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    borderRadius: 8,
+    padding: 8,
+    gap: 3,
+  },
+  formulaText: { fontSize: 11, color: "#0f172a", fontFamily: "monospace" },
+  tableBox: {
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    borderRadius: 8,
+    overflow: "hidden",
+    backgroundColor: "#ffffff",
+  },
+  tableHeader: { flexDirection: "row", backgroundColor: "#f1f5f9", paddingVertical: 6, paddingHorizontal: 8 },
+  tableRow: { flexDirection: "row", borderTopWidth: 1, borderTopColor: "#e2e8f0", paddingVertical: 6, paddingHorizontal: 8 },
+  tableCell: { flex: 1, fontSize: 11, color: "#0f172a" },
+  tableHeadText: { fontWeight: "700", color: "#475569" },
+  divBarRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  divBarLabel: { width: 28, fontSize: 11, fontWeight: "700", color: "#0f172a" },
+  divBarTrack: { flex: 1, height: 8, backgroundColor: "#e2e8f0", borderRadius: 4, overflow: "hidden" },
+  divBarFill: { height: "100%", borderRadius: 4 },
+  divBarVal: { width: 44, fontSize: 11, color: "#475569", textAlign: "right" },
+  shrinkNote: {
+    backgroundColor: "#fffbeb",
+    borderWidth: 1,
+    borderColor: "#fde68a",
+    borderRadius: 8,
+    padding: 8,
+    gap: 2,
+  },
+  bookCtaCard: {
+    backgroundColor: "#f0f9ff",
+    borderWidth: 1,
+    borderColor: "#bae6fd",
+    borderRadius: 12,
+    padding: 12,
+    gap: 8,
+  },
+  bookCtaTextWrap: { gap: 2 },
+  bookCtaTitleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  bookCtaTitle: { flex: 1, fontSize: 12, fontWeight: "700", color: "#0f172a" },
+  bookCtaSub: { fontSize: 11, color: "#475569" },
+  bookCtaBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderWidth: 1,
+    borderColor: "#7dd3fc",
+    backgroundColor: "#ffffff",
+    borderRadius: 8,
+    minHeight: 44,
+    paddingHorizontal: 12,
+  },
+  bookCtaBtnText: { fontSize: 12, fontWeight: "700", color: "#0284c7" },
+  passHeroBanner: {
+    marginHorizontal: 12,
+    marginTop: 12,
+    backgroundColor: "#005B96",
+    borderRadius: 16,
+    padding: 14,
+    gap: 10,
+  },
+  passHeroHeaderRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  passPill: {
+    backgroundColor: "#b45309",
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  passPillText: { fontSize: 10, fontWeight: "900", color: "#ffffff", letterSpacing: 0.8 },
+  passHeroTitle: { flex: 1, fontSize: 14, fontWeight: "800", color: "#ffffff", lineHeight: 19 },
+  passHeroBody: { gap: 3 },
+  passHeroLead: { fontSize: 12, fontWeight: "700", color: "#ffffff" },
+  passHeroBullet: { fontSize: 11, color: "rgba(255,255,255,0.92)", paddingLeft: 6, lineHeight: 16 },
+  passHeroFoot: { fontSize: 11, color: "rgba(255,255,255,0.9)", marginTop: 4, lineHeight: 16 },
+  passHeroBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#047857",
+    borderRadius: 10,
+    minHeight: 44,
+    paddingHorizontal: 16,
+  },
+  passHeroBtnText: { fontSize: 13, fontWeight: "800", color: "#ffffff" },
 });

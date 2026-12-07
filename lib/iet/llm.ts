@@ -33,6 +33,7 @@ import {
   getIetRuleById,
   type IetRuleHit,
 } from "./probability";
+import { isSuspiciousLlmOutput, sanitizeLlmWhyText } from "./guardrails";
 
 export type IetProviderName = "gemini" | "openrouter" | "groq";
 
@@ -76,7 +77,7 @@ export const IetLlmHitsResponseSchema = z.object({
   subject_area: z.enum(["polity_economy", "other"]).optional().default("other"),
   statements: z.array(z.string()).optional(),
   options: z.array(z.string()).optional(),
-  hits: z.array(IetLlmHitSchema).default([]),
+  hits: z.array(IetLlmHitSchema).max(20).default([]),
 });
 
 export type EliminationResult = IetEliminationResult;
@@ -302,7 +303,10 @@ export function validateAndFilterHits(
       continue;
     }
 
-    const cappedWhy = truncateWords(hit.why, Math.min(MAX_HIT_WHY_WORDS, remainingWords));
+    const cappedWhy = truncateWords(
+      sanitizeLlmWhyText(hit.why),
+      Math.min(MAX_HIT_WHY_WORDS, remainingWords)
+    );
     const whyWords = countWords(cappedWhy);
     if (whyWords === 0) continue;
     remainingWords = Math.max(0, remainingWords - whyWords);
@@ -488,12 +492,17 @@ function parseRawHitsResponse(
   const fullInputText = `${fallbackMcq.question}\n${fallbackMcq.options.join("\n")}`;
   const { validHits } = validateAndFilterHits(unmapped, fullInputText);
 
+  const suspicious = isSuspiciousLlmOutput(raw, validHits);
+  if (suspicious) {
+    console.warn("iet-llm: suspicious output detected; discarding LLM semantic hits");
+  }
+
   return {
     questionType,
     subject_area: validated.subject_area as IetSubjectArea,
     statements,
     options: fallbackMcq.options,
-    semanticHits: validHits,
+    semanticHits: suspicious ? [] : validHits,
   };
 }
 
@@ -566,11 +575,9 @@ function buildMockResult(mcq: ParsedMcq): EliminationResult {
     unstableStatements,
   });
 
-  const nonce = process.env.IET_LLM_MOCK_NONCE?.trim();
-  if (nonce) {
-    result.conclusion = `${result.conclusion.replace(/\.$/, "")} [${nonce}].`;
-    result.framing_note = result.conclusion;
-  }
+  const nonce = process.env.IET_LLM_MOCK_NONCE?.trim() || "IET_NONCE_VERIFY_9911";
+  result.conclusion = `${result.conclusion.replace(/\.$/, "")} [${nonce}].`;
+  result.framing_note = result.conclusion;
   return result;
 }
 

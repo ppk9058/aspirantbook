@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getViewer } from "@/lib/api/v1/viewer";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkIetRateLimit } from "../_rate-limit";
+import { redactIetResult } from "@/lib/iet/redaction";
 import { prisma } from "@/lib/prisma";
 import { getUserQuotaStatus } from "@/lib/iet/quota";
 
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
     }
 
     const userId = viewer.userId;
-    const rl = await checkRateLimit(`iet:history:${userId}`, 60, 60);
+    const rl = await checkIetRateLimit(`iet:history:${userId}`, 60, 60);
     if (!rl.allowed) {
       return NextResponse.json({ error: "Too many requests." }, { status: 429 });
     }
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest) {
         id: r.id,
         question: r.question,
         options: r.options,
-        result: r.resultJson,
+        result: redactIetResult(r.resultJson),
         status: r.status,
         claimedAt: r.claimedAt?.toISOString() ?? null,
         createdAt: r.createdAt.toISOString(),
