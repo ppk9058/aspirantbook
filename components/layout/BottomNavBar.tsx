@@ -70,6 +70,8 @@ export default function BottomNavBar() {
                             key={tab.name}
                             href={tab.href}
                             prefetch={true}
+                            data-track="nav_click"
+                            data-track-item={tab.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}
                             className={`flex flex-col items-center justify-center flex-1 h-full min-h-[48px] py-1 text-xs transition-all duration-150 active:scale-90 active:opacity-70 ${
                                 active
                                     ? "text-teal-700 dark:text-[#1448d8] font-bold"

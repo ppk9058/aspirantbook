@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Loader2, CheckCircle2, Zap } from "lucide-react"
 import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import { PASS_PRICE_INR } from "@/lib/payments/pass-plan"
+import { trackEvent } from "@/lib/analytics/events"
 interface PassBuyNowButtonProps {
     isActive: boolean
     userId?: string
@@ -50,6 +51,7 @@ export default function PassBuyNowButton({
         }
         setCheckoutStatus("opening")
         setErrorMessage(null)
+        try { trackEvent("checkout_started", { item_type: "subscription", location: "pricing" }) } catch {}
         await handleBuyNow(
             {
                 type: "subscription",
@@ -68,14 +70,20 @@ export default function PassBuyNowButton({
                     setErrorMessage(null)
                 },
                 onSuccess: () => {
+                    try { trackEvent("payment_success", { item_type: "subscription" }) } catch {}
                     setCheckoutStatus("success")
                     router.refresh()
                 },
                 onDismiss: () => {
+                    try { trackEvent("payment_failed", { reason: "cancelled" }) } catch {}
                     setCheckoutStatus("dismissed")
                     setTimeout(() => setCheckoutStatus("idle"), 3000)
                 },
                 onError: (err) => {
+                    try {
+                        const reason = err && /signature|tamper|mismatch/i.test(err) ? "tampered" : "failed"
+                        trackEvent("payment_failed", { reason })
+                    } catch {}
                     setCheckoutStatus("failed")
                     setErrorMessage(err || "Payment failed. Please try again.")
                     setTimeout(() => setCheckoutStatus("idle"), 5000)
@@ -129,6 +137,8 @@ export default function PassBuyNowButton({
             onClick={handlePurchase}
             disabled={isProcessing}
             data-testid="pass-buy-now-btn"
+            data-track="buy_pass_click"
+            data-track-location="pricing"
             className="w-full min-h-[52px] rounded-xl bg-green-600 hover:bg-green-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-green-600/30 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
         >
             {isProcessing ? (

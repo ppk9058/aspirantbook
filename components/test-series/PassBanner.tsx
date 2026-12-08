@@ -70,6 +70,8 @@ export function PassBanner() {
         <button
           type="button"
           onClick={() => openPassModal()}
+          data-track="buy_pass_click"
+          data-track-location="sidebar"
           className="block w-full mt-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-[0.99] text-center min-h-[44px] cursor-pointer"
         >
           Get Pass

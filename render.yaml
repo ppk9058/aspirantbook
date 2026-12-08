@@ -210,6 +210,14 @@ services:
       - key: IET_ESCALATE_MODEL
         sync: false
 
+      # --- Visitor Analytics (OFF by default; public IDs only, no secrets) ---
+      - key: NEXT_PUBLIC_GA_ID
+        sync: false
+      - key: NEXT_PUBLIC_CLARITY_ID
+        sync: false
+      - key: NEXT_PUBLIC_ANALYTICS_DEBUG
+        sync: false
+
   - type: cron
     name: email-outbox-cron
     runtime: docker

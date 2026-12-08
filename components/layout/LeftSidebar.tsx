@@ -197,6 +197,8 @@ export default function LeftSidebar() {
                             href={item.href}
                             prefetch={true}
                             data-testid={`sidebar-item-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                            data-track="nav_click"
+                            data-track-item={item.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}
                             className={`flex items-center ${
                                 effectiveCollapsed ? "justify-center p-2.5" : "gap-3 px-3.5 py-2.5"
                             } text-xs font-semibold rounded-xl transition-all ${
