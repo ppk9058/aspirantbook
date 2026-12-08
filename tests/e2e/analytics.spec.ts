@@ -63,7 +63,7 @@ test.describe("Visitor Analytics (GA4 + Clarity)", () => {
       // Wait for initial page_view in dataLayer
       await page.waitForFunction(() => {
         const dl = (window as any).dataLayer || []
-        return dl.some((e: any) => Array.isArray(e) && e[0] === "event" && e[1] === "page_view" && e[2]?.page_path === "/")
+        return dl.some((e: any) => e && typeof e.length === "number" && e[0] === "event" && e[1] === "page_view" && e[2]?.page_path === "/")
       })
 
       // 3. Click element with data-track (Explore or Get Started CTA, prevent navigation via new listener or check before/on click)
@@ -77,7 +77,7 @@ test.describe("Visitor Analytics (GA4 + Clarity)", () => {
 
       await page.waitForFunction(() => {
         const dl = (window as any).dataLayer || []
-        return dl.some((e: any) => Array.isArray(e) && e[0] === "event" && e[1] === "cta_click")
+        return dl.some((e: any) => e && typeof e.length === "number" && e[0] === "event" && e[1] === "cta_click")
       })
 
       // 4. Client-side navigation / -> /books?utm_source=test&secret=123456 -> page_view has pathname only
@@ -96,12 +96,12 @@ test.describe("Visitor Analytics (GA4 + Clarity)", () => {
       await expect(page.locator("script#ga4-init")).toBeAttached()
       await page.waitForFunction(() => {
         const dl = (window as any).dataLayer || []
-        return dl.some((e: any) => Array.isArray(e) && e[0] === "event" && e[1] === "page_view" && e[2]?.page_path === "/books")
+        return dl.some((e: any) => e && typeof e.length === "number" && e[0] === "event" && e[1] === "page_view" && e[2]?.page_path === "/books")
       })
 
       const pageViews = await page.evaluate(() => {
         const dl = (window as any).dataLayer || []
-        return dl.filter((e: any) => Array.isArray(e) && e[0] === "event" && e[1] === "page_view")
+        return dl.filter((e: any) => e && typeof e.length === "number" && e[0] === "event" && e[1] === "page_view")
       })
       for (const pv of pageViews) {
         expect(pv[2].page_path).not.toContain("?")
@@ -134,7 +134,7 @@ test.describe("Visitor Analytics (GA4 + Clarity)", () => {
       await page.goto("/pricing", { waitUntil: "networkidle" })
       await page.waitForFunction(() => {
         const dl = (window as any).dataLayer || []
-        return dl.some((e: any) => Array.isArray(e) && e[0] === "event" && e[1] === "pass_page_view")
+        return dl.some((e: any) => e && typeof e.length === "number" && e[0] === "event" && e[1] === "pass_page_view")
       })
 
       const buyNowBtn = page.locator('[data-testid="pass-buy-now-btn"]:visible').first()
@@ -143,8 +143,8 @@ test.describe("Visitor Analytics (GA4 + Clarity)", () => {
 
       await page.waitForFunction(() => {
         const dl = (window as any).dataLayer || []
-        const hasClick = dl.some((e: any) => Array.isArray(e) && e[0] === "event" && e[1] === "buy_pass_click" && e[2]?.location === "pricing")
-        const hasCheckout = dl.some((e: any) => Array.isArray(e) && e[0] === "event" && e[1] === "checkout_started")
+        const hasClick = dl.some((e: any) => e && typeof e.length === "number" && e[0] === "event" && e[1] === "buy_pass_click" && e[2]?.location === "pricing")
+        const hasCheckout = dl.some((e: any) => e && typeof e.length === "number" && e[0] === "event" && e[1] === "checkout_started")
         return hasClick && hasCheckout
       }, { timeout: 10_000 })
     })
