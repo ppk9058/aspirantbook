@@ -19,7 +19,7 @@ export function isBottomBarHidden(pathname: string | null | undefined): boolean 
 }
 
 export function isTabActive(
-  tabName: "home" | "tests" | "courses" | "pass",
+  tabName: "home" | "tests" | "books" | "pass",
   pathname: string | null | undefined
 ): boolean {
   if (!pathname) return false;
@@ -42,14 +42,11 @@ export function isTabActive(
         pathname.startsWith("/current-affairs") ||
         pathname === "/(tabs)/tests"
       );
-    case "courses":
+    case "books":
       return Boolean(
-        (pathname.startsWith("/courses") && pathname !== "/" && pathname !== "/dashboard") ||
-        pathname.startsWith("/tutorials") ||
-        pathname.startsWith("/tracks") ||
-        pathname.startsWith("/batches") ||
-        pathname.startsWith("/my-learning") ||
-        pathname === "/(tabs)/courses"
+        pathname.startsWith("/books") ||
+        pathname === "/(tabs)/library" ||
+        pathname === "/library"
       );
     case "pass":
       return Boolean(

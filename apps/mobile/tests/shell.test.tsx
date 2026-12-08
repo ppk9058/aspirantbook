@@ -279,7 +279,7 @@ describe("T2: Critical Screens - Shell & Navigation Mounted Tests", () => {
   });
 
   describe("5. Bottom Bar (4 Tabs, Active States, Route Invariants)", () => {
-    it("renders 4 tabs: Home, Tests, Courses, Pass", () => {
+    it("renders 4 tabs: Home, Tests, Books, Pass", () => {
       __setMockPathname("/(tabs)/home");
 
       render(
@@ -292,7 +292,7 @@ describe("T2: Critical Screens - Shell & Navigation Mounted Tests", () => {
 
       expect(screen.getByTestId("mobile-bottom-tab-home")).toBeTruthy();
       expect(screen.getByTestId("mobile-bottom-tab-tests")).toBeTruthy();
-      expect(screen.getByTestId("mobile-bottom-tab-courses")).toBeTruthy();
+      expect(screen.getByTestId("mobile-bottom-tab-books")).toBeTruthy();
       expect(screen.getByTestId("mobile-bottom-tab-pass")).toBeTruthy();
     });
 
@@ -326,8 +326,8 @@ describe("T2: Critical Screens - Shell & Navigation Mounted Tests", () => {
         screen.getByTestId("mobile-bottom-tab-tests").props.accessibilityState.selected
       ).toBe(true);
 
-      // Courses tab
-      __setMockPathname("/courses/gs-foundation");
+      // Books tab
+      __setMockPathname("/books/upsc-elimination-technique");
       rerender(
         <ThemeProvider>
           <AuthProvider>
@@ -336,7 +336,7 @@ describe("T2: Critical Screens - Shell & Navigation Mounted Tests", () => {
         </ThemeProvider>
       );
       expect(
-        screen.getByTestId("mobile-bottom-tab-courses").props.accessibilityState.selected
+        screen.getByTestId("mobile-bottom-tab-books").props.accessibilityState.selected
       ).toBe(true);
 
       // Pass tab

@@ -216,7 +216,7 @@ export default function MobileDrawer({ isOpen, onClose, hasActivePass }: MobileD
                 {isGuest && (
                     <div className="px-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                         <Link
-                            href="/register"
+                            href="/login"
                             onClick={onClose}
                             data-testid="drawer-get-started"
                             className="flex min-h-11 w-full items-center justify-center rounded-xl bg-green-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-green-600/25 transition-all hover:bg-green-700 active:scale-95"

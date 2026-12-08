@@ -3,9 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Home, ClipboardList, BookOpen, Zap } from "lucide-react-native";
 import { useRouter, usePathname } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { MENU_LABELS, MENU_PATHS } from "@aspirantbook/shared";
 import { useTheme } from "../../theme/ThemeProvider";
 import { useAuth } from "../../context/AuthContext";
-import { isBottomBarHidden, isTabActive } from "../../lib/shell-navigation";
+import { isBottomBarHidden } from "../../lib/shell-navigation";
+import { openWebUrl } from "../../lib/web-links";
 
 export { isBottomBarHidden };
 
@@ -44,14 +46,11 @@ export function MobileBottomBar({ testID }: MobileBottomBarProps) {
     )
   );
 
-  const isCoursesActive = Boolean(
+  const isBooksActive = Boolean(
     pathname && (
-      (pathname.startsWith("/courses") && !isHomeActive) ||
-      pathname.startsWith("/tutorials") ||
-      pathname.startsWith("/tracks") ||
-      pathname.startsWith("/batches") ||
-      pathname.startsWith("/my-learning") ||
-      pathname === "/(tabs)/courses"
+      pathname.startsWith("/books") ||
+      pathname === "/(tabs)/library" ||
+      pathname === "/library"
     )
   );
 
@@ -80,11 +79,12 @@ export function MobileBottomBar({ testID }: MobileBottomBarProps) {
       testId: "mobile-bottom-tab-tests",
     },
     {
-      name: "Courses",
-      route: "/(tabs)/courses",
+      name: MENU_LABELS.books,
+      route: MENU_PATHS.book,
       icon: BookOpen,
-      isActive: isCoursesActive,
-      testId: "mobile-bottom-tab-courses",
+      isActive: isBooksActive,
+      testId: "mobile-bottom-tab-books",
+      external: true,
     },
     {
       name: "Pass",
@@ -96,8 +96,12 @@ export function MobileBottomBar({ testID }: MobileBottomBarProps) {
     },
   ];
 
-  const handleTabPress = (route: string) => {
-    router.push(route as any);
+  const handleTabPress = (tab: { route: string; external?: boolean }) => {
+    if (tab.external) {
+      void openWebUrl(tab.route, "mobile_bottom_bar");
+      return;
+    }
+    router.push(tab.route as any);
   };
 
   return (
@@ -122,7 +126,7 @@ export function MobileBottomBar({ testID }: MobileBottomBarProps) {
           return (
             <TouchableOpacity
               key={tab.name}
-              onPress={() => handleTabPress(tab.route)}
+              onPress={() => handleTabPress(tab)}
               testID={tab.testId}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}

@@ -107,7 +107,7 @@ describe("mobile landing nav — Change 1: shared hamburger/drawer on the landin
     )
     // Get Started CTA (solid green, same treatment as the landing CTA).
     assert.match(drawer, /data-testid="drawer-get-started"/)
-    assert.match(drawer, /href="\/register"[\s\S]{0,400}?bg-green-600/)
+    assert.match(drawer, /href="\/login"[\s\S]{0,400}?bg-green-600/)
   })
 })
 

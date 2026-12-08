@@ -12,10 +12,9 @@ export default function TabsLayout() {
       {/* 4 Web Canonical Tabs */}
       <Tabs.Screen name="home" options={{ title: "Home" }} />
       <Tabs.Screen name="tests" options={{ title: "Tests" }} />
-      <Tabs.Screen name="courses" options={{ title: "Courses" }} />
       <Tabs.Screen name="pass" options={{ title: "Pass" }} />
-
       {/* Retained / Reparented Routes (Hidden from default tabbar to prevent loss of content) */}
+      <Tabs.Screen name="courses" options={{ href: null, title: "Courses" }} />
       <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen name="practice" options={{ href: null, title: "Practice" }} />
       <Tabs.Screen name="learn" options={{ href: null, title: "Learn" }} />
