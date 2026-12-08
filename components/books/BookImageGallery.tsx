@@ -1,8 +1,12 @@
 "use client"
 
-import React, { useState } from "react"
-import { Heart } from "lucide-react"
+import React, { useState, useCallback, useMemo } from "react"
+import { BookOpen, Heart } from "lucide-react"
 import Image from "next/image"
+import {
+  isLocalBookGalleryImage,
+  resolveBookThumbnailSrc,
+} from "@/lib/books/iet-ebook-fallback"
 
 export interface BookGalleryProps {
   images: string[]
@@ -21,13 +25,55 @@ export default function BookImageGallery({
   showHeart = true,
   className = "",
 }: BookGalleryProps) {
-  const displayImages = images && images.length > 0
-    ? images
-    : ["/images/books/cbse-10-solved-papers.svg"]
+  const displayImages = useMemo(
+    () =>
+      images && images.length > 0
+        ? images
+        : ["/images/books/cbse-10-solved-papers.svg"],
+    [images]
+  )
 
   const [activeIndex, setActiveIndex] = useState(0)
+  const [failedUrls, setFailedUrls] = useState<Set<string>>(() => new Set())
+  const [failedThumbUrls, setFailedThumbUrls] = useState<Set<string>>(() => new Set())
 
-  const currentImage = displayImages[activeIndex] || displayImages[0]
+  const safeIndex =
+    activeIndex >= 0 && activeIndex < displayImages.length ? activeIndex : 0
+  const rawCurrentImage = displayImages[safeIndex] || displayImages[0]
+  const fallbackCandidateIndex = displayImages.findIndex((url) => !failedUrls.has(url))
+  const currentImage =
+    !failedUrls.has(rawCurrentImage)
+      ? rawCurrentImage
+      : fallbackCandidateIndex !== -1
+        ? displayImages[fallbackCandidateIndex]
+        : null
+
+  const handleMainImageError = useCallback(
+    (failedSrc: string) => {
+      setFailedUrls((prev) => {
+        if (prev.has(failedSrc)) return prev
+        const next = new Set(prev)
+        next.add(failedSrc)
+        const nextValidIdx = displayImages.findIndex(
+          (url, i) => i !== safeIndex && !next.has(url)
+        )
+        if (nextValidIdx !== -1) {
+          setActiveIndex(nextValidIdx)
+        }
+        return next
+      })
+    },
+    [displayImages, safeIndex]
+  )
+
+  const handleThumbError = useCallback((thumbSrc: string) => {
+    setFailedThumbUrls((prev) => {
+      if (prev.has(thumbSrc)) return prev
+      const next = new Set(prev)
+      next.add(thumbSrc)
+      return next
+    })
+  }, [])
 
   return (
     <div className={`flex flex-col lg:flex-row gap-3 lg:gap-4 items-start ${className}`}>
@@ -39,7 +85,11 @@ export default function BookImageGallery({
           aria-label="Book preview thumbnails"
         >
           {displayImages.map((imgUrl, idx) => {
-            const isActive = idx === activeIndex
+            const isActive = idx === safeIndex
+            const resolvedThumb = resolveBookThumbnailSrc(imgUrl)
+            const thumbSrc = failedThumbUrls.has(resolvedThumb)
+              ? "/images/books/cbse-10-solved-papers.svg"
+              : resolvedThumb
             return (
               <button
                 key={`${imgUrl}-${idx}`}
@@ -55,10 +105,12 @@ export default function BookImageGallery({
                 }`}
               >
                 <Image
-                  src={imgUrl}
+                  src={thumbSrc}
                   alt={`${title} thumbnail ${idx + 1}`}
                   width={64}
                   height={80}
+                  unoptimized={isLocalBookGalleryImage(thumbSrc)}
+                  onError={() => handleThumbError(resolvedThumb)}
                   className="h-full w-full object-contain"
                 />
               </button>
@@ -69,16 +121,30 @@ export default function BookImageGallery({
 
       {/* Main Image Stage (no zoom/lightbox) */}
       <div className="flex-1 w-full order-1 lg:order-2">
-        <div className="relative aspect-[3/4] max-h-[520px] bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/90 dark:border-slate-700 shadow-sm p-4 flex items-center justify-center overflow-hidden">
-          <Image
-            src={currentImage}
-            alt={title}
-            width={600}
-            height={800}
-            sizes="(max-width: 1024px) 92vw, 480px"
-            data-testid="book-main-image"
-            className="h-full w-full select-none object-contain drop-shadow"
-          />
+        <div className="relative aspect-[3/4] w-full max-h-[520px] bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/90 dark:border-slate-700 shadow-sm p-4 flex items-center justify-center overflow-hidden">
+          {currentImage ? (
+            <Image
+              src={currentImage}
+              alt={title}
+              width={600}
+              height={800}
+              priority
+              sizes="(max-width: 1024px) 92vw, 480px"
+              unoptimized={isLocalBookGalleryImage(currentImage)}
+              onError={() => handleMainImageError(currentImage)}
+              data-testid="book-main-image"
+              className="h-full w-full select-none object-contain drop-shadow"
+            />
+          ) : (
+            <div
+              data-testid="book-main-image-fallback"
+              className="flex flex-col items-center justify-center gap-2 text-center text-gray-500 dark:text-gray-400 p-6"
+            >
+              <BookOpen className="w-10 h-10 text-gray-400 dark:text-gray-500" />
+              <span className="text-sm font-medium">{title}</span>
+              <span className="text-xs">Preview unavailable</span>
+            </div>
+          )}
 
           {/* Heart / Wishlist Icon in Top Right Corner of Image */}
           {showHeart && (

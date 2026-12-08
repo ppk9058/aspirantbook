@@ -10,12 +10,33 @@ for example-In geography questions UPSC every year changes direction in one stat
 Similarly, Now UPSC is giving “only” in all statements of a Q. But what if you know this too can be solved, with a combination of <Big number>…+..only. has more chances to be incorrect than <relatively less number>…+..Only.`;
 
 export const IET_EBOOK_SAMPLE_IMAGES: readonly string[] = [
-  "/books/upsc-elimination-technique/01-sample.png",
-  "/books/upsc-elimination-technique/02-sample.png",
-  "/books/upsc-elimination-technique/03-sample.png",
-  "/books/upsc-elimination-technique/04-sample.png",
-  "/books/upsc-elimination-technique/05-sample.jpg",
+  "/books/upsc-elimination-technique/01-sample.74a48d3d.webp",
+  "/books/upsc-elimination-technique/02-sample.13b3b39e.webp",
+  "/books/upsc-elimination-technique/03-sample.a245d787.webp",
+  "/books/upsc-elimination-technique/04-sample.467df980.webp",
+  "/books/upsc-elimination-technique/05-sample.a7b44183.webp",
 ];
+
+const IET_EBOOK_THUMBNAIL_MAP: Readonly<Record<string, string>> = {
+  "/books/upsc-elimination-technique/01-sample.74a48d3d.webp":
+    "/books/upsc-elimination-technique/01-sample-thumb.7728a525.webp",
+  "/books/upsc-elimination-technique/02-sample.13b3b39e.webp":
+    "/books/upsc-elimination-technique/02-sample-thumb.afa0f9c7.webp",
+  "/books/upsc-elimination-technique/03-sample.a245d787.webp":
+    "/books/upsc-elimination-technique/03-sample-thumb.25b36657.webp",
+  "/books/upsc-elimination-technique/04-sample.467df980.webp":
+    "/books/upsc-elimination-technique/04-sample-thumb.e38cb2fd.webp",
+  "/books/upsc-elimination-technique/05-sample.a7b44183.webp":
+    "/books/upsc-elimination-technique/05-sample-thumb.d83afcec.webp",
+};
+
+export function resolveBookThumbnailSrc(imgUrl: string): string {
+  return IET_EBOOK_THUMBNAIL_MAP[imgUrl] || imgUrl;
+}
+
+export function isLocalBookGalleryImage(imgUrl: string): boolean {
+  return imgUrl.startsWith("/books/");
+}
 
 export function isIetEbook(book: Pick<Book, "slug" | "title">): boolean {
   const slug = (book.slug || "").toLowerCase();
