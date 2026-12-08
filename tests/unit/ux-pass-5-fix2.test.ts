@@ -68,16 +68,21 @@ describe("UX Pass 5 Fix 2 - Issue 3: Global search", () => {
     })
 })
 describe("UX Pass 5 Fix 2 - Issue 5: Bottom nav order and Pass tab", () => {
-    it("MobileNativeBottomBar has tabs in order: Home, Courses, Pass, Tests", () => {
+    it("MobileNativeBottomBar has tabs in order: Home, Books, Pass, Tests", () => {
         const code = readFile("components/layout/MobileNativeBottomBar.tsx")
         const homeIdx = code.indexOf('name: "Home"')
-        const coursesIdx = code.indexOf('name: "Courses"')
+        const booksIdx = code.indexOf('name: MENU_LABELS.books')
         const passIdx = code.indexOf('name: "Pass"')
         const testsIdx = code.indexOf('name: "Tests"')
-        assert.ok(homeIdx > 0 && coursesIdx > 0 && passIdx > 0 && testsIdx > 0, "tabs missing")
-        assert.ok(homeIdx < coursesIdx, "Home must come before Courses")
-        assert.ok(coursesIdx < passIdx, "Courses must come before Pass")
+        assert.ok(homeIdx > 0 && booksIdx > 0 && passIdx > 0 && testsIdx > 0, "tabs missing")
+        assert.ok(homeIdx < booksIdx, "Home must come before Books")
+        assert.ok(booksIdx < passIdx, "Books must come before Pass")
         assert.ok(passIdx < testsIdx, "Pass must come before Tests")
+        const booksSection = code.substring(booksIdx, booksIdx + 200)
+        assert.match(booksSection, /href: MENU_PATHS\.book/, "Books must link to MENU_PATHS.book (/books)")
+        const sharedNav = readFile("packages/shared/src/navigation.ts")
+        assert.match(sharedNav, /books:\s*"Books"/, "MENU_LABELS.books must be 'Books'")
+        assert.match(sharedNav, /book:\s*"\/books"/, "MENU_PATHS.book must be '/books'")
     })
     it("Pass tab links to /pricing", () => {
         const code = readFile("components/layout/MobileNativeBottomBar.tsx")
