@@ -9,6 +9,7 @@ export const MENU_LABELS = {
   dashboard: "Dashboard",
   courses: "Courses",
   book: "Book",
+  books: "Books",
   myBatches: "My Batches & Enrollments",
   currentAffairs: "Current Affairs & Quizzes",
   tutorials: "Tutorials & Articles",

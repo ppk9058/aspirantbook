@@ -173,7 +173,7 @@ export default async function LandingHomePage() {
                             {/* Primary + secondary actions */}
                             <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
                                 <Link
-                                    href="/register"
+                                    href="/login"
                                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-green-600 hover:bg-green-700 px-8 py-3.5 text-base font-extrabold text-white shadow-lg shadow-green-600/25 transition-all duration-200 hover:shadow-xl active:scale-95 sm:text-lg"
                                 >
                                     <span>Get Started for Free</span>

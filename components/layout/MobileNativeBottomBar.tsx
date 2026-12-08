@@ -3,6 +3,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { Home, ClipboardList, BookOpen, Zap } from "lucide-react"
+import { MENU_LABELS, MENU_PATHS } from "@aspirantbook/shared"
 import { getDashboardHref } from "@/lib/auth/roles"
 import { usePassStatus } from "@/lib/auth/usePassStatus"
 import { SHOW_PREMIUM_PLAN } from "@/lib/config/premium"
@@ -48,13 +49,8 @@ export default function MobileNativeBottomBar({ hasActivePass }: MobileNativeBot
             pathname.startsWith("/current-affairs-quizzes")
         )
     )
-    const isCoursesActive = Boolean(
-        pathname && (
-            (pathname.startsWith("/courses") && !isHomeActive) ||
-            pathname.startsWith("/tutorials") ||
-            pathname.startsWith("/tracks") ||
-            pathname.startsWith("/batches")
-        )
+    const isBooksActive = Boolean(
+        pathname && pathname.startsWith("/books")
     )
     const isPassActive = Boolean(
         pathname && (
@@ -63,7 +59,7 @@ export default function MobileNativeBottomBar({ hasActivePass }: MobileNativeBot
             pathname.startsWith("/checkout")
         )
     )
-    // Order: Home -> Courses -> Pass -> Tests (per owner requirement)
+    // Order: Home -> Books -> Pass -> Tests
     const tabs = [
         {
             name: "Home",
@@ -72,10 +68,10 @@ export default function MobileNativeBottomBar({ hasActivePass }: MobileNativeBot
             isActive: isHomeActive,
         },
         {
-            name: "Courses",
-            href: "/courses",
+            name: MENU_LABELS.books,
+            href: MENU_PATHS.book,
             icon: BookOpen,
-            isActive: isCoursesActive,
+            isActive: isBooksActive,
         },
         {
             name: "Pass",

@@ -31,7 +31,7 @@ export default function LandingWhySection() {
 
             <div className="pt-2">
               <Link
-                href="/register"
+                href="/login"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#10B981] hover:bg-[#059669] px-8 py-3.5 text-sm sm:text-base font-extrabold text-white shadow-md shadow-emerald-500/20 transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
               >
                 <span>Get Started For Free</span>
