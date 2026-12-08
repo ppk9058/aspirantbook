@@ -48,10 +48,12 @@ function AnalyticsInner() {
 
   // Track route changes: Clarity start/stop & tags, GA4 manual page_view, Pricing pass_page_view
   const lastTrackedPathRef = useRef<string | null>(null)
+  const clarityStoppedRef = useRef(false)
   useEffect(() => {
-    if (!config.enabled) return
+    if (!config.enabled || !hasVisitedNonSensitive) return
 
     if (sensitive) {
+      clarityStoppedRef.current = true
       try {
         window.clarity?.("stop")
       } catch {
@@ -64,7 +66,10 @@ function AnalyticsInner() {
     const feature = mapPathToFeature(pathname)
 
     try {
-      window.clarity?.("start")
+      if (clarityStoppedRef.current) {
+        window.clarity?.("start")
+        clarityStoppedRef.current = false
+      }
       window.clarity?.("set", "feature", feature)
       window.clarity?.("set", "user_type", userType)
     } catch {
@@ -78,7 +83,7 @@ function AnalyticsInner() {
         trackEvent("pass_page_view", { source: "pricing" })
       }
     }
-  }, [config.enabled, pathname, sensitive, userType])
+  }, [config.enabled, hasVisitedNonSensitive, pathname, sensitive, userType])
 
   // Update Clarity user_type tag if session/pass status resolves after initial mount
   useEffect(() => {
@@ -222,7 +227,7 @@ function AnalyticsInner() {
         <>
           <Script id="ga4-init" strategy="afterInteractive">
             {`window.dataLayer = window.dataLayer || [];
-window.gtag = window.gtag || function(){window.dataLayer.push(Array.from(arguments));};
+window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
 window.gtag('js', new Date());
 window.gtag('config', '${config.gaId}', {
   send_page_view: false,

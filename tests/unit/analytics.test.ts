@@ -1,5 +1,7 @@
 import { describe, it, beforeEach, afterEach } from "node:test"
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 
 import {
   isValidGaId,
@@ -210,5 +212,16 @@ describe("analytics events: bucketing, whitelist, PII dropping, no-op", () => {
     assert.equal(calls.length, 2)
     assert.deepEqual(calls[0], ["event", "buy_pass_click", { location: "pricing" }])
     assert.deepEqual(calls[1], ["event", "page_view", { page_path: "/books" }])
+  })
+})
+
+describe("Analytics component gtag dataLayer shim", () => {
+  it("pushes arguments (not Array.from(arguments)) into dataLayer so gtag.js processes calls", () => {
+    const src = readFileSync(
+      resolve(__dirname, "../../components/analytics/Analytics.tsx"),
+      "utf8"
+    )
+    assert.match(src, /window\.dataLayer\.push\(arguments\)/)
+    assert.doesNotMatch(src, /Array\.from\(arguments\)/)
   })
 })

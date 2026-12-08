@@ -54,13 +54,13 @@ test.describe("Production CSP check for GA4 + Clarity", () => {
       // Verify inline init scripts executed and populated window.dataLayer
       await page.waitForFunction(() => {
         const dl = (window as any).dataLayer || []
-        return dl.some((e: any) => Array.isArray(e) && e[0] === "config" && e[1] === "G-TEST123456")
+        return dl.some((e: any) => e && typeof e.length === "number" && e[0] === "config" && e[1] === "G-TEST123456")
       }, { timeout: 10_000 })
 
       const dataLayer = await page.evaluate(() => (window as any).dataLayer || [])
-      const hasJsInit = dataLayer.some((e: any) => Array.isArray(e) && e[0] === "js")
+      const hasJsInit = dataLayer.some((e: any) => e && typeof e.length === "number" && e[0] === "js")
       const hasConfigInit = dataLayer.some(
-        (e: any) => Array.isArray(e) && e[0] === "config" && e[1] === "G-TEST123456"
+        (e: any) => e && typeof e.length === "number" && e[0] === "config" && e[1] === "G-TEST123456"
       )
       expect(hasJsInit).toBe(true)
       expect(hasConfigInit).toBe(true)
