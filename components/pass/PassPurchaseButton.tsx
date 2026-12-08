@@ -63,6 +63,8 @@ export function PassPurchaseButton({
           openPassModal()
         }}
         data-testid={testId || "pass-purchase-cta"}
+        data-track="buy_pass_click"
+        data-track-location="popup"
         className={className}
       >
         {icon}

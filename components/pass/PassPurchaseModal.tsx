@@ -18,6 +18,7 @@ import { PASS_INCLUDED_FEATURES } from "@/lib/payments/pass-marketing"
 import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import { PYQ_PASS_BUY_ITEM } from "@/lib/pyqs/usePyqPassUnlock"
 import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
+import { trackEvent } from "@/lib/analytics/events"
 
 export interface PassPurchaseModalProps {
   isOpen: boolean
@@ -48,6 +49,11 @@ export default function PassPurchaseModal({
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  useEffect(() => {
+    if (!isOpen) return
+    try { trackEvent("pass_page_view", { source: "popup" }) } catch {}
+  }, [isOpen])
 
   // Lock body scroll while modal is open
   useEffect(() => {
@@ -111,6 +117,7 @@ export default function PassPurchaseModal({
   const handlePay = useCallback(async () => {
     setCheckoutStatus("opening")
     setErrorMessage(null)
+    try { trackEvent("checkout_started", { item_type: "subscription", location: "popup" }) } catch {}
 
     await handleBuyNow(
       PYQ_PASS_BUY_ITEM,
@@ -126,15 +133,21 @@ export default function PassPurchaseModal({
           setErrorMessage(null)
         },
         onSuccess: () => {
+          try { trackEvent("payment_success", { item_type: "subscription" }) } catch {}
           setCheckoutStatus("success")
           onClose()
           onSuccess?.()
           router.refresh()
         },
         onDismiss: () => {
+          try { trackEvent("payment_failed", { reason: "cancelled" }) } catch {}
           setCheckoutStatus("cancelled")
         },
         onError: (err) => {
+          try {
+            const reason = err && /signature|tamper|mismatch/i.test(err) ? "tampered" : "failed"
+            trackEvent("payment_failed", { reason })
+          } catch {}
           setCheckoutStatus("failed")
           setErrorMessage(err || "Payment failed. Please try again.")
         },

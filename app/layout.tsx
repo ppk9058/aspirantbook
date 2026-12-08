@@ -3,6 +3,7 @@ import "@/lib/boot-guard";
 import "./globals.css";
 import { Providers } from "./providers"
 import { getBaseUrl } from "@/lib/seo/core"
+import Analytics from "@/components/analytics/Analytics"
 
 const siteUrl = getBaseUrl()
 
@@ -83,7 +84,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="font-sans antialiased" suppressHydrationWarning={true}>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <Analytics />
+        </Providers>
       </body>
     </html>
   )

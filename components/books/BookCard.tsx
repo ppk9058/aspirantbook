@@ -120,6 +120,9 @@ export default function BookCard({ book }: BookCardProps) {
         <Link
           href={`/books/read/${encodeURIComponent(book.id)}`}
           data-testid="book-card-read-online-btn"
+          data-track="book_action"
+          data-track-action="read_online"
+          data-track-location="books_card"
           className="mt-3 pt-2.5 min-h-[44px] w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition-all active:scale-95 flex items-center justify-center gap-1.5"
         >
           <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -157,6 +160,9 @@ export default function BookCard({ book }: BookCardProps) {
           <button
             type="button"
             data-testid="book-card-add-to-cart-btn"
+            data-track="book_action"
+            data-track-action="add_to_cart"
+            data-track-location="books_card"
             onClick={handleAdd}
             className="w-full min-h-[44px] sm:min-h-[40px] px-2.5 rounded-xl border-2 border-indigo-600 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 font-extrabold text-xs transition-all shadow-2xs active:scale-95 flex items-center justify-center gap-1"
           >
@@ -168,6 +174,9 @@ export default function BookCard({ book }: BookCardProps) {
         <button
           type="button"
           data-testid="book-card-buy-now-btn"
+          data-track="book_action"
+          data-track-action="buy_now"
+          data-track-location="books_card"
           onClick={handleBuyNow}
           className="w-full min-h-[44px] sm:min-h-[40px] px-2.5 rounded-xl bg-[#fb641b] hover:bg-[#e85813] text-white font-black text-xs transition-all shadow-sm active:scale-95 flex items-center justify-center gap-1"
         >
