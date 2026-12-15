@@ -373,11 +373,15 @@ export default function OnlineBookstoreClient({
 
                         {/* Price */}
                         <td className="py-3.5 px-4">
-                          <div className="font-black text-gray-900 text-sm">₹{book.price}</div>
-                          <div className="flex items-center gap-1.5 text-[10px]">
-                            <span className="text-gray-400 line-through">₹{book.originalPrice}</span>
-                            <span className="text-emerald-600 font-extrabold">({book.discountPercent}% OFF)</span>
+                          <div className="font-black text-gray-900 text-sm">
+                            {book.price !== null && book.price !== undefined ? `₹${book.price}` : "Price not set"}
                           </div>
+                          {book.originalPrice !== null && book.originalPrice !== undefined && (
+                            <div className="flex items-center gap-1.5 text-[10px]">
+                              <span className="text-gray-400 line-through">₹{book.originalPrice}</span>
+                              <span className="text-emerald-600 font-extrabold">({book.discountPercent}% OFF)</span>
+                            </div>
+                          )}
                         </td>
 
                         {/* Category */}

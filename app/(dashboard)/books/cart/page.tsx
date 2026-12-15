@@ -284,9 +284,11 @@ function CartPageContent() {
                             <h3 className="text-xs sm:text-sm font-bold text-gray-900 line-clamp-1">
                               {saved.book.title}
                             </h3>
-                            <span className="text-xs font-black text-gray-900 block mt-1">
-                              ₹{saved.book.price}
-                            </span>
+                            {saved.book.price !== null && saved.book.price !== undefined && (
+                              <span className="text-xs font-black text-gray-900 block mt-1">
+                                ₹{saved.book.price}
+                              </span>
+                            )}
                           </div>
                         </div>
 

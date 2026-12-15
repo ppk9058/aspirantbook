@@ -142,10 +142,10 @@ test("ADMIN override grants access to any item", async () => {
   assert.equal(res.reason, "ADMIN_OVERRIDE");
 });
 
-test("Course and Batch: Pass NEVER unlocks; individual purchase grants access", async () => {
+test("Course: Pass unlocks; Batch: Pass NEVER unlocks; individual purchase grants access", async () => {
   const courseWithPass = await canAccessItem({ id: PASS_USER_ID }, "course", PAID_COURSE_ID);
-  assert.equal(courseWithPass.allowed, false);
-  assert.equal(courseWithPass.requiresPurchase, true);
+  assert.equal(courseWithPass.allowed, true);
+  assert.equal(courseWithPass.reason, "SUBSCRIPTION_ACTIVE");
 
   const batchWithPass = await canAccessItem({ id: PASS_USER_ID }, "batch", BATCH_ID);
   assert.equal(batchWithPass.allowed, false);
@@ -166,22 +166,24 @@ test("Course and Batch: Pass NEVER unlocks; individual purchase grants access", 
   assert.equal(batchPurchased.reason, "PURCHASED");
 });
 
-test("Priced series/book/iet: Pass does NOT unlock; purchase unlocks", async () => {
-  // Series
+test("Priced series: Pass unlocks, non-Pass is locked with requiresPurchase, ItemPurchase unlocks; Book/IET: Pass does NOT unlock", async () => {
+  // Series: Pass unlocks
   const seriesPass = await canAccessItem({ id: PASS_USER_ID }, "series", PRICED_SERIES_ID);
-  assert.equal(seriesPass.allowed, false);
-  assert.equal(seriesPass.requiresPurchase, true);
+  assert.equal(seriesPass.allowed, true);
+  assert.equal(seriesPass.reason, "SUBSCRIPTION_ACTIVE");
   assert.equal(seriesPass.price, 499);
 
-  await prisma.examSeriesEnrollment.create({
-    data: {
-      userId: PASS_USER_ID,
-      seriesId: PRICED_SERIES_ID,
-      enrollType: "PURCHASED",
-      status: "ACTIVE",
-    },
+  // Series: non-Pass is locked with requiresPurchase
+  const seriesNoPass = await canAccessItem({ id: FREE_USER_ID }, "series", PRICED_SERIES_ID);
+  assert.equal(seriesNoPass.allowed, false);
+  assert.equal(seriesNoPass.reason, "LOCKED");
+  assert.equal(seriesNoPass.requiresPurchase, true);
+
+  // Series: non-Pass + ItemPurchase unlocks with PURCHASED
+  await prisma.itemPurchase.create({
+    data: { userId: FREE_USER_ID, itemType: "series", itemId: PRICED_SERIES_ID, amount: 499 },
   });
-  const seriesPurchased = await canAccessItem({ id: PASS_USER_ID }, "series", PRICED_SERIES_ID);
+  const seriesPurchased = await canAccessItem({ id: FREE_USER_ID }, "series", PRICED_SERIES_ID);
   assert.equal(seriesPurchased.allowed, true);
   assert.equal(seriesPurchased.reason, "PURCHASED");
 
@@ -211,8 +213,12 @@ test("Priced series/book/iet: Pass does NOT unlock; purchase unlocks", async () 
   assert.equal(ietPurchased.reason, "PURCHASED");
 });
 
-test("Unpriced series/book/iet: Pass unlocks, non-Pass is locked", async () => {
+test("Unpriced series/book/iet (price NULL): same as main for guest, free user, Pass user, ADMIN", async () => {
   await setIetPricing({ price: null, originalPrice: null });
+
+  const sGuest = await canAccessItem(null, "series", UNPRICED_SERIES_ID);
+  assert.equal(sGuest.allowed, false);
+  assert.equal(sGuest.requiresPass, true);
 
   const sPass = await canAccessItem({ id: PASS_USER_ID }, "series", UNPRICED_SERIES_ID);
   assert.equal(sPass.allowed, true);
@@ -221,6 +227,10 @@ test("Unpriced series/book/iet: Pass unlocks, non-Pass is locked", async () => {
   const sFree = await canAccessItem({ id: FREE_USER_ID }, "series", UNPRICED_SERIES_ID);
   assert.equal(sFree.allowed, false);
   assert.equal(sFree.requiresPass, true);
+
+  const sAdmin = await canAccessItem({ id: ADMIN_USER_ID, role: "ADMIN" }, "series", UNPRICED_SERIES_ID);
+  assert.equal(sAdmin.allowed, true);
+  assert.equal(sAdmin.reason, "ADMIN_OVERRIDE");
 
   const bPass = await canAccessItem({ id: PASS_USER_ID }, "book", UNPRICED_BOOK_ID);
   assert.equal(bPass.allowed, true);

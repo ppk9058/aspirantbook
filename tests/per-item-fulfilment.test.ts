@@ -9,6 +9,7 @@ import { setPlatformSetting, PLATFORM_SETTING_KEYS } from "../lib/platform-setti
 
 const SUFFIX = `fulfil_${Date.now()}`;
 const PASS_USER_ID = `u_pass_${SUFFIX}`;
+const NON_PASS_USER_ID = `u_nopass_${SUFFIX}`;
 const ADMIN_USER_ID = `u_admin_${SUFFIX}`;
 const BPSC_SERIES_ID = `72nd-bpsc-prelims-full-length-test-series-${SUFFIX}`;
 const BPSC_TEST_ID = `t_bpsc_${SUFFIX}`;
@@ -19,6 +20,7 @@ test.before(async () => {
   await prisma.user.createMany({
     data: [
       { id: PASS_USER_ID, email: `${PASS_USER_ID}@test.local`, role: "FREE" },
+      { id: NON_PASS_USER_ID, email: `${NON_PASS_USER_ID}@test.local`, role: "FREE" },
       { id: ADMIN_USER_ID, email: `${ADMIN_USER_ID}@test.local`, role: "ADMIN" },
     ],
   });
@@ -118,14 +120,19 @@ test("Non-course order without itemType=pass does NOT create a Pass subscription
   assert.equal(res.status, 400);
 });
 
-test("72nd BPSC Prelims Full Length Test Series: Pass holder locked before purchase, unlocked idempotently after purchase", async () => {
-  // 1. Pass holder without purchase is locked
-  const beforeSeries = await canAccessItem({ id: PASS_USER_ID }, "series", BPSC_SERIES_ID);
+test("72nd BPSC Prelims Full Length Test Series: Pass holder unlocked; non-Pass locked before purchase, unlocked idempotently after purchase", async () => {
+  // 0. Pass holder has SUBSCRIPTION_ACTIVE even when series is individually priced
+  const passSeries = await canAccessItem({ id: PASS_USER_ID }, "series", BPSC_SERIES_ID);
+  assert.equal(passSeries.allowed, true);
+  assert.equal(passSeries.reason, "SUBSCRIPTION_ACTIVE");
+
+  // 1. Non-Pass user without purchase is locked
+  const beforeSeries = await canAccessItem({ id: NON_PASS_USER_ID }, "series", BPSC_SERIES_ID);
   assert.equal(beforeSeries.allowed, false);
   assert.equal(beforeSeries.requiresPurchase, true);
   assert.equal(beforeSeries.price, 499);
 
-  const beforeTest = await checkTestAccess(PASS_USER_ID, BPSC_TEST_ID, "STUDENT");
+  const beforeTest = await checkTestAccess(NON_PASS_USER_ID, BPSC_TEST_ID, "STUDENT");
   assert.equal(beforeTest.allowed, false);
 
   // 2. Fulfil series purchase
@@ -133,7 +140,7 @@ test("72nd BPSC Prelims Full Length Test Series: Pass holder locked before purch
   const paymentId = `pay_bpsc_${SUFFIX}`;
   await prisma.payment.create({
     data: {
-      userId: PASS_USER_ID,
+      userId: NON_PASS_USER_ID,
       amount: 499,
       amountMinor: 49900,
       currency: "INR",
@@ -153,7 +160,7 @@ test("72nd BPSC Prelims Full Length Test Series: Pass holder locked before purch
   const first = await fulfilPaymentOrder({
     orderId,
     paymentId,
-    currentUserId: PASS_USER_ID,
+    currentUserId: NON_PASS_USER_ID,
     amountPaise: 49900,
   });
   assert.equal(first.success, true);
@@ -162,18 +169,18 @@ test("72nd BPSC Prelims Full Length Test Series: Pass holder locked before purch
   const replay = await fulfilPaymentOrder({
     orderId,
     paymentId,
-    currentUserId: PASS_USER_ID,
+    currentUserId: NON_PASS_USER_ID,
     amountPaise: 49900,
   });
   assert.equal(replay.success, true);
   assert.equal(replay.alreadyFulfilled, true);
 
   // 4. Verify access granted
-  const afterSeries = await canAccessItem({ id: PASS_USER_ID }, "series", BPSC_SERIES_ID);
+  const afterSeries = await canAccessItem({ id: NON_PASS_USER_ID }, "series", BPSC_SERIES_ID);
   assert.equal(afterSeries.allowed, true);
   assert.equal(afterSeries.reason, "PURCHASED");
 
-  const afterTest = await checkTestAccess(PASS_USER_ID, BPSC_TEST_ID, "STUDENT");
+  const afterTest = await checkTestAccess(NON_PASS_USER_ID, BPSC_TEST_ID, "STUDENT");
   assert.equal(afterTest.allowed, true);
   assert.equal(afterTest.reason, "PURCHASED");
 });
