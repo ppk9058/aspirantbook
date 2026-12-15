@@ -593,11 +593,13 @@ export default function BookStudioClient({
                       <td className="py-3 px-3">
                         <div className="flex flex-col">
                           <span className="font-black text-gray-900 dark:text-white">
-                            ₹{book.price}
+                            {book.price !== null && book.price !== undefined ? `₹${book.price}` : "Price not set"}
                           </span>
-                          <span className="text-[11px] text-gray-400 line-through">
-                            ₹{book.mrp || book.originalPrice}
-                          </span>
+                          {(book.mrp || book.originalPrice) ? (
+                            <span className="text-[11px] text-gray-400 line-through">
+                              ₹{book.mrp || book.originalPrice}
+                            </span>
+                          ) : null}
                         </div>
                       </td>
 

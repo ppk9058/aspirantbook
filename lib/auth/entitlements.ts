@@ -272,15 +272,26 @@ export async function canAccessItem(
       }
     }
 
-    // b) Course or Batch -> purchase only; Pass never unlocks
+    // b) Course -> active Pass unlocks; Batch -> purchase only (Pass never unlocks)
     if (itemType === "course" || itemType === "batch") {
-      if (itemType === "course" && isCourseFree) {
-        return {
-          allowed: true,
-          reason: "FREE",
-          price: 0,
-          originalPrice,
-          isIndividuallyPriced: false,
+      if (itemType === "course") {
+        if (isCourseFree) {
+          return {
+            allowed: true,
+            reason: "FREE",
+            price: 0,
+            originalPrice,
+            isIndividuallyPriced: false,
+          }
+        }
+        if (userId && (await hasActivePass(userId))) {
+          return {
+            allowed: true,
+            reason: "SUBSCRIPTION_ACTIVE",
+            price: price ?? undefined,
+            originalPrice,
+            isIndividuallyPriced: isPriced,
+          }
         }
       }
       return {
@@ -294,7 +305,17 @@ export async function canAccessItem(
       }
     }
 
-    // c) Series / Book / IET with explicit price -> purchase only; Pass does NOT unlock
+    // c) Series -> active Pass unlocks even when priced; Book / IET with explicit price -> purchase only
+    if (itemType === "series" && userId && (await hasActivePass(userId))) {
+      return {
+        allowed: true,
+        reason: "SUBSCRIPTION_ACTIVE",
+        price: price ?? undefined,
+        originalPrice,
+        isIndividuallyPriced: isPriced,
+      }
+    }
+
     if (isPriced) {
       return {
         allowed: false,
