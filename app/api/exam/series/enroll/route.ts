@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
             slug: true,
             isFree: true,
             isPro: true,
+            price: true,
             isPublished: true,
         },
     })
@@ -50,13 +51,19 @@ export async function POST(req: NextRequest) {
         : "FREE"
 
     if (validType === "FREE") {
-        if (!series.isFree && series.isPro) {
+        if ((series.price !== null && series.price > 0) || (!series.isFree && series.isPro)) {
             return NextResponse.json(
                 { error: "This test series requires a Pass or Purchase" },
                 { status: 403 }
             )
         }
     } else if (validType === "PASS") {
+        if (series.price !== null && series.price > 0) {
+            return NextResponse.json(
+                { error: "This test series is individually priced and cannot be unlocked with a Pass." },
+                { status: 402 }
+            )
+        }
         // Pass entitlement is checked against the DATABASE only (single source
         // of truth: hasActivePass). No session-role shortcut.
         const passActive = await hasActivePass(userId)
@@ -67,17 +74,12 @@ export async function POST(req: NextRequest) {
             )
         }
     } else {
-        // PURCHASED: legacy path kept for existing paid-series purchases. The
-        // payment is verified by /api/verify-payment/razorpay before this call.
-        // Pass/admin entitlement is checked via DB single source of truth (hasActivePass).
-        const hasEntitlement = await hasActivePass(userId)
-
-        if (!hasEntitlement) {
-            return NextResponse.json(
-                { error: "Payment or active Pass required to enroll with PASS/PURCHASED" },
-                { status: 402 }
-            )
-        }
+        // PURCHASED cannot be self-claimed via enroll; it is granted server-side
+        // only by fulfilPaymentOrder upon verified payment.
+        return NextResponse.json(
+            { error: "Individual purchases must be completed through checkout." },
+            { status: 403 }
+        )
     }
 
     // Upsert enrollment — idempotent

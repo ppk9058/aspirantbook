@@ -107,8 +107,8 @@ export async function POST(req: Request) {
         )
       }
 
-      const originalPrice = book.mrp || book.originalPrice || book.price
-      const sellingPrice = book.price
+      const sellingPrice = book.price ?? 0
+      const originalPrice = book.mrp || book.originalPrice || sellingPrice
 
       computedOriginalTotal += originalPrice * quantity
       computedSubtotal += sellingPrice * quantity

@@ -117,9 +117,9 @@ export async function PUT(
     }
 
     // Validate price <= MRP if changed
-    const price = body.price !== undefined ? Number(body.price) : existing.price
-    const mrp = body.mrp !== undefined ? Number(body.mrp) : (body.originalPrice !== undefined ? Number(body.originalPrice) : existing.originalPrice)
-    if (price > mrp) {
+    const price = body.price !== undefined ? (body.price === null || String(body.price) === "" ? null : Number(body.price)) : existing.price
+    const mrp = body.mrp !== undefined ? (body.mrp === null || String(body.mrp) === "" ? null : Number(body.mrp)) : (body.originalPrice !== undefined ? (body.originalPrice === null || String(body.originalPrice) === "" ? null : Number(body.originalPrice)) : existing.originalPrice)
+    if (price !== null && mrp !== null && price > mrp) {
       return NextResponse.json({ error: "Selling price cannot exceed MRP" }, { status: 400 })
     }
 

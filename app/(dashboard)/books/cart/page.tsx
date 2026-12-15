@@ -187,10 +187,10 @@ function CartPageContent() {
                         {/* Price Row */}
                         <div className="flex items-baseline gap-2.5 pt-1">
                           <span className="text-lg font-black text-gray-900">
-                            ₹{(item.book.price * item.quantity).toLocaleString("en-IN")}
+                            ₹{((item.book.price ?? 0) * item.quantity).toLocaleString("en-IN")}
                           </span>
                           <span className="text-xs text-gray-400 line-through">
-                            ₹{(item.book.originalPrice * item.quantity).toLocaleString("en-IN")}
+                            ₹{((item.book.originalPrice ?? item.book.price ?? 0) * item.quantity).toLocaleString("en-IN")}
                           </span>
                           <span className="text-xs font-bold text-emerald-600">
                             {item.book.discountPercent}% Off

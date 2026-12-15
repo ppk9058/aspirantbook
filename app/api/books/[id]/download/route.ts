@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getCurrentUserContext } from "@/lib/auth/rbac"
-import { getBookById, getUserCompletedBooks } from "@/lib/books/bookService"
+import { canAccessItem } from "@/lib/auth/entitlements"
+import { getBookById } from "@/lib/books/bookService"
 import {
   BookFileError,
   normalizeBookStorageKey,
@@ -35,14 +36,15 @@ export async function GET(
       }
     }
 
-    // 2. Ownership comes from the DATABASE through the SAME helper used by
-    //    GET /api/books/orders and the storefront (case-insensitive status,
-    //    only the current user's completed orders). The optional `order` query
-    //    param is intentionally NOT trusted: ownership is per user and book.
+    // 2. Central access check (purchase, or Pass if book has no individual price)
     const { searchParams } = new URL(req.url)
     if (!hasAccess && user.isAuthenticated && user.userId) {
-      const ownedBookIds = await getUserCompletedBooks(user.userId)
-      if (ownedBookIds.includes(book.id)) {
+      const access = await canAccessItem(
+        { id: user.userId, role: user.role },
+        "book",
+        book.id
+      )
+      if (access.allowed) {
         hasAccess = true
       }
     }
