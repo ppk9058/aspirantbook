@@ -26,7 +26,7 @@ describe("createRazorpayOrder — duplicate Pass purchase guard", () => {
     test("rejects a second Pass order with the canonical message", () => {
         assert.match(
             source,
-            /if \(!courseId\) \{\s*const alreadyHasPass = await hasActivePass\(userId\)\s*if \(alreadyHasPass\) \{\s*throw new Error\("You already have an active AspirantBook Pass"\)/,
+            /if \(resolvedItemType === "pass"\) \{\s*const alreadyHasPass = await hasActivePass\(userId\)\s*if \(alreadyHasPass\) \{\s*throw new Error\("You already have an active AspirantBook Pass"\)/,
             "Pass order must be rejected when the user already has an active Pass"
         )
     })
@@ -40,7 +40,8 @@ describe("createRazorpayOrder — duplicate Pass purchase guard", () => {
     })
 
     test("course orders are not blocked by the Pass guard", () => {
-        assert.match(source, /if \(!courseId\) \{[\s\S]{0,400}hasActivePass\(userId\)/)
+        assert.match(source, /courseId\s*\?\s*"course"\s*:\s*"pass"/)
+        assert.match(source, /if \(resolvedItemType === "pass"\) \{[\s\S]{0,400}hasActivePass\(userId\)/)
     })
 })
 

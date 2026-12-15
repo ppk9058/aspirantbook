@@ -17,7 +17,8 @@ test("lib/actions/payment/razorpay.ts: normalizes to YEARLY and charges 49900 pa
     assert.ok(file.includes("PASS_PRICE_PAISE"), "Must import and use PASS_PRICE_PAISE")
     assert.ok(!file.includes("499900"), "Must not contain 499900 paise")
     assert.ok(!file.includes("4999"), "Must not contain 4999")
-    assert.ok(file.includes('const plan = courseId ? (rawPlan || "COURSE") : "YEARLY"'), "Must normalize non-course plan to YEARLY")
+    assert.ok(file.includes('const plan = resolvedItemType === "pass" ? "YEARLY" : (rawPlan || "COURSE")'), "Must normalize pass plan to YEARLY")
+    assert.ok(file.includes('? "course"\n        : "pass"'), "Must default non-course/non-item orders to pass")
     assert.ok(file.includes("amountInPaise = PASS_PRICE_PAISE"), "Must assign amountInPaise to PASS_PRICE_PAISE")
 })
 
