@@ -197,6 +197,12 @@ jobs:
           DIRECT_URL: "postgresql://postgres:testpassword123@127.0.0.1:54329/trillionskill_migrations_test"
         run: npx prisma migrate deploy
 
+      - name: Verify no schema drift after migrations
+        env:
+          DATABASE_URL: "postgresql://postgres:testpassword123@127.0.0.1:54329/trillionskill_migrations_test"
+          DIRECT_URL: "postgresql://postgres:testpassword123@127.0.0.1:54329/trillionskill_migrations_test"
+        run: npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code
+
       - name: Cleanup migrations database
         if: always()
         env:

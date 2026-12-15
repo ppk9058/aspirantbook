@@ -33,6 +33,10 @@ const ALLOWLIST = {
     "Historical column relaxation: DROP NOT NULL on RevenueAnalytics.churnRate to allow nullable metrics",
   "20261028174115_audit2_b6_revenue_metrics_nullable:16":
     "Historical default removal: DROP DEFAULT on RevenueAnalytics.churnRate",
+  "20261215062714_add_per_item_pricing:3":
+    "Column relaxation: DROP NOT NULL on Book.price for per-item nullable pricing",
+  "20261215062714_add_per_item_pricing:4":
+    "Default removal: DROP DEFAULT on Book.price so unpriced books are null",
 };
 
 // Patterns to detect potentially destructive or non-additive SQL statements:
