@@ -289,9 +289,11 @@ export default function CartDrawer() {
                           <p className="text-xs font-bold text-gray-900 truncate">
                             {saved.book.title}
                           </p>
-                          <span className="text-xs font-black text-gray-900 block mt-0.5">
-                            ₹{saved.book.price}
-                          </span>
+                          {saved.book.price !== null && saved.book.price !== undefined && (
+                            <span className="text-xs font-black text-gray-900 block mt-0.5">
+                              ₹{saved.book.price}
+                            </span>
+                          )}
                         </div>
                       </div>
 

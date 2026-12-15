@@ -58,12 +58,6 @@ export async function POST(req: NextRequest) {
             )
         }
     } else if (validType === "PASS") {
-        if (series.price !== null && series.price > 0) {
-            return NextResponse.json(
-                { error: "This test series is individually priced and cannot be unlocked with a Pass." },
-                { status: 402 }
-            )
-        }
         // Pass entitlement is checked against the DATABASE only (single source
         // of truth: hasActivePass). No session-role shortcut.
         const passActive = await hasActivePass(userId)
