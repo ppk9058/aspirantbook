@@ -1,6 +1,15 @@
 import { prisma } from "@/lib/prisma"
 import { AppRole, normalizeAppRole } from "./roles"
 import { checkPaperAccess, isPaperPaid } from "@/lib/pyqs/pyq-access"
+import { getAllBatches } from "@/lib/batches-service"
+import { getIetPricing } from "@/lib/iet/pricing"
+
+export type AccessItemType = "course" | "batch" | "series" | "book" | "iet"
+
+export interface AccessUser {
+  id?: string | null
+  role?: string | null
+}
 
 export type EntitlementReason =
   | "FREE"
@@ -15,6 +24,10 @@ export interface EntitlementResult {
   allowed: boolean
   reason: EntitlementReason
   price?: number
+  originalPrice?: number | null
+  isIndividuallyPriced?: boolean
+  requiresPurchase?: boolean
+  requiresPass?: boolean
   message?: string
 }
 
@@ -88,6 +101,233 @@ export async function hasActivePass(userId?: string | null): Promise<boolean> {
     // Fail closed: a database error must never grant access.
     console.error("[hasActivePass error]:", err)
     return false
+  }
+}
+
+function parseNumericPrice(val: number | string | null | undefined): number | null {
+  if (val === null || val === undefined) return null
+  if (typeof val === "number") return Number.isFinite(val) ? val : null
+  const cleaned = String(val).replace(/[^\d.]/g, "")
+  if (!cleaned) return null
+  const num = Number(cleaned)
+  return Number.isFinite(num) ? Math.round(num) : null
+}
+
+/**
+ * Central access-control function for all 5 content types:
+ *   course | batch | series | book | iet
+ *
+ * Priority order:
+ * a) User individually purchased the item -> ACCESS (PURCHASED).
+ * b) Item is a course or batch -> purchase only; Pass NEVER unlocks.
+ * c) Item has a price set (series/book/iet: price != null && price > 0) -> purchase only; Pass does NOT unlock.
+ * d) Item has no price set -> ACCESS if active Pass (ADMIN override stays), else LOCKED.
+ */
+export async function canAccessItem(
+  user: AccessUser | null | undefined,
+  itemType: AccessItemType,
+  itemId: string
+): Promise<EntitlementResult> {
+  const userId = user?.id ?? undefined
+
+  try {
+    // Admin override (DB-backed when userId is present)
+    if (userId) {
+      const dbUser = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { role: true },
+      })
+      if (dbUser && normalizeAppRole(dbUser.role) === "ADMIN") {
+        return { allowed: true, reason: "ADMIN_OVERRIDE" }
+      }
+    } else if (user?.role && normalizeAppRole(user.role) === "ADMIN") {
+      return { allowed: true, reason: "ADMIN_OVERRIDE" }
+    }
+
+    let resolvedId = itemId
+    let price: number | null = null
+    let originalPrice: number | null = null
+    let isCourseFree = false
+
+    if (itemType === "course") {
+      const course = await prisma.course.findFirst({
+        where: { OR: [{ id: itemId }, { slug: itemId }] },
+        select: { id: true, price: true, originalPrice: true, isPremium: true },
+      })
+      if (!course) {
+        return { allowed: false, reason: "LOCKED", message: "Course not found" }
+      }
+      resolvedId = course.id
+      price = course.price ?? null
+      originalPrice = course.originalPrice ?? null
+      isCourseFree = !course.isPremium && (price === null || price <= 0)
+    } else if (itemType === "batch") {
+      const batches = await getAllBatches()
+      const batch = batches.find((b) => b.id === itemId || b.slug === itemId)
+      if (!batch) {
+        return { allowed: false, reason: "LOCKED", message: "Batch not found" }
+      }
+      resolvedId = batch.id
+      price = parseNumericPrice(batch.price)
+      originalPrice = parseNumericPrice(batch.originalPrice)
+    } else if (itemType === "series") {
+      const series = await prisma.examSeries.findFirst({
+        where: { OR: [{ id: itemId }, { slug: itemId }] },
+        select: { id: true, price: true, originalPrice: true },
+      })
+      if (!series) {
+        return { allowed: false, reason: "LOCKED", message: "Test series not found" }
+      }
+      resolvedId = series.id
+      price = series.price ?? null
+      originalPrice = series.originalPrice ?? null
+    } else if (itemType === "book") {
+      const book = await prisma.book.findFirst({
+        where: { OR: [{ id: itemId }, { slug: itemId }] },
+        select: { id: true, price: true, originalPrice: true },
+      })
+      if (!book) {
+        return { allowed: false, reason: "LOCKED", message: "Book not found" }
+      }
+      resolvedId = book.id
+      price = book.price ?? null
+      originalPrice = book.originalPrice ?? null
+    } else if (itemType === "iet") {
+      resolvedId = "iet"
+      const ietPricing = await getIetPricing()
+      price = ietPricing.price
+      originalPrice = ietPricing.originalPrice
+    }
+
+    const isPriced = price !== null && price > 0
+
+    // a) Individual purchase check
+    if (userId) {
+      let hasPurchased = false
+
+      if (itemType === "course") {
+        const [enrollment, purchase] = await Promise.all([
+          prisma.enrollment.findUnique({
+            where: { userId_courseId: { userId, courseId: resolvedId } },
+            select: { id: true },
+          }),
+          prisma.itemPurchase.findUnique({
+            where: { userId_itemType_itemId: { userId, itemType: "course", itemId: resolvedId } },
+            select: { id: true },
+          }),
+        ])
+        hasPurchased = Boolean(enrollment || purchase)
+      } else if (itemType === "series") {
+        const now = new Date()
+        const [seriesEnrollment, purchase] = await Promise.all([
+          prisma.examSeriesEnrollment.findUnique({
+            where: { userId_seriesId: { userId, seriesId: resolvedId } },
+            select: { status: true, enrollType: true, expiresAt: true },
+          }),
+          prisma.itemPurchase.findUnique({
+            where: { userId_itemType_itemId: { userId, itemType: "series", itemId: resolvedId } },
+            select: { id: true },
+          }),
+        ])
+        const activeSeriesPurchase = Boolean(
+          seriesEnrollment &&
+            seriesEnrollment.status === "ACTIVE" &&
+            seriesEnrollment.enrollType === "PURCHASED" &&
+            (!seriesEnrollment.expiresAt || seriesEnrollment.expiresAt > now)
+        )
+        hasPurchased = Boolean(activeSeriesPurchase || purchase)
+      } else if (itemType === "book") {
+        const [purchase, orders] = await Promise.all([
+          prisma.itemPurchase.findUnique({
+            where: { userId_itemType_itemId: { userId, itemType: "book", itemId: resolvedId } },
+            select: { id: true },
+          }),
+          prisma.bookOrder.findMany({
+            where: { userId, status: { in: ["completed", "COMPLETED"] } },
+            select: { data: true },
+          }),
+        ])
+        const hasBookOrder = orders.some((o) => {
+          const data = (o.data && typeof o.data === "object" ? o.data : {}) as Record<string, any>
+          const items = Array.isArray(data.items) ? data.items : []
+          return items.some((it: any) => it?.bookId === resolvedId || it?.book?.id === resolvedId)
+        })
+        hasPurchased = Boolean(purchase || hasBookOrder)
+      } else {
+        const purchase = await prisma.itemPurchase.findUnique({
+          where: { userId_itemType_itemId: { userId, itemType, itemId: resolvedId } },
+          select: { id: true },
+        })
+        hasPurchased = Boolean(purchase)
+      }
+
+      if (hasPurchased) {
+        return {
+          allowed: true,
+          reason: "PURCHASED",
+          price: price ?? undefined,
+          originalPrice,
+          isIndividuallyPriced: isPriced,
+        }
+      }
+    }
+
+    // b) Course or Batch -> purchase only; Pass never unlocks
+    if (itemType === "course" || itemType === "batch") {
+      if (itemType === "course" && isCourseFree) {
+        return {
+          allowed: true,
+          reason: "FREE",
+          price: 0,
+          originalPrice,
+          isIndividuallyPriced: false,
+        }
+      }
+      return {
+        allowed: false,
+        reason: "LOCKED",
+        price: price ?? undefined,
+        originalPrice,
+        isIndividuallyPriced: true,
+        requiresPurchase: true,
+        message: `Purchase required to unlock this ${itemType}.`,
+      }
+    }
+
+    // c) Series / Book / IET with explicit price -> purchase only; Pass does NOT unlock
+    if (isPriced) {
+      return {
+        allowed: false,
+        reason: "LOCKED",
+        price: price ?? undefined,
+        originalPrice,
+        isIndividuallyPriced: true,
+        requiresPurchase: true,
+        message: "Individual purchase required to unlock this item.",
+      }
+    }
+
+    // d) No price set -> active Pass unlocks, else locked
+    if (userId && (await hasActivePass(userId))) {
+      return {
+        allowed: true,
+        reason: "SUBSCRIPTION_ACTIVE",
+        originalPrice,
+        isIndividuallyPriced: false,
+      }
+    }
+
+    return {
+      allowed: false,
+      reason: "LOCKED",
+      originalPrice,
+      isIndividuallyPriced: false,
+      requiresPass: true,
+      message: "AspirantBook Pass required to unlock.",
+    }
+  } catch (err) {
+    console.error("[canAccessItem error]:", err)
+    return { allowed: false, reason: "LOCKED", message: "Failed to verify item access" }
   }
 }
 
@@ -174,41 +414,7 @@ export async function checkTestAccess(
       return { allowed: true, reason: "FREE" }
     }
 
-    // Pass / subscription entitlement. Database only: the old
-    // `role === "PREMIUM"` shortcut is gone and the subscription query now
-    // requires plan != "FREE".
-    if (await hasActivePass(userId)) {
-      return { allowed: true, reason: "SUBSCRIPTION_ACTIVE" }
-    }
-
-    // Check paid enrollment in the series (PASS or PURCHASED only; FREE cannot unlock PRO tests)
-    const enrollment = await prisma.examSeriesEnrollment.findUnique({
-      where: {
-        userId_seriesId: {
-          userId,
-          seriesId: test.seriesId,
-        },
-      },
-    })
-
-    if (
-      enrollment &&
-      enrollment.status === "ACTIVE" &&
-      (!enrollment.expiresAt || enrollment.expiresAt > new Date()) &&
-      enrollment.enrollType !== "FREE"
-    ) {
-      return {
-        allowed: true,
-        reason: enrollment.enrollType === "PASS" ? "SUBSCRIPTION_ACTIVE" : "PURCHASED",
-      }
-    }
-
-    return {
-      allowed: false,
-      reason: "LOCKED",
-      price: 399,
-      message: "Pro test. Please purchase Pass or subscription to unlock.",
-    }
+    return canAccessItem({ id: userId, role }, "series", test.seriesId)
   } catch (error) {
     console.error("[checkTestAccess Error]", error)
     return { allowed: false, reason: "LOCKED", message: "Failed to verify test access" }
@@ -228,5 +434,5 @@ export async function checkLiveClassAccess(
   if (role === "ADMIN") return { allowed: true, reason: "ADMIN_OVERRIDE" }
   if (role === "TEACHER") return { allowed: true, reason: "TEACHER_ACCESS" }
 
-  return { allowed: true, reason: "BATCH_ENROLLED" }
+  return canAccessItem({ id: userId, role }, "batch", batchSlug)
 }

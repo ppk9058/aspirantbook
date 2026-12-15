@@ -70,8 +70,8 @@ export interface Batch {
   endDate: string;
   durationText: string;
   validityText: string;
-  price: string;
-  originalPrice: string;
+  price: number | null;
+  originalPrice: number | null;
   discount: string;
   image: string;
   badge: string;
@@ -212,8 +212,8 @@ export async function createBatch(data: Partial<Batch>): Promise<Batch> {
     endDate: data.endDate || "Ongoing",
     durationText: data.durationText || "Full Academic Year",
     validityText: data.validityText || "Until Exam Completion",
-    price: data.price || "₹2,999",
-    originalPrice: data.originalPrice || "₹4,999",
+    price: data.price ?? 2999,
+    originalPrice: data.originalPrice ?? 4999,
     discount: data.discount || "40% OFF",
     image: data.image || "/batch-green.svg",
     badge: data.badge || "ONLINE",
@@ -224,7 +224,7 @@ export async function createBatch(data: Partial<Batch>): Promise<Batch> {
       {
         id: "tier-regular",
         name: "Regular",
-        price: data.price || "₹2,999",
+        price: data.price ? `₹${Number(data.price).toLocaleString("en-IN")}` : "₹2,999",
         features: [
           "Live lectures with interactive doubts",
           "Daily Practice Problems (DPP) with solutions",

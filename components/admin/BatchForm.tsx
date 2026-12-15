@@ -18,6 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react"
 import type { Batch, BatchTier, BatchFeature, BatchScheduleItem, BatchTeacher, BatchDemoVideo, BatchFAQ } from "@/lib/batches-service"
+import ItemPricingFields, { validatePricingInputs } from "@/components/admin/ItemPricingFields"
 
 interface BatchFormProps {
   initialData?: Batch
@@ -45,8 +46,16 @@ export default function BatchForm({ initialData, isEditing = false }: BatchFormP
   const [endDate, setEndDate] = useState(initialData?.endDate || "31 Mar 2027")
   const [durationText, setDurationText] = useState(initialData?.durationText || "Full Academic Year")
   const [validityText, setValidityText] = useState(initialData?.validityText || "31 March 2027")
-  const [price, setPrice] = useState(initialData?.price || "₹3,000")
-  const [originalPrice, setOriginalPrice] = useState(initialData?.originalPrice || "₹4,000")
+  const [price, setPrice] = useState(
+    initialData?.price !== null && initialData?.price !== undefined
+      ? String(initialData.price).replace(/[^\d]/g, "")
+      : "3000"
+  )
+  const [originalPrice, setOriginalPrice] = useState(
+    initialData?.originalPrice !== null && initialData?.originalPrice !== undefined
+      ? String(initialData.originalPrice).replace(/[^\d]/g, "")
+      : "4000"
+  )
   const [discount, setDiscount] = useState(initialData?.discount || "25% OFF")
   const [image, setImage] = useState(initialData?.image || "/batch-green.svg")
   const [badge, setBadge] = useState(initialData?.badge || "ONLINE")
@@ -156,6 +165,13 @@ export default function BatchForm({ initialData, isEditing = false }: BatchFormP
     setError(null)
     setSuccessMessage(null)
 
+    const pricingCheck = validatePricingInputs(price, originalPrice, { requirePrice: true })
+    if (!pricingCheck.valid) {
+      setError(pricingCheck.error || "Invalid pricing")
+      setLoading(false)
+      return
+    }
+
     const payload = {
       title,
       slug: slug || title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
@@ -168,8 +184,8 @@ export default function BatchForm({ initialData, isEditing = false }: BatchFormP
       endDate,
       durationText,
       validityText,
-      price,
-      originalPrice,
+      price: pricingCheck.price,
+      originalPrice: pricingCheck.originalPrice,
       discount,
       image,
       badge,
@@ -353,29 +369,17 @@ export default function BatchForm({ initialData, isEditing = false }: BatchFormP
           2. Pricing &amp; Dates
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-gray-700">Offer Price</label>
-            <input
-              type="text"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              placeholder="e.g. ₹3,000"
-              className="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#5B47FB] focus:outline-none"
-            />
-          </div>
+        <ItemPricingFields
+          idPrefix="batch"
+          price={price}
+          originalPrice={originalPrice}
+          onPriceChange={setPrice}
+          onOriginalPriceChange={setOriginalPrice}
+          requirePrice={true}
+          helperText="Batches always require individual purchase (never unlocked by Pass)."
+        />
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-gray-700">Original Price (Strikethrough)</label>
-            <input
-              type="text"
-              value={originalPrice}
-              onChange={(e) => setOriginalPrice(e.target.value)}
-              placeholder="e.g. ₹4,000"
-              className="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#5B47FB] focus:outline-none"
-            />
-          </div>
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-gray-700">Discount Pill</label>
             <input

@@ -5,7 +5,7 @@
  * - Pass holder: IET_PASS_DAILY_CAP (default 50) MCQs per UTC day.
  */
 import { prisma } from "@/lib/prisma";
-import { hasActivePass } from "@/lib/auth/entitlements";
+import { canAccessItem } from "@/lib/auth/entitlements";
 
 export function getIetFreeQuota(): number {
   const parsed = Number.parseInt(process.env.IET_FREE_QUOTA ?? "5", 10);
@@ -108,9 +108,10 @@ export async function reserveGuestQuota(
  * Atomically check and increment quota for a logged-in user (Pass or Free).
  */
 export async function reserveUserQuota(userId: string): Promise<QuotaReservation> {
-  const isPass = await hasActivePass(userId);
+  const access = await canAccessItem({ id: userId }, "iet", "iet");
+  const hasUnlimitedAccess = access.allowed;
 
-  if (isPass) {
+  if (hasUnlimitedAccess) {
     const cap = getIetPassDailyCap();
     const day = getUtcDayString();
     const id = `ietday_${userId}_${day}`;
@@ -197,7 +198,8 @@ export async function refundQuota(reservation: QuotaReservation): Promise<void> 
 }
 
 export async function getUserQuotaStatus(userId: string) {
-  const isPass = await hasActivePass(userId);
+  const access = await canAccessItem({ id: userId }, "iet", "iet");
+  const isPass = access.allowed;
   const freeLimit = getIetFreeQuota();
   const dailyCap = getIetPassDailyCap();
   const day = getUtcDayString();

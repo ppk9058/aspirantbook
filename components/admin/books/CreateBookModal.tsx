@@ -5,6 +5,7 @@ import { Book } from "@/lib/books/types"
 import { CATEGORIES_TREE, SUBJECTS_LIST } from "@/lib/books/data"
 import { X, Sparkles, BookOpen, Upload, CheckCircle2, AlertCircle } from "lucide-react"
 import Image from "next/image"
+import ItemPricingFields, { validatePricingInputs } from "@/components/admin/ItemPricingFields"
 
 interface CreateBookModalProps {
   isOpen: boolean
@@ -33,8 +34,8 @@ export default function CreateBookModal({ isOpen, onClose, onSuccess }: CreateBo
     subcategory: "Previous Year Papers",
     subject: "Science",
     edition: "2026 Edition",
-    price: 499,
-    originalPrice: 699,
+    price: "499",
+    originalPrice: "699",
     pages: 280,
     fileSize: "16.4 MB",
     language: "English",
@@ -53,10 +54,10 @@ export default function CreateBookModal({ isOpen, onClose, onSuccess }: CreateBo
 
   if (!isOpen) return null
 
-  const discountPercent =
-    formData.originalPrice > formData.price
-      ? Math.round(((formData.originalPrice - formData.price) / formData.originalPrice) * 100)
-      : 0
+  const pricingValidation = validatePricingInputs(
+    String(formData.price ?? ""),
+    String(formData.originalPrice ?? "")
+  )
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -67,8 +68,8 @@ export default function CreateBookModal({ isOpen, onClose, onSuccess }: CreateBo
       return
     }
 
-    if (formData.price <= 0) {
-      setError("Please enter a valid selling price greater than 0.")
+    if (!pricingValidation.valid) {
+      setError(pricingValidation.error || "Invalid pricing.")
       return
     }
 
@@ -81,8 +82,8 @@ export default function CreateBookModal({ isOpen, onClose, onSuccess }: CreateBo
 
       const payload = {
         ...formData,
-        price: Number(formData.price),
-        originalPrice: Number(formData.originalPrice),
+        price: pricingValidation.price,
+        originalPrice: pricingValidation.originalPrice,
         pages: Number(formData.pages),
         features: featuresArray,
         thumbnails: [
@@ -273,40 +274,14 @@ export default function CreateBookModal({ isOpen, onClose, onSuccess }: CreateBo
             </div>
 
             {/* Pricing Box */}
-            <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-200/80 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-              <div>
-                <label className="block text-xs font-extrabold text-teal-900 mb-1">
-                  Selling Price (₹) <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="number"
-                  required
-                  min={1}
-                  value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-teal-300 focus:border-teal-600 bg-white text-sm font-black text-teal-950"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-extrabold text-gray-700 mb-1">Original MRP (₹)</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={formData.originalPrice}
-                  onChange={(e) => setFormData({ ...formData, originalPrice: Number(e.target.value) })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-teal-600 bg-white text-sm font-medium text-gray-900"
-                />
-              </div>
-
-              <div className="bg-white p-3 rounded-xl border border-teal-200 text-center">
-                <span className="text-[11px] font-bold text-gray-500 block uppercase">Calculated Discount</span>
-                <span className="text-lg font-black text-emerald-600">{discountPercent}% OFF</span>
-                <span className="text-[10px] text-gray-400 block">
-                  Buyer saves ₹{Math.max(0, formData.originalPrice - formData.price)}
-                </span>
-              </div>
-            </div>
+            <ItemPricingFields
+              idPrefix="create-book"
+              price={String(formData.price ?? "")}
+              originalPrice={String(formData.originalPrice ?? "")}
+              onPriceChange={(val) => setFormData({ ...formData, price: val })}
+              onOriginalPriceChange={(val) => setFormData({ ...formData, originalPrice: val })}
+              helperText="Set a price to require individual purchase. Leave blank to include in AspirantBook Pass."
+            />
           </div>
 
           {/* Section 3: Cover Image Selection */}
