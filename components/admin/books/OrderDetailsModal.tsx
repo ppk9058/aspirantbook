@@ -21,7 +21,7 @@ Payment Method: ${order.paymentMethod}
 Status: ${order.status}
 
 ITEMS PURCHASED:
-${order.items.map((i, idx) => `${idx + 1}. ${i.book.title} (Qty: ${i.quantity}) - ₹${i.book.price * i.quantity}`).join("\n")}
+${order.items.map((i, idx) => `${idx + 1}. ${i.book.title} (Qty: ${i.quantity}) - ₹${(i.book.price ?? 0) * i.quantity}`).join("\n")}
 
 Original Total: ₹${order.originalTotal}
 Discount Savings: -₹${order.discountTotal}
@@ -105,9 +105,9 @@ Powered by AspirantBook Online Bookstore & Publications.
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-xs font-black text-gray-900">₹{item.book.price * item.quantity}</span>
+                    <span className="text-xs font-black text-gray-900">₹{(item.book.price ?? 0) * item.quantity}</span>
                     <span className="text-[10px] text-gray-400 line-through block">
-                      ₹{item.book.originalPrice * item.quantity}
+                      ₹{(item.book.originalPrice ?? item.book.price ?? 0) * item.quantity}
                     </span>
                   </div>
                 </div>

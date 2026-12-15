@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
 /** Short-lived signed GET URL. Kept inside the 5-10 minute window. */
-export const SIGNED_URL_TTL_SECONDS = 600
+const SIGNED_URL_TTL_SECONDS = 600
 
 type FileKind = "attachment" | "video"
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getBatchById, updateBatch, deleteBatch } from "@/lib/batches-service";
+import { validateItemPricing } from "@/lib/iet/pricing";
 
 export async function GET(
   req: Request,
@@ -42,6 +43,14 @@ export async function PUT(
 
     const { id } = await params;
     const body = await req.json();
+    if (body.price !== undefined || body.originalPrice !== undefined) {
+      const pricingCheck = validateItemPricing(body.price, body.originalPrice, { requirePrice: true });
+      if (!pricingCheck.valid) {
+        return NextResponse.json({ error: pricingCheck.error || "Invalid pricing" }, { status: 400 });
+      }
+      body.price = pricingCheck.price;
+      body.originalPrice = pricingCheck.originalPrice;
+    }
     const updated = await updateBatch(id, body);
     if (!updated) {
       return NextResponse.json({ error: "Batch not found" }, { status: 404 });

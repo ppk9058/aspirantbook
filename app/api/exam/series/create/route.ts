@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { validateItemPricing } from "@/lib/iet/pricing";
 
 export async function POST(req: NextRequest) {
   try {
@@ -34,7 +35,14 @@ export async function POST(req: NextRequest) {
       whyThisSeries = null,
       isPublished = true,
       isPro = true,
+      price = null,
+      originalPrice = null,
     } = body;
+
+    const pricingCheck = validateItemPricing(price, originalPrice);
+    if (!pricingCheck.valid) {
+      return NextResponse.json({ error: pricingCheck.error || "Invalid pricing" }, { status: 400 });
+    }
 
     if (!title || typeof title !== "string" || !title.trim()) {
       return NextResponse.json({ error: "Title is required" }, { status: 400 });
@@ -91,6 +99,8 @@ export async function POST(req: NextRequest) {
         whyThisSeries: whyThisSeries ? String(whyThisSeries).trim() : null,
         isPublished: Boolean(isPublished),
         isPro: Boolean(isPro),
+        price: pricingCheck.price,
+        originalPrice: pricingCheck.originalPrice,
       },
       create: {
         id: slug,
@@ -111,6 +121,8 @@ export async function POST(req: NextRequest) {
         whyThisSeries: whyThisSeries ? String(whyThisSeries).trim() : null,
         isPublished: Boolean(isPublished),
         isPro: Boolean(isPro),
+        price: pricingCheck.price,
+        originalPrice: pricingCheck.originalPrice,
         createdById: session.user.id,
       },
     });

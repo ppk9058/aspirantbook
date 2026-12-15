@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getAllBatches, createBatch } from "@/lib/batches-service";
+import { validateItemPricing } from "@/lib/iet/pricing";
 
 export async function GET() {
   try {
@@ -34,7 +35,15 @@ export async function POST(req: Request) {
     if (!body.title) {
       return NextResponse.json({ error: "Title is required" }, { status: 400 });
     }
-    const created = await createBatch(body);
+    const pricingCheck = validateItemPricing(body.price, body.originalPrice, { requirePrice: true });
+    if (!pricingCheck.valid) {
+      return NextResponse.json({ error: pricingCheck.error || "Invalid pricing" }, { status: 400 });
+    }
+    const created = await createBatch({
+      ...body,
+      price: pricingCheck.price,
+      originalPrice: pricingCheck.originalPrice,
+    });
     return NextResponse.json(created, { status: 201 });
   } catch (error: any) {
     console.error("POST /api/admin/batches error:", error);

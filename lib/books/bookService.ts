@@ -121,12 +121,20 @@ const INITIAL_ORDERS: BookOrder[] = [
 export function invalidateBooksCache() {}
 export function invalidateOrdersCache() {}
 
+function parseNullableInt(val: unknown): number | null {
+  if (val === null || val === undefined || val === "") return null
+  const num = Number(val)
+  return Number.isFinite(num) ? Math.round(num) : null
+}
+
 export function normalizeBook(raw: any): Book {
-  const price = Number(raw.price) || 0
-  const originalPrice = Number(raw.originalPrice ?? raw.mrp) || price
-  const mrp = Number(raw.mrp ?? raw.originalPrice) || originalPrice
+  const price = parseNullableInt(raw.price)
+  const originalPrice = parseNullableInt(raw.originalPrice ?? raw.mrp)
+  const mrp = originalPrice
   const discountPercent =
-    originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0
+    price !== null && originalPrice !== null && originalPrice > price
+      ? Math.round(((originalPrice - price) / originalPrice) * 100)
+      : 0
 
   // Images list (ensure first image is coverImage)
   let images: string[] = Array.isArray(raw.images) && raw.images.length > 0 ? [...raw.images] : []
@@ -217,7 +225,8 @@ type BookRow = {
   slug: string
   title: string
   status: string
-  price: number
+  price: number | null
+  originalPrice: number | null
   salesCount: number
   data: unknown
 }
@@ -255,6 +264,7 @@ function bookRowToBook(row: BookRow): Book {
     title: row.title,
     status: row.status,
     price: row.price,
+    originalPrice: row.originalPrice ?? parseNullableInt(raw.originalPrice ?? raw.mrp),
     salesCount: row.salesCount,
   })
 }
@@ -368,11 +378,13 @@ export async function createBook(bookData: Partial<Book>): Promise<Book> {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "")
 
-  const price = Number(bookData.price) || 0
-  const originalPrice = Number(bookData.originalPrice ?? bookData.mrp) || price
-  const mrp = Number(bookData.mrp ?? bookData.originalPrice) || originalPrice
+  const price = parseNullableInt(bookData.price)
+  const originalPrice = parseNullableInt(bookData.originalPrice ?? bookData.mrp)
+  const mrp = originalPrice
   const discountPercent =
-    originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0
+    price !== null && originalPrice !== null && originalPrice > price
+      ? Math.round(((originalPrice - price) / originalPrice) * 100)
+      : 0
 
   const images = bookData.images && bookData.images.length > 0
     ? bookData.images
@@ -483,6 +495,7 @@ export async function createBook(bookData: Partial<Book>): Promise<Book> {
         title: newBook.title,
         status: newBook.status || "draft",
         price: newBook.price,
+        originalPrice: newBook.originalPrice,
         salesCount: newBook.salesCount || 0,
         data: newBook as any,
       },
@@ -501,15 +514,17 @@ export async function updateBook(id: string, updates: Partial<Book>): Promise<Bo
   if (!existingRow) return null
 
   const existing = bookRowToBook(existingRow)
-  const price = updates.price !== undefined ? Number(updates.price) : existing.price
+  const price = updates.price !== undefined ? parseNullableInt(updates.price) : existing.price
   const originalPrice = updates.originalPrice !== undefined
-    ? Number(updates.originalPrice)
+    ? parseNullableInt(updates.originalPrice)
     : updates.mrp !== undefined
-    ? Number(updates.mrp)
+    ? parseNullableInt(updates.mrp)
     : existing.originalPrice
-  const mrp = updates.mrp !== undefined ? Number(updates.mrp) : originalPrice
+  const mrp = originalPrice
   const discountPercent =
-    originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0
+    price !== null && originalPrice !== null && originalPrice > price
+      ? Math.round(((originalPrice - price) / originalPrice) * 100)
+      : 0
 
   const merged = {
     ...existing,
@@ -529,6 +544,7 @@ export async function updateBook(id: string, updates: Partial<Book>): Promise<Bo
       title: updatedBook.title,
       status: updatedBook.status || "draft",
       price: updatedBook.price,
+      originalPrice: updatedBook.originalPrice,
       salesCount: updatedBook.salesCount || 0,
       data: updatedBook as any,
     },

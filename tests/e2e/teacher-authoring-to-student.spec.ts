@@ -284,4 +284,137 @@ test.describe(`${process.env.E2E_RUN_NONCE || "E2E"} teacher authoring to studen
       await cleanupNonce(nonce);
     }
   });
+
+  test("bulk import keeps recoverable questions with missing answers, protects them, and blocks publish until fixed", async ({ page }) => {
+    test.setTimeout(180_000);
+    await prisma.$connect();
+    const nonce = newNonce();
+    const teacher = await createActor(nonce, "TEACHER", "teacher-recoverable");
+
+    try {
+      await loginThroughUi(page, teacher.email);
+      const series = await prisma.examSeries.create({
+        data: {
+          title: `${nonce} Recoverable Package`,
+          slug: slugFor(`${nonce} Recoverable Package`),
+          category: "BPSC",
+          examName: "BPSC Prelims",
+          description: `${nonce} package for recoverable import test`,
+          createdById: teacher.id,
+          isPublished: true,
+        },
+      });
+      await page.goto(`/teacher/test-series/create?seriesId=${series.slug}`);
+      await expect(page.getByRole("heading", { name: "Test Authoring Studio" })).toBeVisible();
+
+      // Step 1: Test metadata
+      await page.getByPlaceholder("e.g. 72nd BPSC Prelims Full Mock Test 1").fill(`${nonce} Recoverable Import Test`);
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+
+      // Step 2: 10 questions in Section 1
+      const questionCountInput = page.getByRole("spinbutton").first();
+      await questionCountInput.fill("10");
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+      await expect(page.getByText("Question 1 of 10")).toBeVisible();
+
+      // 10 questions where Q3 and Q7 lack a correct answer
+      const tenQuestions = Array.from({ length: 10 }, (_, i) => {
+        const qNum = i + 1;
+        const base: Record<string, any> = {
+          questionEn: `${nonce} BPSC Q${qNum} prompt`,
+          options: [`${nonce} Q${qNum} Opt A`, `${nonce} Q${qNum} Opt B`, `${nonce} Q${qNum} Opt C`, `${nonce} Q${qNum} Opt D`],
+          explanationEn: `${nonce} Q${qNum} explanation`,
+        };
+        if (qNum !== 3 && qNum !== 7) {
+          base.correctOption = "B";
+        }
+        return base;
+      });
+
+      // 1. Preview shows 8 valid + 2 recoverable
+      await page.getByRole("button", { name: /Bulk Import \/ AI Generate/ }).click();
+      await page.getByPlaceholder(/Paste raw JSON blocks here/i).fill(JSON.stringify(tenQuestions));
+      await page.getByRole("button", { name: "Process & Preview" }).click();
+
+      await expect(page.getByTestId("preview-valid-count")).toHaveText("8");
+      await expect(page.getByTestId("preview-recoverable-count")).toHaveText("2");
+      await expect(page.getByTestId("preview-hardskipped-count")).toHaveText("0");
+      await expect(page.getByRole("button", { name: "Import 10 questions (2 need fixing)" })).toBeVisible();
+
+      // 2. Deselect Q7 recoverable -> only Q7 is skipped and appears in downloadable report
+      await page.getByLabel("Select recoverable Question 7").uncheck();
+      await expect(page.getByRole("button", { name: "Import 9 questions (1 needs fixing)" })).toBeVisible();
+
+      const downloadPromise = page.waitForEvent("download");
+      await page.getByRole("button", { name: /Download Skipped Report/ }).click();
+      const download = await downloadPromise;
+      const stream = await download.createReadStream();
+      const chunks: Buffer[] = [];
+      for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+      const reportJson = JSON.parse(Buffer.concat(chunks).toString("utf-8"));
+      expect(reportJson).toHaveLength(1);
+      expect(reportJson[0].questionIndex).toBe(7);
+      expect(reportJson[0].reason).toContain("Missing correct answer");
+
+      // Re-select Q7 so all 10 import in original order
+      await page.getByLabel("Select recoverable Question 7").check();
+      await expect(page.getByRole("button", { name: "Import 10 questions (2 need fixing)" })).toBeVisible();
+      await page.getByRole("button", { name: "Import 10 questions (2 need fixing)" }).click();
+
+      // Verify total unchanged (10) and 8 of 10 complete
+      await expect(page.getByText("Question 1 of 10")).toBeVisible();
+      await expect(page.getByText("8 of 10 complete")).toBeVisible();
+      await expect(page.getByRole("button", { name: "1", exact: true })).toHaveAttribute("title", "Q1: Complete");
+      await expect(page.getByRole("button", { name: "3", exact: true })).toHaveAttribute("title", "Q3: Incomplete");
+      await expect(page.getByRole("button", { name: "7", exact: true })).toHaveAttribute("title", "Q7: Incomplete");
+      await expect(page.getByRole("button", { name: "10", exact: true })).toHaveAttribute("title", "Q10: Complete");
+
+      // 3. Second import does NOT overwrite needsReview slots (Q3 and Q7)
+      const extraQuestion = [{
+        questionEn: `${nonce} Should Not Overwrite`,
+        options: ["X1", "X2", "X3", "X4"],
+        correctOption: "A",
+      }];
+      await page.getByRole("button", { name: /Bulk Import \/ AI Generate/ }).click();
+      await page.getByPlaceholder(/Paste raw JSON blocks here/i).fill(JSON.stringify(extraQuestion));
+      await page.getByRole("button", { name: "Process & Preview" }).click();
+      await page.getByRole("button", { name: "Import 1 questions" }).click();
+      await expect(page.getByText(/Cannot import: Test already has all 10 questions filled/i)).toBeVisible();
+      await expect(page.getByText("8 of 10 complete")).toBeVisible();
+
+      // 4. "Next incomplete" jumps to Q3; verify null answer (no radio selected) & Needs fix badge
+      await page.getByRole("button", { name: "Next incomplete" }).click();
+      await expect(page.getByText("Question 3 of 10")).toBeVisible();
+      await expect(page.getByPlaceholder("Type the question in English…")).toHaveValue(`${nonce} BPSC Q3 prompt`);
+      await expect(page.getByTestId("needs-fix-badge")).toContainText("Needs fix: missing correct answer");
+      for (const letter of ["A", "B", "C", "D"]) {
+        await expect(page.getByTestId(`authoring-correct-${letter}`).locator("span")).toHaveCount(0);
+      }
+
+      // 5. Publish disabled until all incomplete are fixed
+      await page.getByRole("button", { name: "Preview & Publish" }).click();
+      await expect(page.getByRole("button", { name: "Publish Test" })).toBeDisabled();
+      // Step 4 lists incomplete Q3 and Q7 with click-to-jump
+      await page.getByRole("button", { name: "Q3", exact: true }).click();
+      await expect(page.getByText("Question 3 of 10")).toBeVisible();
+
+      // Fix Q3 -> badge disappears, counts update to 9 of 10 complete
+      await page.getByTestId("authoring-correct-C").click();
+      await expect(page.getByTestId("needs-fix-badge")).toHaveCount(0);
+      await expect(page.getByText("9 of 10 complete")).toBeVisible();
+
+      // "Next incomplete" jumps to Q7 -> fix Q7 -> 10 of 10 complete
+      await page.getByRole("button", { name: "Next incomplete" }).click();
+      await expect(page.getByText("Question 7 of 10")).toBeVisible();
+      await expect(page.getByPlaceholder("Type the question in English…")).toHaveValue(`${nonce} BPSC Q7 prompt`);
+      await page.getByTestId("authoring-correct-D").click();
+      await expect(page.getByText("10 of 10 complete")).toBeVisible();
+
+      // Publish is now enabled
+      await page.getByRole("button", { name: "Preview & Publish" }).click();
+      await expect(page.getByRole("button", { name: "Publish Test" })).toBeEnabled();
+    } finally {
+      await cleanupNonce(nonce);
+    }
+  });
 });

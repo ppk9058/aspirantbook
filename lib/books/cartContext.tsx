@@ -264,12 +264,12 @@ export function BookCartProvider({ children }: { children: React.ReactNode }) {
   const totalCount = useMemo(() => items.reduce((sum, i) => sum + i.quantity, 0), [items])
 
   const totalOriginalPrice = useMemo(
-    () => items.reduce((sum, i) => sum + i.book.originalPrice * i.quantity, 0),
+    () => items.reduce((sum, i) => sum + (i.book.originalPrice ?? i.book.price ?? 0) * i.quantity, 0),
     [items]
   )
 
   const totalPrice = useMemo(
-    () => items.reduce((sum, i) => sum + i.book.price * i.quantity, 0),
+    () => items.reduce((sum, i) => sum + (i.book.price ?? 0) * i.quantity, 0),
     [items]
   )
 

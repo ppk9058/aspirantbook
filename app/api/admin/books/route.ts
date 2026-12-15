@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { getCurrentUserContext } from "@/lib/auth/rbac"
 import { getAllBooks, createBook } from "@/lib/books/bookService"
+import { validateItemPricing } from "@/lib/iet/pricing"
 
 export async function GET() {
   try {
@@ -35,11 +36,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "eBook title is required" }, { status: 400 })
     }
 
-    if (body.price === undefined || isNaN(Number(body.price))) {
-      return NextResponse.json({ error: "Valid selling price is required" }, { status: 400 })
+    const pricingCheck = validateItemPricing(body.price, body.originalPrice)
+    if (!pricingCheck.valid) {
+      return NextResponse.json({ error: pricingCheck.error || "Invalid pricing" }, { status: 400 })
     }
 
-    const newBook = await createBook(body)
+    const newBook = await createBook({
+      ...body,
+      price: pricingCheck.price,
+      originalPrice: pricingCheck.originalPrice,
+    })
     return NextResponse.json({ success: true, data: newBook, message: "eBook published successfully" })
   } catch (error: any) {
     console.error("POST /api/admin/books error:", error)

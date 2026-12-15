@@ -48,6 +48,8 @@ interface CourseCheckoutInfo {
     isFree: boolean
     isPremium?: boolean
     totalLessons?: number
+    itemType?: "course" | "series" | "batch" | "book" | "iet"
+    returnUrl?: string
 }
 
 function CheckoutContent() {
@@ -55,12 +57,23 @@ function CheckoutContent() {
     const router = useRouter()
     const { data: session, status: authStatus } = useSession()
 
+    const rawItemType = (searchParams.get("itemType") || "").toLowerCase() as
+        | ""
+        | "course"
+        | "series"
+        | "batch"
+        | "book"
+        | "iet"
+    const rawItemId = searchParams.get("itemId") || ""
     const rawCourseId = searchParams.get("courseId") || searchParams.get("slug") || searchParams.get("batchId")
+    const hasExplicitItem = Boolean(rawItemType && (rawItemId || rawItemType === "iet"))
+    const effectiveItemType = rawItemType || (rawCourseId ? "course" : "")
+    const effectiveItemId = rawItemId || rawCourseId || (effectiveItemType === "iet" ? "iet" : "")
     const planParam = (searchParams.get("plan") || "yearly").toUpperCase() as "MONTHLY" | "YEARLY"
     const couponParam = (searchParams.get("coupon") || "").trim().toUpperCase()
 
     const [course, setCourse] = useState<CourseCheckoutInfo | null>(null)
-    const [isCourseLoading, setIsCourseLoading] = useState(Boolean(rawCourseId))
+    const [isCourseLoading, setIsCourseLoading] = useState(Boolean(hasExplicitItem || rawCourseId))
     const [courseError, setCourseError] = useState("")
 
     const [isLoading, setIsLoading] = useState(false)
@@ -129,9 +142,9 @@ function CheckoutContent() {
         setCouponSuccess("")
     }
 
-    // 2. Fetch course details if courseId is present
+    // 2. Fetch item or course details if itemType/itemId or courseId is present
     useEffect(() => {
-        if (!rawCourseId) {
+        if (!hasExplicitItem && !rawCourseId) {
             setIsCourseLoading(false)
             return
         }
@@ -139,35 +152,47 @@ function CheckoutContent() {
         const fetchCourse = async () => {
             setIsCourseLoading(true)
             try {
-                const res = await fetch(`/api/checkout/course-info?id=${encodeURIComponent(rawCourseId)}`)
-                const data = await res.json()
-                if (res.ok && data.course) {
-                    setCourse(data.course)
-                    // Auto-apply prefilled coupon from query parameter if present
-                    if (couponParam && !data.course.isFree && data.course.price > 0) {
-                        applyCouponCode(couponParam, data.course.id)
+                if (hasExplicitItem && effectiveItemType !== "course") {
+                    const res = await fetch(
+                        `/api/checkout/item-info?itemType=${encodeURIComponent(effectiveItemType)}&itemId=${encodeURIComponent(effectiveItemId)}`
+                    )
+                    const data = await res.json()
+                    if (res.ok && data.item) {
+                        setCourse(data.item)
+                    } else {
+                        setCourseError(data.error || "Item details not found")
                     }
                 } else {
-                    setCourseError(data.error || "Course details not found")
+                    const res = await fetch(`/api/checkout/course-info?id=${encodeURIComponent(effectiveItemId)}`)
+                    const data = await res.json()
+                    if (res.ok && data.course) {
+                        setCourse({ ...data.course, itemType: "course" })
+                        // Auto-apply prefilled coupon from query parameter if present
+                        if (couponParam && !data.course.isFree && data.course.price > 0) {
+                            applyCouponCode(couponParam, data.course.id)
+                        }
+                    } else {
+                        setCourseError(data.error || "Course details not found")
+                    }
                 }
             } catch (err) {
-                console.error("Failed to load course details:", err)
-                setCourseError("Failed to load course details. Please try again.")
+                console.error("Failed to load item details:", err)
+                setCourseError("Failed to load item details. Please try again.")
             } finally {
                 setIsCourseLoading(false)
             }
         }
 
         fetchCourse()
-    }, [rawCourseId, couponParam])
+    }, [hasExplicitItem, effectiveItemType, effectiveItemId, rawCourseId, couponParam])
 
     const activeUser = session?.user || localUser
 
     // The Premium (pass) plan is hidden until the Admin pass price exists, so a
     // plan-only checkout (no product id) goes back to /pricing. Product checkouts
-    // (course, batch, test series, book) are untouched.
+    // (course, batch, test series, book, iet) are untouched.
     const redirectToPricing = shouldRedirectPremiumCheckout({
-        productId: rawCourseId,
+        productId: effectiveItemId || rawCourseId,
         plan: searchParams.get("plan"),
     })
     useEffect(() => {
@@ -312,16 +337,19 @@ function CheckoutContent() {
             }
 
             // ─── Razorpay Payment ────────────────────────────────────────────────
+            const itemTypeForOrder = course?.itemType || (course ? "course" : "pass")
             const exactAmount = course
                 ? (appliedCoupon ? Math.round(appliedCoupon.finalPaise / 100) : course.price)
                 : PASS_PRICE_INR
             const order = await createRazorpayOrder({
                 amount: exactAmount,
-                courseId: course?.id,
+                courseId: itemTypeForOrder === "course" ? course?.id : undefined,
                 courseTitle: course?.title,
+                itemType: itemTypeForOrder,
+                itemId: course?.id,
                 plan: course ? undefined : "YEARLY",
                 userId,
-                couponCode: appliedCoupon?.code || undefined,
+                couponCode: itemTypeForOrder === "course" ? (appliedCoupon?.code || undefined) : undefined,
             })
 
             await openCheckout({

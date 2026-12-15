@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserContext } from "@/lib/auth/rbac"
+import { validateItemPricing } from "@/lib/iet/pricing"
 import { creatorIdFor } from "@/lib/auth/course-access"
 import { CACHE_TAGS, safeRevalidateTags } from "@/lib/cache-tags"
 
@@ -62,8 +63,18 @@ export async function POST(req: Request) {
     const effectiveStatus = isTeacher ? "DRAFT" : status === "PUBLISHED" ? "PUBLISHED" : "DRAFT"
     const isPublished = effectiveStatus === "PUBLISHED"
     const effectiveIsPremium = isTeacher ? false : Boolean(isPremium)
-    const parsedPrice = Number(price) || 0
-    const parsedOriginalPrice = Number(originalPrice) || 0
+    const pricingCheck = validateItemPricing(
+      price,
+      originalPrice === undefined || originalPrice === null || originalPrice === ""
+        ? null
+        : originalPrice,
+      { requirePrice: true }
+    )
+    if (!pricingCheck.valid) {
+      return NextResponse.json({ error: pricingCheck.error || "Invalid pricing" }, { status: 400 })
+    }
+    const parsedPrice = pricingCheck.price ?? 0
+    const parsedOriginalPrice = pricingCheck.originalPrice ?? 0
 
     // Create course record
     const course = await prisma.course.create({

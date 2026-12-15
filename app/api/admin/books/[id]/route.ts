@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { getCurrentUserContext } from "@/lib/auth/rbac"
 import { getBookById, updateBook, deleteBook } from "@/lib/books/bookService"
+import { validateItemPricing } from "@/lib/iet/pricing"
 
 export async function GET(
   req: Request,
@@ -36,6 +37,14 @@ export async function PUT(
 
     const { id } = await params
     const body = await req.json()
+    if (body.price !== undefined || body.originalPrice !== undefined) {
+      const pricingCheck = validateItemPricing(body.price, body.originalPrice)
+      if (!pricingCheck.valid) {
+        return NextResponse.json({ error: pricingCheck.error || "Invalid pricing" }, { status: 400 })
+      }
+      body.price = pricingCheck.price
+      body.originalPrice = pricingCheck.originalPrice
+    }
     const updated = await updateBook(id, body)
     if (!updated) {
       return NextResponse.json({ error: "eBook not found" }, { status: 404 })

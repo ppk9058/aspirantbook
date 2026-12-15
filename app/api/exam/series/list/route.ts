@@ -93,6 +93,8 @@ export async function GET(req: NextRequest) {
         tags: [s.category.toLowerCase()],
         isFree: s.isFree ?? false,
         isPro: s.isPro ?? false,
+        price: s.price ?? null,
+        originalPrice: s.originalPrice ?? null,
       };
     });
 

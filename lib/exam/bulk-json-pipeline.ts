@@ -2,6 +2,33 @@ import { parseAndValidateQuestion, NormalizedQuestionInput } from "./question-pa
 
 export interface ProcessedQuestion extends NormalizedQuestionInput {
   id: number
+  sequenceIndex?: number
+  warnings?: string[]
+}
+
+export interface RecoverableQuestionInfo {
+  id: number
+  sequenceIndex: number
+  blockIndex: number
+  questionIndex: number
+  skipReasons: string[]
+  rawItem?: any
+  questionEn: string
+  questionHi?: string
+  optionAEn: string
+  optionAHi?: string
+  optionBEn: string
+  optionBHi?: string
+  optionCEn: string
+  optionCHi?: string
+  optionDEn: string
+  optionDHi?: string
+  correctOption: "A" | "B" | "C" | "D" | null
+  explanationEn?: string
+  explanationHi?: string
+  difficulty?: string
+  subject?: string
+  topic?: string
   warnings?: string[]
 }
 
@@ -15,10 +42,12 @@ export interface SkippedQuestionInfo {
 export interface BulkJsonPipelineResult {
   totalFound: number
   validCount: number
+  recoverableCount: number
   duplicatesRemoved: number
   alreadyInTestCount: number
   warningCount: number
   questions: ProcessedQuestion[]
+  recoverable: RecoverableQuestionInfo[]
   skipped: SkippedQuestionInfo[]
   salvagedReports: string[]
 }
@@ -782,6 +811,7 @@ export function processBulkJsonImport(
 
   // 3. Normalization, Validation & Renumbering (1..N)
   const validQuestions: ProcessedQuestion[] = []
+  const recoverableQuestions: RecoverableQuestionInfo[] = []
   let warningCount = 0
 
   // Track near-duplicates across valid questions (D3)
@@ -790,49 +820,49 @@ export function processBulkJsonImport(
   for (let i = 0; i < deduplicatedItems.length; i++) {
     const { item, blockIndex, itemIndex } = deduplicatedItems[i]
 
-    try {
-      // Per-question field normalization before validation (C1-C4)
-      const rawQEn = item.questionEn ?? item.question ?? item.question_en ?? item.text ?? item.textEnglish ?? ""
-      const qEn = cleanTextValue(rawQEn, { isQuestion: true })
+    // Per-question field normalization before validation (C1-C4)
+    const rawQEn = item?.questionEn ?? item?.question ?? item?.question_en ?? item?.text ?? item?.textEnglish ?? ""
+    const qEn = cleanTextValue(rawQEn, { isQuestion: true })
 
-      const rawQHi = item.questionHi ?? item.question_hi ?? item.textHindi ?? item.hindi ?? ""
-      const qHi = rawQHi ? cleanTextValue(rawQHi, { isQuestion: true }) : ""
+    const rawQHi = item?.questionHi ?? item?.question_hi ?? item?.textHindi ?? item?.hindi ?? ""
+    const qHi = rawQHi ? cleanTextValue(rawQHi, { isQuestion: true }) : ""
 
-      // Options extraction with label stripping (C1)
-      let optA = ""
-      let optB = ""
-      let optC = ""
-      let optD = ""
-      let optAHi = ""
-      let optBHi = ""
-      let optCHi = ""
-      let optDHi = ""
+    // Options extraction with label stripping (C1)
+    let optA = ""
+    let optB = ""
+    let optC = ""
+    let optD = ""
+    let optAHi = ""
+    let optBHi = ""
+    let optCHi = ""
+    let optDHi = ""
 
-      if (item.options && typeof item.options === "object" && !Array.isArray(item.options)) {
-        const o = item.options
-        optA = cleanTextValue(o.A ?? o.a ?? o["1"], { isOption: true })
-        optB = cleanTextValue(o.B ?? o.b ?? o["2"], { isOption: true })
-        optC = cleanTextValue(o.C ?? o.c ?? o["3"], { isOption: true })
-        optD = cleanTextValue(o.D ?? o.d ?? o["4"], { isOption: true })
-      } else if (Array.isArray(item.options)) {
-        const getVal = (entry: any) =>
-          typeof entry === "object" && entry !== null
-            ? entry.english ?? entry.text ?? entry.value ?? ""
-            : entry
-        const getHi = (entry: any) =>
-          typeof entry === "object" && entry !== null ? entry.hindi ?? "" : ""
+    if (item && item.options && typeof item.options === "object" && !Array.isArray(item.options)) {
+      const o = item.options
+      optA = cleanTextValue(o.A ?? o.a ?? o["1"], { isOption: true })
+      optB = cleanTextValue(o.B ?? o.b ?? o["2"], { isOption: true })
+      optC = cleanTextValue(o.C ?? o.c ?? o["3"], { isOption: true })
+      optD = cleanTextValue(o.D ?? o.d ?? o["4"], { isOption: true })
+    } else if (item && Array.isArray(item.options)) {
+      const getVal = (entry: any) =>
+        typeof entry === "object" && entry !== null
+          ? entry.english ?? entry.text ?? entry.value ?? ""
+          : entry
+      const getHi = (entry: any) =>
+        typeof entry === "object" && entry !== null ? entry.hindi ?? "" : ""
 
-        optA = cleanTextValue(getVal(item.options[0]), { isOption: true })
-        optB = cleanTextValue(getVal(item.options[1]), { isOption: true })
-        optC = cleanTextValue(getVal(item.options[2]), { isOption: true })
-        optD = cleanTextValue(getVal(item.options[3]), { isOption: true })
+      optA = cleanTextValue(getVal(item.options[0]), { isOption: true })
+      optB = cleanTextValue(getVal(item.options[1]), { isOption: true })
+      optC = cleanTextValue(getVal(item.options[2]), { isOption: true })
+      optD = cleanTextValue(getVal(item.options[3]), { isOption: true })
 
-        optAHi = cleanTextValue(getHi(item.options[0]), { isOption: true })
-        optBHi = cleanTextValue(getHi(item.options[1]), { isOption: true })
-        optCHi = cleanTextValue(getHi(item.options[2]), { isOption: true })
-        optDHi = cleanTextValue(getHi(item.options[3]), { isOption: true })
-      }
+      optAHi = cleanTextValue(getHi(item.options[0]), { isOption: true })
+      optBHi = cleanTextValue(getHi(item.options[1]), { isOption: true })
+      optCHi = cleanTextValue(getHi(item.options[2]), { isOption: true })
+      optDHi = cleanTextValue(getHi(item.options[3]), { isOption: true })
+    }
 
+    if (item) {
       if (!optA) optA = cleanTextValue(item.optionAEn ?? item.optionA ?? item.option_a ?? item.optA, { isOption: true })
       if (!optB) optB = cleanTextValue(item.optionBEn ?? item.optionB ?? item.option_b ?? item.optB, { isOption: true })
       if (!optC) optC = cleanTextValue(item.optionCEn ?? item.optionC ?? item.option_c ?? item.optC, { isOption: true })
@@ -842,32 +872,36 @@ export function processBulkJsonImport(
       if (!optBHi) optBHi = cleanTextValue(item.optionBHi ?? item.option_b_hi ?? item.optionsHi?.[1], { isOption: true })
       if (!optCHi) optCHi = cleanTextValue(item.optionCHi ?? item.option_c_hi ?? item.optionsHi?.[2], { isOption: true })
       if (!optDHi) optDHi = cleanTextValue(item.optionDHi ?? item.option_d_hi ?? item.optionsHi?.[3], { isOption: true })
+    }
 
-      const rawExpEn = item.explanationEn ?? item.explanation ?? item.explanation_en ?? item.explanationEnglish ?? item.solution ?? ""
-      const expEn = rawExpEn ? cleanTextValue(rawExpEn) : undefined
+    const rawExpEn = item ? (item.explanationEn ?? item.explanation ?? item.explanation_en ?? item.explanationEnglish ?? item.solution ?? "") : ""
+    const expEn = rawExpEn ? cleanTextValue(rawExpEn) : undefined
 
-      const rawExpHi = item.explanationHi ?? item.explanation_hi ?? item.explanationHindi ?? ""
-      const expHi = rawExpHi ? cleanTextValue(rawExpHi) : undefined
+    const rawExpHi = item ? (item.explanationHi ?? item.explanation_hi ?? item.explanationHindi ?? "") : ""
+    const expHi = rawExpHi ? cleanTextValue(rawExpHi) : undefined
 
-      const normalizedItem = {
-        questionEn: qEn,
-        questionHi: qHi || undefined,
-        optionAEn: optA,
-        optionAHi: optAHi || undefined,
-        optionBEn: optB,
-        optionBHi: optBHi || undefined,
-        optionCEn: optC,
-        optionCHi: optCHi || undefined,
-        optionDEn: optD,
-        optionDHi: optDHi || undefined,
-        correctOption: item.correctOption ?? item.correct_option ?? item.correct_answer ?? item.correctAnswer ?? item.answer ?? item.ans ?? item.key,
-        explanationEn: expEn,
-        explanationHi: expHi,
-        difficulty: item.difficulty,
-        subject: item.subject ? cleanTextValue(item.subject) : undefined,
-        topic: item.topic ? cleanTextValue(item.topic) : undefined,
-      }
+    const rawAns = item ? (item.correctOption ?? item.correct_option ?? item.correct_answer ?? item.correctAnswer ?? item.answer ?? item.ans ?? item.key) : undefined
 
+    const normalizedItem = {
+      questionEn: qEn,
+      questionHi: qHi || undefined,
+      optionAEn: optA,
+      optionAHi: optAHi || undefined,
+      optionBEn: optB,
+      optionBHi: optBHi || undefined,
+      optionCEn: optC,
+      optionCHi: optCHi || undefined,
+      optionDEn: optD,
+      optionDHi: optDHi || undefined,
+      correctOption: rawAns,
+      explanationEn: expEn,
+      explanationHi: expHi,
+      difficulty: item?.difficulty,
+      subject: item?.subject ? cleanTextValue(item.subject) : undefined,
+      topic: item?.topic ? cleanTextValue(item.topic) : undefined,
+    }
+
+    try {
       // Run through parseAndValidateQuestion unchanged (validation rules preserved)
       const validated = parseAndValidateQuestion(normalizedItem, i)
 
@@ -930,18 +964,89 @@ export function processBulkJsonImport(
         warningCount += itemWarnings.length
       }
 
-      // Assign id 1..N in final order
+      // Assign id 1..N in final order, keeping sequenceIndex for exact ordering with recoverable items
       validQuestions.push({
         ...validated,
         id: validQuestions.length + 1,
+        sequenceIndex: i,
         warnings: itemWarnings.length > 0 ? itemWarnings : undefined,
       })
     } catch (err: any) {
-      skipped.push({
+      // Items with no question text at all (or non-object) stay hard-skipped
+      if (!item || typeof item !== "object" || !qEn.trim()) {
+        skipped.push({
+          blockIndex,
+          questionIndex: itemIndex + 1,
+          reason: err?.message || String(err),
+          rawItem: item,
+        })
+        continue
+      }
+
+      // Recoverable item: has non-empty question text, preserve parsed fields without inventing content
+      const skipReasons: string[] = []
+      if (!optA.trim()) skipReasons.push("Missing Option A")
+      if (!optB.trim()) skipReasons.push("Missing Option B")
+      if (!optC.trim()) skipReasons.push("Missing Option C")
+      if (!optD.trim()) skipReasons.push("Missing Option D")
+
+      let resolvedCorrectOption: "A" | "B" | "C" | "D" | null = null
+      if (rawAns === undefined || rawAns === null || String(rawAns).trim() === "") {
+        skipReasons.push("Missing correct answer")
+      } else if (typeof rawAns === "number") {
+        if (rawAns >= 0 && rawAns <= 3) {
+          resolvedCorrectOption = (["A", "B", "C", "D"] as const)[rawAns]
+        } else if (rawAns >= 1 && rawAns <= 4) {
+          resolvedCorrectOption = (["A", "B", "C", "D"] as const)[rawAns - 1]
+        } else {
+          skipReasons.push(`Invalid correct answer '${rawAns}'`)
+        }
+      } else {
+        const trimmedAns = String(rawAns).trim()
+        const letterMatch = trimmedAns.match(/^(?:Option\s*)?\(?([A-Da-d])\)?[\.\:\s]*$/i)
+        if (letterMatch) {
+          resolvedCorrectOption = letterMatch[1].toUpperCase() as "A" | "B" | "C" | "D"
+        } else {
+          const normTrim = (s: string) => s.trim().toLowerCase()
+          const t = normTrim(trimmedAns)
+          if (optA.trim() && t === normTrim(optA)) resolvedCorrectOption = "A"
+          else if (optB.trim() && t === normTrim(optB)) resolvedCorrectOption = "B"
+          else if (optC.trim() && t === normTrim(optC)) resolvedCorrectOption = "C"
+          else if (optD.trim() && t === normTrim(optD)) resolvedCorrectOption = "D"
+          else skipReasons.push(`Invalid correct answer '${rawAns}'`)
+        }
+      }
+
+      if (skipReasons.length === 0) {
+        skipReasons.push(err?.message || String(err))
+      }
+
+      const diff = String(item.difficulty ?? "MODERATE").toUpperCase()
+      const difficulty = ["EASY", "MODERATE", "HARD"].includes(diff) ? diff : "MODERATE"
+
+      recoverableQuestions.push({
+        id: recoverableQuestions.length + 1,
+        sequenceIndex: i,
         blockIndex,
         questionIndex: itemIndex + 1,
-        reason: err?.message || String(err),
+        skipReasons,
         rawItem: item,
+        questionEn: qEn,
+        questionHi: qHi || undefined,
+        optionAEn: optA,
+        optionAHi: optAHi || undefined,
+        optionBEn: optB,
+        optionBHi: optBHi || undefined,
+        optionCEn: optC,
+        optionCHi: optCHi || undefined,
+        optionDEn: optD,
+        optionDHi: optDHi || undefined,
+        correctOption: resolvedCorrectOption,
+        explanationEn: expEn,
+        explanationHi: expHi,
+        difficulty,
+        subject: normalizedItem.subject,
+        topic: normalizedItem.topic,
       })
     }
   }
@@ -949,10 +1054,12 @@ export function processBulkJsonImport(
   return {
     totalFound,
     validCount: validQuestions.length,
+    recoverableCount: recoverableQuestions.length,
     duplicatesRemoved,
     alreadyInTestCount,
     warningCount,
     questions: validQuestions,
+    recoverable: recoverableQuestions,
     skipped,
     salvagedReports,
   }

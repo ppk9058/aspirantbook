@@ -53,8 +53,8 @@ export default function BatchDetailClient({ batch, hasRealBatches }: BatchDetail
       : {
           id: "regular",
           name: "Regular",
-          price: batch.price,
-          originalPrice: batch.originalPrice,
+          price: batch.price !== null && batch.price !== undefined ? `₹${Number(batch.price).toLocaleString("en-IN")}` : "₹0",
+          originalPrice: batch.originalPrice !== null && batch.originalPrice !== undefined ? `₹${Number(batch.originalPrice).toLocaleString("en-IN")}` : undefined,
           features: [],
         }
   )

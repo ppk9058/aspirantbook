@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { revalidatePath, revalidateTag } from "next/cache"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserContext } from "@/lib/auth/rbac"
+import { validateItemPricing } from "@/lib/iet/pricing"
 import { requireManagedCourse } from "@/lib/auth/course-access-server"
 import { decideCourseDelete } from "@/lib/auth/course-access"
 
@@ -30,8 +31,25 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     if (body.technology !== undefined) data.technology = body.technology.trim()
     if (body.description !== undefined) data.description = body.description.trim()
     if (body.thumbnailUrl !== undefined) data.thumbnailUrl = body.thumbnailUrl
-    if (body.price !== undefined) data.price = Number(body.price)
-    if (body.originalPrice !== undefined) data.originalPrice = Number(body.originalPrice)
+    if (body.price !== undefined || body.originalPrice !== undefined) {
+      const existingCourse = await prisma.course.findUnique({
+        where: { id },
+        select: { price: true, originalPrice: true },
+      })
+      const nextPrice = body.price !== undefined ? body.price : existingCourse?.price
+      const nextOriginalPrice =
+        body.originalPrice !== undefined ? body.originalPrice : existingCourse?.originalPrice
+      const pricingCheck = validateItemPricing(
+        nextPrice,
+        nextOriginalPrice === 0 && (nextPrice ?? 0) > 0 ? null : nextOriginalPrice,
+        { requirePrice: true }
+      )
+      if (!pricingCheck.valid) {
+        return NextResponse.json({ error: pricingCheck.error || "Invalid pricing" }, { status: 400 })
+      }
+      if (body.price !== undefined) data.price = pricingCheck.price ?? 0
+      if (body.originalPrice !== undefined) data.originalPrice = pricingCheck.originalPrice ?? 0
+    }
     if (body.discountPercent !== undefined) data.discountPercent = Number(body.discountPercent)
     if (body.couponCode !== undefined) data.couponCode = body.couponCode.trim().toUpperCase()
     if (body.couponDiscount !== undefined) data.couponDiscount = Number(body.couponDiscount)

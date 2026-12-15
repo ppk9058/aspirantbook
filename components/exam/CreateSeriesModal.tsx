@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import ItemPricingFields, { validatePricingInputs } from "@/components/admin/ItemPricingFields"
 import {
     X,
     Sparkles,
@@ -69,6 +70,8 @@ export default function CreateSeriesModal({
     const [syllabus, setSyllabus] = useState("")
     const [keyFeatures, setKeyFeatures] = useState<string[]>([""])
     const [whyThisSeries, setWhyThisSeries] = useState("")
+    const [priceInput, setPriceInput] = useState("")
+    const [originalPriceInput, setOriginalPriceInput] = useState("")
     const [error, setError] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [createdItem, setCreatedItem] = useState<any | null>(null)
@@ -123,6 +126,12 @@ export default function CreateSeriesModal({
         e.preventDefault()
         if (!title.trim()) return
 
+        const pricingCheck = validatePricingInputs(priceInput, originalPriceInput)
+        if (!pricingCheck.valid) {
+            setError(pricingCheck.error || "Invalid pricing")
+            return
+        }
+
         setIsSubmitting(true)
         setError(null)
         const finalCategory = customCategory.trim() || category
@@ -137,6 +146,8 @@ export default function CreateSeriesModal({
             syllabus: syllabus.trim() || null,
             keyFeatures: keyFeatures.map((f) => f.trim()).filter((f) => f.length > 0),
             whyThisSeries: whyThisSeries.trim() || null,
+            price: pricingCheck.price,
+            originalPrice: pricingCheck.originalPrice,
         }
 
         try {
@@ -471,6 +482,16 @@ export default function CreateSeriesModal({
                                     className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs font-medium focus:ring-2 focus:ring-[#00A8FF] leading-relaxed"
                                 />
                             </div>
+
+                            {/* Pricing & Access */}
+                            <ItemPricingFields
+                                idPrefix="create-series"
+                                price={priceInput}
+                                originalPrice={originalPriceInput}
+                                onPriceChange={setPriceInput}
+                                onOriginalPriceChange={setOriginalPriceInput}
+                                helperText="Set a price to require individual purchase. Leave blank to include in AspirantBook Pass."
+                            />
 
                             {/* Action Buttons */}
                             <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">

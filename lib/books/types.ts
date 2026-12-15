@@ -30,9 +30,9 @@ export interface Book {
   subject: string
   edition: string
   // Pricing
-  price: number
-  originalPrice: number // alias or MRP
-  mrp?: number // alias for originalPrice
+  price: number | null
+  originalPrice: number | null // alias or MRP
+  mrp?: number | null // alias for originalPrice
   discountPercent: number
   // Reviews & ratings
   rating: number

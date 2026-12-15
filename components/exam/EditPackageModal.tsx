@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import ItemPricingFields, { validatePricingInputs } from "@/components/admin/ItemPricingFields"
 import {
   Dialog,
   DialogContent,
@@ -74,6 +75,8 @@ export interface EditPackageModalProps {
     highlights?: string[]
     isFree?: boolean
     isPro?: boolean
+    price?: number | null
+    originalPrice?: number | null
     isPublished?: boolean
     isGated?: boolean
     previewPercentage?: number
@@ -118,6 +121,12 @@ export default function EditPackageModal({
   const [isFree, setIsFree] = useState(Boolean(pkg.isFree))
   const [isPro, setIsPro] = useState(pkg.isPro !== undefined ? Boolean(pkg.isPro) : true)
   const [isPublished, setIsPublished] = useState(Boolean(pkg.isPublished))
+  const [priceInput, setPriceInput] = useState(
+    pkg.price !== null && pkg.price !== undefined ? String(pkg.price) : ""
+  )
+  const [originalPriceInput, setOriginalPriceInput] = useState(
+    pkg.originalPrice !== null && pkg.originalPrice !== undefined ? String(pkg.originalPrice) : ""
+  )
 
   // Authwall gating
   const [isGated, setIsGated] = useState(Boolean(pkg.isGated))
@@ -159,6 +168,10 @@ export default function EditPackageModal({
       setSeoMode(pkg.seoMode || "preview")
       setGateTitle(pkg.gateTitle || "")
       setGateSubtitle(pkg.gateSubtitle || "")
+      setPriceInput(pkg.price !== null && pkg.price !== undefined ? String(pkg.price) : "")
+      setOriginalPriceInput(
+        pkg.originalPrice !== null && pkg.originalPrice !== undefined ? String(pkg.originalPrice) : ""
+      )
       setError(null)
       setIsDirty(false)
     }
@@ -251,6 +264,12 @@ export default function EditPackageModal({
       return
     }
 
+    const pricingCheck = validatePricingInputs(priceInput, originalPriceInput)
+    if (!pricingCheck.valid) {
+      setError(pricingCheck.error || "Invalid pricing")
+      return
+    }
+
     setIsSubmitting(true)
     setError(null)
 
@@ -270,6 +289,8 @@ export default function EditPackageModal({
       highlights: highlights.map((h) => h.trim()).filter(Boolean),
       isFree,
       isPro,
+      price: pricingCheck.price,
+      originalPrice: pricingCheck.originalPrice,
       isPublished,
       isGated,
       previewPercentage: Math.max(0, Math.min(100, Number(previewPercentage) || 20)),
@@ -674,6 +695,21 @@ export default function EditPackageModal({
             <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400">
               4. Pricing Tier &amp; Status
             </h3>
+
+            <ItemPricingFields
+              idPrefix="edit-series"
+              price={priceInput}
+              originalPrice={originalPriceInput}
+              onPriceChange={(val) => {
+                setPriceInput(val)
+                markDirty()
+              }}
+              onOriginalPriceChange={(val) => {
+                setOriginalPriceInput(val)
+                markDirty()
+              }}
+              helperText="Set a price to require individual purchase. Leave blank to include in AspirantBook Pass."
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-4 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-[#071d33] space-y-2">

@@ -148,6 +148,8 @@ function TestCardItem({
             ? test.syllabus
             : test.syllabusHi
 
+    const isIndividuallyPriced =
+        typeof (currentSeries as any)?.price === "number" && (currentSeries as any).price > 0
     const isFreeSample = Boolean(
         currentSeries?.isPro && (test.isFree || (test as any).accessMode === "FREE" || (test as any).isFreeSample)
     )
@@ -155,9 +157,9 @@ function TestCardItem({
         isFree: test.isFree,
         accessMode: (test as any).accessMode,
         isFreeSample,
-        // A database-backed active Pass unlocks paid tests without a series
-        // enrollment row. For pass holders the action is "Take Test".
-        isEnrolled: isEnrolled || Boolean(hasActivePass),
+        // Individually priced series require individual purchase (Pass never unlocks).
+        // Unpriced series are unlocked by active Pass or enrollment.
+        isEnrolled: isEnrolled || (!isIndividuallyPriced && Boolean(hasActivePass)),
     })
 
     return (
@@ -237,7 +239,15 @@ function TestCardItem({
                         isLocked={lockState.lockedForUser}
                         disabled={lockState.disabled}
                         disabledLabel="Locked"
-                        onUnlockClick={() => setIsPassModalOpen(true)}
+                        onUnlockClick={() => {
+                            if (isIndividuallyPriced) {
+                                window.location.href = `/checkout?itemType=series&itemId=${encodeURIComponent(
+                                    currentSeries.slug || currentSeries.id
+                                )}`
+                            } else {
+                                setIsPassModalOpen(true)
+                            }
+                        }}
                         isFreeSample={isFreeSample}
                     />
                 </div>
@@ -880,8 +890,47 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                 {/* Right Sticky Column (Get Pass card + More Testseries for you) */}
                 {(SHOW_PREMIUM_PLAN || moreTestSeries.length > 0) && (
                 <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-[76px] min-w-0">
-                    {/* Pass Widget (Premium only, hidden for database-verified pass holders) */}
-                    {SHOW_PREMIUM_PLAN && !passStatus.hasActivePass && (
+                    {/* Individual Purchase Card (when series has its own price) OR Pass Widget */}
+                    {typeof (currentSeries as any)?.price === "number" && (currentSeries as any).price > 0 ? (
+                        <div className="bg-card text-card-foreground rounded-3xl p-5 sm:p-6 shadow-md border border-border space-y-4">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                    Individually Priced
+                                </span>
+                                {isEnrolled && (
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                                        Purchased
+                                    </span>
+                                )}
+                            </div>
+                            <div className="flex items-baseline gap-2.5">
+                                <span className="text-2xl sm:text-3xl font-black text-foreground">
+                                    ₹{Number((currentSeries as any).price).toLocaleString("en-IN")}
+                                </span>
+                                {typeof (currentSeries as any).originalPrice === "number" &&
+                                    (currentSeries as any).originalPrice > (currentSeries as any).price && (
+                                        <span className="text-sm text-muted-foreground line-through">
+                                            ₹{Number((currentSeries as any).originalPrice).toLocaleString("en-IN")}
+                                        </span>
+                                    )}
+                            </div>
+                            {!isEnrolled ? (
+                                <Link
+                                    href={`/checkout?itemType=series&itemId=${encodeURIComponent(
+                                        currentSeries.slug || currentSeries.id
+                                    )}`}
+                                    className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
+                                >
+                                    <span>Buy Test Series</span>
+                                </Link>
+                            ) : (
+                                <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                                    You have full access to all tests in this series.
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                    SHOW_PREMIUM_PLAN && !passStatus.hasActivePass && (
                     <div className="bg-gradient-to-b from-[#003B73] via-[#005B96] to-[#00A896] text-white rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden border border-white/10">
                         <div className="mb-3">
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-700 text-white uppercase tracking-wider shadow-xs">
@@ -941,7 +990,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                             <span>{passPending ? "Checking access…" : "Get Pass"}</span>
                         </button>
                     </div>
-                    )}
+                    ))}
 
                     {/* Right Sidebar: "More Testseries for you" (Filtered by target goal) */}
                     {moreTestSeries.length > 0 && (

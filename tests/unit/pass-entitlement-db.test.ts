@@ -20,6 +20,8 @@ const origSubscriptionFindFirst = prisma.subscription.findFirst
 const origExamTestFindUnique = prisma.examTest.findUnique
 const origPyqPaperFindFirst = prisma.pyqPaper.findFirst
 const origEnrollmentFindUnique = prisma.examSeriesEnrollment.findUnique
+const origExamSeriesFindFirst = prisma.examSeries.findFirst
+const origItemPurchaseFindUnique = prisma.itemPurchase.findUnique
 
 afterEach(() => {
   ;(prisma.user as any).findUnique = origUserFindUnique
@@ -27,6 +29,8 @@ afterEach(() => {
   ;(prisma.examTest as any).findUnique = origExamTestFindUnique
   ;(prisma.pyqPaper as any).findFirst = origPyqPaperFindFirst
   ;(prisma.examSeriesEnrollment as any).findUnique = origEnrollmentFindUnique
+  ;(prisma.examSeries as any).findFirst = origExamSeriesFindFirst
+  ;(prisma.itemPurchase as any).findUnique = origItemPurchaseFindUnique
 })
 
 function mockUser(role: string | null) {
@@ -186,6 +190,12 @@ describe("checkTestAccess: uses the same database pass check", () => {
     })
     ;(prisma.pyqPaper as any).findFirst = async () => null
     ;(prisma.examSeriesEnrollment as any).findUnique = async () => null
+    ;(prisma.examSeries as any).findFirst = async () => ({
+      id: "series-1",
+      price: null,
+      originalPrice: null,
+    })
+    ;(prisma.itemPurchase as any).findUnique = async () => null
   }
 
   it("denies a PREMIUM role user with no subscription (no role shortcut)", async () => {
