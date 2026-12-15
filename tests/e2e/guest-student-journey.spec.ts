@@ -66,7 +66,7 @@ test.describe(`${process.env.E2E_RUN_NONCE || "E2E"} guest and student test-seri
         data: { testId: paidFixture.test.id, language: "English" },
       });
       expect(paidStart.status()).toBe(403);
-      expect((await paidStart.json()).error).toContain("purchase Pass");
+      expect((await paidStart.json()).error).toContain("AspirantBook Pass required to unlock.");
       expect(await prisma.examAttempt.count({ where: { testId: paidFixture.test.id } })).toBe(paidAttemptCount);
 
       await page.setViewportSize({ width: 375, height: 812 });
