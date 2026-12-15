@@ -276,18 +276,7 @@ export default async function CourseDetailPage({
 
             const allLessonIds = course.chapters?.flatMap((c: any) => c.lessons?.map((l: any) => l.id) || []) || []
 
-            const [subCheck, enrollment, completedProgress] = await Promise.all([
-                (!isEditor && isPaidCourse)
-                    ? prisma.subscription.findFirst({
-                          where: {
-                              userId: session.user.id,
-                              status: "ACTIVE",
-                              endDate: { gte: new Date() },
-                          },
-                          select: { id: true },
-                      })
-                    : Promise.resolve(null),
-
+            const [enrollment, completedProgress] = await Promise.all([
                 prisma.enrollment.findUnique({
                     where: {
                         userId_courseId: {
@@ -309,7 +298,6 @@ export default async function CourseDetailPage({
                     : Promise.resolve(0),
             ])
 
-            if (subCheck) hasAccess = true
             isEnrolled = !!enrollment
             if (isEnrolled) hasAccess = true
             if (allLessonIds.length > 0) {

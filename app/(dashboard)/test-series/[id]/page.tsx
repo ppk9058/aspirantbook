@@ -173,6 +173,8 @@ export default async function TestSeriesDetailPage({ params, searchParams }: Tes
         tags: [fullSeries.category.toLowerCase()],
         isFree: fullSeries.isFree ?? false,
         isPro: fullSeries.isPro ?? false,
+        price: fullSeries.price ?? null,
+        originalPrice: fullSeries.originalPrice ?? null,
         isGated: Boolean(fullSeries.isGated),
         previewPercentage: fullSeries.previewPercentage ?? 20,
         seoMode: fullSeries.seoMode ?? "preview",

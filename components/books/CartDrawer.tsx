@@ -205,10 +205,10 @@ export default function CartDrawer() {
                         {/* Pricing */}
                         <div className="flex items-baseline gap-2 mt-2">
                           <span className="text-sm sm:text-base font-black text-gray-900">
-                            ₹{(item.book.price * item.quantity).toLocaleString("en-IN")}
+                            ₹{((item.book.price ?? 0) * item.quantity).toLocaleString("en-IN")}
                           </span>
                           <span className="text-xs text-gray-400 line-through">
-                            ₹{(item.book.originalPrice * item.quantity).toLocaleString("en-IN")}
+                            ₹{((item.book.originalPrice ?? item.book.price ?? 0) * item.quantity).toLocaleString("en-IN")}
                           </span>
                           <span className="text-xs font-bold text-emerald-600">
                             {item.book.discountPercent}% Off

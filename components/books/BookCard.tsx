@@ -104,15 +104,27 @@ export default function BookCard({ book }: BookCardProps) {
 
       {/* Pricing Row (gap 12px scale) */}
       <div className="mt-3 pt-2.5 border-t border-gray-100 dark:border-slate-700 flex items-baseline gap-1.5 flex-wrap">
-        <span className="text-sm sm:text-base font-black text-gray-950 dark:text-white">
-          ₹{book.price.toLocaleString("en-IN")}
-        </span>
-        <span className="text-xs text-slate-500 dark:text-slate-400 line-through">
-          MRP ₹{(book.mrp || book.originalPrice).toLocaleString("en-IN")}
-        </span>
-        <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
-          ({book.discountPercent}% off)
-        </span>
+        {book.price !== null && book.price > 0 ? (
+          <>
+            <span className="text-sm sm:text-base font-black text-gray-950 dark:text-white">
+              ₹{book.price.toLocaleString("en-IN")}
+            </span>
+            {(book.mrp || book.originalPrice || 0) > book.price && (
+              <span className="text-xs text-slate-500 dark:text-slate-400 line-through">
+                MRP ₹{(book.mrp || book.originalPrice || 0).toLocaleString("en-IN")}
+              </span>
+            )}
+            {book.discountPercent > 0 && (
+              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                ({book.discountPercent}% off)
+              </span>
+            )}
+          </>
+        ) : (
+          <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+            Included in Pass
+          </span>
+        )}
       </div>
 
       {/* Action Buttons: owned books link to the reader instead of selling again */}

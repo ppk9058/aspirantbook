@@ -56,9 +56,9 @@ function BooksCatalogContent() {
   const sortedBooks = useMemo(() => {
     const list = [...filteredBooks]
     if (sortBy === "price-low") {
-      list.sort((a, b) => a.price - b.price)
+      list.sort((a, b) => (a.price ?? 0) - (b.price ?? 0))
     } else if (sortBy === "price-high") {
-      list.sort((a, b) => b.price - a.price)
+      list.sort((a, b) => (b.price ?? 0) - (a.price ?? 0))
     } else if (sortBy === "rating") {
       list.sort((a, b) => b.rating - a.rating)
     }

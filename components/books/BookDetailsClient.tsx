@@ -218,15 +218,27 @@ function BookDetailsContent({ initialBook, slug }: BookDetailsClientProps) {
             {/* Price Box */}
             <div className="p-4 sm:p-5 bg-white dark:bg-slate-800 border border-gray-200/90 dark:border-slate-700 rounded-2xl shadow-2xs space-y-3">
               <div className="flex items-baseline gap-3 flex-wrap">
-                <span className="text-3xl sm:text-4xl font-black text-gray-950 dark:text-white">
-                  ₹{book.price.toLocaleString("en-IN")}
-                </span>
-                <span className="text-base text-gray-400 line-through">
-                  MRP ₹{(book.mrp || book.originalPrice).toLocaleString("en-IN")}
-                </span>
-                <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
-                  ({book.discountPercent}% OFF)
-                </span>
+                {book.price !== null && book.price > 0 ? (
+                  <>
+                    <span className="text-3xl sm:text-4xl font-black text-gray-950 dark:text-white">
+                      ₹{book.price.toLocaleString("en-IN")}
+                    </span>
+                    {(book.mrp || book.originalPrice || 0) > book.price && (
+                      <span className="text-base text-gray-400 line-through">
+                        MRP ₹{(book.mrp || book.originalPrice || 0).toLocaleString("en-IN")}
+                      </span>
+                    )}
+                    {book.discountPercent > 0 && (
+                      <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                        ({book.discountPercent}% OFF)
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                    Included in AspirantBook Pass
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
