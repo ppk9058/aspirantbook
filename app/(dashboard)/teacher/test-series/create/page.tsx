@@ -70,6 +70,8 @@ interface Question {
     difficulty: "Easy" | "Moderate" | "Hard"
     subject: string
     topic: string
+    needsReview?: boolean
+    needsReviewReasons?: string[]
 }
 
 interface FormData {
@@ -138,6 +140,8 @@ function emptyQuestion(sectionId: string): Question {
         difficulty: "Moderate",
         subject: "",
         topic: "",
+        needsReview: false,
+        needsReviewReasons: undefined,
     }
 }
 
@@ -547,6 +551,8 @@ function CreateTestContent() {
     const [jsonPreview, setJsonPreview] = useState<BulkJsonPipelineResult | null>(null)
     const [isProcessingJson, setIsProcessingJson] = useState(false)
     const [selectedQuestionIds, setSelectedQuestionIds] = useState<Set<number>>(new Set())
+    const [selectedRecoverableIds, setSelectedRecoverableIds] = useState<Set<number>>(new Set())
+    const [showIncompleteOnly, setShowIncompleteOnly] = useState(false)
     const [isImporting, setIsImporting] = useState(false)
     const [uploadedFileBlocks, setUploadedFileBlocks] = useState<{ filename: string; content: string }[]>([])
     const [importToast, setImportToast] = useState<{ message: string; isWarning?: boolean; batch: { questionIds: string[] } } | null>(null)
@@ -877,7 +883,15 @@ function CreateTestContent() {
     const updateQuestion = (qId: string, patch: Partial<Question>) => {
         setFormData((prev) => ({
             ...prev,
-            questions: prev.questions.map((q) => (q.id === qId ? { ...q, ...patch } : q)),
+            questions: prev.questions.map((q) => {
+                if (q.id !== qId) return q
+                const updated = { ...q, ...patch }
+                if (updated.needsReview && isQuestionFilled(updated)) {
+                    updated.needsReview = false
+                    updated.needsReviewReasons = undefined
+                }
+                return updated
+            }),
         }))
     }
 
@@ -889,7 +903,12 @@ function CreateTestContent() {
                 const options = q.options.map((o, i) =>
                     i === optIdx ? { ...o, ...patch } : o
                 ) as Question["options"]
-                return { ...q, options }
+                const updated = { ...q, options }
+                if (updated.needsReview && isQuestionFilled(updated)) {
+                    updated.needsReview = false
+                    updated.needsReviewReasons = undefined
+                }
+                return updated
             }),
         }))
     }
@@ -1107,13 +1126,15 @@ function CreateTestContent() {
         optionDHi?: string
         options?: string[] | [string, string, string, string]
         optionsHi?: string[] | [string, string, string, string]
-        correctOption?: string | number
+        correctOption?: string | number | null
         explanationEn?: string
         explanationHi?: string
         difficulty?: string
         subject?: string
         topic?: string
         videoUrl?: string
+        needsReview?: boolean
+        needsReviewReasons?: string[]
     }>) => {
         if (!incoming || incoming.length === 0) return
 
@@ -1121,11 +1142,12 @@ function CreateTestContent() {
             const totalSlots = formData.sections.reduce((sum, s) => sum + s.numQuestions, 0)
 
             // 1. Gather all empty/incomplete slots in strict sequential order (Section 1 first, then Section 2, etc.)
+            // Protect imported-incomplete slots (needsReview) from being overwritten by a subsequent import.
             const emptySlots: Question[] = []
             for (const sec of formData.sections) {
                 const secQs = formData.questions.filter((q) => q.sectionId === sec.id)
                 for (const q of secQs) {
-                    if (!isQuestionFilled(q)) {
+                    if (!isQuestionFilled(q) && !q.needsReview) {
                         emptySlots.push(q)
                     }
                 }
@@ -1157,15 +1179,17 @@ function CreateTestContent() {
                 const optDEn = item.optionDEn ?? (Array.isArray(item.options) ? item.options[3] : "") ?? ""
                 const optDHi = item.optionDHi ?? (Array.isArray(item.optionsHi) ? item.optionsHi[3] : "") ?? ""
 
-                let ansIdx: 0 | 1 | 2 | 3 = 0
-                if (typeof item.correctOption === "number") {
-                    ansIdx = Math.min(3, Math.max(0, item.correctOption)) as 0 | 1 | 2 | 3
+                let ansIdx: 0 | 1 | 2 | 3 | null = null
+                if (typeof item.correctOption === "number" && !Number.isNaN(item.correctOption)) {
+                    if (item.correctOption >= 0 && item.correctOption <= 3) {
+                        ansIdx = item.correctOption as 0 | 1 | 2 | 3
+                    }
                 } else if (typeof item.correctOption === "string") {
                     const normalized = item.correctOption.trim().toUpperCase()
-                    if (normalized === "B" || normalized === "1") ansIdx = 1
+                    if (normalized === "A" || normalized === "0") ansIdx = 0
+                    else if (normalized === "B" || normalized === "1") ansIdx = 1
                     else if (normalized === "C" || normalized === "2") ansIdx = 2
                     else if (normalized === "D" || normalized === "3") ansIdx = 3
-                    else ansIdx = 0
                 }
 
                 const rawDiff = (item.difficulty || "Moderate").toUpperCase()
@@ -1177,7 +1201,7 @@ function CreateTestContent() {
                 const expEn = item.explanationEn || ""
                 const expHi = item.explanationHi || (expEn ? `(हिंदी) ${expEn}` : "")
 
-                updatesById.set(targetQ.id, {
+                const candidateQ: Question = {
                     id: targetQ.id,
                     sectionId: targetQ.sectionId,
                     textEnglish: qTextEn,
@@ -1195,7 +1219,12 @@ function CreateTestContent() {
                     difficulty,
                     subject: item.subject || formData.examCategory || "General Studies",
                     topic: item.topic || "General",
-                })
+                }
+                const willNeedReview = Boolean(item.needsReview) && !isQuestionFilled(candidateQ)
+                candidateQ.needsReview = willNeedReview
+                candidateQ.needsReviewReasons = willNeedReview ? item.needsReviewReasons : undefined
+
+                updatesById.set(targetQ.id, candidateQ)
             }
 
             setFormData((prev) => ({
@@ -1471,6 +1500,7 @@ function CreateTestContent() {
                     )
                     setJsonPreview(result)
                     setSelectedQuestionIds(new Set(result.questions.map((q) => q.id)))
+                    setSelectedRecoverableIds(new Set(result.recoverable.map((r) => r.sequenceIndex)))
                 })
                 .catch((err: any) => {
                     console.error("Bulk JSON upload parse error:", err)
@@ -1503,6 +1533,7 @@ function CreateTestContent() {
             )
             setJsonPreview(result)
             setSelectedQuestionIds(new Set(result.questions.map((q) => q.id)))
+            setSelectedRecoverableIds(new Set(result.recoverable.map((r) => r.sequenceIndex)))
         } catch (err: any) {
             setUploadError(err.message || "Failed to reorder blocks.")
         }
@@ -1524,6 +1555,7 @@ function CreateTestContent() {
                 const result = processBulkJsonImport(rawJsonText, existingList)
                 setJsonPreview(result)
                 setSelectedQuestionIds(new Set(result.questions.map((q) => q.id)))
+                setSelectedRecoverableIds(new Set(result.recoverable.map((r) => r.sequenceIndex)))
             } catch (err: any) {
                 console.error("Pasted JSON process error:", err)
                 setUploadError(err.message || "Failed to parse pasted JSON.")
@@ -1534,15 +1566,27 @@ function CreateTestContent() {
         }, 10)
     }
 
-    // F3. Atomic import of checked questions only; prevents double import
+    // F3. Atomic import of checked questions + checked recoverable items in original order; prevents double import
     const handleConfirmImport = () => {
         if (!jsonPreview || isImporting) return
-        const selectedQuestions = jsonPreview.questions.filter((q) => selectedQuestionIds.has(q.id))
-        if (selectedQuestions.length === 0) return
+        const selectedValid = jsonPreview.questions
+            .filter((q) => selectedQuestionIds.has(q.id))
+            .map((q) => ({ ...q, needsReview: false as const }))
+        const selectedRecoverable = jsonPreview.recoverable
+            .filter((r) => selectedRecoverableIds.has(r.sequenceIndex))
+            .map((r) => ({
+                ...r,
+                needsReview: true as const,
+                needsReviewReasons: r.skipReasons,
+            }))
+        const combined = [...selectedValid, ...selectedRecoverable].sort(
+            (a, b) => (a.sequenceIndex ?? 0) - (b.sequenceIndex ?? 0)
+        )
+        if (combined.length === 0) return
 
         setIsImporting(true)
         try {
-            importQuestionsIntoSection(selectedQuestions)
+            importQuestionsIntoSection(combined)
             setJsonPreview(null)
             setRawJsonText("")
             setUploadedFileBlocks([])
@@ -1552,15 +1596,25 @@ function CreateTestContent() {
         }
     }
 
-    // F2. Download skipped report JSON
+    // F2. Download skipped report JSON (includes hard-skipped + any deselected recoverable items)
     const downloadSkippedReport = () => {
-        if (!jsonPreview || jsonPreview.skipped.length === 0) return
-        const reportData = jsonPreview.skipped.map((s) => ({
+        if (!jsonPreview) return
+        const deselectedRecoverable = jsonPreview.recoverable
+            .filter((r) => !selectedRecoverableIds.has(r.sequenceIndex))
+            .map((r) => ({
+                block: r.blockIndex,
+                questionIndex: r.questionIndex,
+                reason: r.skipReasons.join("; "),
+                rawQuestion: r.rawItem || null,
+            }))
+        const hardSkipped = jsonPreview.skipped.map((s) => ({
             block: s.blockIndex,
             questionIndex: s.questionIndex,
             reason: s.reason,
             rawQuestion: s.rawItem || null,
         }))
+        const reportData = [...deselectedRecoverable, ...hardSkipped]
+        if (reportData.length === 0) return
         const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: "application/json" })
         const url = URL.createObjectURL(blob)
         const a = document.createElement("a")
@@ -1598,7 +1652,7 @@ function CreateTestContent() {
                     optionBHi: q.options[1]?.hindi || "",
                     optionCHi: q.options[2]?.hindi || "",
                     optionDHi: q.options[3]?.hindi || "",
-                    correctOption: (q.correctAnswer !== null ? ["A", "B", "C", "D"][q.correctAnswer] : "A") || "A",
+                    correctOption: q.correctAnswer !== null ? ["A", "B", "C", "D"][q.correctAnswer] : "",
                     explanationEn: q.explanationEnglish,
                     explanationHi: q.explanationHindi,
                     videoUrl: q.videoUrl,
@@ -1793,6 +1847,11 @@ function CreateTestContent() {
                     new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
                 )
 
+                const serverWarnings: string[] = Array.isArray(json.warnings) ? json.warnings : []
+                if (serverWarnings.length > 0) {
+                    setDraftWarnings(serverWarnings)
+                }
+
                 // Update URL to ?editTestId=<id> via router.replace without reloading
                 const params = new URLSearchParams(window.location.search)
                 params.set("editTestId", newId)
@@ -1802,7 +1861,7 @@ function CreateTestContent() {
                     setToastMessage("Saved as draft")
                     setShowToast(true)
                 }
-                if (options?.stayOnStep === false) {
+                if (options?.stayOnStep === false && serverWarnings.length === 0) {
                     setTimeout(() => {
                         router.push("/teacher/test-series")
                     }, 1200)
@@ -1957,13 +2016,14 @@ function CreateTestContent() {
     const totalSectionQuestions = computedTotalQuestions
     const totalIncomplete = formData.questions.length - completedCount
 
-    const incompleteSummary = formData.sections.map((sec) => {
+    const incompleteSummary = formData.sections.map((sec, sIdx) => {
         const secQs = formData.questions.filter((q) => q.sectionId === sec.id)
         const incompleteNumbers: number[] = []
         secQs.forEach((q, idx) => {
             if (!isQuestionFilled(q)) incompleteNumbers.push(idx + 1)
         })
         return {
+            sectionIndex: sIdx,
             sectionName: sec.name || "Section",
             incompleteNumbers,
         }
@@ -2973,21 +3033,66 @@ function CreateTestContent() {
 
                             {/* Question Navigator Palette */}
                             <div className="bg-white dark:bg-[#071d33] border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
-                                <div className="px-4 py-3 bg-gradient-to-r from-[#F3ECFF] via-[#F8F5FF] to-white dark:from-[#0a1f38] dark:via-[#0c2442] dark:to-[#071d33] border-b border-purple-100 dark:border-gray-800">
+                                <div className="px-4 py-3 bg-gradient-to-r from-[#F3ECFF] via-[#F8F5FF] to-white dark:from-[#0a1f38] dark:via-[#0c2442] dark:to-[#071d33] border-b border-purple-100 dark:border-gray-800 space-y-2">
                                     <p className="text-xs font-black text-gray-700 dark:text-gray-200">
                                         {sectionForStep3?.name || "Section"} — Navigator
                                     </p>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            disabled={totalIncomplete === 0}
+                                            onClick={() => {
+                                                const curSecQs = questionsForCurrentSection
+                                                const afterIdx = curSecQs.findIndex((q, i) => i > currentQIdx && !isQuestionFilled(q))
+                                                if (afterIdx !== -1) {
+                                                    setCurrentQIdx(afterIdx)
+                                                    return
+                                                }
+                                                const wrapIdx = curSecQs.findIndex((q, i) => i <= currentQIdx && !isQuestionFilled(q))
+                                                if (wrapIdx !== -1) {
+                                                    setCurrentQIdx(wrapIdx)
+                                                    return
+                                                }
+                                                for (let sOffset = 1; sOffset < formData.sections.length; sOffset++) {
+                                                    const sIdx = (currentSection + sOffset) % formData.sections.length
+                                                    const secQs = formData.questions.filter((q) => q.sectionId === formData.sections[sIdx].id)
+                                                    const firstInc = secQs.findIndex((q) => !isQuestionFilled(q))
+                                                    if (firstInc !== -1) {
+                                                        setCurrentSection(sIdx)
+                                                        setCurrentQIdx(firstInc)
+                                                        return
+                                                    }
+                                                }
+                                            }}
+                                            className="flex-1 min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700/60 hover:bg-amber-200 dark:hover:bg-amber-900/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                                        >
+                                            Next incomplete
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-pressed={showIncompleteOnly}
+                                            onClick={() => setShowIncompleteOnly((prev) => !prev)}
+                                            className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                                                showIncompleteOnly
+                                                    ? "bg-amber-500 text-white border-amber-500"
+                                                    : "bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-white/5"
+                                            }`}
+                                        >
+                                            Show incomplete only
+                                        </button>
+                                    </div>
                                 </div>
                                 <div className="p-3">
                                     <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto">
                                         {questionsForCurrentSection.map((q, qi) => {
                                             const done = isQuestionFilled(q)
+                                            if (showIncompleteOnly && done) return null
                                             const active = qi === currentQIdx
                                             return (
                                                 <button
                                                     key={q.id}
                                                     onClick={() => setCurrentQIdx(qi)}
-                                                    className={`w-8 h-8 rounded-lg text-[11px] font-black transition-all cursor-pointer border ${
+                                                    className={`min-w-[44px] min-h-[44px] px-2 rounded-lg text-[11px] font-black transition-all cursor-pointer border ${
                                                         active
                                                             ? "bg-[#00A8FF] text-white border-[#00A8FF] shadow-sm scale-105"
                                                             : done
@@ -3000,6 +3105,11 @@ function CreateTestContent() {
                                                 </button>
                                             )
                                         })}
+                                        {showIncompleteOnly && questionsForCurrentSection.every(isQuestionFilled) && (
+                                            <p className="text-xs text-gray-500 dark:text-gray-400 py-2">
+                                                All questions in this section are complete.
+                                            </p>
+                                        )}
                                     </div>
                                     <div className="flex items-center gap-3 mt-3 text-[10px] text-gray-500">
                                         <span className="flex items-center gap-1">
@@ -3041,11 +3151,19 @@ function CreateTestContent() {
                                             {sectionForStep3?.name}
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
                                         {isQuestionFilled(currentQ) ? (
                                             <span className="flex items-center gap-1 text-[#00D084] text-xs font-bold">
                                                 <CheckCircle2 className="h-4 w-4" />
                                                 Complete
+                                            </span>
+                                        ) : currentQ.needsReview ? (
+                                            <span
+                                                data-testid="needs-fix-badge"
+                                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 border border-amber-300 dark:border-amber-700/60 text-amber-800 dark:text-amber-200 text-xs font-bold"
+                                            >
+                                                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                                                Needs fix: {currentQ.needsReviewReasons?.length ? currentQ.needsReviewReasons.map((r) => r.toLowerCase()).join(", ") : "missing required fields"}
                                             </span>
                                         ) : (
                                             <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400 text-xs font-bold">
@@ -3508,10 +3626,26 @@ function CreateTestContent() {
                                             Questions must have English text, all 4 options, and a selected correct answer to be published.
                                         </p>
                                         {incompleteSummary.length > 0 && (
-                                            <div className="mt-2 space-y-1 pt-1.5 border-t border-amber-200/70 dark:border-amber-700/40">
+                                            <div className="mt-2 space-y-2 pt-1.5 border-t border-amber-200/70 dark:border-amber-700/40">
                                                 {incompleteSummary.map((s, idx) => (
-                                                    <div key={idx} className="text-xs text-amber-800 dark:text-amber-300 font-medium">
-                                                        <span className="font-bold">{s.sectionName}:</span> Incomplete Question(s) {s.incompleteNumbers.join(", ")}
+                                                    <div key={idx} className="text-xs text-amber-800 dark:text-amber-300 font-medium space-y-1.5">
+                                                        <span className="font-bold block">{s.sectionName}: Incomplete Question(s)</span>
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {s.incompleteNumbers.map((qNum) => (
+                                                                <button
+                                                                    key={qNum}
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setCurrentSection(s.sectionIndex)
+                                                                        setCurrentQIdx(qNum - 1)
+                                                                        setStep(3)
+                                                                    }}
+                                                                    className="min-w-[44px] min-h-[44px] px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 font-bold text-xs hover:bg-amber-200 dark:hover:bg-amber-800/60 transition-colors cursor-pointer"
+                                                                >
+                                                                    Q{qNum}
+                                                                </button>
+                                                            ))}
+                                                        </div>
                                                     </div>
                                                 ))}
                                             </div>
@@ -3542,7 +3676,9 @@ function CreateTestContent() {
                                 <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-300 dark:border-amber-900/50 rounded-xl space-y-2">
                                     <div className="flex items-center gap-2 text-sm font-bold text-amber-800 dark:text-amber-300">
                                         <AlertCircle className="h-4 w-4 shrink-0" />
-                                        <span>Draft saved! Notice: {draftWarnings.length} incomplete question(s) were not saved:</span>
+                                        <span>
+                                            {draftWarnings.length} incomplete question{draftWarnings.length !== 1 ? "s" : ""} were not saved in the draft:
+                                        </span>
                                     </div>
                                     <ul className="list-disc list-inside text-xs text-amber-700 dark:text-amber-400 pl-2 space-y-1">
                                         {draftWarnings.map((warn, i) => (
@@ -3757,14 +3893,22 @@ function CreateTestContent() {
                                 )}
 
                                 {/* F1. Stats Summary Grid */}
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                     <div className="p-2.5 bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 rounded-xl text-center">
                                         <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-semibold block">Total Found</span>
                                         <span className="text-base font-extrabold text-blue-700 dark:text-blue-300">{jsonPreview.totalFound}</span>
                                     </div>
                                     <div className="p-2.5 bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 rounded-xl text-center">
                                         <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-semibold block">Valid to Import</span>
-                                        <span className="text-base font-extrabold text-emerald-700 dark:text-emerald-300">{jsonPreview.validCount}</span>
+                                        <span className="text-base font-extrabold text-emerald-700 dark:text-emerald-300" data-testid="preview-valid-count">{jsonPreview.validCount}</span>
+                                    </div>
+                                    <div className="p-2.5 bg-amber-50/50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl text-center">
+                                        <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-semibold block">Recoverable (needs fix)</span>
+                                        <span className="text-base font-extrabold text-amber-700 dark:text-amber-300" data-testid="preview-recoverable-count">{jsonPreview.recoverable.length}</span>
+                                    </div>
+                                    <div className="p-2.5 bg-red-50/50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-xl text-center">
+                                        <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-semibold block">Hard-skipped</span>
+                                        <span className="text-base font-extrabold text-red-700 dark:text-red-300" data-testid="preview-hardskipped-count">{jsonPreview.skipped.length}</span>
                                     </div>
                                     <div className="p-2.5 bg-purple-50/50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900/50 rounded-xl text-center">
                                         <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-semibold block">Batch Duplicates</span>
@@ -3778,39 +3922,105 @@ function CreateTestContent() {
                                         <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-semibold block">Warnings</span>
                                         <span className="text-base font-extrabold text-amber-700 dark:text-amber-300">{jsonPreview.warningCount}</span>
                                     </div>
-                                    <div className="p-2.5 bg-red-50/50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-xl text-center">
-                                        <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-semibold block">Skipped</span>
-                                        <span className="text-base font-extrabold text-red-700 dark:text-red-300">{jsonPreview.skipped.length}</span>
-                                    </div>
                                 </div>
 
-                                {/* F2. Skipped Items List + Download Skipped Report */}
-                                {jsonPreview.skipped.length > 0 && (
-                                    <div className="p-3 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 rounded-xl text-xs space-y-2 max-h-40 overflow-y-auto">
+                                {/* F2. Skipped Items List (Recoverable + Hard-skipped) + Download Skipped Report */}
+                                {(jsonPreview.recoverable.length > 0 || jsonPreview.skipped.length > 0) && (
+                                    <div className="p-3 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 rounded-xl text-xs space-y-2.5 max-h-64 overflow-y-auto">
                                         <div className="flex items-center justify-between gap-2 flex-wrap">
                                             <p className="font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1">
                                                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                                                <span>Skipped Items ({jsonPreview.skipped.length})</span>
+                                                <span>
+                                                    Skipped Items ({jsonPreview.recoverable.length + jsonPreview.skipped.length})
+                                                </span>
                                             </p>
-                                            <button
-                                                type="button"
-                                                onClick={downloadSkippedReport}
-                                                className="flex items-center gap-1 px-2.5 py-1 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 bg-amber-100 dark:bg-amber-900/50 rounded-md font-bold text-[11px] hover:bg-amber-200 dark:hover:bg-amber-900 transition-colors cursor-pointer"
-                                            >
-                                                <FileDown className="h-3 w-3" />
-                                                <span>Download Skipped Report (JSON)</span>
-                                            </button>
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                {jsonPreview.recoverable.length > 0 && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            if (selectedRecoverableIds.size === jsonPreview.recoverable.length) {
+                                                                setSelectedRecoverableIds(new Set())
+                                                            } else {
+                                                                setSelectedRecoverableIds(new Set(jsonPreview.recoverable.map((r) => r.sequenceIndex)))
+                                                            }
+                                                        }}
+                                                        className="min-h-[44px] px-2.5 py-1 text-xs text-sky-700 dark:text-sky-300 hover:underline font-semibold cursor-pointer"
+                                                    >
+                                                        {selectedRecoverableIds.size === jsonPreview.recoverable.length
+                                                            ? "Deselect all skipped"
+                                                            : "Select all skipped"}
+                                                    </button>
+                                                )}
+                                                {(jsonPreview.skipped.length > 0 ||
+                                                    selectedRecoverableIds.size < jsonPreview.recoverable.length) && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={downloadSkippedReport}
+                                                        className="min-h-[44px] flex items-center gap-1 px-2.5 py-1 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 bg-amber-100 dark:bg-amber-900/50 rounded-md font-bold text-[11px] hover:bg-amber-200 dark:hover:bg-amber-900 transition-colors cursor-pointer"
+                                                    >
+                                                        <FileDown className="h-3 w-3" />
+                                                        <span>Download Skipped Report (JSON)</span>
+                                                    </button>
+                                                )}
+                                            </div>
                                         </div>
-                                        <ul className="space-y-1 text-gray-700 dark:text-gray-300 text-[11px]">
-                                            {jsonPreview.skipped.map((s, idx) => (
-                                                <li key={idx} className="flex items-start gap-1.5">
-                                                    <span className="font-semibold text-amber-700 dark:text-amber-400 shrink-0">
-                                                        Block {s.blockIndex}{s.questionIndex ? `, Q${s.questionIndex}` : ""}:
-                                                    </span>
-                                                    <span className="break-words">{s.reason}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
+
+                                        {jsonPreview.recoverable.length > 0 && (
+                                            <ul className="space-y-2 text-gray-800 dark:text-gray-200">
+                                                {jsonPreview.recoverable.map((r) => {
+                                                    const isChecked = selectedRecoverableIds.has(r.sequenceIndex)
+                                                    return (
+                                                        <li
+                                                            key={`rec-${r.sequenceIndex}`}
+                                                            className="flex items-start gap-2.5 p-2 rounded-lg bg-white/80 dark:bg-gray-900/60 border border-amber-200/80 dark:border-amber-800/40"
+                                                        >
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={isChecked}
+                                                                onChange={(e) => {
+                                                                    const next = new Set(selectedRecoverableIds)
+                                                                    if (e.target.checked) next.add(r.sequenceIndex)
+                                                                    else next.delete(r.sequenceIndex)
+                                                                    setSelectedRecoverableIds(next)
+                                                                }}
+                                                                className="h-5 w-5 mt-0.5 rounded text-amber-600 focus:ring-amber-500 border-gray-300 dark:border-gray-700 cursor-pointer shrink-0"
+                                                                aria-label={`Select recoverable Question ${r.questionIndex}`}
+                                                            />
+                                                            <div className="min-w-0 flex-1 space-y-1">
+                                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                                    <span className="font-bold text-amber-800 dark:text-amber-300 text-[11px]">
+                                                                        Block {r.blockIndex}, Q{r.questionIndex}
+                                                                    </span>
+                                                                    <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200 font-bold text-[10px]">
+                                                                        Needs fix: {r.skipReasons.join(", ")}
+                                                                    </span>
+                                                                </div>
+                                                                <p className="text-[11px] text-gray-700 dark:text-gray-300 break-words">
+                                                                    {r.questionEn}
+                                                                </p>
+                                                            </div>
+                                                        </li>
+                                                    )
+                                                })}
+                                            </ul>
+                                        )}
+
+                                        {jsonPreview.skipped.length > 0 && (
+                                            <ul className="space-y-1 text-gray-700 dark:text-gray-300 text-[11px]">
+                                                {jsonPreview.skipped.map((s, idx) => (
+                                                    <li key={`hard-${idx}`} className="flex items-start gap-1.5">
+                                                        <span className="px-1.5 py-0.5 rounded bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 font-bold text-[10px] shrink-0">
+                                                            Hard-skipped
+                                                        </span>
+                                                        <span className="font-semibold text-amber-700 dark:text-amber-400 shrink-0">
+                                                            Block {s.blockIndex}{s.questionIndex ? `, Q${s.questionIndex}` : ""}:
+                                                        </span>
+                                                        <span className="break-words">{s.reason}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
                                     </div>
                                 )}
 
@@ -3890,19 +4100,26 @@ function CreateTestContent() {
 
                                 {/* Action Buttons */}
                                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                                    <button
-                                        type="button"
-                                        onClick={handleConfirmImport}
-                                        disabled={selectedQuestionIds.size === 0 || isImporting}
-                                        className="w-full sm:flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm min-h-[44px]"
-                                    >
-                                        <Check className="h-4 w-4 shrink-0" />
-                                        <span>
-                                            {isImporting
-                                                ? "Importing Questions…"
-                                                : `Import ${selectedQuestionIds.size} questions`}
-                                        </span>
-                                    </button>
+                                    {(() => {
+                                        const totalSelected = selectedQuestionIds.size + selectedRecoverableIds.size
+                                        const recSelected = selectedRecoverableIds.size
+                                        const importLabel = isImporting
+                                            ? "Importing Questions…"
+                                            : recSelected > 0
+                                            ? `Import ${totalSelected} questions (${recSelected} ${recSelected === 1 ? "needs" : "need"} fixing)`
+                                            : `Import ${totalSelected} questions`
+                                        return (
+                                            <button
+                                                type="button"
+                                                onClick={handleConfirmImport}
+                                                disabled={totalSelected === 0 || isImporting}
+                                                className="w-full sm:flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm min-h-[44px]"
+                                            >
+                                                <Check className="h-4 w-4 shrink-0" />
+                                                <span>{importLabel}</span>
+                                            </button>
+                                        )
+                                    })()}
                                     <button
                                         type="button"
                                         onClick={() => {
