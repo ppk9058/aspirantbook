@@ -95,6 +95,8 @@ export async function PATCH(
       body.highlights !== undefined ||
       body.isFree !== undefined ||
       body.isPro !== undefined ||
+      body.price !== undefined ||
+      body.originalPrice !== undefined ||
       body.isPublished !== undefined ||
       body.bannerUrl !== undefined ||
       body.syllabus !== undefined ||

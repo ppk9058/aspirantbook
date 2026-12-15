@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache"
 import { SYSTEM_SERIES_SLUGS, isSystemSeriesSlug } from "./exam/ensure-system-series"
 import { writeDualAuditLog } from "./exam/audit-helper"
 import { computeAuthoritativePackageMetrics } from "./exam/metrics"
+import { validateItemPricing } from "./iet/pricing"
 
 function safeRevalidateTag(tag: string) {
   try {
@@ -50,6 +51,8 @@ export interface PackageSummary {
   archivedAt?: string | null
   isFree?: boolean
   isPro?: boolean
+  price?: number | null
+  originalPrice?: number | null
   totalTests?: number
   thumbnailUrl?: string | null
   logoType?: string | null
@@ -153,6 +156,8 @@ export async function listExamPackages({
       archivedAt: true,
       isFree: true,
       isPro: true,
+      price: true,
+      originalPrice: true,
       thumbnailUrl: true,
       logoType: true,
       languages: true,
@@ -187,6 +192,8 @@ export async function listExamPackages({
       archivedAt: series.archivedAt?.toISOString() || null,
       isFree: series.isFree,
       isPro: series.isPro,
+      price: series.price,
+      originalPrice: series.originalPrice,
       totalTests: metrics.testsTotal,
       thumbnailUrl: series.thumbnailUrl,
       logoType: series.logoType,
@@ -239,6 +246,8 @@ export async function getExamPackageDetail({
       archivedAt: true,
       isFree: true,
       isPro: true,
+      price: true,
+      originalPrice: true,
       thumbnailUrl: true,
       logoType: true,
       languages: true,
@@ -307,6 +316,8 @@ export async function getExamPackageDetail({
           archivedAt: true,
           isFree: true,
           isPro: true,
+          price: true,
+          originalPrice: true,
           thumbnailUrl: true,
           logoType: true,
           languages: true,
@@ -419,6 +430,8 @@ export async function getExamPackageDetail({
       archivedAt: series.archivedAt?.toISOString() || null,
       isFree: series.isFree,
       isPro: series.isPro,
+      price: series.price,
+      originalPrice: series.originalPrice,
       totalTests: metrics.testsTotal,
       thumbnailUrl: series.thumbnailUrl,
       logoType: series.logoType,
@@ -467,6 +480,8 @@ export async function updateExamPackageDetails({
     highlights?: string[]
     isFree?: boolean
     isPro?: boolean
+    price?: number | null
+    originalPrice?: number | null
     isPublished?: boolean
     isGated?: boolean
     previewPercentage?: number
@@ -555,6 +570,16 @@ export async function updateExamPackageDetails({
 
   if (data.isFree !== undefined) updates.isFree = Boolean(data.isFree)
   if (data.isPro !== undefined) updates.isPro = Boolean(data.isPro)
+  if (data.price !== undefined || data.originalPrice !== undefined) {
+    const nextPrice = data.price !== undefined ? data.price : series.price
+    const nextOrig = data.originalPrice !== undefined ? data.originalPrice : series.originalPrice
+    const validated = validateItemPricing(nextPrice, nextOrig)
+    if (!validated.valid) {
+      return { status: 400, error: validated.error || "Invalid pricing" }
+    }
+    updates.price = validated.price
+    updates.originalPrice = validated.originalPrice
+  }
   if (data.isPublished !== undefined) updates.isPublished = Boolean(data.isPublished)
 
   // Authwall gating

@@ -766,6 +766,19 @@ export function CourseCreationWizard() {
       return
     }
 
+    if (!isFree) {
+      if (!Number.isFinite(price) || price < 0) {
+        setSubmitError("Selling price must be 0 or greater.")
+        setCurrentStep(2)
+        return
+      }
+      if (mrp > 0 && mrp < price) {
+        setSubmitError("Original price (MRP) must be greater than or equal to selling price.")
+        setCurrentStep(2)
+        return
+      }
+    }
+
     if (publishImmediate && completeness.hasEmptyUnits) {
       setSubmitError(
         `Cannot publish: ${completeness.emptyUnits.length} unit(s) have 0 themes (${completeness.emptyUnits.map((u) => u.title).join(", ")}). Please add themes or remove empty units.`
@@ -1348,7 +1361,12 @@ export function CourseCreationWizard() {
         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs space-y-6">
           <div>
             <span className="text-xs font-black uppercase tracking-wider text-orange-600">Section B • Pricing</span>
-            <h2 className="text-xl font-bold text-gray-900 mt-1">Course Pricing &amp; Checkout CTA</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
+              <h2 className="text-xl font-bold text-gray-900">Course Pricing &amp; Checkout CTA</h2>
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-800 border border-amber-500/30">
+                {isFree ? "Free Course" : "Individually priced (Purchase required)"}
+              </span>
+            </div>
             <p className="text-xs text-gray-500 mt-0.5">
               Set the price, MRP discount, free course flag, and customized enroll button microcopy.
             </p>
@@ -1397,6 +1415,13 @@ export function CourseCreationWizard() {
                     {discountPercent}% OFF
                   </div>
                 </div>
+                {(!Number.isFinite(price) || price < 0 || (mrp > 0 && mrp < price)) && (
+                  <p className="sm:col-span-3 text-xs font-medium text-red-600">
+                    {!Number.isFinite(price) || price < 0
+                      ? "Selling price must be 0 or greater."
+                      : "Original price (MRP) must be greater than or equal to selling price."}
+                  </p>
+                )}
               </>
             )}
 

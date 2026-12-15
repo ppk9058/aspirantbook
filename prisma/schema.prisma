@@ -55,6 +55,7 @@ model User {
   createdCourses        Course[]               @relation("UserCreatedCourses")
   doubts                Doubt[]
   formSubmissions       FormSubmission[]
+  itemPurchases         ItemPurchase[]
 
   @@index([email])
   @@index([role])
@@ -898,6 +899,8 @@ model ExamSeries {
   isFree            Boolean                @default(false)
   isPublished       Boolean                @default(false)
   isPro             Boolean                @default(false)
+  price             Int?
+  originalPrice     Int?                   @map("original_price")
   totalTests        Int                    @default(0)
   freeTests         Int                    @default(0)
   usersCount        Int                    @default(0)
@@ -1636,9 +1639,10 @@ model Book {
   id           String   @id
   slug         String   @unique
   title        String
-  status       String   @default("published")
-  price        Int      @default(0)
-  salesCount   Int      @default(0)
+  status        String   @default("published")
+  price         Int?
+  originalPrice Int?     @map("original_price")
+  salesCount    Int      @default(0)
   /// Full Book payload (see lib/books/types.ts) so the public API shape is unchanged.
   data         Json
   createdAt    DateTime @default(now())
@@ -1982,5 +1986,22 @@ model IetGuestQuota {
   usedCount Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+/// Per-item purchase entitlement (used for IET, batches, and general item purchases).
+model ItemPurchase {
+  id        String   @id @default(cuid())
+  userId    String
+  itemType  String   // "iet" | "batch" | "series" | "course" | "book"
+  itemId    String
+  orderId   String?
+  paymentId String?
+  amount    Int      @default(0)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemType, itemId])
+  @@index([userId])
+  @@index([itemType, itemId])
 }
 

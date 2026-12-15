@@ -908,6 +908,19 @@ export function VideoCourseEditorClient({ course: initialCourse }: CourseEditPro
         },
       }
 
+      const numPrice = Number(price)
+      const numOriginalPrice = Number(originalPrice)
+      if (!Number.isFinite(numPrice) || numPrice < 0) {
+        toast.error("Selling price must be 0 or greater.")
+        setIsSaving(false)
+        return
+      }
+      if (numOriginalPrice > 0 && numOriginalPrice < numPrice) {
+        toast.error("Original price (MRP) must be greater than or equal to selling price.")
+        setIsSaving(false)
+        return
+      }
+
       const res = await fetch(`/api/admin/courses/${course.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -1138,6 +1151,19 @@ export function VideoCourseEditorClient({ course: initialCourse }: CourseEditPro
     setShowThumbnailModal(false)
     setIsSaving(true)
     try {
+      const numPrice = Number(price)
+      const numOriginalPrice = Number(originalPrice)
+      if (!Number.isFinite(numPrice) || numPrice < 0) {
+        toast.error("Selling price must be 0 or greater.")
+        setIsSaving(false)
+        return
+      }
+      if (numOriginalPrice > 0 && numOriginalPrice < numPrice) {
+        toast.error("Original price (MRP) must be greater than or equal to selling price.")
+        setIsSaving(false)
+        return
+      }
+
       const res = await fetch(`/api/admin/courses/${course.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -2718,9 +2744,14 @@ export function VideoCourseEditorClient({ course: initialCourse }: CourseEditPro
           {/* Right Column (4 cols): Course Pricing, Coupon Code & Expiry Studio */}
           <div className="lg:col-span-4 sticky top-20 space-y-4">
             <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-4">
-              <h3 className="font-extrabold text-xs uppercase tracking-wider text-gray-900 border-b border-gray-100 pb-2">
-                Monetization & Offers Studio
-              </h3>
+              <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
+                <h3 className="font-extrabold text-xs uppercase tracking-wider text-gray-900">
+                  Monetization & Offers Studio
+                </h3>
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-800 border border-amber-500/30">
+                  Individually priced
+                </span>
+              </div>
 
               {/* Pricing Controls */}
               <div className="space-y-3">
@@ -2754,6 +2785,15 @@ export function VideoCourseEditorClient({ course: initialCourse }: CourseEditPro
                   <span>Calculated Discount:</span>
                   <span className="font-bold text-emerald-600">{discountPercent}% OFF</span>
                 </div>
+                {(!Number.isFinite(Number(price)) ||
+                  Number(price) < 0 ||
+                  (Number(originalPrice) > 0 && Number(originalPrice) < Number(price))) && (
+                  <p className="text-xs font-medium text-red-600">
+                    {!Number.isFinite(Number(price)) || Number(price) < 0
+                      ? "Selling price must be 0 or greater."
+                      : "Original price (MRP) must be greater than or equal to selling price."}
+                  </p>
+                )}
               </div>
 
               {/* Coupon Code Section */}

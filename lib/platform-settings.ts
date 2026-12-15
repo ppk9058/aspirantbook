@@ -12,6 +12,7 @@ export const PLATFORM_SETTING_KEYS = {
   homepageCards: "homepage-cards",
   batches: "batches",
   adminSettings: "admin-settings",
+  ietPricing: "iet-pricing",
 } as const
 
 export type PlatformSettingKey =
