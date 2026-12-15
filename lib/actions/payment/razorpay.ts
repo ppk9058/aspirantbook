@@ -8,13 +8,18 @@ import { getRazorpayClient, getRazorpayKeyId, isRazorpayTestMode } from "@/lib/p
 import { toMinorUnits } from "@/lib/money"
 import { PASS_PRICE_PAISE } from "@/lib/payments/pass-plan"
 import { hasActivePass } from "@/lib/auth/entitlements"
+import { getAllBatches } from "@/lib/batches-service"
+import { getIetPricing } from "@/lib/iet/pricing"
 
+export type CheckoutItemType = "pass" | "course" | "series" | "batch" | "book" | "iet"
 
 export interface CreateOrderParams {
     plan?: "MONTHLY" | "YEARLY"
     amount?: number // in INR Rupees (optional, verified server-side)
     courseId?: string
     courseTitle?: string
+    itemType?: CheckoutItemType
+    itemId?: string
     userId?: string
     couponCode?: string
 }
@@ -30,11 +35,20 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
     const isSimplePlan = typeof params === "string"
     const rawPlan = isSimplePlan ? params : params.plan
     const courseId = isSimplePlan ? undefined : params.courseId
+    const rawItemType = isSimplePlan ? undefined : params.itemType
+    const rawItemId = isSimplePlan ? undefined : params.itemId
     const couponCode = isSimplePlan ? undefined : params.couponCode?.trim().toUpperCase()
     const explicitUserId = isSimplePlan ? undefined : params.userId
 
-    // Pass is YEARLY only (Rs 499). Normalize any subscription plan (including legacy MONTHLY) to YEARLY.
-    const plan = courseId ? (rawPlan || "COURSE") : "YEARLY"
+    const resolvedItemType: CheckoutItemType = rawItemType
+        ? rawItemType
+        : courseId
+        ? "course"
+        : "pass"
+    const requestedItemId = rawItemId || courseId || (resolvedItemType === "iet" ? "iet" : undefined)
+
+    // Pass is YEARLY only (Rs 499). Non-pass orders use COURSE/ITEM plan tag.
+    const plan = resolvedItemType === "pass" ? "YEARLY" : (rawPlan || "COURSE")
 
     const userId = session?.user?.id || explicitUserId
 
@@ -49,8 +63,8 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
 
     // Duplicate Pass purchase guard (server-side). A user who already holds an
     // active Pass must never be charged a second time, regardless of what the
-    // client shows. Course orders are unaffected (they are separate products).
-    if (!courseId) {
+    // client shows. Per-item orders are unaffected.
+    if (resolvedItemType === "pass") {
         const alreadyHasPass = await hasActivePass(userId)
         if (alreadyHasPass) {
             throw new Error("You already have an active AspirantBook Pass")
@@ -73,6 +87,7 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
 
     let amountInPaise: number
     let resolvedCourse: { id: string; price: number | null; isPremium: boolean } | null = null
+    let resolvedItemId: string | null = requestedItemId || null
     let couponValidation: {
         coupon: any
         originalPaise: number
@@ -83,10 +98,14 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
     } | null = null
 
     // Server-side authoritative price determination
-    if (courseId) {
+    if (resolvedItemType === "course") {
+        const targetCourseLookup = requestedItemId || courseId
+        if (!targetCourseLookup) {
+            throw new Error("Course ID is required.")
+        }
         const course = await prisma.course.findFirst({
             where: {
-                OR: [{ id: courseId }, { slug: courseId }],
+                OR: [{ id: targetCourseLookup }, { slug: targetCourseLookup }],
             },
             select: { id: true, price: true, isPremium: true, status: true, isPublished: true },
         })
@@ -96,6 +115,7 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
         }
 
         resolvedCourse = course
+        resolvedItemId = course.id
         const effectiveCoursePrice = course.price ?? 0
 
         // Check if user is already enrolled
@@ -227,8 +247,90 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
         } else {
             amountInPaise = Math.round(effectiveCoursePrice * 100)
         }
+    } else if (resolvedItemType === "series") {
+        if (!requestedItemId) throw new Error("Series ID is required.")
+        const series = await prisma.examSeries.findFirst({
+            where: { OR: [{ id: requestedItemId }, { slug: requestedItemId }] },
+            select: { id: true, price: true },
+        })
+        if (!series) throw new Error("Test series not found for payment order.")
+        if (series.price === null || series.price <= 0) {
+            throw new Error("This test series is not individually priced.")
+        }
+        const existing = await prisma.examSeriesEnrollment.findUnique({
+            where: { userId_seriesId: { userId, seriesId: series.id } },
+            select: { status: true, enrollType: true },
+        })
+        if (existing?.status === "ACTIVE" && existing.enrollType === "PURCHASED") {
+            throw new Error("You have already purchased this test series.")
+        }
+        resolvedItemId = series.id
+        amountInPaise = Math.round(series.price * 100)
+    } else if (resolvedItemType === "batch") {
+        if (!requestedItemId) throw new Error("Batch ID is required.")
+        const batches = await getAllBatches()
+        const batch = batches.find((b) => b.id === requestedItemId || b.slug === requestedItemId)
+        if (!batch) throw new Error("Batch not found for payment order.")
+        const rawPrice = typeof batch.price === "number" ? batch.price : Number(String(batch.price || "").replace(/[^\d.]/g, ""))
+        if (!Number.isFinite(rawPrice) || rawPrice <= 0) {
+            throw new Error("This batch does not have a valid price.")
+        }
+        const existing = await prisma.itemPurchase.findUnique({
+            where: { userId_itemType_itemId: { userId, itemType: "batch", itemId: batch.id } },
+            select: { id: true },
+        })
+        if (existing) {
+            throw new Error("You have already purchased this batch.")
+        }
+        resolvedItemId = batch.id
+        amountInPaise = Math.round(rawPrice * 100)
+    } else if (resolvedItemType === "iet") {
+        const ietPricing = await getIetPricing()
+        if (ietPricing.price === null || ietPricing.price <= 0) {
+            throw new Error("IET is currently not individually priced.")
+        }
+        const existing = await prisma.itemPurchase.findUnique({
+            where: { userId_itemType_itemId: { userId, itemType: "iet", itemId: "iet" } },
+            select: { id: true },
+        })
+        if (existing) {
+            throw new Error("You have already purchased IET access.")
+        }
+        resolvedItemId = "iet"
+        amountInPaise = Math.round(ietPricing.price * 100)
+    } else if (resolvedItemType === "book") {
+        if (!requestedItemId) throw new Error("Book ID is required.")
+        const book = await prisma.book.findFirst({
+            where: { OR: [{ id: requestedItemId }, { slug: requestedItemId }] },
+            select: { id: true, price: true },
+        })
+        if (!book) throw new Error("Book not found for payment order.")
+        if (book.price === null || book.price <= 0) {
+            throw new Error("This book is not individually priced.")
+        }
+        const [existingBookPurchase, completedBookOrders] = await Promise.all([
+            prisma.itemPurchase.findUnique({
+                where: { userId_itemType_itemId: { userId, itemType: "book", itemId: book.id } },
+                select: { id: true },
+            }),
+            prisma.bookOrder.findMany({
+                where: { userId, status: { in: ["completed", "COMPLETED"] } },
+                select: { data: true },
+            }),
+        ])
+        const hasBookOrder = completedBookOrders.some((o) => {
+            const data = (o.data && typeof o.data === "object" ? o.data : {}) as Record<string, any>
+            const items = Array.isArray(data.items) ? data.items : []
+            return items.some((it: any) => it?.bookId === book.id || it?.book?.id === book.id)
+        })
+        if (existingBookPurchase || hasBookOrder) {
+            throw new Error("You have already purchased this book.")
+        }
+        resolvedItemId = book.id
+        amountInPaise = Math.round(book.price * 100)
     } else {
         // Pass subscription: Rs 499 (49,900 paise), YEARLY ONLY
+        resolvedItemId = "pass"
         amountInPaise = PASS_PRICE_PAISE
     }
 
@@ -247,7 +349,9 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
         receipt: `rcpt_${userId.slice(-6)}_${Date.now()}`,
         notes: {
             userId: userId,
-            courseId: resolvedCourse?.id || courseId || "",
+            courseId: resolvedCourse?.id || "",
+            itemType: resolvedItemType,
+            itemId: resolvedItemId || "",
             plan,
         },
     }
@@ -281,7 +385,9 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
                     razorpayOrderId: order.id,
                     metadata: {
                         orderId: order.id,
-                        courseId: resolvedCourse?.id || courseId || null,
+                        itemType: resolvedItemType,
+                        itemId: resolvedItemId,
+                        courseId: resolvedCourse?.id || null,
                         plan,
                         amountPaise: order.amount,
                         couponCode: couponValidation.coupon.code,
@@ -303,7 +409,9 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
                     razorpayOrderId: order.id,
                     metadata: {
                         orderId: order.id,
-                        courseId: resolvedCourse?.id || courseId || null,
+                        itemType: resolvedItemType,
+                        itemId: resolvedItemId,
+                        courseId: resolvedCourse?.id || null,
                         plan,
                         amountPaise: order.amount,
                     },

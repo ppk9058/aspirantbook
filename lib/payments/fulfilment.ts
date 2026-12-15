@@ -89,6 +89,9 @@ export async function fulfilPaymentOrder(params: FulfilPaymentParams): Promise<F
                 status: 400,
             }
         }
+        const resolvedItemType: string | undefined =
+            meta.itemType || (targetCourseId ? "course" : undefined)
+        const resolvedItemId: string | undefined = meta.itemId || targetCourseId || undefined
 
         // 4. Amount assertion if provided
         const expectedPaise = meta.amountPaise ?? Math.round(Number(orderRecord.amount) * 100)
@@ -120,7 +123,7 @@ export async function fulfilPaymentOrder(params: FulfilPaymentParams): Promise<F
         }
 
         // 7. Fulfil Course Enrollment
-        if (targetCourseId) {
+        if (resolvedItemType === "course" && targetCourseId) {
             const course = await tx.course.findFirst({
                 where: {
                     OR: [{ id: targetCourseId }, { slug: targetCourseId }],
@@ -182,18 +185,154 @@ export async function fulfilPaymentOrder(params: FulfilPaymentParams): Promise<F
             }
         }
 
-        // 8. Fulfil Subscription Plan
-        const isCourseOrder = Boolean(targetCourseId || meta.courseId)
-        const isPassOrder = !isCourseOrder && (orderRecord.amount === 499 || meta.amountPaise === 49900 || !meta.courseId)
-        const effectivePlan = resolveEffectivePlan(
-            {
-                plan: meta.plan,
-                courseId: targetCourseId,
-                isPassOrder,
-            },
-            plan
-        )
-        if (effectivePlan === "MONTHLY" || effectivePlan === "YEARLY") {
+        // 7b. Fulfil Test Series Purchase (idempotent ExamSeriesEnrollment PURCHASED)
+        if (resolvedItemType === "series" && resolvedItemId) {
+            const series = await tx.examSeries.findFirst({
+                where: { OR: [{ id: resolvedItemId }, { slug: resolvedItemId }] },
+                select: { id: true, title: true, slug: true },
+            })
+            if (!series) {
+                return { success: false, error: "Test series not found", status: 404 }
+            }
+
+            await tx.examSeriesEnrollment.upsert({
+                where: { userId_seriesId: { userId: orderRecord.userId, seriesId: series.id } },
+                update: {
+                    enrollType: "PURCHASED",
+                    status: "ACTIVE",
+                    orderId,
+                    expiresAt: null,
+                },
+                create: {
+                    userId: orderRecord.userId,
+                    seriesId: series.id,
+                    enrollType: "PURCHASED",
+                    status: "ACTIVE",
+                    orderId,
+                    expiresAt: null,
+                },
+            })
+
+            await tx.itemPurchase.upsert({
+                where: {
+                    userId_itemType_itemId: {
+                        userId: orderRecord.userId,
+                        itemType: "series",
+                        itemId: series.id,
+                    },
+                },
+                update: { orderId, paymentId },
+                create: {
+                    userId: orderRecord.userId,
+                    itemType: "series",
+                    itemId: series.id,
+                    orderId,
+                    paymentId,
+                    amount: Math.round(Number(orderRecord.amount) || 0),
+                },
+            })
+
+            const updatedMeta = {
+                ...meta,
+                orderId,
+                paymentId,
+                itemType: "series",
+                itemId: series.id,
+                seriesTitle: series.title,
+                seriesSlug: series.slug,
+                capturedAt: new Date().toISOString(),
+            }
+
+            await tx.payment.update({
+                where: { id: orderRecord.id },
+                data: {
+                    status: "COMPLETED",
+                    externalId: paymentId,
+                    razorpayOrderId: orderId,
+                    razorpayPaymentId: paymentId,
+                    paymentMethod,
+                    amountMinor: Math.round(amountPaise ?? expectedPaise),
+                    metadata: updatedMeta,
+                },
+            })
+
+            return {
+                success: true,
+                status: 200,
+                orderRecord: { ...orderRecord, status: "COMPLETED", externalId: paymentId },
+            }
+        }
+
+        // 7c. Fulfil IET / Batch / Book per-item purchase (idempotent ItemPurchase)
+        if (
+            (resolvedItemType === "iet" ||
+                resolvedItemType === "batch" ||
+                resolvedItemType === "book") &&
+            resolvedItemId
+        ) {
+            const normalizedItemId = resolvedItemType === "iet" ? "iet" : resolvedItemId
+
+            await tx.itemPurchase.upsert({
+                where: {
+                    userId_itemType_itemId: {
+                        userId: orderRecord.userId,
+                        itemType: resolvedItemType,
+                        itemId: normalizedItemId,
+                    },
+                },
+                update: { orderId, paymentId },
+                create: {
+                    userId: orderRecord.userId,
+                    itemType: resolvedItemType,
+                    itemId: normalizedItemId,
+                    orderId,
+                    paymentId,
+                    amount: Math.round(Number(orderRecord.amount) || 0),
+                },
+            })
+
+            const updatedMeta = {
+                ...meta,
+                orderId,
+                paymentId,
+                itemType: resolvedItemType,
+                itemId: normalizedItemId,
+                capturedAt: new Date().toISOString(),
+            }
+
+            await tx.payment.update({
+                where: { id: orderRecord.id },
+                data: {
+                    status: "COMPLETED",
+                    externalId: paymentId,
+                    razorpayOrderId: orderId,
+                    razorpayPaymentId: paymentId,
+                    paymentMethod,
+                    amountMinor: Math.round(amountPaise ?? expectedPaise),
+                    metadata: updatedMeta,
+                },
+            })
+
+            return {
+                success: true,
+                status: 200,
+                orderRecord: { ...orderRecord, status: "COMPLETED", externalId: paymentId },
+            }
+        }
+
+        // 8. Fulfil Subscription Plan (Pass orders must be explicit: metadata.itemType === "pass")
+        const isPassOrder = meta.itemType === "pass"
+        const effectivePlan = isPassOrder
+            ? resolveEffectivePlan(
+                  {
+                      plan: meta.plan,
+                      courseId: targetCourseId,
+                      isPassOrder: true,
+                  },
+                  plan
+              )
+            : undefined
+        if (isPassOrder && (effectivePlan === "MONTHLY" || effectivePlan === "YEARLY")) {
             let subscription = await tx.subscription.findFirst({
                 where: { providerId: orderId, userId: orderRecord.userId },
             })

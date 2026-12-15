@@ -93,8 +93,13 @@ export async function GET(req: NextRequest) {
         // 2. Try finding in Batches service
         const batch = await getBatchBySlug(resolvedTarget) || await getBatchBySlug(id)
         if (batch) {
-            const priceClean = parseInt(batch.price?.replace(/[^\d]/g, "") || "0", 10)
-            const isFree = batch.price?.toLowerCase().includes("free") || priceClean === 0
+            const priceClean = typeof batch.price === "number"
+                ? batch.price
+                : parseInt(String(batch.price ?? "").replace(/[^\d]/g, "") || "0", 10)
+            const isFree = (typeof batch.price === "string" && String(batch.price).toLowerCase().includes("free")) || priceClean === 0
+            const origClean = typeof batch.originalPrice === "number"
+                ? batch.originalPrice
+                : parseInt(String(batch.originalPrice ?? "").replace(/[^\d]/g, "") || "0", 10)
 
             return NextResponse.json({
                 success: true,
@@ -106,7 +111,7 @@ export async function GET(req: NextRequest) {
                     description: batch.targetText || "Comprehensive Batch Preparation",
                     thumbnailUrl: batch.image,
                     price: isFree ? 0 : priceClean,
-                    originalPrice: batch.originalPrice ? parseInt(batch.originalPrice.replace(/[^\d]/g, "") || "0", 10) : (isFree ? 1500 : priceClean * 1.5),
+                    originalPrice: origClean > 0 ? origClean : (isFree ? 1500 : priceClean * 1.5),
                     discountPercent: batch.discount ? parseInt(batch.discount.replace(/[^\d]/g, "") || "0", 10) : (isFree ? 100 : 30),
                     isFree,
                     isPremium: !isFree,

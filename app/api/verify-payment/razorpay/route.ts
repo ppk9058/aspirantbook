@@ -143,15 +143,17 @@ export async function POST(request: NextRequest) {
         // Fulfill payment and enrollment atomically and idempotently
         const targetCourseId = courseId || dbCourseId
         const dbMeta = (dbOrderRecord.metadata as any) || {}
-        const isCourseOrder = Boolean(targetCourseId || dbCourseId)
-        const effectivePlan = resolveEffectivePlan(
-            {
-                plan: dbMeta.plan,
-                courseId: targetCourseId,
-                isPassOrder: !isCourseOrder,
-            },
-            plan
-        )
+        const isPassOrder = dbMeta.itemType === "pass"
+        const effectivePlan = isPassOrder
+            ? resolveEffectivePlan(
+                  {
+                      plan: dbMeta.plan,
+                      courseId: targetCourseId,
+                      isPassOrder: true,
+                  },
+                  plan
+              )
+            : undefined
         const fulfillRes = await fulfilPaymentOrder({
             orderId,
             paymentId,
@@ -195,11 +197,22 @@ export async function POST(request: NextRequest) {
         revalidatePath("/my-learning")
         revalidatePath("/my-tests")
         revalidatePath("/dashboard")
+        revalidatePath("/test-series")
+        revalidatePath("/iet")
+
+        const itemType = dbMeta.itemType || (targetCourseId ? "course" : "pass")
+        const itemId = dbMeta.itemId || targetCourseId
+        let redirectUrl = "/my-tests"
+        if (itemType === "course") redirectUrl = "/my-learning"
+        else if (itemType === "series" && itemId) redirectUrl = `/test-series/${itemId}`
+        else if (itemType === "batch" && itemId) redirectUrl = `/batches/${itemId}`
+        else if (itemType === "iet") redirectUrl = "/iet"
+        else if (itemType === "book" && itemId) redirectUrl = `/books/${itemId}`
 
         const res = NextResponse.json({
             success: true,
-            type: targetCourseId ? "course" : "subscription",
-            redirectUrl: targetCourseId ? "/my-learning" : "/my-tests",
+            type: itemType === "pass" ? "subscription" : itemType,
+            redirectUrl,
             goalId,
             goalPersisted,
         })
