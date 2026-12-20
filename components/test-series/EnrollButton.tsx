@@ -16,6 +16,7 @@ interface EnrollButtonProps {
     className?: string
     size?: "sm" | "md" | "lg"
     onEnrolled?: () => void
+    hidePolicyLinks?: boolean
 }
 
 export default function EnrollButton({
@@ -24,6 +25,7 @@ export default function EnrollButton({
     className = "",
     size = "md",
     onEnrolled,
+    hidePolicyLinks = false,
 }: EnrollButtonProps) {
     const { data: session } = useSession()
     const router = useRouter()
@@ -220,7 +222,7 @@ export default function EnrollButton({
                     : "Get Pass"}
             </button>
 
-            {!effectiveIsFree && (
+            {!effectiveIsFree && !hidePolicyLinks && (
                 <CheckoutPolicyLinks className="mt-2" prefix="Getting the Pass means you agree to our" />
             )}
 
