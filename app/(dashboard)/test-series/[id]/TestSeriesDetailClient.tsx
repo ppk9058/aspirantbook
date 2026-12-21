@@ -581,6 +581,9 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
     }, [seriesId])
 
     const isSeriesPriced = checkIsPriced((currentSeries as any)?.price)
+    // The right column only holds the Pass promo for unpriced series; on priced
+    // series it is shown only when there are recommendations to display.
+    const showRightColumn = (!isSeriesPriced && SHOW_PREMIUM_PLAN) || moreTestSeries.length > 0
     const handleBuySeries = () => {
         if (!isSeriesPriced || isBuyingSeries) return
         void handleBuyNow(
@@ -648,7 +651,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
             {/* Unified 2-Column Grid: Left Column flows continuously, Right Column is sticky */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
                 {/* Left Column: Header Card, Package Sections, Tests List */}
-                <div className={`space-y-4 sm:space-y-5 min-w-0 ${SHOW_PREMIUM_PLAN || moreTestSeries.length > 0 ? "lg:col-span-8" : "lg:col-span-12"}`}>
+                <div className={`space-y-4 sm:space-y-5 min-w-0 ${showRightColumn ? "lg:col-span-8" : "lg:col-span-12"}`}>
                     {/* Header Hero Card */}
                     <div className="bg-white dark:bg-[#071d33] border border-gray-200 dark:border-gray-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xs space-y-3 sm:space-y-3.5 overflow-hidden">
                         {/* Visual Banner at top of header card */}
@@ -926,61 +929,9 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                     )}
                 </div>
 
-                {/* Right Sticky Column (Get Pass card + More Testseries for you) */}
-                {(SHOW_PREMIUM_PLAN || moreTestSeries.length > 0) && (
+                {/* Right Sticky Column (Pass card + More Testseries for you) */}
+                {showRightColumn && (
                 <div className="lg:col-span-4 self-start space-y-5 lg:sticky lg:top-4 min-w-0">
-                    {/* Individual Purchase Card (when series has its own price) */}
-                    {isSeriesPriced && (
-                        <div
-                            data-testid="series-individual-price-card"
-                            className="bg-card text-card-foreground rounded-3xl p-5 sm:p-6 shadow-md border border-border space-y-4"
-                        >
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                                    Individually Priced
-                                </span>
-                                {(isEnrolled || passStatus.hasActivePass) && (
-                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                                        {passStatus.hasActivePass ? "Included in your Pass" : "Purchased"}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="flex items-baseline gap-2.5">
-                                <span className="text-2xl sm:text-3xl font-black text-foreground">
-                                    ₹{Number((currentSeries as any).price).toLocaleString("en-IN")}
-                                </span>
-                                {typeof (currentSeries as any).originalPrice === "number" &&
-                                    (currentSeries as any).originalPrice > (currentSeries as any).price && (
-                                        <span className="text-sm text-muted-foreground line-through">
-                                            ₹{Number((currentSeries as any).originalPrice).toLocaleString("en-IN")}
-                                        </span>
-                                    )}
-                            </div>
-                            {isEnrolled || passStatus.hasActivePass ? (
-                                <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                                    You have full access to all tests in this series.
-                                </div>
-                            ) : passPending ? (
-                                <div className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-muted text-muted-foreground font-semibold text-sm flex items-center justify-center gap-2">
-                                    <span>Checking access…</span>
-                                </div>
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={handleBuySeries}
-                                    disabled={isBuyingSeries}
-                                    data-testid="series-card-buy-btn"
-                                    className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
-                                >
-                                    <span>
-                                        {isBuyingSeries
-                                            ? "Opening checkout…"
-                                            : `Buy ₹${Number((currentSeries as any).price).toLocaleString("en-IN")}`}
-                                    </span>
-                                </button>
-                            )}
-                        </div>
-                    )}
                     {SHOW_PREMIUM_PLAN && !isSeriesPriced && !passStatus.hasActivePass && (
                     <div className="bg-gradient-to-b from-[#003B73] via-[#005B96] to-[#00A896] text-white rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden border border-white/10">
                         <div className="mb-3">

@@ -5,20 +5,24 @@ import path from "node:path"
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8")
 
-test("EnrollButton: uses isIndividuallyPriced, shows Buy ₹<price> popup, hides Pass modal when priced", () => {
+test("EnrollButton: priced series shows one price block + Buy Now popup, hides Pass modal", () => {
   const src = read("components/test-series/EnrollButton.tsx")
   assert.ok(src.includes("isIndividuallyPriced(effectivePrice)"), "Must use shared isIndividuallyPriced helper")
   assert.ok(src.includes('type: "series"'), "Must invoke useSamePageBuyNow with type: series")
-  assert.ok(src.includes("`Buy ${formattedPrice}`"), "Must render Buy ₹<price> label")
+  assert.ok(src.includes('data-testid="series-price-display"'), "Must render the single price display")
+  assert.ok(src.includes('"series-buy-btn"'), "Must render the Buy CTA")
+  assert.ok(src.includes('"Buy Now"'), "Must render Buy Now label (price lives in the price block)")
+  assert.ok(!src.includes("`Buy ${formattedPrice}`"), "Must not repeat the price inside the button label")
   assert.ok(src.includes("Included in your Pass"), "Must show Included in your Pass for Pass holders on priced series")
   assert.ok(src.includes("{!isPriced && ("), "Must hide PassPurchaseModal when series is priced")
   assert.ok(src.includes("Purchasing means you agree to our"), "Must show purchasing policy copy when priced")
 })
 
-test("TestActionButton: shows Buy ₹<price> when locked & priced, Unlock with Pass when unpriced", () => {
+test("TestActionButton: shows Buy to unlock (no price) when locked & priced, Unlock with Pass when unpriced", () => {
   const src = read("components/test-series/TestActionButton.tsx")
   assert.ok(src.includes("isIndividuallyPriced(price)"), "Must use shared isIndividuallyPriced helper")
-  assert.ok(src.includes("`Buy ₹${price.toLocaleString(\"en-IN\")}`"), "Must show Buy ₹<price> for priced locked tests")
+  assert.ok(src.includes('"Buy to unlock"'), "Must show Buy to unlock for priced locked tests")
+  assert.ok(!src.includes("Buy ₹"), "Locked test row must not repeat the series price")
   assert.ok(src.includes('"Unlock with Pass"'), "Must keep Unlock with Pass for unpriced locked tests")
 })
 
@@ -37,10 +41,12 @@ test("useSamePageBuyNow: supports series, iet, batch, book via createRazorpayOrd
   assert.ok(!unifiedBlock.includes("/api/exam/series/enroll"), "New per-item branch must rely on server fulfilPaymentOrder")
 })
 
-test("TestSeriesDetailClient & IetClient: hide Pass promo when priced and wire Buy popup", () => {
+test("TestSeriesDetailClient & IetClient: hide Pass promo when priced, single hero Buy CTA, no duplicate price card", () => {
   const seriesDetail = read("app/(dashboard)/test-series/[id]/TestSeriesDetailClient.tsx")
   assert.ok(seriesDetail.includes("SHOW_PREMIUM_PLAN && !isSeriesPriced && !passStatus.hasActivePass"), "Must hide PASS card on priced series")
-  assert.ok(seriesDetail.includes('data-testid="series-card-buy-btn"'), "Must render Buy button popup on right card")
+  assert.ok(!seriesDetail.includes('data-testid="series-card-buy-btn"'), "Must not render a duplicate right-column Buy button")
+  assert.ok(!seriesDetail.includes('data-testid="series-individual-price-card"'), "Must not render a duplicate right-column price card")
+  assert.ok(seriesDetail.includes("{!isSeriesPriced && ("), "Must hide the mobile sticky bar on priced series")
   assert.ok(!seriesDetail.includes("/checkout?itemType=series"), "Must not redirect to /checkout?itemType=series from TestSeriesDetailClient")
 
   const ietPage = read("app/(dashboard)/iet/page.tsx")
