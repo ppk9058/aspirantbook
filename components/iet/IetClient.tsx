@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   BookOpen,
@@ -21,6 +22,8 @@ import {
 import { useLoginGate } from "@/components/auth/LoginGate";
 import { usePassStatus } from "@/lib/auth/usePassStatus";
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal";
+import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow";
+import { isIndividuallyPriced } from "@/lib/pricing/is-priced";
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal";
 import { PassHeroBanner } from "@/components/pass/PassHeroBanner";
 import {
@@ -167,13 +170,29 @@ const SAMPLE_MCQ = `With reference to the Indian Parliament, consider the follow
 (c) The Speaker of the Lok Sabha never decides whether a bill is a Money Bill.
 (d) A Money Bill always requires a joint sitting of both Houses.`;
 
-export default function IetClient() {
+export interface IetClientProps {
+  pricing?: {
+    price: number | null;
+    originalPrice: number | null;
+  };
+  initialHasIetPurchase?: boolean;
+}
+
+export default function IetClient({
+  pricing,
+  initialHasIetPurchase = false,
+}: IetClientProps = {}) {
+  const router = useRouter();
   const { data: session, status: sessionStatus } = useSession();
   const isAuthenticated = sessionStatus === "authenticated" && Boolean(session?.user?.id);
   const { requireLogin } = useLoginGate();
   const passStatus = usePassStatus();
   const hasActivePass = Boolean(passStatus.hasActivePass);
   const passPending = passStatus.isLoading || passStatus.error || sessionStatus === "loading";
+  const [hasIetPurchase, setHasIetPurchase] = useState(initialHasIetPurchase);
+  const isIetPriced = isIndividuallyPriced(pricing?.price);
+  const { handleBuyNow, isProcessing: isBuyingIet } = useSamePageBuyNow();
+  const hasIetFullAccess = hasActivePass || hasIetPurchase;
 
   const {
     isOpen: isPassModalOpen,
@@ -235,6 +254,24 @@ export default function IetClient() {
       // Non-fatal: history is secondary to the current analysis.
     }
   }, [isAuthenticated]);
+
+  const handleBuyIet = useCallback(() => {
+    if (!isIetPriced || isBuyingIet) return;
+    void handleBuyNow(
+      {
+        type: "iet",
+        id: "iet",
+        title: "Elimination Techniques (IET)",
+        price: pricing!.price!,
+        isFree: false,
+      },
+      () => {
+        setHasIetPurchase(true);
+        void fetchHistory();
+        router.refresh();
+      }
+    );
+  }, [isIetPriced, isBuyingIet, handleBuyNow, pricing, fetchHistory, router]);
 
   const applyRun = useCallback(
     (run: { id: string; question: string; options: unknown; result: unknown }) => {
@@ -520,7 +557,29 @@ export default function IetClient() {
             </div>
           )}
 
-          {isAuthenticated && !hasActivePass && (
+          {isIetPriced && hasActivePass && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              Included in your Pass
+            </span>
+          )}
+
+          {isIetPriced && !hasIetFullAccess && !passPending && (
+            <button
+              type="button"
+              onClick={handleBuyIet}
+              disabled={isBuyingIet}
+              data-testid="iet-header-buy-btn"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
+            >
+              <span>
+                {isBuyingIet
+                  ? "Opening checkout…"
+                  : `Buy ₹${pricing!.price!.toLocaleString("en-IN")}`}
+              </span>
+            </button>
+          )}
+
+          {!isIetPriced && isAuthenticated && !hasActivePass && (
             <button
               type="button"
               onClick={() => openPassModal()}
@@ -533,8 +592,47 @@ export default function IetClient() {
         </div>
       </div>
 
-      {/* Get Pass Hero Banner (visible to guests and non-Pass users; hidden for Pass holders) */}
-      {!hasActivePass && (
+      {/* Priced IET purchase banner (when admin sets IET price and user has no Pass/purchase) */}
+      {isIetPriced && !hasIetFullAccess && !passPending && (
+        <div
+          data-testid="iet-buy-banner"
+          className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-sm"
+        >
+          <div className="space-y-1 min-w-0">
+            <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 border border-amber-500/30">
+              Individually Priced
+            </span>
+            <h2 className="text-sm sm:text-base font-bold text-foreground">
+              Unlock Intelligent Elimination Technique (IET) Practice
+            </h2>
+            <div className="flex items-baseline gap-2">
+              <span className="text-xl sm:text-2xl font-black text-foreground">
+                ₹{pricing!.price!.toLocaleString("en-IN")}
+              </span>
+              {typeof pricing?.originalPrice === "number" &&
+                pricing.originalPrice > pricing.price! && (
+                  <span className="text-sm text-muted-foreground line-through">
+                    ₹{pricing.originalPrice.toLocaleString("en-IN")}
+                  </span>
+                )}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleBuyIet}
+            disabled={isBuyingIet}
+            data-testid="iet-banner-buy-btn"
+            className="min-h-[44px] shrink-0 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
+          >
+            {isBuyingIet
+              ? "Opening checkout…"
+              : `Buy ₹${pricing!.price!.toLocaleString("en-IN")}`}
+          </button>
+        </div>
+      )}
+
+      {/* Get Pass Hero Banner (unpriced IET only; hidden for Pass holders) */}
+      {!isIetPriced && !hasActivePass && (
         <PassHeroBanner
           className="mb-4 sm:mb-6"
           testId="iet-pass-banner"
@@ -1208,13 +1306,15 @@ export default function IetClient() {
         </section>
       </div>
 
-      <PassPurchaseModal
-        isOpen={isPassModalOpen}
-        onClose={closePassModal}
-        onSuccess={() => {
-          void fetchHistory();
-        }}
-      />
+      {!isIetPriced && (
+        <PassPurchaseModal
+          isOpen={isPassModalOpen}
+          onClose={closePassModal}
+          onSuccess={() => {
+            void fetchHistory();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { Play, RotateCcw, FileText, ArrowRight } from "lucide-react"
 import { sanitizeReturnPath } from "@/lib/utils/return-path"
 import { getExamInstructionsUrl, getExamAttemptUrl, getExamResultUrl } from "@/lib/exam/urls"
 import { fetchBatchedUserStatus } from "@/lib/exam/batched-user-status"
+import { isIndividuallyPriced } from "@/lib/pricing/is-priced"
 
 export interface TestActionButtonProps {
   testId: string
@@ -30,6 +31,7 @@ export interface TestActionButtonProps {
   showRetake?: boolean
   isLocked?: boolean
   onUnlockClick?: () => void
+  price?: number | null
   isFreeSample?: boolean
   customStartUrl?: string
   isGuest?: boolean
@@ -49,6 +51,7 @@ export function TestActionButton({
   showRetake = true,
   isLocked = false,
   onUnlockClick,
+  price,
   isFreeSample = false,
   customStartUrl,
   isGuest,
@@ -135,13 +138,15 @@ export function TestActionButton({
   }
 
   if (isLocked) {
+    const priced = isIndividuallyPriced(price)
+    const lockLabel = priced ? `Buy ₹${price.toLocaleString("en-IN")}` : "Unlock with Pass"
     return (
       <button
         type="button"
         onClick={onUnlockClick}
         className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-xs transition-all cursor-pointer ${sizeClasses} ${className}`}
       >
-        <span>Unlock with Pass</span>
+        <span>{lockLabel}</span>
       </button>
     )
   }
