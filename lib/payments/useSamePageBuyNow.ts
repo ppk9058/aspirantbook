@@ -8,7 +8,7 @@ import { createRazorpayOrder } from "@/lib/actions/payment/razorpay"
 import { toast } from "sonner"
 
 export interface BuyNowItem {
-  type: "course" | "subscription" | "package" | "book" | "pyq"
+  type: "course" | "subscription" | "package" | "series" | "iet" | "batch" | "book" | "pyq"
   id: string
   slug?: string
   title: string
@@ -164,6 +164,80 @@ export function useSamePageBuyNow() {
             },
             onDismiss: () => {
               toast.info("Subscription checkout was cancelled.")
+              callbacks?.onDismiss?.()
+            },
+            onError: (errMsg) => {
+              toast.error(`Payment failed: ${errMsg}`)
+              callbacks?.onError?.(errMsg)
+            },
+          })
+        } else if (
+          item.type === "series" ||
+          item.type === "iet" ||
+          item.type === "batch" ||
+          item.type === "book"
+        ) {
+          const resolvedItemType = item.type
+          const resolvedItemId =
+            resolvedItemType === "iet" ? "iet" : item.id || item.slug || ""
+
+          const order = await createRazorpayOrder({
+            itemType: resolvedItemType,
+            itemId: resolvedItemId,
+            userId: user.id,
+          })
+
+          const successMessage: Record<"series" | "iet" | "batch" | "book", string> = {
+            series: "Payment successful! Test series unlocked.",
+            iet: "Payment successful! IET access unlocked.",
+            batch: "Payment successful! Batch unlocked.",
+            book: "Payment successful! eBook unlocked.",
+          }
+
+          await openCheckout({
+            key: order.keyId,
+            amount: Number(order.amount),
+            currency: order.currency,
+            name: "AspirantBook",
+            description: item.title,
+            image: item.image || logoUrl,
+            order_id: order.orderId,
+            prefill: {
+              name: user.name || "Student",
+              email: user.email || "",
+              contact: user.phoneNumber || user.phone || "",
+            },
+            notes: {
+              itemType: resolvedItemType,
+              itemId: resolvedItemId,
+              title: item.title,
+              type: resolvedItemType,
+            },
+            themeColor: "#1448d8",
+            onSuccess: async (rzpRes) => {
+              const verifyRes = await fetch("/api/verify-payment/razorpay", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  orderId: rzpRes.razorpay_order_id,
+                  paymentId: rzpRes.razorpay_payment_id,
+                  signature: rzpRes.razorpay_signature,
+                }),
+              })
+              const verifyData = await verifyRes.json()
+              if (verifyRes.ok && verifyData.success) {
+                setSuccessItem(item)
+                toast.success(successMessage[resolvedItemType])
+                callbacks?.onSuccess?.()
+                onComplete?.()
+              } else {
+                const err = verifyData.error || "Payment verification failed"
+                toast.error(err)
+                callbacks?.onError?.(err)
+              }
+            },
+            onDismiss: () => {
+              toast.info("Payment cancelled. You can retry whenever you're ready.")
               callbacks?.onDismiss?.()
             },
             onError: (errMsg) => {
