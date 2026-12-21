@@ -6,6 +6,7 @@ import { Book } from "@/lib/books/types"
 import { useBookCart } from "@/lib/books/cartContext"
 import { useWishlist } from "@/lib/books/wishlistContext"
 import { usePassStatus } from "@/lib/auth/usePassStatus"
+import { isIndividuallyPriced } from "@/lib/pricing/is-priced"
 import { Star, Plus, Minus, Heart, Zap, ShoppingCart, BookOpen } from "lucide-react"
 import Image from "next/image"
 
@@ -113,7 +114,7 @@ export default function BookCard({ book }: BookCardProps) {
           <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
             Included in your Pass
           </span>
-        ) : book.price !== null && book.price > 0 ? (
+        ) : isIndividuallyPriced(book.price) ? (
           <>
             <span className="text-sm sm:text-base font-black text-gray-950 dark:text-white">
               ₹{book.price.toLocaleString("en-IN")}
