@@ -1,5 +1,7 @@
 import React from "react"
 import { Metadata } from "next"
+import { auth } from "@/auth"
+import { hasActivePass } from "@/lib/auth/entitlements"
 import { getBookBySlug, getBookById, getBookRatingSignals } from "@/lib/books/bookService"
 import BookDetailsClient from "@/components/books/BookDetailsClient"
 import { adaptBookDetailSeo, buildBookDetailJsonLd, SeoJsonLd } from "@/lib/seo"
@@ -24,7 +26,11 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
 
 export default async function BookDetailsPage({ params }: BookPageProps) {
   const { slug } = await params
-  const book = (await getBookBySlug(slug)) || (await getBookById(slug))
+  const [book, session] = await Promise.all([
+    getBookBySlug(slug).then((b) => b || getBookById(slug)),
+    auth(),
+  ])
+  const passActive = session?.user?.id ? await hasActivePass(session.user.id) : false
 
   // Read the stored row, not the mapped book: bookService fills 4.8 / 1 when
   // the database has no rating, which must never reach schema.org.
@@ -35,7 +41,7 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
   return (
     <>
       <SeoJsonLd schemas={jsonLd} />
-      <BookDetailsClient initialBook={book} slug={slug} />
+      <BookDetailsClient initialBook={book} slug={slug} hasActivePass={passActive} />
     </>
   )
 }

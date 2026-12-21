@@ -166,7 +166,7 @@ test("Course: Pass unlocks; Batch: Pass NEVER unlocks; individual purchase grant
   assert.equal(batchPurchased.reason, "PURCHASED");
 });
 
-test("Priced series: Pass unlocks, non-Pass is locked with requiresPurchase, ItemPurchase unlocks; Book/IET: Pass does NOT unlock", async () => {
+test("Priced series/book/iet: Pass ALWAYS unlocks; non-Pass is locked with requiresPurchase; ItemPurchase unlocks", async () => {
   // Series: Pass unlocks
   const seriesPass = await canAccessItem({ id: PASS_USER_ID }, "series", PRICED_SERIES_ID);
   assert.equal(seriesPass.allowed, true);
@@ -187,10 +187,10 @@ test("Priced series: Pass unlocks, non-Pass is locked with requiresPurchase, Ite
   assert.equal(seriesPurchased.allowed, true);
   assert.equal(seriesPurchased.reason, "PURCHASED");
 
-  // Book
+  // Book: Pass unlocks even when priced
   const bookPass = await canAccessItem({ id: PASS_USER_ID }, "book", PRICED_BOOK_ID);
-  assert.equal(bookPass.allowed, false);
-  assert.equal(bookPass.requiresPurchase, true);
+  assert.equal(bookPass.allowed, true);
+  assert.equal(bookPass.reason, "SUBSCRIPTION_ACTIVE");
 
   await prisma.itemPurchase.create({
     data: { userId: FREE_USER_ID, itemType: "book", itemId: PRICED_BOOK_ID, amount: 299 },
@@ -199,11 +199,11 @@ test("Priced series: Pass unlocks, non-Pass is locked with requiresPurchase, Ite
   assert.equal(bookPurchased.allowed, true);
   assert.equal(bookPurchased.reason, "PURCHASED");
 
-  // IET priced
+  // IET priced: Pass unlocks even when priced
   await setIetPricing({ price: 199, originalPrice: 399 });
   const ietPass = await canAccessItem({ id: PASS_USER_ID }, "iet", "iet");
-  assert.equal(ietPass.allowed, false);
-  assert.equal(ietPass.requiresPurchase, true);
+  assert.equal(ietPass.allowed, true);
+  assert.equal(ietPass.reason, "SUBSCRIPTION_ACTIVE");
 
   await prisma.itemPurchase.create({
     data: { userId: FREE_USER_ID, itemType: "iet", itemId: "iet", amount: 199 },
