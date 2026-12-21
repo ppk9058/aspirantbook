@@ -9,10 +9,14 @@ import PassPurchaseModal from "@/components/pass/PassPurchaseModal"
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal"
 import { usePassStatus } from "@/lib/auth/usePassStatus"
 import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
+import { isIndividuallyPriced } from "@/lib/pricing/is-priced"
 
 interface EnrollButtonProps {
     seriesId: string          // slug or id
+    seriesTitle?: string
     isFree?: boolean
+    price?: number | null
+    originalPrice?: number | null
     className?: string
     size?: "sm" | "md" | "lg"
     onEnrolled?: () => void
@@ -21,7 +25,10 @@ interface EnrollButtonProps {
 
 export default function EnrollButton({
     seriesId,
+    seriesTitle,
     isFree = true,
+    price = null,
+    originalPrice = null,
     className = "",
     size = "md",
     onEnrolled,
@@ -38,6 +45,8 @@ export default function EnrollButton({
     const [enrolled, setEnrolled] = useState(false)
     const [loading, setLoading] = useState(true)
     const [effectiveIsFree, setEffectiveIsFree] = useState<boolean>(isFree)
+    const [effectivePrice, setEffectivePrice] = useState<number | null>(price ?? null)
+    const [effectiveOriginalPrice, setEffectiveOriginalPrice] = useState<number | null>(originalPrice ?? null)
     const [enrollError, setEnrollError] = useState<string | null>(null)
 
     const {
@@ -52,10 +61,18 @@ export default function EnrollButton({
         },
     })
 
-    // Update effectiveIsFree when isFree prop changes
+    // Update effectiveIsFree / price when props change
     useEffect(() => {
         setEffectiveIsFree(isFree)
     }, [isFree])
+
+    useEffect(() => {
+        setEffectivePrice(price ?? null)
+    }, [price])
+
+    useEffect(() => {
+        setEffectiveOriginalPrice(originalPrice ?? null)
+    }, [originalPrice])
 
     // Check current enrollment and authoritative series flags on mount
     useEffect(() => {
@@ -68,6 +85,8 @@ export default function EnrollButton({
                 if (d.series) {
                     const serverFree = !!d.series.isFree || !d.series.isPro
                     setEffectiveIsFree(serverFree)
+                    if (d.series.price !== undefined) setEffectivePrice(d.series.price ?? null)
+                    if (d.series.originalPrice !== undefined) setEffectiveOriginalPrice(d.series.originalPrice ?? null)
                 }
             })
             .catch((err) => {
@@ -112,6 +131,8 @@ export default function EnrollButton({
         }
     }
 
+    const isPriced = isIndividuallyPriced(effectivePrice)
+
     const handleEnroll = async (e?: React.MouseEvent<HTMLButtonElement>) => {
         if (enrolled || isProcessing) return
 
@@ -120,8 +141,31 @@ export default function EnrollButton({
             return
         }
 
+        if (isPriced) {
+            setEnrollError(null)
+            await handleBuyNow(
+                {
+                    type: "series",
+                    id: seriesId,
+                    slug: seriesId,
+                    title: seriesTitle || `Test Series (${seriesId})`,
+                    price: effectivePrice,
+                    isFree: false,
+                },
+                () => {
+                    setEnrolled(true)
+                    onEnrolled?.()
+                    router.refresh()
+                },
+                {
+                    onError: (err) => setEnrollError(err),
+                }
+            )
+            return
+        }
+
         if (!effectiveIsFree) {
-            // Paid series, no Pass: Open Pass Purchase Modal on the SAME page
+            // Unpriced paid series, no Pass: Open Pass Purchase Modal on the SAME page
             openPassModal(e?.currentTarget)
             return
         }
@@ -176,9 +220,9 @@ export default function EnrollButton({
         )
     }
 
-    // Paid series while the database pass value is still loading (or failed):
-    // neutral state, never a "Get Pass" flash at a real pass holder.
-    if (!effectiveIsFree && passPending) {
+    // Paid/priced series while the database pass value is still loading (or failed):
+    // neutral state, never flash "Get Pass" or "Buy" at a real pass holder.
+    if ((!effectiveIsFree || isPriced) && passPending) {
         return (
             <button
                 disabled
@@ -191,39 +235,69 @@ export default function EnrollButton({
         )
     }
 
-    const isPassHolder = passStatus.hasActivePass && !effectiveIsFree
+    const isPassHolder = passStatus.hasActivePass && (!effectiveIsFree || isPriced)
+    const showBuyPriced = isPriced && !isPassHolder
+    const formattedPrice = isPriced ? `₹${effectivePrice.toLocaleString("en-IN")}` : ""
+    const hasStrikePrice =
+        isPriced &&
+        typeof effectiveOriginalPrice === "number" &&
+        effectiveOriginalPrice > effectivePrice
+    const buttonLabel = isProcessing
+        ? "Processing…"
+        : isPassHolder
+        ? "Take Test"
+        : showBuyPriced
+        ? `Buy ${formattedPrice}`
+        : effectiveIsFree
+        ? "Enroll Free"
+        : "Get Pass"
 
     return (
         <>
-            <button
-                onClick={handleEnroll}
-                disabled={isProcessing}
-                data-testid="series-enroll-btn"
-                data-hydrated="true"
-                data-pass-holder={isPassHolder ? "true" : "false"}
-                className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${sizeClasses[size]} ${className}`}
-                aria-label={isPassHolder ? "Take Test" : effectiveIsFree ? "Enroll Free" : "Get Pass"}
-            >
-                {isProcessing ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                ) : isPassHolder ? (
-                    <Play className="w-4 h-4 fill-current" />
-                ) : effectiveIsFree ? (
-                    <Plus className="w-4 h-4 stroke-[2.5]" />
-                ) : (
-                    <ShieldCheck className="w-4 h-4" />
+            <div className="inline-flex flex-wrap items-center gap-2">
+                {isPassHolder && isPriced && (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                        Included in your Pass
+                    </span>
                 )}
-                {isProcessing
-                    ? "Processing…"
-                    : isPassHolder
-                    ? "Take Test"
-                    : effectiveIsFree
-                    ? "Enroll Free"
-                    : "Get Pass"}
-            </button>
+                <button
+                    onClick={handleEnroll}
+                    disabled={isProcessing}
+                    data-testid={showBuyPriced ? "series-buy-btn" : "series-enroll-btn"}
+                    data-hydrated="true"
+                    data-pass-holder={isPassHolder ? "true" : "false"}
+                    className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${sizeClasses[size]} ${className}`}
+                    aria-label={isProcessing ? "Processing" : buttonLabel}
+                >
+                    {isProcessing ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : isPassHolder ? (
+                        <Play className="w-4 h-4 fill-current" />
+                    ) : showBuyPriced ? (
+                        <ShieldCheck className="w-4 h-4" />
+                    ) : effectiveIsFree ? (
+                        <Plus className="w-4 h-4 stroke-[2.5]" />
+                    ) : (
+                        <ShieldCheck className="w-4 h-4" />
+                    )}
+                    <span>{buttonLabel}</span>
+                    {showBuyPriced && hasStrikePrice && (
+                        <span className="text-xs font-medium text-white/75 line-through">
+                            ₹{effectiveOriginalPrice!.toLocaleString("en-IN")}
+                        </span>
+                    )}
+                </button>
+            </div>
 
-            {!effectiveIsFree && !hidePolicyLinks && (
-                <CheckoutPolicyLinks className="mt-2" prefix="Getting the Pass means you agree to our" />
+            {(!effectiveIsFree || isPriced) && !hidePolicyLinks && (
+                <CheckoutPolicyLinks
+                    className="mt-2"
+                    prefix={
+                        showBuyPriced
+                            ? "Purchasing means you agree to our"
+                            : "Getting the Pass means you agree to our"
+                    }
+                />
             )}
 
             {enrollError && (
@@ -233,14 +307,16 @@ export default function EnrollButton({
                 </p>
             )}
 
-            <PassPurchaseModal
-                isOpen={isPassModalOpen}
-                onClose={closePassModal}
-                onSuccess={() => {
-                    setEnrolled(true)
-                    onEnrolled?.()
-                }}
-            />
+            {!isPriced && (
+                <PassPurchaseModal
+                    isOpen={isPassModalOpen}
+                    onClose={closePassModal}
+                    onSuccess={() => {
+                        setEnrolled(true)
+                        onEnrolled?.()
+                    }}
+                />
+            )}
         </>
     )
 }

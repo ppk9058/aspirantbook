@@ -136,7 +136,7 @@ export async function GET(req: NextRequest) {
                     { slug: seriesId },
                 ],
             },
-            select: { id: true, isFree: true, isPro: true, freeTests: true },
+            select: { id: true, isFree: true, isPro: true, freeTests: true, price: true, originalPrice: true },
         }),
     ])
 
@@ -148,6 +148,8 @@ export async function GET(req: NextRequest) {
             isFree: series.isFree,
             isPro: series.isPro,
             freeTests: series.freeTests,
+            price: series.price,
+            originalPrice: series.originalPrice,
         } : null,
     })
 }

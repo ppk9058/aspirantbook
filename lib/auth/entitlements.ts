@@ -3,6 +3,7 @@ import { AppRole, normalizeAppRole } from "./roles"
 import { checkPaperAccess, isPaperPaid } from "@/lib/pyqs/pyq-access"
 import { getAllBatches } from "@/lib/batches-service"
 import { getIetPricing } from "@/lib/iet/pricing"
+import { isIndividuallyPriced } from "@/lib/pricing/is-priced"
 
 export type AccessItemType = "course" | "batch" | "series" | "book" | "iet"
 
@@ -201,7 +202,7 @@ export async function canAccessItem(
       originalPrice = ietPricing.originalPrice
     }
 
-    const isPriced = price !== null && price > 0
+    const isPriced = isIndividuallyPriced(price)
 
     // a) Individual purchase check
     if (userId) {

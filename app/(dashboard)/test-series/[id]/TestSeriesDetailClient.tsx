@@ -39,7 +39,9 @@ import { AuthwallUnlockToast } from "@/components/authwall/AuthwallUnlockToast"
 import { SHOW_PREMIUM_PLAN } from "@/lib/config/premium"
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal"
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal"
+import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import { usePassStatus } from "@/lib/auth/usePassStatus"
+import { isIndividuallyPriced as checkIsPriced } from "@/lib/pricing/is-priced"
 import { resolveTestLockState, isPaidSeriesEnrolled } from "@/lib/test-series/lock-state"
 import { TEST_TYPE_LABELS } from "@/lib/exam/labels"
 import Image from "next/image"
@@ -86,6 +88,7 @@ function TestCardItem({
     enrollmentLoading,
     hasActivePass,
     setIsPassModalOpen,
+    onBuySeries,
 }: {
     test: TestItem
     currentSeries: any
@@ -98,6 +101,7 @@ function TestCardItem({
     /** Database-backed Pass entitlement (server resolved). */
     hasActivePass?: boolean
     setIsPassModalOpen: (open: boolean) => void
+    onBuySeries?: () => void
 }) {
     const [syllabusLang, setSyllabusLang] = useState<"en" | "hi">("en")
 
@@ -149,8 +153,7 @@ function TestCardItem({
             ? test.syllabus
             : test.syllabusHi
 
-    const isIndividuallyPriced =
-        typeof (currentSeries as any)?.price === "number" && (currentSeries as any).price > 0
+    const isIndividuallyPriced = checkIsPriced((currentSeries as any)?.price)
     const isFreeSample = Boolean(
         currentSeries?.isPro && (test.isFree || (test as any).accessMode === "FREE" || (test as any).isFreeSample)
     )
@@ -240,11 +243,10 @@ function TestCardItem({
                         isLocked={lockState.lockedForUser}
                         disabled={lockState.disabled}
                         disabledLabel="Locked"
+                        price={isIndividuallyPriced ? (currentSeries as any).price : null}
                         onUnlockClick={() => {
-                            if (isIndividuallyPriced) {
-                                window.location.href = `/checkout?itemType=series&itemId=${encodeURIComponent(
-                                    currentSeries.slug || currentSeries.id
-                                )}`
+                            if (isIndividuallyPriced && onBuySeries) {
+                                onBuySeries()
                             } else {
                                 setIsPassModalOpen(true)
                             }
@@ -474,6 +476,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
     // Database-backed Pass entitlement (GET /api/pass-status). Never session role.
     const passStatus = usePassStatus()
     const passPending = passStatus.isLoading || passStatus.error
+    const { handleBuyNow, isProcessing: isBuyingSeries } = useSamePageBuyNow()
     const {
         isOpen: isPassModalOpen,
         openPassModal,
@@ -576,6 +579,25 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
             isMounted = false
         }
     }, [seriesId])
+
+    const isSeriesPriced = checkIsPriced((currentSeries as any)?.price)
+    const handleBuySeries = () => {
+        if (!isSeriesPriced || isBuyingSeries) return
+        void handleBuyNow(
+            {
+                type: "series",
+                id: currentSeries?.id || seriesId,
+                slug: currentSeries?.slug || seriesId,
+                title: seriesData.title || currentSeries?.title || "Test Series",
+                price: (currentSeries as any).price,
+                isFree: false,
+            },
+            () => {
+                fetchEnrollment()
+                router.refresh()
+            }
+        )
+    }
 
     const handleShare = () => {
         if (typeof window !== "undefined" && navigator?.clipboard) {
@@ -714,7 +736,10 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                                 <EnrollButton
                                     seriesId={seriesId}
+                                    seriesTitle={seriesData.title}
                                     isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
+                                    price={(currentSeries as any)?.price ?? null}
+                                    originalPrice={(currentSeries as any)?.originalPrice ?? null}
                                     size="md"
                                     onEnrolled={fetchEnrollment}
                                     hidePolicyLinks
@@ -738,8 +763,14 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                     </Link>
                                 )}
                             </div>
-                            {!(currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)) && (
-                                <CheckoutPolicyLinks prefix="Getting the Pass means you agree to our" />
+                            {!(currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)) && !(isEnrolled || passStatus.hasActivePass) && (
+                                <CheckoutPolicyLinks
+                                    prefix={
+                                        isSeriesPriced
+                                            ? "Purchasing means you agree to our"
+                                            : "Getting the Pass means you agree to our"
+                                    }
+                                />
                             )}
                         </div>
                     </div>
@@ -873,6 +904,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                                 enrollmentLoading={enrollmentLoading}
                                                 hasActivePass={passStatus.hasActivePass}
                                                 setIsPassModalOpen={(open) => (open ? openPassModal() : closePassModal())}
+                                                onBuySeries={handleBuySeries}
                                             />
                                         ))}
                                     </div>
@@ -898,8 +930,11 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                 {(SHOW_PREMIUM_PLAN || moreTestSeries.length > 0) && (
                 <div className="lg:col-span-4 self-start space-y-5 lg:sticky lg:top-4 min-w-0">
                     {/* Individual Purchase Card (when series has its own price) */}
-                    {typeof (currentSeries as any)?.price === "number" && (currentSeries as any).price > 0 && (
-                        <div className="bg-card text-card-foreground rounded-3xl p-5 sm:p-6 shadow-md border border-border space-y-4">
+                    {isSeriesPriced && (
+                        <div
+                            data-testid="series-individual-price-card"
+                            className="bg-card text-card-foreground rounded-3xl p-5 sm:p-6 shadow-md border border-border space-y-4"
+                        >
                             <div className="flex items-center justify-between gap-2">
                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                                     Individually Priced
@@ -921,23 +956,32 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                         </span>
                                     )}
                             </div>
-                            {!(isEnrolled || passStatus.hasActivePass) ? (
-                                <Link
-                                    href={`/checkout?itemType=series&itemId=${encodeURIComponent(
-                                        currentSeries.slug || currentSeries.id
-                                    )}`}
-                                    className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-                                >
-                                    <span>Buy Test Series</span>
-                                </Link>
-                            ) : (
+                            {isEnrolled || passStatus.hasActivePass ? (
                                 <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                                     You have full access to all tests in this series.
                                 </div>
+                            ) : passPending ? (
+                                <div className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-muted text-muted-foreground font-semibold text-sm flex items-center justify-center gap-2">
+                                    <span>Checking access…</span>
+                                </div>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={handleBuySeries}
+                                    disabled={isBuyingSeries}
+                                    data-testid="series-card-buy-btn"
+                                    className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
+                                >
+                                    <span>
+                                        {isBuyingSeries
+                                            ? "Opening checkout…"
+                                            : `Buy ₹${Number((currentSeries as any).price).toLocaleString("en-IN")}`}
+                                    </span>
+                                </button>
                             )}
                         </div>
                     )}
-                    {SHOW_PREMIUM_PLAN && !passStatus.hasActivePass && (
+                    {SHOW_PREMIUM_PLAN && !isSeriesPriced && !passStatus.hasActivePass && (
                     <div className="bg-gradient-to-b from-[#003B73] via-[#005B96] to-[#00A896] text-white rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden border border-white/10">
                         <div className="mb-3">
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-700 text-white uppercase tracking-wider shadow-xs">

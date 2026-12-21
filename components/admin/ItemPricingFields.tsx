@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { isIndividuallyPriced } from "@/lib/pricing/is-priced"
 
 export interface ItemPricingFieldsProps {
   price: string
@@ -78,7 +79,7 @@ export default function ItemPricingFields({
   helperText,
 }: ItemPricingFieldsProps) {
   const validation = validatePricingInputs(price, originalPrice, { requirePrice })
-  const isIndividuallyPriced = validation.price !== null && validation.price > 0
+  const isPriced = isIndividuallyPriced(validation.price)
   const showStrike =
     validation.originalPrice !== null &&
     validation.price !== null &&
@@ -92,7 +93,7 @@ export default function ItemPricingFields({
           <Badge variant="secondary" className="text-xs font-medium">
             Individually priced (Purchase required)
           </Badge>
-        ) : isIndividuallyPriced ? (
+        ) : isPriced ? (
           <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-medium">
             Individually priced
           </Badge>
