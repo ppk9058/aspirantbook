@@ -73,16 +73,6 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Copy Prisma schema/migrations, Prisma CLI, and startup migration script so
-# container startup runs `prisma migrate deploy` idempotently even on Render free
-# plan (where preDeployCommand does not execute).
-COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
-COPY --from=deps --chown=nextjs:nodejs /app/node_modules/prisma ./node_modules/prisma
-COPY --from=deps --chown=nextjs:nodejs /app/node_modules/@prisma/engines ./node_modules/@prisma/engines
-COPY --from=deps --chown=nextjs:nodejs /app/node_modules/.bin ./node_modules/.bin
-COPY --from=builder --chown=nextjs:nodejs /app/scripts/ops/start-with-migrate.sh ./scripts/ops/start-with-migrate.sh
-RUN chmod +x ./scripts/ops/start-with-migrate.sh
-
 USER nextjs
 
 EXPOSE 3000
@@ -90,4 +80,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD curl -f http://127.0.0.1:${PORT:-3000}/api/health || exit 1
 
-CMD ["bash", "scripts/ops/start-with-migrate.sh"]
+CMD ["node", "server.js"]
