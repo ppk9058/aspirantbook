@@ -31,6 +31,7 @@ import {
     Sparkles,
 } from "lucide-react"
 import EnrollButton from "@/components/test-series/EnrollButton"
+import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 import { TestActionButton } from "@/components/test-series/TestActionButton"
 import { useGoal } from "@/components/providers/GoalProvider"
 import { AuthwallGate } from "@/components/authwall/AuthwallGate"
@@ -623,11 +624,11 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
     return (
         <div className="w-full max-w-full min-w-0 overflow-x-hidden pb-32 lg:pb-12">
             {/* Unified 2-Column Grid: Left Column flows continuously, Right Column is sticky */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
                 {/* Left Column: Header Card, Package Sections, Tests List */}
                 <div className={`space-y-4 sm:space-y-5 min-w-0 ${SHOW_PREMIUM_PLAN || moreTestSeries.length > 0 ? "lg:col-span-8" : "lg:col-span-12"}`}>
                     {/* Header Hero Card */}
-                    <div className="bg-white dark:bg-[#071d33] border border-gray-200 dark:border-gray-800 rounded-3xl p-4 sm:p-6 shadow-xs space-y-3.5 sm:space-y-4 overflow-hidden">
+                    <div className="bg-white dark:bg-[#071d33] border border-gray-200 dark:border-gray-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xs space-y-3 sm:space-y-3.5 overflow-hidden">
                         {/* Visual Banner at top of header card */}
                         {currentSeries.bannerUrl && (
                             <div className="w-full h-40 sm:h-52 md:h-60 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-xs relative">
@@ -642,7 +643,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                         )}
 
                         {/* Header Title & Seal */}
-                        <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4">
                             <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-white dark:bg-gray-800 border-2 border-emerald-600/30 flex items-center justify-center p-1 sm:p-1.5 shadow-xs flex-shrink-0">
                                 {currentSeries.logoType === "upsc" ? (
                                     <svg className="w-7 h-7 sm:w-9 sm:h-9" viewBox="0 0 100 100">
@@ -681,7 +682,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                         </div>
 
                         {/* Key Stats Strip */}
-                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300">
+                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300">
                             <span className="font-bold text-gray-900 dark:text-white">
                                 {seriesData.totalTests} {seriesData.totalTests === 1 ? "Total Test" : "Total Tests"}
                             </span>
@@ -696,43 +697,49 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                             </span>
                         </div>
 
-                        {/* Highlights 3-column / 2-column Grid */}
+                        {/* Highlights 2-column Grid */}
                         {seriesData.highlights.length > 0 && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1 text-xs text-gray-700 dark:text-gray-300">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-1 text-xs sm:text-[13px] text-gray-700 dark:text-gray-300">
                                 {seriesData.highlights.map((point, idx) => (
-                                    <div key={idx} className="flex items-center gap-2">
-                                        <span className="text-gray-400 font-bold">•</span>
-                                        <span className="truncate">{point}</span>
+                                    <div key={idx} className="flex items-start gap-2.5 min-w-0">
+                                        <span className="text-gray-400 font-bold shrink-0 mt-0.5">•</span>
+                                        <span className="leading-relaxed break-words">{point}</span>
                                     </div>
                                 ))}
                             </div>
                         )}
 
-                        {/* Actions: Enroll & Share */}
-                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
-                            <EnrollButton
-                                seriesId={seriesId}
-                                isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
-                                size="md"
-                                onEnrolled={fetchEnrollment}
-                            />
+                        {/* Actions: Enroll & Share (side-by-side like Testbook) */}
+                        <div className="pt-3.5 border-t border-gray-100 dark:border-gray-800 space-y-2">
+                            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                                <EnrollButton
+                                    seriesId={seriesId}
+                                    isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
+                                    size="md"
+                                    onEnrolled={fetchEnrollment}
+                                    hidePolicyLinks
+                                />
 
-                            <button
-                                onClick={handleShare}
-                                className="min-h-[44px] px-5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 font-semibold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-2"
-                            >
-                                <Share2 className="h-4 w-4 text-emerald-600" />
-                                <span>{shareCopied ? "Link Copied!" : "Share"}</span>
-                            </button>
-
-                            {canCreate && (
-                                <Link
-                                    href={`/teacher/test-series/create?seriesId=${seriesId}&category=${encodeURIComponent(currentSeries.category)}`}
-                                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold text-xs sm:text-sm transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                                <button
+                                    onClick={handleShare}
+                                    className="min-h-[44px] px-5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 font-semibold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-2"
                                 >
-                                    <Plus className="h-4 w-4" />
-                                    <span>Create Test in Studio</span>
-                                </Link>
+                                    <Share2 className="h-4 w-4 text-emerald-600" />
+                                    <span>{shareCopied ? "Link Copied!" : "Share"}</span>
+                                </button>
+
+                                {canCreate && (
+                                    <Link
+                                        href={`/teacher/test-series/create?seriesId=${seriesId}&category=${encodeURIComponent(currentSeries.category)}`}
+                                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold text-xs sm:text-sm transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                                    >
+                                        <Plus className="h-4 w-4" />
+                                        <span>Create Test in Studio</span>
+                                    </Link>
+                                )}
+                            </div>
+                            {!(currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)) && (
+                                <CheckoutPolicyLinks prefix="Getting the Pass means you agree to our" />
                             )}
                         </div>
                     </div>
@@ -762,7 +769,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
 
                             {/* Series Syllabus */}
                             {currentSeries.syllabus?.trim() && (
-                                <div className="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+                                <div className="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800 first:pt-0 first:border-t-0">
                                     <div className="flex items-center gap-2">
                                         <BookOpen className="h-5 w-5 text-[#00A8FF]" />
                                         <h3 className="text-sm sm:text-base font-black text-gray-900 dark:text-white">
@@ -777,7 +784,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
 
                             {/* Why This Test Series */}
                             {currentSeries.whyThisSeries?.trim() && (
-                                <div className="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+                                <div className="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800 first:pt-0 first:border-t-0">
                                     <div className="flex items-center gap-2">
                                         <Sparkles className="h-5 w-5 text-amber-500" />
                                         <h3 className="text-sm sm:text-base font-black text-gray-900 dark:text-white">
@@ -791,17 +798,17 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                     )}
 
                     {/* Section Title & Sub-tabs */}
-                    <div className="space-y-2.5 pt-1">
+                    <div className="space-y-3 pt-1">
                         <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white tracking-tight">
                             {seriesData.title} All Tests ({seriesData.totalTests})
                         </h2>
 
                         {/* Filter Tabs: Full Tests vs PYPs + Teacher Create Test action */}
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-2">
+                        <div className="flex items-center justify-between gap-2.5 flex-wrap">
+                            <div className="flex items-center gap-2.5">
                                 <button
                                     onClick={() => setActiveTab("mock")}
-                                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                                    className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                                         activeTab === "mock"
                                             ? "bg-sky-700 text-white shadow-xs"
                                             : "bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/15"
@@ -812,7 +819,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
 
                                 <button
                                     onClick={() => setActiveTab("pyp")}
-                                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                                    className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                                         activeTab === "pyp"
                                             ? "bg-sky-700 text-white shadow-xs"
                                             : "bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/15"
@@ -889,7 +896,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
 
                 {/* Right Sticky Column (Get Pass card + More Testseries for you) */}
                 {(SHOW_PREMIUM_PLAN || moreTestSeries.length > 0) && (
-                <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-[76px] min-w-0">
+                <div className="lg:col-span-4 self-start space-y-5 lg:sticky lg:top-4 min-w-0">
                     {/* Individual Purchase Card (when series has its own price) */}
                     {typeof (currentSeries as any)?.price === "number" && (currentSeries as any).price > 0 && (
                         <div className="bg-card text-card-foreground rounded-3xl p-5 sm:p-6 shadow-md border border-border space-y-4">
