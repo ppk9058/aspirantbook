@@ -1159,8 +1159,10 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                 />
             )}
 
-            {/* Mobile Sticky Action Bar above bottom nav */}
-            <div className="sm:hidden fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom,0px))] left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 shadow-lg flex items-center justify-between gap-3 select-none">
+            {/* Mobile Sticky Action Bar above bottom nav (unpriced series only;
+                priced series keeps a single hero Buy CTA and no Pass UI). */}
+            {!isSeriesPriced && (
+            <div className="sm:hidden fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 shadow-lg flex items-center justify-between gap-3 select-none">
                 <div className="min-w-0 flex-1">
                     <div className="text-xs font-black truncate text-slate-900 dark:text-white">
                         {seriesData.title}
@@ -1172,12 +1174,16 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                 <div className="shrink-0">
                     <EnrollButton
                         seriesId={seriesId}
+                        seriesTitle={seriesData.title}
                         isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
+                        price={(currentSeries as any)?.price ?? null}
+                        originalPrice={(currentSeries as any)?.originalPrice ?? null}
                         size="sm"
                         onEnrolled={fetchEnrollment}
                     />
                 </div>
             </div>
+            )}
 
             <AuthwallUnlockToast />
         </div>
