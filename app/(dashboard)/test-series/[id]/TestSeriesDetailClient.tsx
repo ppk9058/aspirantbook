@@ -43,6 +43,7 @@ import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import { usePassStatus } from "@/lib/auth/usePassStatus"
 import { isIndividuallyPriced as checkIsPriced } from "@/lib/pricing/is-priced"
 import { resolveTestLockState, isPaidSeriesEnrolled } from "@/lib/test-series/lock-state"
+import { formatLiveEndTime, isLiveWindowActive } from "@/lib/test-series/live-window"
 import { TEST_TYPE_LABELS } from "@/lib/exam/labels"
 import Image from "next/image"
 
@@ -110,11 +111,17 @@ function TestCardItem({
     const isAuthorTeacher = session?.user?.role === "TEACHER" && test.createdById === session?.user?.id
     const isStaffWithAccess = isAdmin || isAuthorTeacher
 
-    // Check live window
-    const now = new Date()
+    // Check live window. Evaluated after mount and formatted in IST so the
+    // server and client can never render different time strings.
+    const [nowMs, setNowMs] = useState<number | null>(null)
+    useEffect(() => {
+        setNowMs(Date.now())
+    }, [])
     const isLiveActive = Boolean(
-        test.isLive && test.liveEndAt && now < new Date(test.liveEndAt)
+        test.isLive && test.liveEndAt && nowMs !== null && isLiveWindowActive(test.liveEndAt, nowMs)
     )
+    const liveEndsLabel = test.liveEndAt ? formatLiveEndTime(test.liveEndAt) : ""
+    const liveLockedReason = `Available after live test ends${liveEndsLabel ? ` at ${liveEndsLabel}` : ""}`
 
     // Access decisions
     const canViewSolutions = isStaffWithAccess || (!!userAttemptId && !isLiveActive)
@@ -123,7 +130,7 @@ function TestCardItem({
         : !userAttemptId && !isStaffWithAccess
         ? "Submit the test to view solutions"
         : isLiveActive
-        ? `Available after live test ends${test.liveEndAt ? ` at ${new Date(test.liveEndAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}`
+        ? liveLockedReason
         : ""
 
     const canViewLeaderboard = isStaffWithAccess || (!!userAttemptId && !isLiveActive)
@@ -132,7 +139,7 @@ function TestCardItem({
         : !userAttemptId && !isStaffWithAccess
         ? "Submit the test to view rankings"
         : isLiveActive
-        ? `Available after live test ends${test.liveEndAt ? ` at ${new Date(test.liveEndAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}`
+        ? liveLockedReason
         : ""
 
     const solutionsHref = userAttemptId
@@ -581,6 +588,9 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
     }, [seriesId])
 
     const isSeriesPriced = checkIsPriced((currentSeries as any)?.price)
+    // The right column only holds the Pass promo for unpriced series; on priced
+    // series it is shown only when there are recommendations to display.
+    const showRightColumn = (!isSeriesPriced && SHOW_PREMIUM_PLAN) || moreTestSeries.length > 0
     const handleBuySeries = () => {
         if (!isSeriesPriced || isBuyingSeries) return
         void handleBuyNow(
@@ -648,7 +658,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
             {/* Unified 2-Column Grid: Left Column flows continuously, Right Column is sticky */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
                 {/* Left Column: Header Card, Package Sections, Tests List */}
-                <div className={`space-y-4 sm:space-y-5 min-w-0 ${SHOW_PREMIUM_PLAN || moreTestSeries.length > 0 ? "lg:col-span-8" : "lg:col-span-12"}`}>
+                <div className={`space-y-4 sm:space-y-5 min-w-0 ${showRightColumn ? "lg:col-span-8" : "lg:col-span-12"}`}>
                     {/* Header Hero Card */}
                     <div className="bg-white dark:bg-[#071d33] border border-gray-200 dark:border-gray-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xs space-y-3 sm:space-y-3.5 overflow-hidden">
                         {/* Visual Banner at top of header card */}
@@ -926,61 +936,9 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                     )}
                 </div>
 
-                {/* Right Sticky Column (Get Pass card + More Testseries for you) */}
-                {(SHOW_PREMIUM_PLAN || moreTestSeries.length > 0) && (
+                {/* Right Sticky Column (Pass card + More Testseries for you) */}
+                {showRightColumn && (
                 <div className="lg:col-span-4 self-start space-y-5 lg:sticky lg:top-4 min-w-0">
-                    {/* Individual Purchase Card (when series has its own price) */}
-                    {isSeriesPriced && (
-                        <div
-                            data-testid="series-individual-price-card"
-                            className="bg-card text-card-foreground rounded-3xl p-5 sm:p-6 shadow-md border border-border space-y-4"
-                        >
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                                    Individually Priced
-                                </span>
-                                {(isEnrolled || passStatus.hasActivePass) && (
-                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                                        {passStatus.hasActivePass ? "Included in your Pass" : "Purchased"}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="flex items-baseline gap-2.5">
-                                <span className="text-2xl sm:text-3xl font-black text-foreground">
-                                    ₹{Number((currentSeries as any).price).toLocaleString("en-IN")}
-                                </span>
-                                {typeof (currentSeries as any).originalPrice === "number" &&
-                                    (currentSeries as any).originalPrice > (currentSeries as any).price && (
-                                        <span className="text-sm text-muted-foreground line-through">
-                                            ₹{Number((currentSeries as any).originalPrice).toLocaleString("en-IN")}
-                                        </span>
-                                    )}
-                            </div>
-                            {isEnrolled || passStatus.hasActivePass ? (
-                                <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                                    You have full access to all tests in this series.
-                                </div>
-                            ) : passPending ? (
-                                <div className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-muted text-muted-foreground font-semibold text-sm flex items-center justify-center gap-2">
-                                    <span>Checking access…</span>
-                                </div>
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={handleBuySeries}
-                                    disabled={isBuyingSeries}
-                                    data-testid="series-card-buy-btn"
-                                    className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
-                                >
-                                    <span>
-                                        {isBuyingSeries
-                                            ? "Opening checkout…"
-                                            : `Buy ₹${Number((currentSeries as any).price).toLocaleString("en-IN")}`}
-                                    </span>
-                                </button>
-                            )}
-                        </div>
-                    )}
                     {SHOW_PREMIUM_PLAN && !isSeriesPriced && !passStatus.hasActivePass && (
                     <div className="bg-gradient-to-b from-[#003B73] via-[#005B96] to-[#00A896] text-white rounded-3xl p-5 sm:p-6 shadow-xl relative overflow-hidden border border-white/10">
                         <div className="mb-3">
@@ -1159,8 +1117,10 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                 />
             )}
 
-            {/* Mobile Sticky Action Bar above bottom nav */}
-            <div className="sm:hidden fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom,0px))] left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 shadow-lg flex items-center justify-between gap-3 select-none">
+            {/* Mobile Sticky Action Bar above bottom nav (unpriced series only;
+                priced series keeps a single hero Buy CTA and no Pass UI). */}
+            {!isSeriesPriced && (
+            <div className="sm:hidden fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 shadow-lg flex items-center justify-between gap-3 select-none">
                 <div className="min-w-0 flex-1">
                     <div className="text-xs font-black truncate text-slate-900 dark:text-white">
                         {seriesData.title}
@@ -1172,12 +1132,16 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                 <div className="shrink-0">
                     <EnrollButton
                         seriesId={seriesId}
+                        seriesTitle={seriesData.title}
                         isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
+                        price={(currentSeries as any)?.price ?? null}
+                        originalPrice={(currentSeries as any)?.originalPrice ?? null}
                         size="sm"
                         onEnrolled={fetchEnrollment}
                     />
                 </div>
             </div>
+            )}
 
             <AuthwallUnlockToast />
         </div>

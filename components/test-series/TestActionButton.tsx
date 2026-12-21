@@ -4,7 +4,7 @@ import React from "react"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
-import { Play, RotateCcw, FileText, ArrowRight } from "lucide-react"
+import { Play, RotateCcw, FileText, ArrowRight, Lock } from "lucide-react"
 import { sanitizeReturnPath } from "@/lib/utils/return-path"
 import { getExamInstructionsUrl, getExamAttemptUrl, getExamResultUrl } from "@/lib/exam/urls"
 import { fetchBatchedUserStatus } from "@/lib/exam/batched-user-status"
@@ -139,14 +139,15 @@ export function TestActionButton({
 
   if (isLocked) {
     const priced = isIndividuallyPriced(price)
-    const lockLabel = priced ? `Buy ₹${price.toLocaleString("en-IN")}` : "Unlock with Pass"
     return (
       <button
         type="button"
         onClick={onUnlockClick}
+        data-testid={priced ? "test-buy-unlock-btn" : "test-pass-unlock-btn"}
         className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-xs transition-all cursor-pointer ${sizeClasses} ${className}`}
       >
-        <span>{lockLabel}</span>
+        {priced && <Lock className="w-3.5 h-3.5" />}
+        <span>{priced ? "Buy to unlock" : "Unlock with Pass"}</span>
       </button>
     )
   }

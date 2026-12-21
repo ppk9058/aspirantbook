@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import { CheckCheck, Plus, Loader2, ShieldCheck, ArrowRight, AlertCircle, Play } from "lucide-react"
+import { CheckCheck, Plus, Loader2, ShieldCheck, ArrowRight, AlertCircle, Play, ShoppingCart } from "lucide-react"
 import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal"
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal"
@@ -247,49 +247,72 @@ export default function EnrollButton({
         : isPassHolder
         ? "Take Test"
         : showBuyPriced
-        ? `Buy ${formattedPrice}`
+        ? "Buy Now"
         : effectiveIsFree
         ? "Enroll Free"
         : "Get Pass"
 
+    const actionButton = (
+        <button
+            onClick={handleEnroll}
+            disabled={isProcessing}
+            data-testid={showBuyPriced ? "series-buy-btn" : "series-enroll-btn"}
+            data-hydrated="true"
+            data-pass-holder={isPassHolder ? "true" : "false"}
+            className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${sizeClasses[size]} ${className}`}
+            aria-label={isProcessing ? "Processing" : buttonLabel}
+        >
+            {isProcessing ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+            ) : isPassHolder ? (
+                <Play className="w-4 h-4 fill-current" />
+            ) : showBuyPriced ? (
+                <ShoppingCart className="w-4 h-4" />
+            ) : effectiveIsFree ? (
+                <Plus className="w-4 h-4 stroke-[2.5]" />
+            ) : (
+                <ShieldCheck className="w-4 h-4" />
+            )}
+            <span>{buttonLabel}</span>
+        </button>
+    )
+
     return (
         <>
-            <div className="inline-flex flex-wrap items-center gap-2">
-                {isPassHolder && isPriced && (
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                        Included in your Pass
-                    </span>
-                )}
-                <button
-                    onClick={handleEnroll}
-                    disabled={isProcessing}
-                    data-testid={showBuyPriced ? "series-buy-btn" : "series-enroll-btn"}
-                    data-hydrated="true"
-                    data-pass-holder={isPassHolder ? "true" : "false"}
-                    className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${sizeClasses[size]} ${className}`}
-                    aria-label={isProcessing ? "Processing" : buttonLabel}
-                >
-                    {isProcessing ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : isPassHolder ? (
-                        <Play className="w-4 h-4 fill-current" />
-                    ) : showBuyPriced ? (
-                        <ShieldCheck className="w-4 h-4" />
-                    ) : effectiveIsFree ? (
-                        <Plus className="w-4 h-4 stroke-[2.5]" />
-                    ) : (
-                        <ShieldCheck className="w-4 h-4" />
-                    )}
-                    <span>{buttonLabel}</span>
-                    {showBuyPriced && hasStrikePrice && (
-                        <span className="text-xs font-medium text-white/75 line-through">
-                            ₹{effectiveOriginalPrice!.toLocaleString("en-IN")}
+            {showBuyPriced ? (
+                <div data-testid="series-buy-block" className="flex flex-col gap-2 min-w-0">
+                    <div
+                        data-testid="series-price-display"
+                        className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
+                    >
+                        <span className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+                            {formattedPrice}
+                        </span>
+                        {hasStrikePrice && (
+                            <span className="text-sm font-semibold text-gray-500 dark:text-gray-400 line-through">
+                                ₹{effectiveOriginalPrice!.toLocaleString("en-IN")}
+                            </span>
+                        )}
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                            Individually Priced
+                        </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        {actionButton}
+                    </div>
+                </div>
+            ) : (
+                <div className="inline-flex flex-wrap items-center gap-2">
+                    {isPassHolder && isPriced && (
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                            Included in your Pass
                         </span>
                     )}
-                </button>
-            </div>
+                    {actionButton}
+                </div>
+            )}
 
-            {(!effectiveIsFree || isPriced) && !hidePolicyLinks && (
+            {(!effectiveIsFree || isPriced) && !isPassHolder && !hidePolicyLinks && (
                 <CheckoutPolicyLinks
                     className="mt-2"
                     prefix={
