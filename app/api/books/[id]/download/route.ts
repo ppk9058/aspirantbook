@@ -36,7 +36,7 @@ export async function GET(
       }
     }
 
-    // 2. Central access check (purchase, or Pass if book has no individual price)
+    // 2. Central access check (individual purchase, active Pass, or ADMIN override)
     const { searchParams } = new URL(req.url)
     if (!hasAccess && user.isAuthenticated && user.userId) {
       const access = await canAccessItem(

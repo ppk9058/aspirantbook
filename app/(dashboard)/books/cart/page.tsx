@@ -22,6 +22,7 @@ import {
   Lock,
 } from "lucide-react"
 import { useBookCheckout } from "@/lib/books/useBookCheckout"
+import { usePassStatus } from "@/lib/auth/usePassStatus"
 import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 import dynamic from "next/dynamic"
 import Image from "next/image"
@@ -31,6 +32,7 @@ const PaymentSuccessModal = dynamic(() => import("@/components/books/PaymentSucc
 function CartPageContent() {
   const router = useRouter()
   const { data: session } = useSession()
+  const { hasActivePass } = usePassStatus()
   const {
     items,
     savedForLater,
@@ -243,6 +245,19 @@ function CartPageContent() {
 
                 {/* Bottom Place Order Bar */}
                 <div className="p-4 bg-gray-50 border-t border-gray-200 space-y-2">
+                  {hasActivePass && items.length > 0 && (
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center justify-between gap-3">
+                      <span className="font-bold">
+                        Included in your Pass — you can read these eBooks without buying them separately.
+                      </span>
+                      <Link
+                        href={`/books/read/${encodeURIComponent(items[0].bookId)}`}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] shrink-0"
+                      >
+                        Read Now
+                      </Link>
+                    </div>
+                  )}
                   <CheckoutPolicyLinks prefix="Placing this order means you agree to our" />
                   <div className="flex justify-end">
                   <button

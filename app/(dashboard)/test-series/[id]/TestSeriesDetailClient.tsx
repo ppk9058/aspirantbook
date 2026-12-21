@@ -158,8 +158,8 @@ function TestCardItem({
         isFree: test.isFree,
         accessMode: (test as any).accessMode,
         isFreeSample,
-        // Individually priced series require individual purchase (Pass never unlocks).
-        // Unpriced series are unlocked by active Pass or enrollment.
+        // Active Pass always unlocks test series (even when individually priced),
+        // alongside individual purchase/enrollment.
         isEnrolled: isEnrolled || Boolean(hasActivePass),
     })
 
@@ -904,9 +904,9 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                                     Individually Priced
                                 </span>
-                                {isEnrolled && (
+                                {(isEnrolled || passStatus.hasActivePass) && (
                                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                                        {passStatus.hasActivePass ? "Unlocked with Pass" : "Purchased"}
+                                        {passStatus.hasActivePass ? "Included in your Pass" : "Purchased"}
                                     </span>
                                 )}
                             </div>
@@ -921,7 +921,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                         </span>
                                     )}
                             </div>
-                            {!isEnrolled ? (
+                            {!(isEnrolled || passStatus.hasActivePass) ? (
                                 <Link
                                     href={`/checkout?itemType=series&itemId=${encodeURIComponent(
                                         currentSeries.slug || currentSeries.id

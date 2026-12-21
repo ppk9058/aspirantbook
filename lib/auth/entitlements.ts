@@ -118,10 +118,12 @@ function parseNumericPrice(val: number | string | null | undefined): number | nu
  *   course | batch | series | book | iet
  *
  * Priority order:
- * a) User individually purchased the item -> ACCESS (PURCHASED).
- * b) Item is a course or batch -> purchase only; Pass NEVER unlocks.
- * c) Item has a price set (series/book/iet: price != null && price > 0) -> purchase only; Pass does NOT unlock.
- * d) Item has no price set -> ACCESS if active Pass (ADMIN override stays), else LOCKED.
+ * a) Admin override -> ACCESS (ADMIN_OVERRIDE).
+ * b) User individually purchased the item -> ACCESS (PURCHASED).
+ * c) Item is a batch -> purchase only; Pass NEVER unlocks. (Courses keep current PR #88 behavior.)
+ * d) Item is series / book / iet (or anything Pass-covered) -> active Pass ALWAYS unlocks (SUBSCRIPTION_ACTIVE),
+ *    even when a custom price is set. Custom price only gives non-Pass users a way to buy that item.
+ * e) Otherwise -> LOCKED (requiresPurchase if priced, requiresPass if unpriced).
  */
 export async function canAccessItem(
   user: AccessUser | null | undefined,
@@ -305,8 +307,9 @@ export async function canAccessItem(
       }
     }
 
-    // c) Series -> active Pass unlocks even when priced; Book / IET with explicit price -> purchase only
-    if (itemType === "series" && userId && (await hasActivePass(userId))) {
+    // c) Series / Book / IET -> active Pass ALWAYS unlocks (even when individually priced).
+    //    Custom price never blocks a Pass holder; it only lets non-Pass users buy that item.
+    if (userId && (await hasActivePass(userId))) {
       return {
         allowed: true,
         reason: "SUBSCRIPTION_ACTIVE",
@@ -316,6 +319,7 @@ export async function canAccessItem(
       }
     }
 
+    // d) Non-Pass user: priced -> requiresPurchase, unpriced -> requiresPass
     if (isPriced) {
       return {
         allowed: false,
@@ -325,16 +329,6 @@ export async function canAccessItem(
         isIndividuallyPriced: true,
         requiresPurchase: true,
         message: "Individual purchase required to unlock this item.",
-      }
-    }
-
-    // d) No price set -> active Pass unlocks, else locked
-    if (userId && (await hasActivePass(userId))) {
-      return {
-        allowed: true,
-        reason: "SUBSCRIPTION_ACTIVE",
-        originalPrice,
-        isIndividuallyPriced: false,
       }
     }
 

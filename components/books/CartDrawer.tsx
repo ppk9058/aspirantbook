@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { useBookCart } from "@/lib/books/cartContext"
 import { useSession } from "next-auth/react"
 import { useBookCheckout } from "@/lib/books/useBookCheckout"
+import { usePassStatus } from "@/lib/auth/usePassStatus"
 import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 import dynamic from "next/dynamic"
 
@@ -58,6 +59,7 @@ export default function CartDrawer() {
   const [couponMessage, setCouponMessage] = useState<{ text: string; isError: boolean } | null>(null)
 
   const router = useRouter()
+  const { hasActivePass } = usePassStatus()
   const {
     initiateCheckout,
     isCheckingOut,
@@ -444,6 +446,25 @@ export default function CartDrawer() {
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Active Pass Notice: do not push Pass holders to pay for priced books */}
+          {hasActivePass && items.length > 0 && (
+            <div className="mx-5 mb-3 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center justify-between gap-3 shadow-2xs">
+              <div className="min-w-0">
+                <p className="font-extrabold truncate">Included in your Pass</p>
+                <p className="text-[11px] text-emerald-800">
+                  Your active Pass unlocks all eBooks in your cart. No separate purchase needed.
+                </p>
+              </div>
+              <Link
+                href={`/books/read/${encodeURIComponent(items[0].bookId)}`}
+                onClick={() => setIsCartOpen(false)}
+                className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] transition-colors shrink-0"
+              >
+                Read Now
+              </Link>
             </div>
           )}
 

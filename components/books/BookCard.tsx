@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Book } from "@/lib/books/types"
 import { useBookCart } from "@/lib/books/cartContext"
 import { useWishlist } from "@/lib/books/wishlistContext"
+import { usePassStatus } from "@/lib/auth/usePassStatus"
 import { Star, Plus, Minus, Heart, Zap, ShoppingCart, BookOpen } from "lucide-react"
 import Image from "next/image"
 
@@ -15,9 +16,13 @@ interface BookCardProps {
 export default function BookCard({ book }: BookCardProps) {
   const { items, addToCart, updateQuantity, setIsCartOpen, isOwned } = useBookCart()
   const { isWishlisted, toggleWishlist } = useWishlist()
+  const { hasActivePass } = usePassStatus()
 
   // Server-derived ownership (GET /api/books/orders), never localStorage.
+  // Active Pass holders also have full read/download access to every book.
   const owned = isOwned(book.id)
+  const hasPassAccess = !owned && hasActivePass
+  const hasAccess = owned || hasActivePass
   const cartItem = items.find((i) => i.bookId === book.id)
   const wishlisted = isWishlisted(book.id)
 
@@ -104,7 +109,11 @@ export default function BookCard({ book }: BookCardProps) {
 
       {/* Pricing Row (gap 12px scale) */}
       <div className="mt-3 pt-2.5 border-t border-gray-100 dark:border-slate-700 flex items-baseline gap-1.5 flex-wrap">
-        {book.price !== null && book.price > 0 ? (
+        {hasPassAccess ? (
+          <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+            Included in your Pass
+          </span>
+        ) : book.price !== null && book.price > 0 ? (
           <>
             <span className="text-sm sm:text-base font-black text-gray-950 dark:text-white">
               ₹{book.price.toLocaleString("en-IN")}
@@ -127,8 +136,8 @@ export default function BookCard({ book }: BookCardProps) {
         )}
       </div>
 
-      {/* Action Buttons: owned books link to the reader instead of selling again */}
-      {owned ? (
+      {/* Action Buttons: owned and Pass-covered books link to the reader instead of selling */}
+      {hasAccess ? (
         <Link
           href={`/books/read/${encodeURIComponent(book.id)}`}
           data-testid="book-card-read-online-btn"

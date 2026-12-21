@@ -33,9 +33,10 @@ import {
 interface BookDetailsClientProps {
   initialBook?: Book | null
   slug: string
+  hasActivePass?: boolean
 }
 
-function BookDetailsContent({ initialBook, slug }: BookDetailsClientProps) {
+function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDetailsClientProps) {
   const [book, setBook] = useState<Book>(() => {
     if (initialBook) return initialBook
     const local = BOOKS_DATA.find((b) => b.slug === slug || b.id === slug)
@@ -50,8 +51,8 @@ function BookDetailsContent({ initialBook, slug }: BookDetailsClientProps) {
   const { isWishlisted, toggleWishlist } = useWishlist()
 
   // Ownership comes from the server-derived list (GET /api/books/orders).
-  // localStorage / local orders are never used to decide ownership.
-  const isOwned = isBookOwned(book.id)
+  // Active Pass holders also have full read/download access (server-checked).
+  const isOwned = isBookOwned(book.id) || Boolean(hasActivePass)
 
   const isItemInCart = items.some((i) => i.bookId === book.id)
 
@@ -286,6 +287,12 @@ function BookDetailsContent({ initialBook, slug }: BookDetailsClientProps) {
             </div>
 
             {/* Primary Buy / Cart / Owned Actions */}
+            {hasActivePass && !isBookOwned(book.id) && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 w-fit">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Included in your Pass</span>
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {isOwned ? (
                 <>
@@ -568,11 +575,11 @@ function BookDetailsContent({ initialBook, slug }: BookDetailsClientProps) {
   )
 }
 
-export default function BookDetailsClient({ initialBook, slug }: BookDetailsClientProps) {
+export default function BookDetailsClient({ initialBook, slug, hasActivePass }: BookDetailsClientProps) {
   return (
     <BookCartProvider>
       <WishlistProvider>
-        <BookDetailsContent initialBook={initialBook} slug={slug} />
+        <BookDetailsContent initialBook={initialBook} slug={slug} hasActivePass={hasActivePass} />
       </WishlistProvider>
     </BookCartProvider>
   )
