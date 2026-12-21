@@ -43,6 +43,7 @@ import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import { usePassStatus } from "@/lib/auth/usePassStatus"
 import { isIndividuallyPriced as checkIsPriced } from "@/lib/pricing/is-priced"
 import { resolveTestLockState, isPaidSeriesEnrolled } from "@/lib/test-series/lock-state"
+import { formatLiveEndTime, isLiveWindowActive } from "@/lib/test-series/live-window"
 import { TEST_TYPE_LABELS } from "@/lib/exam/labels"
 import Image from "next/image"
 
@@ -110,11 +111,17 @@ function TestCardItem({
     const isAuthorTeacher = session?.user?.role === "TEACHER" && test.createdById === session?.user?.id
     const isStaffWithAccess = isAdmin || isAuthorTeacher
 
-    // Check live window
-    const now = new Date()
+    // Check live window. Evaluated after mount and formatted in IST so the
+    // server and client can never render different time strings.
+    const [nowMs, setNowMs] = useState<number | null>(null)
+    useEffect(() => {
+        setNowMs(Date.now())
+    }, [])
     const isLiveActive = Boolean(
-        test.isLive && test.liveEndAt && now < new Date(test.liveEndAt)
+        test.isLive && test.liveEndAt && nowMs !== null && isLiveWindowActive(test.liveEndAt, nowMs)
     )
+    const liveEndsLabel = test.liveEndAt ? formatLiveEndTime(test.liveEndAt) : ""
+    const liveLockedReason = `Available after live test ends${liveEndsLabel ? ` at ${liveEndsLabel}` : ""}`
 
     // Access decisions
     const canViewSolutions = isStaffWithAccess || (!!userAttemptId && !isLiveActive)
@@ -123,7 +130,7 @@ function TestCardItem({
         : !userAttemptId && !isStaffWithAccess
         ? "Submit the test to view solutions"
         : isLiveActive
-        ? `Available after live test ends${test.liveEndAt ? ` at ${new Date(test.liveEndAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}`
+        ? liveLockedReason
         : ""
 
     const canViewLeaderboard = isStaffWithAccess || (!!userAttemptId && !isLiveActive)
@@ -132,7 +139,7 @@ function TestCardItem({
         : !userAttemptId && !isStaffWithAccess
         ? "Submit the test to view rankings"
         : isLiveActive
-        ? `Available after live test ends${test.liveEndAt ? ` at ${new Date(test.liveEndAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}`
+        ? liveLockedReason
         : ""
 
     const solutionsHref = userAttemptId
