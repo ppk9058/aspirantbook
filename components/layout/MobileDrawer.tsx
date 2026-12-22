@@ -21,12 +21,14 @@ import {
     Target,
     HelpCircle,
     Sparkles,
+    MessageCircle,
 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { safeSignOut } from "@/lib/auth-client"
 import { useTheme } from "@/components/providers/ThemeProvider"
 import GoalSelectorButton from "@/components/layout/GoalSelectorButton"
 import BrandLogo from "@/components/brand/BrandLogo"
+import { whatsappSupportHref, SUPPORT_WHATSAPP_NUMBER } from "@/components/layout/WhatsAppButton"
 import { MENU_LABELS, MENU_PATHS } from "@aspirantbook/shared"
 
 import { getDashboardHref } from "@/lib/auth/roles"
@@ -211,6 +213,25 @@ export default function MobileDrawer({ isOpen, onClose, hasActivePass }: MobileD
                             </Link>
                         )
                     })}
+
+                    {/* Support */}
+                    <p className="px-3 pt-3 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                        Support
+                    </p>
+                    <a
+                        href={whatsappSupportHref()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={onClose}
+                        data-testid="mobile-drawer-whatsapp"
+                        aria-label={`Chat on WhatsApp (${SUPPORT_WHATSAPP_NUMBER})`}
+                        className="flex items-center justify-between px-3 py-2.5 min-h-11 rounded-xl text-xs font-semibold text-foreground hover:bg-muted transition-colors"
+                    >
+                        <div className="flex items-center gap-3">
+                            <MessageCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                            <span>Chat on WhatsApp</span>
+                        </div>
+                    </a>
 
                 </div>
 

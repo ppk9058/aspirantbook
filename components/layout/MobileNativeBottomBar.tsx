@@ -46,7 +46,9 @@ export default function MobileNativeBottomBar({ hasActivePass }: MobileNativeBot
             pathname.startsWith("/my-tests") ||
             pathname.startsWith("/assessments") ||
             pathname.startsWith("/pyqs") ||
-            pathname.startsWith("/current-affairs-quizzes")
+            pathname.startsWith("/current-affairs") ||
+            pathname.startsWith("/question-answer") ||
+            pathname.startsWith("/tutorials")
         )
     )
     const isBooksActive = Boolean(

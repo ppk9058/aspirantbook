@@ -9,25 +9,25 @@ const buttonVariants = cva(
     {
         variants: {
             variant: {
-                default: "bg-[#1448d8] text-white hover:bg-[#0f37a8] shadow-xs",
+                default: "bg-primary text-primary-foreground hover:bg-teal-600 dark:hover:bg-teal-300 shadow-xs",
                 brand: "bg-gradient-to-r from-[#1448d8] to-[#1DB954] text-white hover:opacity-95 shadow-xs",
                 destructive:
                     "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-xs",
                 outline:
-                    "border border-gray-200 dark:border-gray-800 bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-900 dark:text-gray-100",
+                    "border border-border bg-card hover:bg-muted text-foreground",
                 secondary:
                     "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-                ghost: "hover:bg-gray-100 dark:hover:bg-gray-800/80 text-gray-700 dark:text-gray-300",
-                link: "text-[#1448d8] underline-offset-4 hover:underline",
-                success: "bg-[#1DB954] text-white hover:bg-[#16a34a] shadow-xs",
-                warning: "bg-amber-500 text-white hover:bg-amber-600 shadow-xs",
+                ghost: "hover:bg-muted text-foreground",
+                link: "text-primary underline-offset-4 hover:underline",
+                success: "bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs",
+                warning: "bg-amber-600 text-white hover:bg-amber-700 shadow-xs",
             },
             size: {
-                default: "h-9 px-4 py-2",
-                sm: "h-8 rounded-lg px-3 text-xs",
-                lg: "h-11 rounded-xl px-7 text-base",
+                default: "min-h-[44px] sm:min-h-[40px] px-4 py-2",
+                sm: "min-h-[44px] sm:min-h-[36px] rounded-xl px-3 text-xs",
+                lg: "min-h-[48px] rounded-xl px-7 text-base",
                 touch: "h-12 min-h-[48px] rounded-xl px-5 text-sm",
-                icon: "h-9 w-9 rounded-xl",
+                icon: "min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] rounded-xl",
             },
         },
         defaultVariants: {

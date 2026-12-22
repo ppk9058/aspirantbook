@@ -53,7 +53,7 @@ export default async function CurrentAffairsQuizzesPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-5">
       <CurrentAffairsQuizzesClient
         initialPdfs={JSON.parse(JSON.stringify(initialPdfs))}
         userRole={session?.user?.role}

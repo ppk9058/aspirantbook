@@ -28,6 +28,9 @@ import {
   X,
   Loader2,
 } from "lucide-react"
+import { ChipScroller, chipClassName } from "@/components/ui/redesign/ChipScroller"
+import { FilterSheet } from "@/components/ui/redesign/FilterSheet"
+import { EmptyState } from "@/components/ui/redesign/EmptyState"
 
 export interface PyqStudentPaper {
   id: string
@@ -99,6 +102,7 @@ export function PyqStudentListingClient({
   const [selectedStage, setSelectedStage] = useState<string>("ALL")
   const [selectedAccess, setSelectedAccess] = useState<string>("ALL")
   const [sortBy, setSortBy] = useState<"year" | "downloads" | "recent">("year")
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false)
 
   const filteredPapers = useMemo(() => {
     return initialPapers
@@ -191,30 +195,81 @@ export function PyqStudentListingClient({
   const [hydrated, setHydrated] = useState(false)
   useEffect(() => setHydrated(true), [])
 
+  const activeFilterCount =
+    (selectedStage !== "ALL" ? 1 : 0) +
+    (selectedAccess !== "ALL" ? 1 : 0) +
+    (sortBy !== "year" ? 1 : 0)
+
+  const filterSelects = (mobile: boolean) => (
+    <>
+      <label className={mobile ? "block space-y-1.5" : "contents"}>
+        {mobile && <span className="text-xs font-semibold text-muted-foreground">Stage</span>}
+        <select
+          value={selectedStage}
+          onChange={(e) => setSelectedStage(e.target.value)}
+          aria-label="Filter by Stage"
+          className={`${mobile ? "w-full min-h-[44px]" : "w-auto min-h-[40px]"} px-3 py-2 text-xs font-semibold rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer`}
+        >
+          <option value="ALL">All Stages</option>
+          <option value="PRELIMS">Prelims</option>
+          <option value="MAINS">Mains</option>
+          <option value="INTERVIEW">Interview / Theory</option>
+        </select>
+      </label>
+
+      <label className={mobile ? "block space-y-1.5" : "contents"}>
+        {mobile && <span className="text-xs font-semibold text-muted-foreground">Pricing</span>}
+        <select
+          value={selectedAccess}
+          onChange={(e) => setSelectedAccess(e.target.value)}
+          aria-label="Filter by Price"
+          className={`${mobile ? "w-full min-h-[44px]" : "w-auto min-h-[40px]"} px-3 py-2 text-xs font-semibold rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer`}
+        >
+          <option value="ALL">All Pricing</option>
+          <option value="FREE">Free</option>
+          <option value="PAID">Paid</option>
+        </select>
+      </label>
+
+      <label className={mobile ? "block space-y-1.5" : "contents"}>
+        {mobile && <span className="text-xs font-semibold text-muted-foreground">Sort by</span>}
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as any)}
+          aria-label="Sort papers"
+          className={`${mobile ? "w-full min-h-[44px]" : "w-auto min-h-[40px]"} px-3.5 py-2 text-xs font-semibold rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer`}
+        >
+          <option value="year">Latest Exam Year</option>
+          <option value="downloads">Most Downloaded</option>
+          <option value="recent">Recently Added</option>
+        </select>
+      </label>
+    </>
+  )
+
   return (
     <div
-      className="space-y-6"
+      className="space-y-2 sm:space-y-4"
       data-testid="pyqs-listing-root"
       data-hydrated={hydrated ? "true" : "false"}
     >
-      {/* Search & Filter Control Center */}
-      <div className="bg-card border border-border text-card-foreground rounded-2xl p-5 shadow-xs space-y-4">
-        {/* Tier 1: Search & Controls */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-          {/* Search Input */}
-          <div className="lg:col-span-6 relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+      {/* Search & Filter Control Center (compact above the fold on 360px) */}
+      <div className="space-y-2 sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-xs">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by exam, subject, or year (e.g. History, 2024)..."
-              className="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl border border-input bg-muted/40 dark:bg-muted/20 text-foreground placeholder:text-muted-foreground focus:bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-all"
+              className="w-full min-h-[44px] sm:min-h-[40px] pl-10 pr-9 py-2 text-sm rounded-xl border border-input bg-card text-foreground placeholder:text-muted-foreground focus:bg-background focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary transition-colors"
             />
             {search && (
               <button
+                type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md p-1 transition-colors"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg transition-colors"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -222,88 +277,101 @@ export function PyqStudentListingClient({
             )}
           </div>
 
-          {/* Quick Selectors Group */}
-          <div className="lg:col-span-6 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-start lg:justify-end">
-            {/* Stage Dropdown */}
-            <select
-              value={selectedStage}
-              onChange={(e) => setSelectedStage(e.target.value)}
-              aria-label="Filter by Stage"
-              className="w-full sm:w-auto px-3 py-2 text-xs font-semibold rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer shadow-2xs"
+          {/* Mobile: Filters bottom sheet trigger */}
+          <div className="lg:hidden">
+            <FilterSheet
+              open={filterSheetOpen}
+              onOpenChange={setFilterSheetOpen}
+              activeCount={activeFilterCount}
+              onReset={clearFilters}
+              title="Filter Papers"
+              testId="pyq-filter-sheet"
             >
-              <option value="ALL">All Stages</option>
-              <option value="PRELIMS">Prelims</option>
-              <option value="MAINS">Mains</option>
-              <option value="INTERVIEW">Interview / Theory</option>
-            </select>
+              {filterSelects(true)}
+            </FilterSheet>
+          </div>
 
-            {/* Pricing Dropdown */}
-            <select
-              value={selectedAccess}
-              onChange={(e) => setSelectedAccess(e.target.value)}
-              aria-label="Filter by Price"
-              className="w-full sm:w-auto px-3 py-2 text-xs font-semibold rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer shadow-2xs"
-            >
-              <option value="ALL">All Pricing</option>
-              <option value="FREE">Free</option>
-              <option value="PAID">Paid</option>
-            </select>
-
-            {/* Sort Dropdown */}
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              aria-label="Sort papers"
-              className="w-full sm:w-auto px-3.5 py-2 text-xs font-semibold rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer shadow-2xs"
-            >
-              <option value="year">Latest Exam Year</option>
-              <option value="downloads">Most Downloaded</option>
-              <option value="recent">Recently Added</option>
-            </select>
+          {/* Desktop: Inline selectors */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            {filterSelects(false)}
           </div>
         </div>
 
-        {/* Tier 2: Category Navigation & Reset */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/70">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              onClick={() => setSelectedCategory("ALL")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
-                selectedCategory === "ALL"
-                  ? "bg-primary text-primary-foreground shadow-xs font-bold"
-                  : "bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted border border-transparent hover:border-border/60"
-              }`}
-            >
-              All Categories
-            </button>
-            {categories.map((cat) => (
+        {/* Category Chips: single horizontal scroll row with hidden scrollbar & fade edge */}
+        <ChipScroller ariaLabel="Exam categories">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("ALL")}
+            aria-pressed={selectedCategory === "ALL"}
+            className={chipClassName(selectedCategory === "ALL")}
+          >
+            All Categories
+          </button>
+          {categories.map((cat) => {
+            const active = selectedCategory.toLowerCase() === cat.slug.toLowerCase()
+            return (
               <button
                 key={cat.id}
+                type="button"
                 onClick={() => setSelectedCategory(cat.slug)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${
-                  selectedCategory.toLowerCase() === cat.slug.toLowerCase()
-                    ? "bg-primary text-primary-foreground shadow-xs font-bold"
-                    : "bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted border border-transparent hover:border-border/60"
-                }`}
+                aria-pressed={active}
+                className={chipClassName(active)}
               >
                 {cat.name}
               </button>
-            ))}
-          </div>
+            )
+          })}
+        </ChipScroller>
 
-          {hasActiveFilters && (
+        {/* Active filter removable chips + Reset Filters */}
+        {hasActiveFilters && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            {selectedCategory !== "ALL" && (
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("ALL")}
+                className="inline-flex items-center gap-1 rounded-xl bg-accent text-accent-foreground border border-primary/20 px-2.5 min-h-[32px] text-xs font-semibold hover:bg-muted"
+                aria-label={`Remove category filter ${selectedCategory}`}
+              >
+                <span>{selectedCategory}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+            {selectedStage !== "ALL" && (
+              <button
+                type="button"
+                onClick={() => setSelectedStage("ALL")}
+                className="inline-flex items-center gap-1 rounded-xl bg-accent text-accent-foreground border border-primary/20 px-2.5 min-h-[32px] text-xs font-semibold hover:bg-muted"
+                aria-label={`Remove stage filter ${selectedStage}`}
+              >
+                <span>{selectedStage}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+            {selectedAccess !== "ALL" && (
+              <button
+                type="button"
+                onClick={() => setSelectedAccess("ALL")}
+                className="inline-flex items-center gap-1 rounded-xl bg-accent text-accent-foreground border border-primary/20 px-2.5 min-h-[32px] text-xs font-semibold hover:bg-muted"
+                aria-label={`Remove pricing filter ${selectedAccess}`}
+              >
+                <span>{selectedAccess}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
             <button
+              type="button"
               onClick={clearFilters}
-              className="text-xs text-primary hover:text-primary/80 font-bold px-2 py-1 ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md transition-colors"
+              className="text-xs text-primary hover:underline font-semibold px-2 min-h-[32px] ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
             >
               Reset Filters
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Results Header */}
-      <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+      <div className="flex items-center justify-between text-xs text-muted-foreground px-0.5">
         <span>
           Showing <strong className="text-foreground font-bold">{filteredPapers.length}</strong> previous year papers
         </span>
@@ -352,105 +420,122 @@ export function PyqStudentListingClient({
 
       {/* Paper Grid */}
       {filteredPapers.length === 0 ? (
-        <div className="bg-card border border-border text-card-foreground rounded-2xl p-12 sm:p-16 text-center shadow-xs space-y-4">
-          <div className="p-4 rounded-2xl bg-muted/60 border border-border/80 inline-flex mx-auto">
-            <BookOpen className="w-12 h-12 text-muted-foreground/60 stroke-[1.5]" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-foreground">No matching papers found</h3>
-            <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1 leading-relaxed">
-              We couldn't find any papers matching your current search or filter combination.
-            </p>
-          </div>
-          <button
-            onClick={clearFilters}
-            className="px-5 py-2.5 bg-primary text-primary-foreground text-xs font-semibold rounded-xl hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors shadow-2xs"
-          >
-            Show All Papers
-          </button>
-        </div>
+        initialPapers.length === 0 || !hasActiveFilters ? (
+          <EmptyState
+            variant="empty"
+            testId="pyqs-empty-state"
+            icon={<BookOpen className="w-6 h-6" aria-hidden="true" />}
+            title="No previous year papers yet"
+            description="Official previous year question papers will appear here once published. Meanwhile, practice with mock test series or explore courses."
+            actions={
+              <>
+                <Link
+                  href="/test-series"
+                  className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-teal-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Explore Test Series
+                </Link>
+                <Link
+                  href="/courses"
+                  className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Explore Courses
+                </Link>
+              </>
+            }
+          />
+        ) : (
+          <EmptyState
+            variant="filtered"
+            testId="pyqs-empty-state"
+            icon={<BookOpen className="w-6 h-6" aria-hidden="true" />}
+            title="No matching papers found"
+            description="We couldn't find any papers matching your current search or filter combination."
+            actions={
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="inline-flex items-center justify-center min-h-[44px] px-4 bg-primary text-primary-foreground text-xs font-semibold rounded-xl hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
+              >
+                Show All Papers
+              </button>
+            }
+          />
+        )
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredPapers.map((paper) => (
             <div
               key={paper.id}
-              className="group relative flex flex-col justify-between bg-card text-card-foreground rounded-2xl border border-border/80 hover:border-primary/50 shadow-xs hover:shadow-lg transition-all duration-200 p-5 space-y-4"
+              data-testid="pyq-paper-card"
+              className="group relative flex flex-col justify-between bg-card text-card-foreground rounded-2xl border border-border hover:border-primary/40 shadow-xs hover:shadow-md transition-all p-4 space-y-3"
             >
-              <div className="space-y-3">
-                {/* Badges Bar: Category & Stage on left, Year & Access on right */}
+              <div className="space-y-2">
+                {/* Badges Bar */}
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">
+                  <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                    <span className="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-accent text-accent-foreground border border-primary/20">
                       {paper.category.name}
                     </span>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold ${
-                        paper.stage === "PRELIMS"
-                          ? "bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20"
-                          : paper.stage === "MAINS"
-                          ? "bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20"
-                          : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20"
-                      }`}
-                    >
+                    <span className="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-muted text-muted-foreground border border-border">
                       {paper.stage}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-muted text-foreground/80 border border-border/60">
+                    <span className="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-muted text-foreground border border-border">
                       {paper.year}
                     </span>
                     {paper.accessType === "PAID" || paper.accessType === "PASS_ONLY" ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">
-                        <Lock className="w-3 h-3 text-amber-600 dark:text-amber-400" />Pass
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/25">
+                        <Lock className="w-3 h-3" aria-hidden="true" />Pass
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                        FREE
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25">
+                        <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                        Free
                       </span>
                     )}
                   </div>
                 </div>
 
                 {/* Title */}
-                <h3 className="font-bold text-foreground text-base line-clamp-2 leading-snug tracking-tight group-hover:text-primary transition-colors break-words min-h-[2.75rem]">
+                <h3 className="font-bold text-foreground text-[15px] leading-[21px] line-clamp-2 group-hover:text-primary transition-colors break-words font-devanagari">
                   <Link href={`/pyqs/${paper.category.slug}/${paper.slug}`} className="hover:underline">
                     {paper.title}
                   </Link>
                 </h3>
 
                 {/* Subject & Sub-exam */}
-                <div className="space-y-1.5 text-xs">
-                  {paper.subject && (
-                    <div className="font-medium text-muted-foreground flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-primary/70 shrink-0" />
-                      <span className="truncate text-foreground font-semibold">{paper.subject}</span>
-                    </div>
-                  )}
-                  {paper.subExam && (
-                    <div className="text-[11px] text-muted-foreground flex items-center gap-1">
-                      <span className="text-muted-foreground/70">Sub-Exam:</span>
-                      <span className="font-medium text-foreground/80 truncate">{paper.subExam.name}</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* CBT Badge */}
-                {paper.hasCbtMode && (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-xs font-semibold border border-indigo-500/20">
-                    <Zap className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
-                    <span>CBT Simulator Practice Ready</span>
+                {(paper.subject || paper.subExam || paper.hasCbtMode) && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    {paper.subject && (
+                      <span className="inline-flex items-center gap-1 min-w-0">
+                        <FileText className="w-3.5 h-3.5 text-primary/70 shrink-0" aria-hidden="true" />
+                        <span className="truncate text-foreground font-medium">{paper.subject}</span>
+                      </span>
+                    )}
+                    {paper.subExam && (
+                      <span className="truncate">{paper.subExam.name}</span>
+                    )}
+                    {paper.hasCbtMode && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-accent text-accent-foreground text-[11px] font-semibold border border-primary/20">
+                        <Zap className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        CBT Ready
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
 
               {/* Meta & Actions Footer */}
-              <div className="pt-3 border-t border-border/70 space-y-3">
+              <div className="pt-2.5 border-t border-border space-y-2.5">
                 <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
-                    <Download className="w-3 h-3 text-muted-foreground/60" />
-                    {paper.downloadCount || 0} downloads
+                    <Download className="w-3 h-3" aria-hidden="true" />
+                    {paper.downloadCount && paper.downloadCount > 0
+                      ? `${paper.downloadCount} downloads`
+                      : "Official PDF"}
                   </span>
                   {paper.pdfFileSizeKb ? (
                     <span>{paper.pdfFileSizeKb} KB</span>
@@ -459,33 +544,31 @@ export function PyqStudentListingClient({
                   ) : null}
                 </div>
 
-                {/* Actions: Obvious Primary Action + Quieter Secondary Actions */}
+                {/* Actions: Primary + Outline Secondary */}
                 <div className="flex items-center gap-2">
                   {evaluatePyqLockState(paper) === "locked" ? (
                     <>
-                      {/* Primary CTA */}
                       <button
                         type="button"
                         onClick={() => handlePassClick(paper)}
                         disabled={isPassProcessing}
                         data-testid="pyq-pass-unlock-cta"
                         title="This paper needs the AspirantBook Pass"
-                        className="flex-1 py-2.5 px-4 text-xs font-bold text-center rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                        className="flex-1 min-h-[44px] px-4 text-xs font-semibold text-center rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground shadow-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <Lock className="w-3.5 h-3.5" />
+                        <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                         {isPassProcessing ? "Opening checkout..." : "Get Pass to View"}
                       </button>
 
-                      {/* Quieter Secondary Actions */}
                       <button
                         type="button"
                         onClick={() => handlePassClick(paper)}
                         disabled={isPassProcessing}
                         title="This paper needs the AspirantBook Pass"
                         aria-label={`Get Pass to download ${paper.title}`}
-                        className="p-2.5 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-500/10 border border-border/80 rounded-xl transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted border border-border rounded-xl transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <Lock className="w-4 h-4" />
+                        <Lock className="w-4 h-4" aria-hidden="true" />
                       </button>
 
                       {paper.hasCbtMode && paper.cbtTestId && (
@@ -494,41 +577,39 @@ export function PyqStudentListingClient({
                           onClick={() => handlePassClick(paper)}
                           disabled={isPassProcessing}
                           title="This paper needs the AspirantBook Pass"
-                          className="py-2.5 px-3 text-xs font-semibold text-center rounded-xl bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border/70 transition-colors flex items-center justify-center gap-1 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 shadow-2xs"
+                          className="min-h-[44px] px-3 text-xs font-semibold text-center rounded-xl bg-card text-foreground hover:bg-muted border border-border transition-colors flex items-center justify-center gap-1 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <Zap className="w-3.5 h-3.5 text-amber-500" />
+                          <Zap className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
                           <span>Test</span>
                         </button>
                       )}
                     </>
                   ) : (
                     <>
-                      {/* Primary CTA */}
                       <Link
                         href={`/pyqs/pdf-view?paperId=${encodeURIComponent(paper.id)}`}
-                        className="flex-1 py-2.5 px-4 text-xs font-bold text-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                        className="flex-1 min-h-[44px] px-4 text-xs font-semibold text-center rounded-xl bg-primary text-primary-foreground hover:bg-teal-600 shadow-xs transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>View PDF</span>
                       </Link>
 
-                      {/* Quieter Secondary Actions */}
                       <a
                         href={`/api/pyqs/file/${paper.id}?download=1`}
                         download
-                        className="p-2.5 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/80 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted border border-border rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         title="Download Paper"
                         aria-label={`Download ${paper.title}`}
                       >
-                        <Download className="w-4 h-4" />
+                        <Download className="w-4 h-4" aria-hidden="true" />
                       </a>
 
                       {paper.hasCbtMode && paper.cbtTestId && (
                         <Link
                           href={`/test-series/${paper.cbtTestId}/instructions?testId=${paper.cbtTestId}`}
-                          className="py-2.5 px-3 text-xs font-semibold text-center rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors flex items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 shadow-2xs"
+                          className="min-h-[44px] px-3 text-xs font-semibold text-center rounded-xl bg-card text-foreground hover:bg-muted border border-border transition-colors flex items-center justify-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                          <Zap className="w-3.5 h-3.5 text-indigo-500" />
+                          <Zap className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
                           <span>Test</span>
                         </Link>
                       )}

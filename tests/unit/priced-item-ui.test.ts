@@ -46,7 +46,9 @@ test("TestSeriesDetailClient & IetClient: hide Pass promo when priced, single he
   assert.ok(seriesDetail.includes("SHOW_PREMIUM_PLAN && !isSeriesPriced && !passStatus.hasActivePass"), "Must hide PASS card on priced series")
   assert.ok(!seriesDetail.includes('data-testid="series-card-buy-btn"'), "Must not render a duplicate right-column Buy button")
   assert.ok(!seriesDetail.includes('data-testid="series-individual-price-card"'), "Must not render a duplicate right-column price card")
-  assert.ok(seriesDetail.includes("{!isSeriesPriced && ("), "Must hide the mobile sticky bar on priced series")
+  assert.ok(seriesDetail.includes("{!hasAccess && ("), "Must hide mobile sticky bar when user already has access")
+  assert.ok(seriesDetail.includes('data-testid="mobile-sticky-buy-bar"'), "Must render priced mobile sticky buy bar above bottom nav")
+  assert.ok(seriesDetail.includes('data-testid="mobile-sticky-pass-bar"'), "Must keep unpriced mobile sticky pass bar above bottom nav")
   assert.ok(!seriesDetail.includes("/checkout?itemType=series"), "Must not redirect to /checkout?itemType=series from TestSeriesDetailClient")
 
   const ietPage = read("app/(dashboard)/iet/page.tsx")

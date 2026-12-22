@@ -208,7 +208,7 @@ export default async function TutorialsPage() {
     }
 
     return (
-        <div className="max-w-7xl mx-auto py-4 sm:py-6 px-4 sm:px-6 lg:px-8 pb-24 lg:pb-8">
+        <div className="max-w-7xl mx-auto py-2 sm:py-5 px-3 sm:px-6 lg:px-8 pb-24 lg:pb-8">
             <TutorialsClientView
                 key={goalIds.join(",") || "all"}
                 initialTutorials={tutorials}

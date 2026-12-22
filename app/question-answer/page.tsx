@@ -17,9 +17,15 @@ import {
   GraduationCap,
   ArrowRight,
   Filter,
+  X,
 } from "lucide-react"
 import type { Metadata } from "next"
 import { getBaseUrl } from "@/lib/seo/core"
+import { PageHeader } from "@/components/ui/redesign/PageHeader"
+import { HubTabsStrip } from "@/components/ui/redesign/HubTabsStrip"
+import { ChipScroller } from "@/components/ui/redesign/ChipScroller"
+import { chipClassName } from "@/components/ui/redesign/chip-styles"
+import { EmptyState } from "@/components/ui/redesign/EmptyState"
 
 export const revalidate = 3600 // 1 hour ISR cache
 
@@ -181,11 +187,7 @@ function HubChip({
     <Link
       href={href}
       aria-current={active ? "true" : undefined}
-      className={`inline-flex items-center gap-1.5 min-h-[44px] rounded-full px-3.5 text-xs font-semibold border transition-colors ${
-        active
-          ? "bg-primary text-primary-foreground border-primary"
-          : "bg-card text-foreground border-border hover:border-primary/50"
-      }`}
+      className={chipClassName(active)}
     >
       {children}
     </Link>
@@ -221,32 +223,26 @@ export default async function QuestionAnswerHomePage({
   const pagesList = pageWindow(data.page, totalPages)
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl space-y-8">
-      {/* Hero Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5">
-            <BookOpenCheck className="h-7 w-7 text-primary shrink-0" aria-hidden="true" />
-            <span>Question Answers</span>
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-3xl leading-relaxed">
-            Previous year questions with verified solutions, official answer keys, and structured explanations for competitive exams.
-          </p>
-        </div>
-        <LanguageToggle search={toggleSearch} />
-      </header>
+    <div className="container mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-5 max-w-7xl space-y-3 sm:space-y-5">
+      {/* Compact Page Header */}
+      <PageHeader
+        title="Question Answers"
+        subtitle="Previous year questions with verified solutions, official answer keys, and structured explanations for competitive exams."
+        actions={<LanguageToggle search={toggleSearch} />}
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <HubTabsStrip />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
         {/* Main Column */}
-        <div className="lg:col-span-8 min-w-0 space-y-6">
-          {/* Hub Facet Chips (Exams / Years / Subjects) */}
-          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-4">
-            {/* Exam chips */}
-            <div>
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
+        <div className="lg:col-span-8 min-w-0 space-y-3 sm:space-y-4">
+          {/* Facet Chip Scrollers (single horizontal scroll row per facet, hidden scrollbar + fade edge) */}
+          <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 space-y-2.5 shadow-xs">
+            <div className="space-y-1">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <Building2 className="h-3.5 w-3.5" aria-hidden="true" /> Exams
               </p>
-              <div className="flex flex-wrap gap-2">
+              <ChipScroller ariaLabel="Filter by exam">
                 {data.examFacets.slice(0, 10).map((f) => (
                   <HubChip
                     key={f.value}
@@ -262,15 +258,14 @@ export default async function QuestionAnswerHomePage({
                     <span className="opacity-75 font-normal">({f.count})</span>
                   </HubChip>
                 ))}
-              </div>
+              </ChipScroller>
             </div>
 
-            {/* Year chips */}
-            <div>
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
+            <div className="space-y-1">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Years
               </p>
-              <div className="flex flex-wrap gap-2">
+              <ChipScroller ariaLabel="Filter by year">
                 {data.yearFacets.slice(0, 10).map((f) => (
                   <HubChip
                     key={f.value}
@@ -286,15 +281,14 @@ export default async function QuestionAnswerHomePage({
                     <span className="opacity-75 font-normal">({f.count})</span>
                   </HubChip>
                 ))}
-              </div>
+              </ChipScroller>
             </div>
 
-            {/* Subject chips */}
-            <div>
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
+            <div className="space-y-1">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" /> Subjects
               </p>
-              <div className="flex flex-wrap gap-2">
+              <ChipScroller ariaLabel="Filter by subject">
                 {data.subjectFacets.slice(0, 10).map((f) => (
                   <HubChip
                     key={f.value}
@@ -310,26 +304,32 @@ export default async function QuestionAnswerHomePage({
                     <span className="opacity-75 font-normal">({f.count})</span>
                   </HubChip>
                 ))}
-              </div>
+              </ChipScroller>
             </div>
           </div>
 
-          {/* Active Filter Bar */}
+          {/* Active Filter Bar with removable chips */}
           {hasActiveFilters && (
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-muted/40 border border-border text-xs">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-muted/40 border border-border text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-semibold text-foreground flex items-center gap-1">
-                  <Filter className="w-3.5 h-3.5 text-primary" /> Active Filter:
+                  <Filter className="w-3.5 h-3.5 text-primary" aria-hidden="true" /> Active Filter:
                 </span>
                 {Object.entries(filterParams).map(([k, v]) => (
-                  <Badge key={k} variant="secondary" className="text-xs">
-                    {k}: {v}
-                  </Badge>
+                  <Link
+                    key={k}
+                    href={pageHref(BASE_PATH, { ...filterParams, [k]: undefined }, 1, data.per)}
+                    aria-label={`Remove ${k} filter ${v}`}
+                    className="inline-flex items-center gap-1 rounded-xl bg-accent text-accent-foreground border border-primary/20 px-2.5 min-h-[32px] text-xs font-semibold hover:bg-muted"
+                  >
+                    <span>{k}: {v}</span>
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </Link>
                 ))}
               </div>
               <Link
                 href={BASE_PATH}
-                className="text-primary hover:underline font-semibold"
+                className="text-primary hover:underline font-semibold min-h-[32px] inline-flex items-center"
               >
                 Clear all filters
               </Link>
@@ -337,31 +337,59 @@ export default async function QuestionAnswerHomePage({
           )}
 
           {/* Questions Header with PerPageSelector */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <h2 className="text-base sm:text-lg font-bold text-foreground">
-              {hasActiveFilters ? "Filtered Questions" : "All Questions"} ({data.total})
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <h2 className="text-[18px] leading-[24px] font-bold text-foreground">
+              {hasActiveFilters ? "Filtered Questions" : "All Questions"}{" "}
+              {data.total > 0 ? `(${data.total})` : ""}
             </h2>
             <PerPageSelector current={data.per} />
           </div>
 
           {/* Questions List */}
           {data.questions.length === 0 ? (
-            <div className="p-8 text-center rounded-2xl border border-border bg-card text-muted-foreground space-y-2">
-              <p className="font-medium text-foreground">No questions found</p>
-              <p className="text-xs">Try clearing or adjusting your filters to see more results.</p>
-              {hasActiveFilters && (
-                <div className="pt-2">
+            hasActiveFilters ? (
+              <EmptyState
+                variant="filtered"
+                testId="qa-empty-state"
+                icon={<BookOpenCheck className="w-6 h-6" aria-hidden="true" />}
+                title="No questions found"
+                description="Try clearing or adjusting your filters to see more results."
+                actions={
                   <Link
                     href={BASE_PATH}
-                    className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90"
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-teal-600 transition-colors"
                   >
                     View All Questions
                   </Link>
-                </div>
-              )}
-            </div>
+                }
+              />
+            ) : (
+              <EmptyState
+                variant="empty"
+                testId="qa-empty-state"
+                icon={<BookOpenCheck className="w-6 h-6" aria-hidden="true" />}
+                title="No questions published yet"
+                description="Verified previous year questions and step-by-step explanations will appear here soon. Explore test series or PYQ papers meanwhile."
+                actions={
+                  <>
+                    <Link
+                      href="/pyqs"
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-teal-600 transition-colors"
+                    >
+                      Browse PYQs
+                    </Link>
+                    <Link
+                      href="/test-series"
+                      className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl text-xs font-semibold border border-border bg-card text-foreground hover:bg-muted transition-colors"
+                    >
+                      Explore Test Series
+                    </Link>
+                  </>
+                }
+              />
+            )
           ) : (
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               {data.questions.map((q) => {
                 if (!q.slug || !q.exam) return null
                 const url = qaPath("en", q.exam, q.sub, q.slug)
@@ -369,24 +397,25 @@ export default async function QuestionAnswerHomePage({
                   <Link
                     key={q.id}
                     href={url}
-                    className="p-4 sm:p-5 rounded-2xl border border-border bg-card hover:border-primary/50 transition-colors block space-y-2.5 group"
+                    data-testid="qa-question-card"
+                    className="p-4 rounded-2xl border border-border bg-card shadow-xs hover:border-primary/40 hover:shadow-md transition-all block space-y-2 group"
                   >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="default" className="text-xs bg-primary/80">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-accent text-accent-foreground border border-primary/20">
                         {q.exam} {q.year || ""}
-                      </Badge>
+                      </span>
                       {q.sub && (
-                        <Badge variant="secondary" className="text-xs">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-medium bg-muted text-foreground border border-border">
                           {q.sub}
-                        </Badge>
+                        </span>
                       )}
                       {q.top && (
-                        <Badge variant="outline" className="text-xs">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-medium bg-background text-muted-foreground border border-border">
                           {q.top}
-                        </Badge>
+                        </span>
                       )}
                     </div>
-                    <p className="text-sm sm:text-base font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-relaxed">
+                    <p className="text-[15px] leading-[22px] font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2 font-devanagari">
                       {q.q}
                     </p>
                   </Link>
