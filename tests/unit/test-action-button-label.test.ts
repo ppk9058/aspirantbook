@@ -28,15 +28,24 @@ describe("Test Action Button Label Verification", () => {
     )
   })
 
-  it("Preserves 'Free sample' pill badges in TestSeriesDetailClient and StudentDashboardClient", () => {
+  it("Labels free tests as 'Free' (never 'Free sample') in TestSeriesDetailClient", () => {
     const seriesDetail = readRepoFile("app/(dashboard)/test-series/[id]/TestSeriesDetailClient.tsx")
-    const studentDashboard = readRepoFile("components/dashboard/StudentDashboardClient.tsx")
 
+    assert.doesNotMatch(
+      seriesDetail,
+      /Free sample/i,
+      "TestSeriesDetailClient must label free tests as 'Free', not 'Free sample'"
+    )
     assert.match(
       seriesDetail,
-      /Free sample/,
-      "TestSeriesDetailClient must preserve 'Free sample' pill badge"
+      />\s*Free\s*</,
+      "TestSeriesDetailClient must render a 'Free' pill badge for free tests"
     )
+  })
+
+  it("Preserves 'Free sample' pill badge in StudentDashboardClient (out of scope)", () => {
+    const studentDashboard = readRepoFile("components/dashboard/StudentDashboardClient.tsx")
+
     assert.match(
       studentDashboard,
       /Free sample/,

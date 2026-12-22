@@ -1,9 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, type ReactNode } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import { CheckCheck, Plus, Loader2, ShieldCheck, ArrowRight, AlertCircle, Play, ShoppingCart } from "lucide-react"
+import { CheckCheck, Plus, Loader2, ShieldCheck, ArrowRight, AlertCircle, Play, ShoppingCart, Percent } from "lucide-react"
 import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal"
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal"
@@ -21,6 +21,10 @@ interface EnrollButtonProps {
     size?: "sm" | "md" | "lg"
     onEnrolled?: () => void
     hidePolicyLinks?: boolean
+    /** Optional secondary CTA rendered beside the primary action (e.g. EXPLORE). */
+    secondaryAction?: ReactNode
+    /** Discount pill text, e.g. "Discount of 64% applied". Falls back to "Individually Priced". */
+    discountLabel?: string | null
 }
 
 export default function EnrollButton({
@@ -33,6 +37,8 @@ export default function EnrollButton({
     size = "md",
     onEnrolled,
     hidePolicyLinks = false,
+    secondaryAction,
+    discountLabel = null,
 }: EnrollButtonProps) {
     const { data: session } = useSession()
     const router = useRouter()
@@ -252,6 +258,8 @@ export default function EnrollButton({
         ? "Enroll Free"
         : "Get Pass"
 
+    const hasSecondaryAction = Boolean(secondaryAction)
+
     const actionButton = (
         <button
             onClick={handleEnroll}
@@ -259,7 +267,7 @@ export default function EnrollButton({
             data-testid={showBuyPriced ? "series-buy-btn" : "series-enroll-btn"}
             data-hydrated="true"
             data-pass-holder={isPassHolder ? "true" : "false"}
-            className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${sizeClasses[size]} ${className}`}
+            className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${showBuyPriced ? "uppercase tracking-wide" : ""} ${hasSecondaryAction ? "flex-1" : ""} ${sizeClasses[size]} ${className}`}
             aria-label={isProcessing ? "Processing" : buttonLabel}
         >
             {isProcessing ? (
@@ -280,34 +288,52 @@ export default function EnrollButton({
     return (
         <>
             {showBuyPriced ? (
-                <div data-testid="series-buy-block" className="flex flex-col gap-2 min-w-0">
+                <div data-testid="series-buy-block" className="flex w-full flex-col gap-2.5 min-w-0">
                     <div
                         data-testid="series-price-display"
-                        className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
+                        className="flex flex-wrap items-center gap-x-2.5 gap-y-1"
                     >
-                        <span className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+                        <span className="text-2xl sm:text-3xl font-black tracking-tight text-teal-600 dark:text-sky-400">
                             {formattedPrice}
                         </span>
                         {hasStrikePrice && (
-                            <span className="text-sm font-semibold text-gray-500 dark:text-gray-400 line-through">
+                            <span className="text-sm sm:text-base font-semibold text-gray-500 dark:text-gray-400 line-through">
                                 ₹{effectiveOriginalPrice!.toLocaleString("en-IN")}
                             </span>
                         )}
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-                            Individually Priced
-                        </span>
+                        {discountLabel ? (
+                            <span
+                                data-testid="series-discount-pill"
+                                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300"
+                            >
+                                <Percent className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                <span>{discountLabel}</span>
+                            </span>
+                        ) : (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                                Individually Priced
+                            </span>
+                        )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex flex-wrap items-stretch gap-2.5">
+                        {secondaryAction}
                         {actionButton}
                     </div>
                 </div>
             ) : (
-                <div className="inline-flex flex-wrap items-center gap-2">
+                <div
+                    className={
+                        hasSecondaryAction
+                            ? "flex w-full flex-wrap items-stretch gap-2.5"
+                            : "inline-flex flex-wrap items-center gap-2"
+                    }
+                >
                     {isPassHolder && isPriced && (
                         <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                             Included in your Pass
                         </span>
                     )}
+                    {secondaryAction}
                     {actionButton}
                 </div>
             )}
