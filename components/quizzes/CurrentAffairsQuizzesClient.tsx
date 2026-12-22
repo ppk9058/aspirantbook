@@ -651,7 +651,7 @@ export default function CurrentAffairsQuizzesClient({
                         <Calendar className="w-3 h-3" aria-hidden="true" />
                         {monthName} {doc.year}
                       </span>
-                      {doc.downloadCount > 0 && (
+                      {userRole === "ADMIN" && doc.downloadCount > 0 && (
                         <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
                           <Download className="w-3 h-3" aria-hidden="true" />
                           {doc.downloadCount}
@@ -945,7 +945,7 @@ export default function CurrentAffairsQuizzesClient({
 
                   {/* Footer Action: no dead whitespace above attempt count */}
                   <div className="mt-auto pt-0.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    {typeof quiz.attempts === "number" && quiz.attempts > 0 ? (
+                    {userRole === "ADMIN" && typeof quiz.attempts === "number" && quiz.attempts > 0 ? (
                       <span className="text-[11px] font-medium text-muted-foreground">
                         {quiz.attempts.toLocaleString()} attempted
                       </span>

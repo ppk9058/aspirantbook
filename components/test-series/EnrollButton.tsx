@@ -242,6 +242,9 @@ export default function EnrollButton({
         isPriced &&
         typeof effectiveOriginalPrice === "number" &&
         effectiveOriginalPrice > effectivePrice
+    const discountPercent = hasStrikePrice
+        ? Math.round(((effectiveOriginalPrice! - effectivePrice) / effectiveOriginalPrice!) * 100)
+        : 0
     const buttonLabel = isProcessing
         ? "Processing…"
         : isPassHolder
@@ -259,7 +262,7 @@ export default function EnrollButton({
             data-testid={showBuyPriced ? "series-buy-btn" : "series-enroll-btn"}
             data-hydrated="true"
             data-pass-holder={isPassHolder ? "true" : "false"}
-            className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${sizeClasses[size]} ${className}`}
+            className={`rounded-xl font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-primary hover:bg-teal-600 text-primary-foreground shadow-sm cursor-pointer ${sizeClasses[size]} ${className}`}
             aria-label={isProcessing ? "Processing" : buttonLabel}
         >
             {isProcessing ? (
@@ -285,17 +288,19 @@ export default function EnrollButton({
                         data-testid="series-price-display"
                         className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
                     >
-                        <span className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+                        <span className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
                             {formattedPrice}
                         </span>
                         {hasStrikePrice && (
-                            <span className="text-sm font-semibold text-gray-500 dark:text-gray-400 line-through">
+                            <span className="text-sm font-semibold text-muted-foreground line-through">
                                 ₹{effectiveOriginalPrice!.toLocaleString("en-IN")}
                             </span>
                         )}
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-                            Individually Priced
-                        </span>
+                        {discountPercent > 0 && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wide bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                                {discountPercent}% OFF
+                            </span>
+                        )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5">
                         {actionButton}

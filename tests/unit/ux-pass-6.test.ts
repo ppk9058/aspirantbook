@@ -125,10 +125,19 @@ describe("UX Pass 6 - Part F: Student-Facing Social Proof & Learner Counts Hidde
         assert.doesNotMatch(testSeriesPage, /Active Learners/, "TestSeries modal must not display Active Learners count")
     })
 
-    it("TestSeries detail page hides user count", () => {
+    it("TestSeries detail page hides user and enrolled counts", () => {
         const detailClient = readRepoFile("app/(dashboard)/test-series/[id]/TestSeriesDetailClient.tsx")
         assert.doesNotMatch(detailClient, /\{seriesData\.users\} User/, "TestSeriesDetailClient must not display Users count")
+        assert.doesNotMatch(detailClient, /\{seriesData\.users\} enrolled/, "TestSeriesDetailClient must not display enrolled count")
         assert.doesNotMatch(detailClient, /\{test\.attempts\} Attempts/, "TestSeriesDetailClient must not display Attempts count")
+    })
+
+    it("PYQ and Current Affairs cards hide download and global attempt counts from students", () => {
+        const pyqClient = readRepoFile("components/pyqs/PyqStudentListingClient.tsx")
+        assert.doesNotMatch(pyqClient, /\$\{paper\.downloadCount\} downloads/, "PYQ cards must not display download counts")
+        const caClient = readRepoFile("components/quizzes/CurrentAffairsQuizzesClient.tsx")
+        assert.match(caClient, /userRole === "ADMIN" && doc\.downloadCount > 0/, "CA PDF download count must be admin-only")
+        assert.match(caClient, /userRole === "ADMIN" && typeof quiz\.attempts === "number"/, "CA quiz attempt count must be admin-only")
     })
 
     it("MyTestsHubClient hides user enrollment counts", () => {

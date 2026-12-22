@@ -287,10 +287,7 @@ export default async function MyTestsPage() {
                 category: s.category,
                 examType: s.category,
                 logoType,
-                users:
-                    s.usersCount > 0
-                        ? (s.usersCount >= 1000 ? `${(s.usersCount / 1000).toFixed(1)}k` : `${s.usersCount}`)
-                        : "",
+                users: "",
                 totalTests: s.totalTests || 0,
                 freeTests: s.freeTests || 0,
                 isPro: Boolean(s.isPro),

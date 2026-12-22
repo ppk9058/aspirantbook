@@ -60,13 +60,17 @@ export async function GET(request: NextRequest) {
 
     const session = await auth()
     const isAuthenticated = Boolean(session?.user?.id)
+    const isAdmin = session?.user?.role === "ADMIN"
     const isBot = await isVerifiedSearchEngineCrawler(request.headers)
 
     const sanitizedItems = items.map((item) => {
+      const base = isAdmin
+        ? item
+        : (({ downloadCount: _dc, ...rest }) => rest)(item)
       if (item.isGated && !isAuthenticated) {
         if (!(isBot && item.seoMode === "bot-full")) {
           return {
-            ...item,
+            ...base,
             pdfUrlEn: null,
             pdfUrlHi: null,
             isLockedForGuest: true,
@@ -74,7 +78,7 @@ export async function GET(request: NextRequest) {
         }
       }
       return {
-        ...item,
+        ...base,
         isLockedForGuest: false,
       }
     })
