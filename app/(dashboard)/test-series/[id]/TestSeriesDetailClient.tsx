@@ -4,6 +4,11 @@ import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
 import { ExpandableText } from "@/components/ui/ExpandableText"
 import { WhyChooseGrid } from "@/components/test-series/WhyChooseGrid"
+import { SeriesJourneyStrip } from "@/components/test-series/SeriesJourneyStrip"
+import {
+    normalizeSeriesDisplayConfig,
+    resolveDiscountLabel,
+} from "@/lib/test-series/display-config.shared"
 import { useParams, useRouter, notFound } from "next/navigation"
 import { useSession } from "next-auth/react"
 import {
@@ -28,6 +33,7 @@ import {
     BarChart3,
     BookOpen,
     Sparkles,
+    Star,
     ChevronDown,
 } from "lucide-react"
 import EnrollButton from "@/components/test-series/EnrollButton"
@@ -45,6 +51,7 @@ import { resolveTestLockState, isPaidSeriesEnrolled } from "@/lib/test-series/lo
 import { formatLiveEndTime, isLiveWindowActive } from "@/lib/test-series/live-window"
 import { TEST_TYPE_LABELS } from "@/lib/exam/labels"
 import { ChipScroller, chipClassName } from "@/components/ui/redesign/ChipScroller"
+import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 import Image from "next/image"
 
 interface TestItem {
@@ -185,7 +192,7 @@ function TestCardItem({
                     </h4>
                     {currentSeries.isPro && (test.isFree || (test as any).accessMode === "FREE" || (test as any).isFreeSample) ? (
                         <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 uppercase shrink-0">
-                            Free sample
+                            Free
                         </span>
                     ) : test.isFree ? (
                         <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 uppercase shrink-0">
@@ -672,6 +679,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
         languages: currentSeries.languages,
         highlights: (currentSeries.highlights || []) as string[]
     }
+    const displayConfig = normalizeSeriesDisplayConfig(currentSeries.displayConfig)
 
     const sectionGroups = new Map<string, TestItem[]>()
     for (const test of tests) {
@@ -728,91 +736,116 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
         <div className="w-full max-w-full min-w-0 overflow-x-hidden pb-36 lg:pb-12">
             {/* Unified 2-Column Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-                {/* Left Column */}
-                <div className={`space-y-4 min-w-0 ${showRightColumn ? "lg:col-span-8" : "lg:col-span-12"}`}>
-                    {/* Compact Header + Stats Strip + Buy Card */}
-                    <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 overflow-hidden">
-                        {currentSeries.bannerUrl && (
-                            <div className="w-full h-36 sm:h-48 md:h-56 rounded-2xl overflow-hidden border border-border relative">
-                                <Image
-                                    src={currentSeries.bannerUrl}
-                                    alt={seriesData.title}
-                                    fill
-                                    sizes="(max-width: 1024px) 100vw, 66vw"
-                                    className="object-cover"
-                                />
+                {/* Left Column: Header Card, Journey Band, Tests List, Extended Details */}
+                <div className={`space-y-4 sm:space-y-5 min-w-0 ${showRightColumn ? "lg:col-span-8" : "lg:col-span-12"}`}>
+                    {/* Header Hero Card */}
+                    <div className="bg-card border border-border rounded-2xl sm:rounded-3xl shadow-xs overflow-hidden">
+                        {/* Top ribbon + badge (editable in studio) */}
+                        {(displayConfig.hero.ribbonText || displayConfig.hero.badgeText) && (
+                            <div className="flex items-start justify-between gap-2">
+                                {displayConfig.hero.ribbonText ? (
+                                    <span
+                                        data-testid="series-ribbon"
+                                        className="inline-flex items-center rounded-br-2xl bg-teal-500 px-4 py-1.5 text-[11px] font-black uppercase tracking-widest text-white shadow-xs"
+                                    >
+                                        {displayConfig.hero.ribbonText}
+                                    </span>
+                                ) : (
+                                    <span aria-hidden="true" />
+                                )}
+                                {displayConfig.hero.badgeText ? (
+                                    <span
+                                        data-testid="series-badge"
+                                        className="mr-4 mt-3 inline-flex items-center rounded-full bg-amber-400 px-3 py-1 text-[11px] font-black uppercase tracking-wide text-amber-950 shadow-xs"
+                                    >
+                                        {displayConfig.hero.badgeText}
+                                    </span>
+                                ) : null}
                             </div>
                         )}
 
-                        {/* Title & Seal */}
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-card border border-border flex items-center justify-center p-1 shadow-xs shrink-0">
-                                {currentSeries.logoType === "upsc" ? (
-                                    <svg className="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 100 100" aria-hidden="true">
-                                        <circle cx="50" cy="50" r="47" fill="#FFFDF5" stroke="#1F2937" strokeWidth="2.5" />
-                                        <path d="M50 14 C44 14 40 18 40 23 C40 27 43 30 45 32 C41 33 37 37 37 42 C37 47 41 51 45 53 L45 61 L33 61 C31 61 30 63 30 65 L30 68 L70 68 L70 65 C70 63 69 61 67 61 L55 61 L55 53 C59 51 63 47 63 42 C63 37 59 33 55 32 C57 30 60 27 60 23 C60 18 56 14 50 14 Z" fill="#1F2937" />
-                                        <circle cx="50" cy="74" r="5" fill="none" stroke="#003B73" strokeWidth="2" />
-                                        <path d="M28 80 L72 80 L68 86 L32 86 Z" fill="#B45309" />
-                                        <text x="50" y="95" textAnchor="middle" fontSize="9" fontWeight="900" fill="#111827">UPSC</text>
-                                    </svg>
-                                ) : currentSeries.logoType === "ncert" ? (
-                                    <svg className="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 100 100" aria-hidden="true">
-                                        <circle cx="50" cy="50" r="47" fill="#F8FAFC" stroke="#047857" strokeWidth="2.5" />
-                                        <path d="M24 40 L50 30 L76 40 L76 64 L50 54 L24 64 Z" fill="none" stroke="#047857" strokeWidth="2.5" strokeLinejoin="round" />
-                                        <line x1="50" y1="30" x2="50" y2="54" stroke="#047857" strokeWidth="2.5" />
-                                        <text x="50" y="88" textAnchor="middle" fontSize="9" fontWeight="900" fill="#064E3B">SCHOOL</text>
-                                    </svg>
-                                ) : (
-                                    <svg className="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 100 100" aria-hidden="true">
-                                        <circle cx="50" cy="50" r="47" fill="#F8FAFC" stroke="#047857" strokeWidth="2.5" />
-                                        <path d="M50 16 C38 23 34 36 41 48 C43 52 47 55 49 60 C51 55 55 52 57 48 C64 36 60 23 50 16 Z" fill="#047857" />
-                                        <circle cx="33" cy="38" r="4.5" fill="#D97706" />
-                                        <circle cx="67" cy="38" r="4.5" fill="#D97706" />
-                                        <rect x="47" y="60" width="6" height="15" fill="#78350F" />
-                                        <rect x="28" y="75" width="44" height="4.5" rx="2" fill="#047857" />
-                                        <text x="50" y="92" textAnchor="middle" fontSize="9" fontWeight="900" fill="#064E3B">{currentSeries.category || "TEST"}</text>
-                                    </svg>
+                        <div className="p-4 sm:p-5 space-y-3 sm:space-y-3.5">
+                            {/* Title */}
+                            <h1 className="text-[22px] leading-[28px] sm:text-2xl font-black text-foreground tracking-tight break-words font-devanagari">
+                                {seriesData.title}
+                            </h1>
+
+                            {/* Visual Banner */}
+                            {currentSeries.bannerUrl && (
+                                <div className="w-full h-44 sm:h-56 md:h-64 rounded-2xl overflow-hidden border border-border shadow-xs relative">
+                                    <Image
+                                        src={currentSeries.bannerUrl}
+                                        alt={seriesData.title}
+                                        fill
+                                        sizes="(max-width: 1024px) 100vw, 66vw"
+                                        className="object-cover"
+                                    />
+                                </div>
+                            )}
+
+                            {/* Key Stats Strip (real DB values only) */}
+                            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
+                                <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-foreground border border-border">
+                                    {seriesData.totalTests} {seriesData.totalTests === 1 ? "Total Test" : "Total Tests"}
+                                </span>
+                                {seriesData.freeTests > 0 && (
+                                    <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 px-2.5 py-1 font-extrabold">
+                                        {seriesData.freeTests} {seriesData.freeTests === 1 ? "FREE TEST" : "FREE TESTS"}
+                                    </span>
+                                )}
+                                {seriesData.languages && (
+                                    <span className="inline-flex items-center gap-1 rounded-lg bg-accent text-accent-foreground border border-primary/20 px-2.5 py-1">
+                                        <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                        <span>{seriesData.languages}</span>
+                                    </span>
                                 )}
                             </div>
 
-                            <h1 className="text-[22px] leading-[28px] sm:text-2xl font-bold text-foreground tracking-tight break-words min-w-0 flex-1 font-devanagari">
-                                {seriesData.title}
-                            </h1>
-                        </div>
-
-                        {/* ONE Compact Stats Strip (real DB values only) */}
-                        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
-                            <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-foreground border border-border">
-                                {seriesData.totalTests} {seriesData.totalTests === 1 ? "Total Test" : "Total Tests"}
-                            </span>
-                            {seriesData.freeTests > 0 && (
-                                <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 px-2.5 py-1">
-                                    {seriesData.freeTests} {seriesData.freeTests === 1 ? "Free Test" : "Free Tests"}
-                                </span>
+                            {/* Highlights as star bullets */}
+                            {seriesData.highlights.length > 0 && (
+                                <ul data-testid="series-highlights" className="space-y-2.5 pt-1">
+                                    {seriesData.highlights.map((point, idx) => (
+                                        <li key={idx} className="flex items-start gap-2.5 min-w-0 text-xs sm:text-sm text-foreground">
+                                            <Star
+                                                className="h-4 w-4 sm:h-[18px] sm:w-[18px] shrink-0 mt-0.5 text-amber-500 fill-amber-100 dark:fill-amber-900/40"
+                                                aria-hidden="true"
+                                            />
+                                            <span className="leading-relaxed break-words">{point}</span>
+                                        </li>
+                                    ))}
+                                </ul>
                             )}
-                            {seriesData.languages && (
-                                <span className="inline-flex items-center gap-1 rounded-lg bg-accent text-accent-foreground border border-primary/20 px-2.5 py-1">
-                                    <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                    <span>{seriesData.languages}</span>
-                                </span>
-                            )}
-                        </div>
 
-                        {/* Buy Card / Actions (preserves exact EnrollButton priced-vs-unpriced logic & single price/CTA) */}
-                        <div className="pt-3.5 border-t border-border">
-                            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-                                <div className="flex flex-wrap items-end gap-2.5">
-                                    <EnrollButton
-                                        seriesId={seriesId}
-                                        seriesTitle={seriesData.title}
-                                        isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
-                                        price={(currentSeries as any)?.price ?? null}
-                                        originalPrice={(currentSeries as any)?.originalPrice ?? null}
-                                        size="md"
-                                        onEnrolled={fetchEnrollment}
-                                        hidePolicyLinks
-                                    />
+                            {/* Pricing + EXPLORE / BUY NOW */}
+                            <div className="pt-3.5 border-t border-border space-y-3">
+                                <EnrollButton
+                                    seriesId={seriesId}
+                                    seriesTitle={seriesData.title}
+                                    isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
+                                    price={(currentSeries as any)?.price ?? null}
+                                    originalPrice={(currentSeries as any)?.originalPrice ?? null}
+                                    size="lg"
+                                    onEnrolled={fetchEnrollment}
+                                    hidePolicyLinks
+                                    discountLabel={resolveDiscountLabel(
+                                        displayConfig.hero,
+                                        (currentSeries as any)?.price ?? null,
+                                        (currentSeries as any)?.originalPrice ?? null
+                                    )}
+                                    secondaryAction={
+                                        displayConfig.hero.exploreLabel ? (
+                                            <a
+                                                href="#series-tests"
+                                                data-testid="series-explore-btn"
+                                                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border-2 border-teal-500/60 px-5 py-2.5 text-xs sm:text-sm font-black uppercase tracking-wide text-teal-600 hover:bg-teal-50 dark:border-sky-500/60 dark:text-sky-300 dark:hover:bg-sky-950/40 transition-colors"
+                                            >
+                                                {displayConfig.hero.exploreLabel}
+                                            </a>
+                                        ) : undefined
+                                    }
+                                />
 
+                                <div className="flex flex-wrap items-center gap-2.5">
                                     {!session?.user && firstFreeTest && (
                                         <Link
                                             href={`/test-series/${seriesId}/instructions?testId=${encodeURIComponent(firstFreeTest.id)}`}
@@ -822,9 +855,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                             <span>Start free test</span>
                                         </Link>
                                     )}
-                                </div>
 
-                                <div className="flex flex-wrap items-center gap-2 shrink-0">
                                     <button
                                         type="button"
                                         onClick={handleShare}
@@ -844,12 +875,24 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                         </Link>
                                     )}
                                 </div>
+                                {!(currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)) && !(isEnrolled || passStatus.hasActivePass) && (
+                                    <CheckoutPolicyLinks
+                                        prefix={
+                                            isSeriesPriced
+                                                ? "Purchasing means you agree to our"
+                                                : "Getting the Pass means you agree to our"
+                                        }
+                                    />
+                                )}
                             </div>
                         </div>
                     </div>
 
-                    {/* TESTS LIST — placed directly after Buy Card (above marketing copy) */}
-                    <section className="space-y-3" data-testid="series-tests-section">
+                    {/* Colorful embedded six-step journey band (per-series editable in studio) */}
+                    <SeriesJourneyStrip config={displayConfig.journey} />
+
+                    {/* TESTS LIST — placed after Journey Band (marketing details stay below) */}
+                    <section id="series-tests" className="space-y-3 scroll-mt-24" data-testid="series-tests-section">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="text-[18px] leading-[24px] font-bold text-foreground tracking-tight">
                                 Tests ({tests.length > 0 ? tests.length : seriesData.totalTests})

@@ -39,6 +39,7 @@ import BulkGateActionBar from "@/components/admin/authwall/BulkGateActionBar"
 import StatCard from "@/components/exam/StatCard"
 import TestRowActions from "@/components/exam/TestRowActions"
 import EditPackageModal from "@/components/exam/EditPackageModal"
+import SeriesDisplayStudio from "@/components/exam/SeriesDisplayStudio"
 import DeleteImpactDialog from "@/components/exam/DeleteImpactDialog"
 import AttachTestModal from "@/components/exam/AttachTestModal"
 import { METRIC_DEFINITIONS } from "@/lib/exam/metrics"
@@ -863,6 +864,9 @@ export default function PackageDetailView({ packageId, basePath, role }: Package
           </div>
         </div>
       </div>
+
+      {/* Per-series learner-page content: six-step journey band (editable) */}
+      <SeriesDisplayStudio packageId={pkg.id} packageSlug={pkg.slug} />
 
       {/* Centralized Authwall Gate Controls */}
       <GateControlPanel
