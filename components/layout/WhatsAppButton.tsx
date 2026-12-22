@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 
 /**
@@ -9,8 +10,8 @@ import { usePathname } from "next/navigation"
  * there is no fake chat state and no network call of our own: tapping it opens
  * WhatsApp with the message pre-filled for the support number.
  *
- * Position and layering are unchanged from the button it replaced, so the shared
- * bottom clearance in DashboardShell still keeps it clear of the tab bar.
+ * Keeps a 40px footprint, clears the 82px mobile bottom nav with safe-area
+ * padding, and auto-hides while scrolling down, reappearing when scrolling stops.
  */
 export const SUPPORT_WHATSAPP_NUMBER = "8340665934"
 const SUPPORT_WHATSAPP_E164 = `91${SUPPORT_WHATSAPP_NUMBER}`
@@ -22,6 +23,49 @@ export function whatsappSupportHref(message: string = DEFAULT_MESSAGE): string {
 
 export function WhatsAppButton() {
     const pathname = usePathname()
+    const [hiddenOnScroll, setHiddenOnScroll] = useState(false)
+    const lastScrollYRef = useRef(0)
+    const showTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+    useEffect(() => {
+        if (typeof window === "undefined") return
+        lastScrollYRef.current = window.scrollY || 0
+
+        const handleScroll = () => {
+            const currentY = window.scrollY || 0
+            const delta = currentY - lastScrollYRef.current
+            lastScrollYRef.current = currentY
+
+            if (showTimerRef.current) {
+                clearTimeout(showTimerRef.current)
+                showTimerRef.current = null
+            }
+
+            if (currentY <= 40) {
+                setHiddenOnScroll(false)
+                return
+            }
+
+            if (delta > 6) {
+                setHiddenOnScroll(true)
+            } else if (delta < -6) {
+                setHiddenOnScroll(false)
+            }
+
+            // Reappear once scrolling stops
+            showTimerRef.current = setTimeout(() => {
+                setHiddenOnScroll(false)
+            }, 900)
+        }
+
+        window.addEventListener("scroll", handleScroll, { passive: true })
+        return () => {
+            window.removeEventListener("scroll", handleScroll)
+            if (showTimerRef.current) {
+                clearTimeout(showTimerRef.current)
+            }
+        }
+    }, [])
 
     // Hide on full-screen examination flows, exactly like the button it replaced.
     const isHiddenFlow = Boolean(
@@ -55,11 +99,16 @@ export function WhatsAppButton() {
             rel="noopener noreferrer"
             data-testid="whatsapp-fab"
             aria-label={`Chat with AspirantBook support on WhatsApp (${SUPPORT_WHATSAPP_NUMBER})`}
-            className={`fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-3 sm:right-5 z-40 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-[#25D366] text-white shadow-lg hover:bg-[#1EBE5A] hover:shadow-xl items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366] ${
+            tabIndex={hiddenOnScroll ? -1 : 0}
+            className={`fixed bottom-[calc(5.625rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-3 sm:right-5 z-40 h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-[#25D366] text-white shadow-md hover:bg-[#1EBE5A] hover:shadow-lg items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366] ${
                 isStickyBarPage ? "hidden sm:flex" : "flex"
+            } ${
+                hiddenOnScroll
+                    ? "translate-y-4 opacity-0 pointer-events-none"
+                    : "translate-y-0 opacity-100"
             }`}
         >
-            <WhatsAppGlyph className="h-5 w-5 sm:h-6 sm:w-6" />
+            <WhatsAppGlyph className="h-5 w-5" />
         </a>
     )
 }

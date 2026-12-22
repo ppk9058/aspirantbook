@@ -19,14 +19,14 @@ export default function StudentPageHeader({
     const { selectedGoal, selectedGoals, isLoaded, openGoalModal } = useGoal()
 
     return (
-        <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:p-5 dark:border-blue-900 dark:bg-blue-950/40">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                    <h1 className="text-2xl font-extrabold tracking-tight text-[#1448d8] sm:text-3xl dark:text-blue-300">
+                    <h1 className="text-[22px] leading-[28px] font-bold tracking-tight text-foreground sm:text-3xl">
                         {title}
                     </h1>
                     {subtitle ? (
-                        <p className="mt-0.5 text-xs text-slate-600 sm:text-sm dark:text-slate-300">
+                        <p className="mt-0.5 text-[13px] leading-[18px] text-muted-foreground sm:text-sm line-clamp-2">
                             {subtitle}
                         </p>
                     ) : null}
@@ -34,15 +34,15 @@ export default function StudentPageHeader({
 
                 {showGoal ? (
                     isLoaded ? (
-                        <div className="flex w-full min-w-0 items-center gap-3 rounded-xl border border-blue-200 bg-white p-3 shadow-2xs sm:w-auto sm:max-w-sm dark:border-blue-900 dark:bg-slate-900">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1448d8]/10 text-[#1448d8] dark:bg-blue-400/10 dark:text-blue-300">
+                        <div className="flex w-full min-w-0 items-center gap-3 rounded-xl border border-border bg-muted/40 p-2.5 sm:w-auto sm:max-w-sm">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
                                 <GoalIcon name={selectedGoal.icon} className="h-5 w-5" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                                <p className="truncate text-sm font-bold text-foreground">
                                     {formatActiveGoalLabel(selectedGoals)}
                                 </p>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                <p className="text-[11px] text-muted-foreground">
                                     Active goal
                                 </p>
                             </div>
@@ -50,7 +50,7 @@ export default function StudentPageHeader({
                                 type="button"
                                 onClick={openGoalModal}
                                 aria-label="Change exam goal"
-                                className="min-h-[44px] shrink-0 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-[#1448d8] transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1448d8] focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:min-h-[36px] dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200 dark:hover:bg-blue-900/60 dark:focus-visible:ring-blue-300 dark:focus-visible:ring-offset-slate-900"
+                                className="min-h-[44px] shrink-0 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[36px]"
                             >
                                 Change goal
                             </button>
