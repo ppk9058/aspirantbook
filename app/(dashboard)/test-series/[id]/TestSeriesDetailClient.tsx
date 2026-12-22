@@ -8,7 +8,6 @@ import { useParams, useRouter, notFound } from "next/navigation"
 import { useSession } from "next-auth/react"
 import {
     Clock,
-    Users,
     Globe,
     Share2,
     Check,
@@ -32,7 +31,6 @@ import {
     ChevronDown,
 } from "lucide-react"
 import EnrollButton from "@/components/test-series/EnrollButton"
-import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 import { TestActionButton } from "@/components/test-series/TestActionButton"
 import { useGoal } from "@/components/providers/GoalProvider"
 import { AuthwallGate } from "@/components/authwall/AuthwallGate"
@@ -66,6 +64,7 @@ interface TestItem {
     liveStartAt?: string | null
     liveEndAt?: string | null
     createdById?: string | null
+    order?: number
 }
 
 interface TestSection {
@@ -107,6 +106,7 @@ function TestCardItem({
     onBuySeries?: () => void
 }) {
     const [syllabusLang, setSyllabusLang] = useState<"en" | "hi">("en")
+    const [syllabusOpen, setSyllabusOpen] = useState(false)
 
     const userAttemptId = submittedAttempts[test.id]
     const isAdmin = session?.user?.role === "ADMIN"
@@ -288,46 +288,64 @@ function TestCardItem({
                 </span>
             </div>
 
-            {/* Row 3: Full Syllabus directly inside card (hidden if no syllabus) */}
+            {/* Row 3: Collapsible Syllabus (hidden if no syllabus) */}
             {hasSyllabus && displayedSyllabus && (
-                <div className="bg-gray-50/80 dark:bg-white/5 rounded-xl p-3.5 sm:p-4 border border-gray-100/90 dark:border-gray-800/70 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
-                            <BookOpen className="h-4 w-4 text-[#00A8FF]" />
-                            <span className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider">
-                                Syllabus
-                            </span>
-                        </div>
-                        {hasBothLanguages && (
-                            <div className="inline-flex rounded-lg border border-gray-200 dark:border-gray-700 p-0.5 bg-white dark:bg-gray-800 text-xs font-semibold">
-                                <button
-                                    type="button"
-                                    onClick={() => setSyllabusLang("en")}
-                                    className={`px-3 py-1.5 min-h-[36px] rounded-md transition-colors cursor-pointer inline-flex items-center justify-center ${
-                                        syllabusLang === "en"
-                                            ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs"
-                                            : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
-                                    }`}
-                                >
-                                    English
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setSyllabusLang("hi")}
-                                    className={`px-3 py-1.5 min-h-[36px] rounded-md transition-colors cursor-pointer inline-flex items-center justify-center ${
-                                        syllabusLang === "hi"
-                                            ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs"
-                                            : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
-                                    }`}
-                                >
-                                    हिन्दी
-                                </button>
+                <div className="space-y-2">
+                    <button
+                        type="button"
+                        onClick={() => setSyllabusOpen((prev) => !prev)}
+                        aria-expanded={syllabusOpen}
+                        className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-lg border border-border bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground transition-colors cursor-pointer"
+                    >
+                        <BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                        <span>{syllabusOpen ? "Hide Syllabus" : "Syllabus"}</span>
+                        <ChevronDown
+                            className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${syllabusOpen ? "rotate-180" : ""}`}
+                            aria-hidden="true"
+                        />
+                    </button>
+
+                    {syllabusOpen && (
+                        <div className="bg-muted/40 rounded-xl p-3.5 sm:p-4 border border-border space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5">
+                                    <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
+                                    <span className="text-xs font-bold text-foreground uppercase tracking-wider">
+                                        Syllabus
+                                    </span>
+                                </div>
+                                {hasBothLanguages && (
+                                    <div className="inline-flex rounded-lg border border-border p-0.5 bg-card text-xs font-semibold">
+                                        <button
+                                            type="button"
+                                            onClick={() => setSyllabusLang("en")}
+                                            className={`px-3 py-1.5 min-h-[36px] rounded-md transition-colors cursor-pointer inline-flex items-center justify-center ${
+                                                syllabusLang === "en"
+                                                    ? "bg-primary text-primary-foreground shadow-2xs"
+                                                    : "text-muted-foreground hover:text-foreground"
+                                            }`}
+                                        >
+                                            English
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setSyllabusLang("hi")}
+                                            className={`px-3 py-1.5 min-h-[36px] rounded-md transition-colors cursor-pointer inline-flex items-center justify-center font-devanagari ${
+                                                syllabusLang === "hi"
+                                                    ? "bg-primary text-primary-foreground shadow-2xs"
+                                                    : "text-muted-foreground hover:text-foreground"
+                                            }`}
+                                        >
+                                            हिन्दी
+                                        </button>
+                                    </div>
+                                )}
                             </div>
-                        )}
-                    </div>
-                    <div className="text-[15px] sm:text-base text-foreground/90 leading-relaxed sm:leading-7 whitespace-pre-line break-words">
-                        {displayedSyllabus}
-                    </div>
+                            <div className="text-[14px] sm:text-[15px] text-foreground/90 leading-relaxed whitespace-pre-line break-words font-devanagari">
+                                {displayedSyllabus}
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
         </div>
@@ -573,9 +591,20 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                             isLockedForGuest: Boolean(t.isLockedForGuest),
                             syllabus: t.syllabus || null,
                             syllabusHi: t.syllabusHi || null,
+                            order: typeof t.order === "number" ? t.order : 0,
                         })
                     }
                 }
+
+                unique.sort((a, b) => {
+                    const aFree = a.isFree ? 0 : 1
+                    const bFree = b.isFree ? 0 : 1
+                    if (aFree !== bFree) return aFree - bFree
+                    const aOrder = typeof a.order === "number" ? a.order : 0
+                    const bOrder = typeof b.order === "number" ? b.order : 0
+                    if (aOrder !== bOrder) return aOrder - bOrder
+                    return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" })
+                })
 
                 if (isMounted) {
                     setTests(unique)
@@ -640,7 +669,6 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
         examName: currentSeries.examName || currentSeries.category,
         totalTests: currentSeries.totalTests,
         freeTests: currentSeries.freeTests,
-        users: currentSeries.users,
         languages: currentSeries.languages,
         highlights: (currentSeries.highlights || []) as string[]
     }
@@ -661,8 +689,6 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
     const pypTestsCount = tests.filter((t) => t.testType === "PREVIOUS_YEAR").length
     const firstFreeTest = tests.find((t) => t.isFree || (t as any).accessMode === "FREE")
     const hasAccess = isEnrolled || Boolean(passStatus.hasActivePass)
-    const usersNum = Number(String(seriesData.users || "").replace(/[^\d.]/g, ""))
-    const hasRealUsers = Number.isFinite(usersNum) && usersNum > 0
 
     // Sections scoped by active tab
     const tabSections = testSections.filter((section) => {
@@ -681,9 +707,20 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
     const MAX_INITIAL_ROWS = 10
     let remainingBudget = showAllTests ? Number.POSITIVE_INFINITY : MAX_INITIAL_ROWS
 
-    const allFeaturePoints: string[] = Array.isArray(currentSeries.keyFeatures) && currentSeries.keyFeatures.filter(Boolean).length > 0
-        ? currentSeries.keyFeatures.filter(Boolean)
-        : seriesData.highlights
+    const seenFeatures = new Set<string>()
+    const rawFeatures: string[] = [
+        ...(Array.isArray(currentSeries.keyFeatures) ? currentSeries.keyFeatures : []),
+        ...seriesData.highlights,
+    ]
+    const allFeaturePoints: string[] = []
+    for (const feat of rawFeatures) {
+        if (typeof feat !== "string") continue
+        const trimmed = feat.trim()
+        const key = trimmed.toLowerCase()
+        if (!trimmed || seenFeatures.has(key)) continue
+        seenFeatures.add(key)
+        allFeaturePoints.push(trimmed)
+    }
     const topFourFeatures = allFeaturePoints.slice(0, 4)
     const extraFeatures = allFeaturePoints.slice(4)
 
@@ -694,16 +731,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                 {/* Left Column */}
                 <div className={`space-y-4 min-w-0 ${showRightColumn ? "lg:col-span-8" : "lg:col-span-12"}`}>
                     {/* Compact Header + Stats Strip + Buy Card */}
-                    <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 overflow-hidden">
-                        {/* Breadcrumb */}
-                        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
-                            <Link href="/test-series" className="hover:text-primary font-medium shrink-0">
-                                Test Series
-                            </Link>
-                            <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span className="truncate">{seriesData.examName || seriesData.title}</span>
-                        </nav>
-
+                    <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 overflow-hidden">
                         {currentSeries.bannerUrl && (
                             <div className="w-full h-36 sm:h-48 md:h-56 rounded-2xl overflow-hidden border border-border relative">
                                 <Image
@@ -768,67 +796,55 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                     <span>{seriesData.languages}</span>
                                 </span>
                             )}
-                            {hasRealUsers && (
-                                <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-foreground border border-border">
-                                    <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                    <span>{seriesData.users} enrolled</span>
-                                </span>
-                            )}
                         </div>
 
                         {/* Buy Card / Actions (preserves exact EnrollButton priced-vs-unpriced logic & single price/CTA) */}
-                        <div className="pt-3 border-t border-border space-y-2">
-                            <div className="flex flex-wrap items-center gap-2.5">
-                                <EnrollButton
-                                    seriesId={seriesId}
-                                    seriesTitle={seriesData.title}
-                                    isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
-                                    price={(currentSeries as any)?.price ?? null}
-                                    originalPrice={(currentSeries as any)?.originalPrice ?? null}
-                                    size="md"
-                                    onEnrolled={fetchEnrollment}
-                                    hidePolicyLinks
-                                />
+                        <div className="pt-3.5 border-t border-border">
+                            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                                <div className="flex flex-wrap items-end gap-2.5">
+                                    <EnrollButton
+                                        seriesId={seriesId}
+                                        seriesTitle={seriesData.title}
+                                        isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
+                                        price={(currentSeries as any)?.price ?? null}
+                                        originalPrice={(currentSeries as any)?.originalPrice ?? null}
+                                        size="md"
+                                        onEnrolled={fetchEnrollment}
+                                        hidePolicyLinks
+                                    />
 
-                                {!session?.user && firstFreeTest && (
-                                    <Link
-                                        href={`/test-series/${seriesId}/instructions?testId=${encodeURIComponent(firstFreeTest.id)}`}
-                                        className="min-h-[44px] px-4 py-2 rounded-xl border border-border bg-card text-primary hover:bg-muted font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5"
+                                    {!session?.user && firstFreeTest && (
+                                        <Link
+                                            href={`/test-series/${seriesId}/instructions?testId=${encodeURIComponent(firstFreeTest.id)}`}
+                                            className="min-h-[44px] px-4 py-2 rounded-xl border border-border bg-card text-primary hover:bg-muted font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5"
+                                        >
+                                            <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                                            <span>Start free test</span>
+                                        </Link>
+                                    )}
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={handleShare}
+                                        className="min-h-[44px] px-4 py-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-semibold text-xs sm:text-sm transition-colors cursor-pointer inline-flex items-center gap-2"
                                     >
-                                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                                        <span>Start free test</span>
-                                    </Link>
-                                )}
+                                        <Share2 className="h-4 w-4 text-primary" aria-hidden="true" />
+                                        <span>{shareCopied ? "Link Copied!" : "Share"}</span>
+                                    </button>
 
-                                <button
-                                    type="button"
-                                    onClick={handleShare}
-                                    className="min-h-[44px] px-4 py-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-semibold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-2"
-                                >
-                                    <Share2 className="h-4 w-4 text-primary" aria-hidden="true" />
-                                    <span>{shareCopied ? "Link Copied!" : "Share"}</span>
-                                </button>
-
-                                {canCreate && (
-                                    <Link
-                                        href={`/teacher/test-series/create?seriesId=${seriesId}&category=${encodeURIComponent(currentSeries.category)}`}
-                                        className="min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground font-semibold text-xs sm:text-sm transition-colors flex items-center gap-2"
-                                    >
-                                        <Plus className="h-4 w-4" aria-hidden="true" />
-                                        <span>Create Test in Studio</span>
-                                    </Link>
-                                )}
+                                    {canCreate && (
+                                        <Link
+                                            href={`/teacher/test-series/create?seriesId=${seriesId}&category=${encodeURIComponent(currentSeries.category)}`}
+                                            className="min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-2"
+                                        >
+                                            <Plus className="h-4 w-4" aria-hidden="true" />
+                                            <span>Create Test in Studio</span>
+                                        </Link>
+                                    )}
+                                </div>
                             </div>
-
-                            {!(currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)) && !hasAccess && (
-                                <CheckoutPolicyLinks
-                                    prefix={
-                                        isSeriesPriced
-                                            ? "Purchasing means you agree to our"
-                                            : "Getting the Pass means you agree to our"
-                                    }
-                                />
-                            )}
                         </div>
                     </div>
 
@@ -836,7 +852,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                     <section className="space-y-3" data-testid="series-tests-section">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h2 className="text-[18px] leading-[24px] font-bold text-foreground tracking-tight">
-                                {seriesData.title} All Tests ({tests.length > 0 ? tests.length : seriesData.totalTests})
+                                Tests ({tests.length > 0 ? tests.length : seriesData.totalTests})
                             </h2>
                             {canCreate && (
                                 <Link
@@ -875,18 +891,20 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                             >
                                 Full Tests ({mockTestsCount})
                             </button>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setActiveTab("pyp")
-                                    setSelectedCategoryChip("ALL")
-                                    setShowAllTests(false)
-                                }}
-                                aria-pressed={activeTab === "pyp"}
-                                className={chipClassName(activeTab === "pyp")}
-                            >
-                                PYPs ({pypTestsCount})
-                            </button>
+                            {(pypTestsCount > 0 || activeTab === "pyp") && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveTab("pyp")
+                                        setSelectedCategoryChip("ALL")
+                                        setShowAllTests(false)
+                                    }}
+                                    aria-pressed={activeTab === "pyp"}
+                                    className={chipClassName(activeTab === "pyp")}
+                                >
+                                    PYPs ({pypTestsCount})
+                                </button>
+                            )}
                         </div>
 
                         {/* Category chips with counts */}
@@ -1149,11 +1167,11 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                     </div>
                     )}
 
-                    {/* Right Sidebar: "More Testseries for you" (Filtered by target goal) */}
+                    {/* Right Sidebar: "More Test Series for you" (Filtered by target goal) */}
                     {moreTestSeries.length > 0 && (
                         <div className="space-y-3">
-                            <h3 className="text-sm sm:text-base font-black text-gray-900 dark:text-white tracking-tight">
-                                More Testseries for you
+                            <h3 className="text-sm sm:text-base font-black text-foreground tracking-tight">
+                                More Test Series for you
                             </h3>
 
                             <div className="space-y-2.5">
@@ -1161,22 +1179,26 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                     <Link
                                         key={item.id}
                                         href={item.href}
-                                        className="block p-3.5 sm:p-4 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#071d33] hover:shadow-md transition-all group"
+                                        className="block p-3.5 sm:p-4 rounded-2xl border border-border bg-card hover:border-primary/40 hover:shadow-md transition-all group"
                                     >
                                         <div className="flex items-center justify-between gap-3 min-w-0">
                                             <div className="space-y-1 min-w-0 flex-1">
-                                                <h4 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white group-hover:text-[#00A8FF] transition-colors leading-snug break-words">
+                                                <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors leading-snug break-words">
                                                     {item.title}
                                                 </h4>
-                                                <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                                                <p className="text-[11px] text-muted-foreground truncate">
                                                     <span>{item.totalTests} {item.totalTests === 1 ? "Total Test" : "Total Tests"}</span>
-                                                    <span className="mx-1.5">•</span>
-                                                    <span className={item.freeTests > 0 ? "text-emerald-700 dark:text-emerald-400 font-bold" : ""}>
-                                                        {item.freeTests} {item.freeTests === 1 ? "Free Test" : "Free Tests"}
-                                                    </span>
+                                                    {item.freeTests > 0 && (
+                                                        <>
+                                                            <span className="mx-1.5">•</span>
+                                                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">
+                                                                {item.freeTests} {item.freeTests === 1 ? "Free Test" : "Free Tests"}
+                                                            </span>
+                                                        </>
+                                                    )}
                                                 </p>
                                             </div>
-                                            <ChevronRight className="h-4 w-4 text-gray-400 group-hover:text-sky-600 transition-transform group-hover:translate-x-0.5 flex-shrink-0" />
+                                            <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-transform group-hover:translate-x-0.5 flex-shrink-0" />
                                         </div>
                                     </Link>
                                 ))}
@@ -1275,15 +1297,25 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                         className="sm:hidden fixed bottom-[calc(5.125rem+env(safe-area-inset-bottom,0px))] left-0 right-0 px-3 py-2.5 bg-card/95 backdrop-blur-md border-t border-border z-30 shadow-md flex items-center justify-between gap-3 select-none"
                     >
                         <div className="min-w-0 flex-1">
-                            <div className="flex items-baseline gap-1.5">
+                            <div className="flex items-baseline gap-1.5 flex-wrap">
                                 <span className="text-base font-bold text-foreground">
                                     ₹{(currentSeries as any).price}
                                 </span>
                                 {(currentSeries as any).originalPrice &&
                                     (currentSeries as any).originalPrice > (currentSeries as any).price && (
-                                        <span className="text-xs text-muted-foreground line-through">
-                                            ₹{(currentSeries as any).originalPrice}
-                                        </span>
+                                        <>
+                                            <span className="text-xs text-muted-foreground line-through">
+                                                ₹{(currentSeries as any).originalPrice}
+                                            </span>
+                                            <span className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/25 rounded px-1 py-0.5">
+                                                {Math.round(
+                                                    (((currentSeries as any).originalPrice - (currentSeries as any).price) /
+                                                        (currentSeries as any).originalPrice) *
+                                                        100
+                                                )}
+                                                % OFF
+                                            </span>
+                                        </>
                                     )}
                             </div>
                             <p className="text-[11px] text-muted-foreground truncate">
@@ -1310,7 +1342,9 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                 {seriesData.title}
                             </div>
                             <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
-                                {seriesData.freeTests} {seriesData.freeTests === 1 ? "Free Test Available" : "Free Tests Available"}
+                                {seriesData.freeTests > 0
+                                    ? `${seriesData.freeTests} ${seriesData.freeTests === 1 ? "Free Test Available" : "Free Tests Available"}`
+                                    : `${seriesData.totalTests} ${seriesData.totalTests === 1 ? "Test Included" : "Tests Included"}`}
                             </div>
                         </div>
                         <div className="shrink-0">
@@ -1322,6 +1356,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                 originalPrice={(currentSeries as any)?.originalPrice ?? null}
                                 size="sm"
                                 onEnrolled={fetchEnrollment}
+                                hidePolicyLinks
                             />
                         </div>
                     </div>

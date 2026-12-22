@@ -128,6 +128,7 @@ async function assertPricedGuestUi(page: Page, label: string) {
   await expect(page.locator('[data-testid="series-price-display"]')).toHaveCount(1)
   await expect(page.locator('[data-testid="series-price-display"]')).toContainText("₹99")
   await expect(page.locator('[data-testid="series-price-display"]')).toContainText("₹499")
+  await expect(page.locator('[data-testid="series-price-display"]')).toContainText("80% OFF")
   await expect(page.locator('[data-testid="series-buy-btn"]')).toHaveCount(1)
   await expect(page.locator('[data-testid="series-buy-btn"]')).toContainText("Buy Now")
   await expect(page.locator('[data-testid="test-buy-unlock-btn"]')).toHaveCount(2)
@@ -135,7 +136,9 @@ async function assertPricedGuestUi(page: Page, label: string) {
     await expect(btn).toContainText("Buy to unlock")
   }
   expect(bodyText, "locked rows must not repeat the price").not.toContain("Buy ₹")
-  expect(bodyText, "hero purchase legal must appear once").toContain("Purchasing means")
+  expect(bodyText, "no dev jargon badge on hero").not.toMatch(/individually priced/i)
+  expect(bodyText, "no business enrollment count exposed to students").not.toMatch(/\d+\s+enrolled/i)
+  expect(bodyText, "hero omits checkout policy legal links (kept in checkout modal)").not.toContain("Purchasing means")
 
   // Mobile sticky bar (which used to leak "Get Pass") is not rendered on priced pages.
   await expect(
@@ -387,15 +390,15 @@ test.describe("Multi-surface priced/unpriced UI checks", () => {
       const bodyText = await page.locator("body").innerText()
       expect(bodyText).toContain("Get Pass")
       expect(bodyText).toContain("Unlock All Test Series of All Exams with Pass")
-      expect(bodyText).toContain("Getting the Pass means")
+      expect(bodyText).not.toContain("Getting the Pass means")
+      expect(bodyText).not.toMatch(/\d+\s+enrolled/i)
       await expect(page.locator('[data-testid="series-buy-btn"]')).toHaveCount(0)
       await expect(page.locator('[data-testid="series-price-display"]')).toHaveCount(0)
 
-      const sticky = page
-        .locator('div.fixed:has-text("Free Test Available"), div.fixed:has-text("Free Tests Available")')
-        .first()
+      const sticky = page.locator('[data-testid="mobile-sticky-pass-bar"]').first()
       if (vp.width < 640) {
         await expect(sticky).toBeVisible()
+        await expect(sticky).toContainText(/Free Tests? Available|Tests? Included/)
       } else {
         await expect(sticky).toBeHidden()
       }

@@ -533,9 +533,7 @@ export function PyqStudentListingClient({
                 <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
                     <Download className="w-3 h-3" aria-hidden="true" />
-                    {paper.downloadCount && paper.downloadCount > 0
-                      ? `${paper.downloadCount} downloads`
-                      : "Official PDF"}
+                    Official PDF
                   </span>
                   {paper.pdfFileSizeKb ? (
                     <span>{paper.pdfFileSizeKb} KB</span>

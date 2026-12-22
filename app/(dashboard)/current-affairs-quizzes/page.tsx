@@ -52,10 +52,15 @@ export default async function CurrentAffairsQuizzesPage() {
     console.error("Error loading initial Current Affairs PDFs:", err)
   }
 
+  const isAdmin = session?.user?.role === "ADMIN"
+  const safeInitialPdfs = isAdmin
+    ? initialPdfs
+    : initialPdfs.map(({ downloadCount: _dc, ...rest }) => rest)
+
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-5">
       <CurrentAffairsQuizzesClient
-        initialPdfs={JSON.parse(JSON.stringify(initialPdfs))}
+        initialPdfs={JSON.parse(JSON.stringify(safeInitialPdfs))}
         userRole={session?.user?.role}
         userId={session?.user?.id}
       />

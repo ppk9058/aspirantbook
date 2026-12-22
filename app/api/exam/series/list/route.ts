@@ -68,6 +68,7 @@ export async function GET(req: NextRequest) {
       const publishedTests = s.tests || [];
       const totalTestsCount = publishedTests.length;
       const freeTestsCount = publishedTests.filter((t: any) => t.accessMode === "FREE").length;
+      const isAdminCaller = session?.user?.role === "ADMIN";
       const usersCount = s.usersCount;
       const usersStr = usersCount >= 1000 ? `${(usersCount / 1000).toFixed(1)}k` : `${usersCount}`;
 
@@ -79,7 +80,7 @@ export async function GET(req: NextRequest) {
         examName: s.examName,
         examType: "Civil Services",
         logoType,
-        users: usersStr,
+        ...(isAdminCaller ? { users: usersStr } : { users: "" }),
         totalTests: totalTestsCount,
         freeTests: freeTestsCount,
         languages: s.languages,
