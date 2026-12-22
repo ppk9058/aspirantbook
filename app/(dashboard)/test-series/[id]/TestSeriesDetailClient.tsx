@@ -29,6 +29,7 @@ import {
     BarChart3,
     BookOpen,
     Sparkles,
+    ChevronDown,
 } from "lucide-react"
 import EnrollButton from "@/components/test-series/EnrollButton"
 import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
@@ -45,6 +46,7 @@ import { isIndividuallyPriced as checkIsPriced } from "@/lib/pricing/is-priced"
 import { resolveTestLockState, isPaidSeriesEnrolled } from "@/lib/test-series/lock-state"
 import { formatLiveEndTime, isLiveWindowActive } from "@/lib/test-series/live-window"
 import { TEST_TYPE_LABELS } from "@/lib/exam/labels"
+import { ChipScroller, chipClassName } from "@/components/ui/redesign/ChipScroller"
 import Image from "next/image"
 
 interface TestItem {
@@ -477,7 +479,9 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
         }
     }, [currentSeries?.title, seriesId])
 
-    const [activeTab, setActiveTab] = useState<"mock" | "pyp">("mock")
+    const [activeTab, setActiveTab] = useState<"all" | "mock" | "pyp">("all")
+    const [selectedCategoryChip, setSelectedCategoryChip] = useState<string>("ALL")
+    const [showAllTests, setShowAllTests] = useState(false)
     const [isAdded, setIsAdded] = useState(false)
     const [tests, setTests] = useState<TestItem[]>([])
     // Database-backed Pass entitlement (GET /api/pass-status). Never session role.
@@ -646,24 +650,62 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
         const key = test.testType === "PREVIOUS_YEAR" ? "pyps" : test.testType || "tests"
         sectionGroups.set(key, [...(sectionGroups.get(key) || []), test])
     }
-    const testSections: TestSection[] = Array.from(sectionGroups, ([id, tests]) => ({
+    const testSections: TestSection[] = Array.from(sectionGroups, ([id, list]) => ({
         id,
         title: id === "pyps" ? "Previous Year Papers" : (TEST_TYPE_LABELS[id] || id.replaceAll("_", " ")),
-        count: tests.length,
-        tests,
+        count: list.length,
+        tests: list,
     }))
 
+    const mockTestsCount = tests.filter((t) => t.testType !== "PREVIOUS_YEAR").length
+    const pypTestsCount = tests.filter((t) => t.testType === "PREVIOUS_YEAR").length
+    const firstFreeTest = tests.find((t) => t.isFree || (t as any).accessMode === "FREE")
+    const hasAccess = isEnrolled || Boolean(passStatus.hasActivePass)
+    const usersNum = Number(String(seriesData.users || "").replace(/[^\d.]/g, ""))
+    const hasRealUsers = Number.isFinite(usersNum) && usersNum > 0
+
+    // Sections scoped by active tab
+    const tabSections = testSections.filter((section) => {
+        if (activeTab === "pyp") return section.id === "pyps"
+        if (activeTab === "mock") return section.id !== "pyps"
+        return true
+    })
+
+    // Sections scoped by selected category chip
+    const visibleSections =
+        selectedCategoryChip === "ALL"
+            ? tabSections
+            : tabSections.filter((s) => s.id === selectedCategoryChip)
+
+    const allVisibleTestsCount = visibleSections.reduce((sum, s) => sum + s.tests.length, 0)
+    const MAX_INITIAL_ROWS = 10
+    let remainingBudget = showAllTests ? Number.POSITIVE_INFINITY : MAX_INITIAL_ROWS
+
+    const allFeaturePoints: string[] = Array.isArray(currentSeries.keyFeatures) && currentSeries.keyFeatures.filter(Boolean).length > 0
+        ? currentSeries.keyFeatures.filter(Boolean)
+        : seriesData.highlights
+    const topFourFeatures = allFeaturePoints.slice(0, 4)
+    const extraFeatures = allFeaturePoints.slice(4)
+
     return (
-        <div className="w-full max-w-full min-w-0 overflow-x-hidden pb-32 lg:pb-12">
-            {/* Unified 2-Column Grid: Left Column flows continuously, Right Column is sticky */}
+        <div className="w-full max-w-full min-w-0 overflow-x-hidden pb-36 lg:pb-12">
+            {/* Unified 2-Column Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-                {/* Left Column: Header Card, Package Sections, Tests List */}
-                <div className={`space-y-4 sm:space-y-5 min-w-0 ${showRightColumn ? "lg:col-span-8" : "lg:col-span-12"}`}>
-                    {/* Header Hero Card */}
-                    <div className="bg-white dark:bg-[#071d33] border border-gray-200 dark:border-gray-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xs space-y-3 sm:space-y-3.5 overflow-hidden">
-                        {/* Visual Banner at top of header card */}
+                {/* Left Column */}
+                <div className={`space-y-4 min-w-0 ${showRightColumn ? "lg:col-span-8" : "lg:col-span-12"}`}>
+                    {/* Compact Header + Stats Strip + Buy Card */}
+                    <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 overflow-hidden">
+                        {/* Breadcrumb */}
+                        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
+                            <Link href="/test-series" className="hover:text-primary font-medium shrink-0">
+                                Test Series
+                            </Link>
+                            <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span className="truncate">{seriesData.examName || seriesData.title}</span>
+                        </nav>
+
                         {currentSeries.bannerUrl && (
-                            <div className="w-full h-40 sm:h-52 md:h-60 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-xs relative">
+                            <div className="w-full h-36 sm:h-48 md:h-56 rounded-2xl overflow-hidden border border-border relative">
                                 <Image
                                     src={currentSeries.bannerUrl}
                                     alt={seriesData.title}
@@ -674,11 +716,11 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                             </div>
                         )}
 
-                        {/* Header Title & Seal */}
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4">
-                            <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-white dark:bg-gray-800 border-2 border-emerald-600/30 flex items-center justify-center p-1 sm:p-1.5 shadow-xs flex-shrink-0">
+                        {/* Title & Seal */}
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-card border border-border flex items-center justify-center p-1 shadow-xs shrink-0">
                                 {currentSeries.logoType === "upsc" ? (
-                                    <svg className="w-7 h-7 sm:w-9 sm:h-9" viewBox="0 0 100 100">
+                                    <svg className="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 100 100" aria-hidden="true">
                                         <circle cx="50" cy="50" r="47" fill="#FFFDF5" stroke="#1F2937" strokeWidth="2.5" />
                                         <path d="M50 14 C44 14 40 18 40 23 C40 27 43 30 45 32 C41 33 37 37 37 42 C37 47 41 51 45 53 L45 61 L33 61 C31 61 30 63 30 65 L30 68 L70 68 L70 65 C70 63 69 61 67 61 L55 61 L55 53 C59 51 63 47 63 42 C63 37 59 33 55 32 C57 30 60 27 60 23 C60 18 56 14 50 14 Z" fill="#1F2937" />
                                         <circle cx="50" cy="74" r="5" fill="none" stroke="#003B73" strokeWidth="2" />
@@ -686,15 +728,14 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                         <text x="50" y="95" textAnchor="middle" fontSize="9" fontWeight="900" fill="#111827">UPSC</text>
                                     </svg>
                                 ) : currentSeries.logoType === "ncert" ? (
-                                    <svg className="w-7 h-7 sm:w-9 sm:h-9" viewBox="0 0 100 100">
+                                    <svg className="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 100 100" aria-hidden="true">
                                         <circle cx="50" cy="50" r="47" fill="#F8FAFC" stroke="#047857" strokeWidth="2.5" />
-                                        {/* AspirantBook academic emblem: open book */}
                                         <path d="M24 40 L50 30 L76 40 L76 64 L50 54 L24 64 Z" fill="none" stroke="#047857" strokeWidth="2.5" strokeLinejoin="round" />
                                         <line x1="50" y1="30" x2="50" y2="54" stroke="#047857" strokeWidth="2.5" />
                                         <text x="50" y="88" textAnchor="middle" fontSize="9" fontWeight="900" fill="#064E3B">SCHOOL</text>
                                     </svg>
                                 ) : (
-                                    <svg className="w-7 h-7 sm:w-9 sm:h-9" viewBox="0 0 100 100">
+                                    <svg className="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 100 100" aria-hidden="true">
                                         <circle cx="50" cy="50" r="47" fill="#F8FAFC" stroke="#047857" strokeWidth="2.5" />
                                         <path d="M50 16 C38 23 34 36 41 48 C43 52 47 55 49 60 C51 55 55 52 57 48 C64 36 60 23 50 16 Z" fill="#047857" />
                                         <circle cx="33" cy="38" r="4.5" fill="#D97706" />
@@ -706,44 +747,38 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                 )}
                             </div>
 
-                            <div className="space-y-1 min-w-0 flex-1">
-                                <h1 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white leading-snug break-words">
-                                    {seriesData.title}
-                                </h1>
-                            </div>
+                            <h1 className="text-[22px] leading-[28px] sm:text-2xl font-bold text-foreground tracking-tight break-words min-w-0 flex-1 font-devanagari">
+                                {seriesData.title}
+                            </h1>
                         </div>
 
-                        {/* Key Stats Strip */}
-                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-300">
-                            <span className="font-bold text-gray-900 dark:text-white">
+                        {/* ONE Compact Stats Strip (real DB values only) */}
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-foreground border border-border">
                                 {seriesData.totalTests} {seriesData.totalTests === 1 ? "Total Test" : "Total Tests"}
                             </span>
-                            <span className="text-gray-300 dark:text-gray-700">|</span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-extrabold border border-emerald-500/30 text-xs">
-                                {seriesData.freeTests} {seriesData.freeTests === 1 ? "FREE TEST" : "FREE TESTS"}
-                            </span>
-                            <span className="text-gray-300 dark:text-gray-700">|</span>
-                            <span className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 font-medium">
-                                <Globe className="h-3.5 w-3.5" />
-                                <span>{seriesData.languages}</span>
-                            </span>
+                            {seriesData.freeTests > 0 && (
+                                <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 px-2.5 py-1">
+                                    {seriesData.freeTests} {seriesData.freeTests === 1 ? "Free Test" : "Free Tests"}
+                                </span>
+                            )}
+                            {seriesData.languages && (
+                                <span className="inline-flex items-center gap-1 rounded-lg bg-accent text-accent-foreground border border-primary/20 px-2.5 py-1">
+                                    <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                    <span>{seriesData.languages}</span>
+                                </span>
+                            )}
+                            {hasRealUsers && (
+                                <span className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-foreground border border-border">
+                                    <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                    <span>{seriesData.users} enrolled</span>
+                                </span>
+                            )}
                         </div>
 
-                        {/* Highlights 2-column Grid */}
-                        {seriesData.highlights.length > 0 && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-1 text-xs sm:text-[13px] text-gray-700 dark:text-gray-300">
-                                {seriesData.highlights.map((point, idx) => (
-                                    <div key={idx} className="flex items-start gap-2.5 min-w-0">
-                                        <span className="text-gray-400 font-bold shrink-0 mt-0.5">•</span>
-                                        <span className="leading-relaxed break-words">{point}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Actions: Enroll & Share (side-by-side like Testbook) */}
-                        <div className="pt-3.5 border-t border-gray-100 dark:border-gray-800 space-y-2">
-                            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                        {/* Buy Card / Actions (preserves exact EnrollButton priced-vs-unpriced logic & single price/CTA) */}
+                        <div className="pt-3 border-t border-border space-y-2">
+                            <div className="flex flex-wrap items-center gap-2.5">
                                 <EnrollButton
                                     seriesId={seriesId}
                                     seriesTitle={seriesData.title}
@@ -755,25 +790,37 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                     hidePolicyLinks
                                 />
 
+                                {!session?.user && firstFreeTest && (
+                                    <Link
+                                        href={`/test-series/${seriesId}/instructions?testId=${encodeURIComponent(firstFreeTest.id)}`}
+                                        className="min-h-[44px] px-4 py-2 rounded-xl border border-border bg-card text-primary hover:bg-muted font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5"
+                                    >
+                                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                                        <span>Start free test</span>
+                                    </Link>
+                                )}
+
                                 <button
+                                    type="button"
                                     onClick={handleShare}
-                                    className="min-h-[44px] px-5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 font-semibold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-2"
+                                    className="min-h-[44px] px-4 py-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-semibold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-2"
                                 >
-                                    <Share2 className="h-4 w-4 text-emerald-600" />
+                                    <Share2 className="h-4 w-4 text-primary" aria-hidden="true" />
                                     <span>{shareCopied ? "Link Copied!" : "Share"}</span>
                                 </button>
 
                                 {canCreate && (
                                     <Link
                                         href={`/teacher/test-series/create?seriesId=${seriesId}&category=${encodeURIComponent(currentSeries.category)}`}
-                                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold text-xs sm:text-sm transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                                        className="min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground font-semibold text-xs sm:text-sm transition-colors flex items-center gap-2"
                                     >
-                                        <Plus className="h-4 w-4" />
+                                        <Plus className="h-4 w-4" aria-hidden="true" />
                                         <span>Create Test in Studio</span>
                                     </Link>
                                 )}
                             </div>
-                            {!(currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)) && !(isEnrolled || passStatus.hasActivePass) && (
+
+                            {!(currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)) && !hasAccess && (
                                 <CheckoutPolicyLinks
                                     prefix={
                                         isSeriesPriced
@@ -785,145 +832,160 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                         </div>
                     </div>
 
-                    {/* Extended Series Details: Syllabus, Key Features, Why This Series */}
-                    {(currentSeries.syllabus?.trim() || (Array.isArray(currentSeries.keyFeatures) && currentSeries.keyFeatures.filter(Boolean).length > 0) || currentSeries.whyThisSeries?.trim()) && (
-                        <div className="bg-white dark:bg-[#071d33] border border-gray-200 dark:border-gray-800 rounded-3xl p-4 sm:p-6 shadow-xs space-y-5">
-                            {/* Key Features */}
-                            {Array.isArray(currentSeries.keyFeatures) && currentSeries.keyFeatures.filter(Boolean).length > 0 && (
-                                <div className="space-y-3">
-                                    <div className="flex items-center gap-2">
-                                        <Award className="h-5 w-5 text-emerald-600" />
-                                        <h3 className="text-sm sm:text-base font-black text-gray-900 dark:text-white">
-                                            Key Features of this Test Series
-                                        </h3>
-                                    </div>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                                        {currentSeries.keyFeatures.filter(Boolean).map((feat: string, idx: number) => (
-                                            <div key={idx} className="flex items-start gap-2.5 p-3 rounded-2xl bg-gray-50/80 dark:bg-white/5 border border-gray-100 dark:border-gray-800/80 text-xs text-gray-800 dark:text-gray-200">
-                                                <Check className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                                                <span className="font-semibold leading-relaxed">{feat}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Series Syllabus */}
-                            {currentSeries.syllabus?.trim() && (
-                                <div className="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800 first:pt-0 first:border-t-0">
-                                    <div className="flex items-center gap-2">
-                                        <BookOpen className="h-5 w-5 text-[#00A8FF]" />
-                                        <h3 className="text-sm sm:text-base font-black text-gray-900 dark:text-white">
-                                            Test Series Syllabus &amp; Curriculum Outline
-                                        </h3>
-                                    </div>
-                                    <div className="p-4 rounded-2xl bg-sky-50/40 dark:bg-sky-950/20 border border-sky-100/60 dark:border-sky-900/40 text-xs sm:text-sm text-gray-800 dark:text-gray-200 leading-relaxed">
-                                        <ExpandableText text={currentSeries.syllabus} maxLines={5} />
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Why This Test Series */}
-                            {currentSeries.whyThisSeries?.trim() && (
-                                <div className="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800 first:pt-0 first:border-t-0">
-                                    <div className="flex items-center gap-2">
-                                        <Sparkles className="h-5 w-5 text-amber-500" />
-                                        <h3 className="text-sm sm:text-base font-black text-gray-900 dark:text-white">
-                                            Why Choose This Test Series?
-                                        </h3>
-                                    </div>
-                                    <WhyChooseGrid whyThisSeries={currentSeries.whyThisSeries} />
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {/* Section Title & Sub-tabs */}
-                    <div className="space-y-3 pt-1">
-                        <h2 className="text-base sm:text-lg font-black text-gray-900 dark:text-white tracking-tight">
-                            {seriesData.title} All Tests ({seriesData.totalTests})
-                        </h2>
-
-                        {/* Filter Tabs: Full Tests vs PYPs + Teacher Create Test action */}
-                        <div className="flex items-center justify-between gap-2.5 flex-wrap">
-                            <div className="flex items-center gap-2.5">
-                                <button
-                                    onClick={() => setActiveTab("mock")}
-                                    className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                                        activeTab === "mock"
-                                            ? "bg-sky-700 text-white shadow-xs"
-                                            : "bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/15"
-                                    }`}
-                                >
-                                    Full Tests
-                                </button>
-
-                                <button
-                                    onClick={() => setActiveTab("pyp")}
-                                    className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                                        activeTab === "pyp"
-                                            ? "bg-sky-700 text-white shadow-xs"
-                                            : "bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/15"
-                                    }`}
-                                >
-                                    PYPs
-                                </button>
-                            </div>
-
+                    {/* TESTS LIST — placed directly after Buy Card (above marketing copy) */}
+                    <section className="space-y-3" data-testid="series-tests-section">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h2 className="text-[18px] leading-[24px] font-bold text-foreground tracking-tight">
+                                {seriesData.title} All Tests ({tests.length > 0 ? tests.length : seriesData.totalTests})
+                            </h2>
                             {canCreate && (
                                 <Link
                                     href={`/teacher/test-series/create?seriesId=${currentSeries.id}&category=${encodeURIComponent(currentSeries.category)}`}
-                                    className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition-colors flex items-center gap-1.5"
+                                    className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground font-semibold text-xs transition-colors inline-flex items-center gap-1.5"
                                 >
-                                    <Plus className="h-3.5 w-3.5" />
+                                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                                     <span>Add Test to this Series</span>
                                 </Link>
                             )}
                         </div>
-                    </div>
 
-                    {/* Test Sections (Non-interactive headers, cards always visible) */}
-                    <div className="space-y-4">
-                        {testSections
-                            .filter((section) => (activeTab === "pyp" ? section.id === "pyps" : section.id !== "pyps"))
-                            .map((section) => (
-                                <div
-                                    key={section.id}
-                                    className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#071d33] overflow-hidden shadow-xs"
+                        {/* Tabs with counts: All / Full Tests / PYPs */}
+                        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setActiveTab("all")
+                                    setSelectedCategoryChip("ALL")
+                                    setShowAllTests(false)
+                                }}
+                                aria-pressed={activeTab === "all"}
+                                className={chipClassName(activeTab === "all")}
+                            >
+                                All ({tests.length})
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setActiveTab("mock")
+                                    setSelectedCategoryChip("ALL")
+                                    setShowAllTests(false)
+                                }}
+                                aria-pressed={activeTab === "mock"}
+                                className={chipClassName(activeTab === "mock")}
+                            >
+                                Full Tests ({mockTestsCount})
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setActiveTab("pyp")
+                                    setSelectedCategoryChip("ALL")
+                                    setShowAllTests(false)
+                                }}
+                                aria-pressed={activeTab === "pyp"}
+                                className={chipClassName(activeTab === "pyp")}
+                            >
+                                PYPs ({pypTestsCount})
+                            </button>
+                        </div>
+
+                        {/* Category chips with counts */}
+                        {tabSections.length > 1 && (
+                            <ChipScroller ariaLabel="Test categories">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSelectedCategoryChip("ALL")
+                                        setShowAllTests(false)
+                                    }}
+                                    aria-pressed={selectedCategoryChip === "ALL"}
+                                    className={chipClassName(selectedCategoryChip === "ALL")}
                                 >
-                                    {/* Non-interactive Section Header */}
-                                    <div className="px-4 py-3 sm:px-5 sm:py-3.5 flex items-center gap-2 border-b border-gray-100 dark:border-gray-800 bg-gray-50/60 dark:bg-white/[0.02]">
-                                        <div className="w-2 h-2 rounded-full flex-shrink-0 bg-[#00A8FF]" />
-                                        <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">
-                                            {section.title} ({section.count})
-                                        </h3>
-                                    </div>
+                                    All Categories ({tabSections.reduce((s, sec) => s + sec.count, 0)})
+                                </button>
+                                {tabSections.map((section) => (
+                                    <button
+                                        key={section.id}
+                                        type="button"
+                                        onClick={() => {
+                                            setSelectedCategoryChip(section.id)
+                                            setShowAllTests(false)
+                                        }}
+                                        aria-pressed={selectedCategoryChip === section.id}
+                                        className={chipClassName(selectedCategoryChip === section.id)}
+                                    >
+                                        {section.title} ({section.count})
+                                    </button>
+                                ))}
+                            </ChipScroller>
+                        )}
 
-                                    {/* Tests List inside section */}
-                                    <div className="divide-y divide-gray-100 dark:divide-gray-800/80">
-                                        {section.tests.map((test) => (
-                                            <TestCardItem
-                                                key={test.id}
-                                                test={test}
-                                                currentSeries={currentSeries}
-                                                submittedAttempts={submittedAttempts}
-                                                session={session}
-                                                testStatusMap={testStatusMap}
-                                                statusLoading={statusLoading}
-                                                isEnrolled={isEnrolled}
-                                                enrollmentLoading={enrollmentLoading}
-                                                hasActivePass={passStatus.hasActivePass}
-                                                setIsPassModalOpen={(open) => (open ? openPassModal() : closePassModal())}
-                                                onBuySeries={handleBuySeries}
-                                            />
-                                        ))}
+                        {/* Test Sections (first 10 rows shown, View more / View less toggle) */}
+                        <div className="space-y-3">
+                            {visibleSections.map((section) => {
+                                if (remainingBudget <= 0) return null
+                                const slicedTests = section.tests.slice(0, remainingBudget)
+                                remainingBudget -= slicedTests.length
+                                if (slicedTests.length === 0) return null
+
+                                return (
+                                    <div
+                                        key={section.id}
+                                        className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs"
+                                    >
+                                        <div className="px-4 py-2.5 flex items-center gap-2 border-b border-border bg-muted/40">
+                                            <div className="w-2 h-2 rounded-full shrink-0 bg-primary" aria-hidden="true" />
+                                            <h3 className="text-xs sm:text-sm font-bold text-foreground uppercase tracking-wider">
+                                                {section.title} ({section.count})
+                                            </h3>
+                                        </div>
+
+                                        <div className="divide-y divide-border">
+                                            {slicedTests.map((test) => (
+                                                <TestCardItem
+                                                    key={test.id}
+                                                    test={test}
+                                                    currentSeries={currentSeries}
+                                                    submittedAttempts={submittedAttempts}
+                                                    session={session}
+                                                    testStatusMap={testStatusMap}
+                                                    statusLoading={statusLoading}
+                                                    isEnrolled={isEnrolled}
+                                                    enrollmentLoading={enrollmentLoading}
+                                                    hasActivePass={passStatus.hasActivePass}
+                                                    setIsPassModalOpen={(open) => (open ? openPassModal() : closePassModal())}
+                                                    onBuySeries={handleBuySeries}
+                                                />
+                                            ))}
+                                        </div>
                                     </div>
+                                )
+                            })}
+
+                            {allVisibleTestsCount > MAX_INITIAL_ROWS && (
+                                <div className="flex justify-center pt-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowAllTests((prev) => !prev)}
+                                        className="min-h-[44px] px-5 rounded-xl border border-border bg-card text-primary hover:bg-muted text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-1.5"
+                                    >
+                                        <span>
+                                            {showAllTests
+                                                ? "View less"
+                                                : `View more (${allVisibleTestsCount - MAX_INITIAL_ROWS})`}
+                                        </span>
+                                        <ChevronDown
+                                            className={`h-4 w-4 transition-transform ${showAllTests ? "rotate-180" : ""}`}
+                                            aria-hidden="true"
+                                        />
+                                    </button>
                                 </div>
-                            ))}
-                    </div>
+                            )}
+                        </div>
+                    </section>
 
                     {Boolean(currentSeries.isGated && !session?.user?.id) && (
-                        <div className="mt-6">
+                        <div className="mt-4">
                             <AuthwallGate
                                 title={currentSeries.gateTitle}
                                 subtitle={currentSeries.gateSubtitle}
@@ -933,6 +995,92 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                 effectivePercentage={currentSeries.previewPercentage}
                             />
                         </div>
+                    )}
+
+                    {/* 4-item Benefits Icon Row + Collapsible Description */}
+                    {(topFourFeatures.length > 0 || currentSeries.description?.trim()) && (
+                        <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs space-y-4">
+                            {topFourFeatures.length > 0 && (
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                    {topFourFeatures.map((feat: string, idx: number) => {
+                                        const Icons = [Award, Shield, BookOpen, Sparkles]
+                                        const Icon = Icons[idx % Icons.length]
+                                        return (
+                                            <div
+                                                key={idx}
+                                                className="flex flex-col items-start gap-1.5 p-3 rounded-xl bg-muted/40 border border-border"
+                                            >
+                                                <Icon className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+                                                <span className="text-xs font-semibold text-foreground leading-snug line-clamp-2">
+                                                    {feat}
+                                                </span>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            )}
+
+                            {currentSeries.description?.trim() && (
+                                <div className="text-[13px] sm:text-sm text-muted-foreground leading-relaxed font-devanagari">
+                                    <ExpandableText text={currentSeries.description} maxLines={3} />
+                                </div>
+                            )}
+                        </section>
+                    )}
+
+                    {/* About, Exam Pattern / Syllabus & Details Accordion at Bottom */}
+                    {(currentSeries.syllabus?.trim() || currentSeries.whyThisSeries?.trim() || extraFeatures.length > 0) && (
+                        <section className="space-y-2.5" aria-label="Test series details">
+                            {currentSeries.syllabus?.trim() && (
+                                <details className="group rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+                                    <summary className="flex items-center justify-between gap-2 px-4 py-3.5 min-h-[48px] cursor-pointer list-none font-bold text-sm text-foreground hover:bg-muted/40 transition-colors">
+                                        <span className="flex items-center gap-2">
+                                            <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
+                                            <span>About, Syllabus &amp; Exam Pattern</span>
+                                        </span>
+                                        <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                                    </summary>
+                                    <div className="px-4 pb-4 pt-1 border-t border-border text-xs sm:text-sm text-foreground leading-relaxed">
+                                        <ExpandableText text={currentSeries.syllabus} maxLines={6} />
+                                    </div>
+                                </details>
+                            )}
+
+                            {extraFeatures.length > 0 && (
+                                <details className="group rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+                                    <summary className="flex items-center justify-between gap-2 px-4 py-3.5 min-h-[48px] cursor-pointer list-none font-bold text-sm text-foreground hover:bg-muted/40 transition-colors">
+                                        <span className="flex items-center gap-2">
+                                            <Award className="h-4 w-4 text-primary" aria-hidden="true" />
+                                            <span>All Key Features ({allFeaturePoints.length})</span>
+                                        </span>
+                                        <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                                    </summary>
+                                    <div className="px-4 pb-4 pt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        {allFeaturePoints.map((feat: string, idx: number) => (
+                                            <div key={idx} className="flex items-start gap-2 text-xs text-foreground">
+                                                <Check className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
+                                                <span className="leading-relaxed">{feat}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </details>
+                            )}
+
+                            {currentSeries.whyThisSeries?.trim() && (
+                                <details className="group rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+                                    <summary className="flex items-center justify-between gap-2 px-4 py-3.5 min-h-[48px] cursor-pointer list-none font-bold text-sm text-foreground hover:bg-muted/40 transition-colors">
+                                        <span className="flex items-center gap-2">
+                                            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+                                            <span>Why Choose This Test Series &amp; FAQs</span>
+                                        </span>
+                                        <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+                                    </summary>
+                                    <div className="px-4 pb-4 pt-3 border-t border-border">
+                                        <WhyChooseGrid whyThisSeries={currentSeries.whyThisSeries} />
+                                    </div>
+                                </details>
+                            )}
+                        </section>
                     )}
                 </div>
 
@@ -1117,30 +1265,67 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                 />
             )}
 
-            {/* Mobile Sticky Action Bar above bottom nav (unpriced series only;
-                priced series keeps a single hero Buy CTA and no Pass UI). */}
-            {!isSeriesPriced && (
-            <div className="sm:hidden fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] left-0 right-0 p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 shadow-lg flex items-center justify-between gap-3 select-none">
-                <div className="min-w-0 flex-1">
-                    <div className="text-xs font-black truncate text-slate-900 dark:text-white">
-                        {seriesData.title}
+            {/* Mobile Sticky Action Bar above bottom nav (hidden when user already has access).
+                Priced series shows price + Buy Now (distinct testIds so hero keeps count=1).
+                Unpriced series keeps the existing Get Pass / Enroll bar. */}
+            {!hasAccess && (
+                isSeriesPriced ? (
+                    <div
+                        data-testid="mobile-sticky-buy-bar"
+                        className="sm:hidden fixed bottom-[calc(5.125rem+env(safe-area-inset-bottom,0px))] left-0 right-0 px-3 py-2.5 bg-card/95 backdrop-blur-md border-t border-border z-30 shadow-md flex items-center justify-between gap-3 select-none"
+                    >
+                        <div className="min-w-0 flex-1">
+                            <div className="flex items-baseline gap-1.5">
+                                <span className="text-base font-bold text-foreground">
+                                    ₹{(currentSeries as any).price}
+                                </span>
+                                {(currentSeries as any).originalPrice &&
+                                    (currentSeries as any).originalPrice > (currentSeries as any).price && (
+                                        <span className="text-xs text-muted-foreground line-through">
+                                            ₹{(currentSeries as any).originalPrice}
+                                        </span>
+                                    )}
+                            </div>
+                            <p className="text-[11px] text-muted-foreground truncate">
+                                {seriesData.totalTests} {seriesData.totalTests === 1 ? "test included" : "tests included"}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleBuySeries}
+                            disabled={isBuyingSeries}
+                            data-testid="mobile-sticky-buy-btn"
+                            className="shrink-0 min-h-[44px] px-5 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground text-xs font-bold shadow-xs transition-colors disabled:opacity-60"
+                        >
+                            {isBuyingSeries ? "Opening..." : "Buy Now"}
+                        </button>
                     </div>
-                    <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">
-                        {seriesData.freeTests} {seriesData.freeTests === 1 ? "Free Test Available" : "Free Tests Available"}
+                ) : (
+                    <div
+                        data-testid="mobile-sticky-pass-bar"
+                        className="sm:hidden fixed bottom-[calc(5.125rem+env(safe-area-inset-bottom,0px))] left-0 right-0 p-3 bg-card/95 backdrop-blur-md border-t border-border z-30 shadow-md flex items-center justify-between gap-3 select-none"
+                    >
+                        <div className="min-w-0 flex-1">
+                            <div className="text-xs font-bold truncate text-foreground">
+                                {seriesData.title}
+                            </div>
+                            <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
+                                {seriesData.freeTests} {seriesData.freeTests === 1 ? "Free Test Available" : "Free Tests Available"}
+                            </div>
+                        </div>
+                        <div className="shrink-0">
+                            <EnrollButton
+                                seriesId={seriesId}
+                                seriesTitle={seriesData.title}
+                                isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
+                                price={(currentSeries as any)?.price ?? null}
+                                originalPrice={(currentSeries as any)?.originalPrice ?? null}
+                                size="sm"
+                                onEnrolled={fetchEnrollment}
+                            />
+                        </div>
                     </div>
-                </div>
-                <div className="shrink-0">
-                    <EnrollButton
-                        seriesId={seriesId}
-                        seriesTitle={seriesData.title}
-                        isFree={currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)}
-                        price={(currentSeries as any)?.price ?? null}
-                        originalPrice={(currentSeries as any)?.originalPrice ?? null}
-                        size="sm"
-                        onEnrolled={fetchEnrollment}
-                    />
-                </div>
-            </div>
+                )
             )}
 
             <AuthwallUnlockToast />
