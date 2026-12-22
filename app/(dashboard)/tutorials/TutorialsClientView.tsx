@@ -140,7 +140,7 @@ export function TutorialsClientView({ initialTutorials, userRole, currentGoal, g
     )
 
     return (
-        <div className="space-y-3 sm:space-y-4">
+        <div className="space-y-2 sm:space-y-4">
             <PageHeader
                 title="Text-Based Tutorials"
                 subtitle="Explore in-depth, hands-on tutorials with interactive code blocks, diagrams, and step-by-step concepts."

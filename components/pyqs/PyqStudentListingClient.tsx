@@ -249,12 +249,12 @@ export function PyqStudentListingClient({
 
   return (
     <div
-      className="space-y-3 sm:space-y-4"
+      className="space-y-2 sm:space-y-4"
       data-testid="pyqs-listing-root"
       data-hydrated={hydrated ? "true" : "false"}
     >
       {/* Search & Filter Control Center (compact above the fold on 360px) */}
-      <div className="space-y-2.5 sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-xs">
+      <div className="space-y-2 sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-4 sm:shadow-xs">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" aria-hidden="true" />

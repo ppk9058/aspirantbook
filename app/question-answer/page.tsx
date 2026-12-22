@@ -23,7 +23,8 @@ import type { Metadata } from "next"
 import { getBaseUrl } from "@/lib/seo/core"
 import { PageHeader } from "@/components/ui/redesign/PageHeader"
 import { HubTabsStrip } from "@/components/ui/redesign/HubTabsStrip"
-import { ChipScroller, chipClassName } from "@/components/ui/redesign/ChipScroller"
+import { ChipScroller } from "@/components/ui/redesign/ChipScroller"
+import { chipClassName } from "@/components/ui/redesign/chip-styles"
 import { EmptyState } from "@/components/ui/redesign/EmptyState"
 
 export const revalidate = 3600 // 1 hour ISR cache

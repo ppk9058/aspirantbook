@@ -31,11 +31,4 @@ export function ChipScroller({ children, className, ariaLabel }: ChipScrollerPro
   )
 }
 
-export function chipClassName(active: boolean) {
-  return cn(
-    "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 min-h-[44px] sm:min-h-[36px] text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
-    active
-      ? "bg-primary text-primary-foreground border-primary shadow-xs"
-      : "bg-card text-foreground border-border hover:bg-muted"
-  )
-}
+export { chipClassName } from "./chip-styles"

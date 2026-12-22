@@ -107,7 +107,7 @@ export default async function PreviousYearQuestionsPage() {
   })
 
   return (
-    <div className="space-y-3 sm:space-y-5 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-5">
+    <div className="space-y-2 sm:space-y-4 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-5">
       <PageHeader
         variant="hero"
         title="Previous Year Question Papers"

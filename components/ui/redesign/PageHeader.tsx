@@ -33,27 +33,27 @@ export function PageHeader({
       <header
         data-testid="page-hero"
         className={cn(
-          "relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-teal-900 to-teal-800 dark:from-slate-950 dark:via-teal-950 dark:to-slate-900 text-white border border-teal-800/40 shadow-sm px-4 py-3 sm:px-6 sm:py-5 lg:px-7 lg:py-6",
+          "relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-teal-900 to-teal-800 dark:from-slate-950 dark:via-teal-950 dark:to-slate-900 text-white border border-teal-800/40 shadow-sm px-3.5 py-2.5 sm:px-6 sm:py-5 lg:px-7 lg:py-6",
           className
         )}
       >
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-5">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5 sm:gap-5">
           <div className="min-w-0 flex-1 space-y-1 sm:space-y-2">
             {eyebrow ? (
               <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-teal-100 text-[11px] font-semibold">
                 {eyebrow}
               </div>
             ) : null}
-            <h1 className="text-[22px] leading-[28px] sm:text-3xl font-bold tracking-tight text-white">
+            <h1 className="text-[20px] leading-[24px] sm:text-3xl font-bold tracking-tight text-white">
               {title}
             </h1>
             {subtitle ? (
-              <p className="text-[13px] leading-[18px] sm:text-[15px] sm:leading-[22px] text-slate-100/90 line-clamp-2 max-w-2xl font-devanagari">
+              <p className="text-[12px] leading-[16px] sm:text-[15px] sm:leading-[22px] text-slate-100/90 line-clamp-1 sm:line-clamp-2 max-w-2xl font-devanagari">
                 {subtitle}
               </p>
             ) : null}
             {trustRow ? (
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5 text-[11px] sm:text-xs font-medium text-teal-100/95">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] leading-[16px] sm:text-xs font-medium text-teal-100/95">
                 {trustRow}
               </div>
             ) : null}
