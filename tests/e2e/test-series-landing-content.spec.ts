@@ -105,7 +105,8 @@ test.describe("test series landing content (studio -> public page)", () => {
       });
       expect(stored).not.toBeNull();
 
-      // Public page (mobile-first viewport)
+      // Public page as a learner/guest (admin session has Pass override)
+      await page.context().clearCookies();
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`/test-series/${slug}`, { waitUntil: "domcontentloaded" });
 
