@@ -10,6 +10,8 @@ import { applyPyqGoalFilter } from "@/lib/goals/goal-filters"
 
 import { adaptPyqsCatalogSeo } from "@/lib/seo/adapters/pyqs"
 import { hasActivePass, isPaperPaid } from "@/lib/pyqs/pyq-access"
+import { PageHeader } from "@/components/ui/redesign/PageHeader"
+import { HubTabsStrip } from "@/components/ui/redesign/HubTabsStrip"
 
 export const dynamic = "force-dynamic"
 
@@ -105,67 +107,58 @@ export default async function PreviousYearQuestionsPage() {
   })
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      {/* Header Banner - Rich Composition */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 dark:from-slate-950 dark:via-blue-950 dark:to-slate-900 p-6 sm:p-8 lg:p-10 text-white border border-blue-900/40 shadow-xl">
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Main Info Column */}
-          <div className="lg:col-span-8 space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/25 text-blue-200 text-xs font-semibold backdrop-blur-xs">
-              <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-              Official Question Papers &amp; CBT Simulations
+    <div className="space-y-2 sm:space-y-4 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-5">
+      <PageHeader
+        variant="hero"
+        title="Previous Year Question Papers"
+        subtitle="Access verified past exam papers with official answer keys, step-by-step solutions, and computer-based test (CBT) practice mode."
+        eyebrow={
+          <>
+            <Sparkles className="w-3.5 h-3.5 text-teal-200" aria-hidden="true" />
+            <span>Official Question Papers &amp; CBT Simulations</span>
+          </>
+        }
+        trustRow={
+          <>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 border border-white/15 px-2 py-0.5 whitespace-nowrap">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" aria-hidden="true" />
+              100% Authentic Papers
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 border border-white/15 px-2 py-0.5 whitespace-nowrap">
+              <FileText className="w-3.5 h-3.5 text-teal-200 shrink-0" aria-hidden="true" />
+              Detailed Solutions
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 border border-white/15 px-2 py-0.5 whitespace-nowrap">
+              <Zap className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+              CBT Practice Ready
+            </span>
+          </>
+        }
+        aside={
+          <div className="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-xs space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-teal-100 uppercase tracking-wider">
+              <span>Catalogue Highlights</span>
+              <BookOpen className="w-4 h-4 text-teal-200" aria-hidden="true" />
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              Previous Year Question Papers
-            </h1>
-            <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed max-w-2xl font-normal">
-              Access verified past exam papers with official answer keys, step-by-step solutions, and computer-based test (CBT) practice mode.
-            </p>
-            {/* Feature Highlights Row */}
-            <div className="pt-2 flex flex-wrap items-center gap-3 text-xs text-blue-200/90 font-medium">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 border border-white/10 backdrop-blur-xs">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                100% Authentic Papers
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 border border-white/10 backdrop-blur-xs">
-                <FileText className="w-3.5 h-3.5 text-blue-400" />
-                Detailed Solutions
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 border border-white/10 backdrop-blur-xs">
-                <Zap className="w-3.5 h-3.5 text-amber-400" />
-                CBT Practice Ready
-              </span>
+            <div className="space-y-1.5 text-xs">
+              <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/10">
+                <span className="text-slate-100">Exam Categories</span>
+                <span className="font-bold text-white">
+                  {filteredCategories.length > 0 ? filteredCategories.length : "All Exams"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/10">
+                <span className="text-slate-100">Total Papers</span>
+                <span className="font-bold text-white">
+                  {filteredPapers.length > 0 ? filteredPapers.length : "Updated regularly"}
+                </span>
+              </div>
             </div>
           </div>
+        }
+      />
 
-          {/* Side Feature Highlight Card */}
-          <div className="hidden lg:flex lg:col-span-4 justify-end">
-            <div className="w-full max-w-xs rounded-2xl bg-white/10 border border-white/15 p-5 backdrop-blur-md shadow-lg space-y-3">
-              <div className="flex items-center justify-between text-xs font-semibold text-blue-200 uppercase tracking-wider">
-                <span>Catalogue Highlights</span>
-                <BookOpen className="w-4 h-4 text-blue-300" />
-              </div>
-              <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between p-2 rounded-lg bg-white/5 border border-white/10">
-                  <span className="text-blue-100">Exam Categories</span>
-                  <span className="font-bold text-white">{filteredCategories.length}</span>
-                </div>
-                <div className="flex items-center justify-between p-2 rounded-lg bg-white/5 border border-white/10">
-                  <span className="text-blue-100">Total Papers</span>
-                  <span className="font-bold text-white">{filteredPapers.length}</span>
-                </div>
-              </div>
-              <p className="text-[11px] text-blue-200/70 leading-normal">
-                Curated and syllabus-mapped for competitive exam preparation.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="absolute right-6 -bottom-6 opacity-5 pointer-events-none hidden md:block">
-          <BookOpen className="w-72 h-72 text-white" />
-        </div>
-      </div>
+      <HubTabsStrip />
 
       {/* Main Student Listing Client */}
       <PyqStudentListingClient

@@ -254,9 +254,13 @@ export async function GET(req: NextRequest) {
         createdById: t.createdById,
         order: t.order ?? 0,
         createdAt: t.createdAt ? t.createdAt.toISOString() : null,
-        attempts: t._count?.attempts ?? 0,
-        submittedAttemptsCount: submittedAttempts.length,
-        avgScore,
+        ...(isAdmin || (session?.user?.id && t.createdById === session.user.id)
+          ? {
+              attempts: t._count?.attempts ?? 0,
+              submittedAttemptsCount: submittedAttempts.length,
+              avgScore,
+            }
+          : {}),
         questionsList:
           includeQuestions && (isAdmin || t.createdById === session?.user?.id)
             ? (t.sections || []).flatMap((s: any) => (s.questions || []).map(mapQuestion))

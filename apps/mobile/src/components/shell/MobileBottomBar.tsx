@@ -42,6 +42,8 @@ export function MobileBottomBar({ testID }: MobileBottomBarProps) {
       pathname.startsWith("/assessments") ||
       pathname.startsWith("/pyqs") ||
       pathname.startsWith("/current-affairs") ||
+      pathname.startsWith("/question-answer") ||
+      pathname.startsWith("/tutorials") ||
       pathname === "/(tabs)/tests"
     )
   );

@@ -151,8 +151,6 @@ export default async function TestSeriesDetailPage({ params, searchParams }: Tes
     const publishedTests = fullSeries.tests || []
     const totalTestsCount = publishedTests.length
     const freeTestsCount = publishedTests.filter((t: any) => t.accessMode === "FREE").length
-    const usersCount = fullSeries.usersCount
-    const usersStr = usersCount >= 1000 ? `${(usersCount / 1000).toFixed(1)}k` : `${usersCount}`
 
     const initialSeries = {
         id: fullSeries.slug || fullSeries.id,
@@ -163,7 +161,6 @@ export default async function TestSeriesDetailPage({ params, searchParams }: Tes
         examName: fullSeries.examName,
         examType: "Civil Services",
         logoType,
-        users: usersStr,
         totalTests: totalTestsCount,
         freeTests: freeTestsCount,
         languages: fullSeries.languages,

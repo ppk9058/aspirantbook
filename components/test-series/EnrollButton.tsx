@@ -248,6 +248,9 @@ export default function EnrollButton({
         isPriced &&
         typeof effectiveOriginalPrice === "number" &&
         effectiveOriginalPrice > effectivePrice
+    const discountPercent = hasStrikePrice
+        ? Math.round(((effectiveOriginalPrice! - effectivePrice) / effectiveOriginalPrice!) * 100)
+        : 0
     const buttonLabel = isProcessing
         ? "Processing…"
         : isPassHolder
@@ -267,7 +270,7 @@ export default function EnrollButton({
             data-testid={showBuyPriced ? "series-buy-btn" : "series-enroll-btn"}
             data-hydrated="true"
             data-pass-holder={isPassHolder ? "true" : "false"}
-            className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${showBuyPriced ? "uppercase tracking-wide" : ""} ${hasSecondaryAction ? "flex-1" : ""} ${sizeClasses[size]} ${className}`}
+            className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${showBuyPriced ? "uppercase tracking-wide" : ""} ${hasSecondaryAction ? "flex-1" : ""} ${sizeClasses[size]} ${className}`}
             aria-label={isProcessing ? "Processing" : buttonLabel}
         >
             {isProcessing ? (
@@ -297,17 +300,17 @@ export default function EnrollButton({
                             {formattedPrice}
                         </span>
                         {hasStrikePrice && (
-                            <span className="text-sm sm:text-base font-semibold text-gray-500 dark:text-gray-400 line-through">
+                            <span className="text-sm sm:text-base font-semibold text-muted-foreground line-through">
                                 ₹{effectiveOriginalPrice!.toLocaleString("en-IN")}
                             </span>
                         )}
-                        {discountLabel ? (
+                        {(discountLabel || discountPercent > 0) ? (
                             <span
                                 data-testid="series-discount-pill"
-                                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300"
                             >
                                 <Percent className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                <span>{discountLabel}</span>
+                                <span>{discountLabel || `Discount of ${discountPercent}% applied`}</span>
                             </span>
                         ) : (
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">

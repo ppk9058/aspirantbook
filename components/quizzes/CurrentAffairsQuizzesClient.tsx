@@ -35,6 +35,11 @@ import { applyQuizGoalFilter } from "@/lib/goals/goal-filters"
 import { getQuizSlug } from "@/lib/current-affairs/slugs"
 import { useBatchUserStatus } from "@/lib/exam/batched-user-status"
 import { buildPdfReaderHref } from "@/lib/pdf/reader-href"
+import { PageHeader } from "@/components/ui/redesign/PageHeader"
+import { HubTabsStrip } from "@/components/ui/redesign/HubTabsStrip"
+import { ChipScroller, chipClassName } from "@/components/ui/redesign/ChipScroller"
+import { FilterSheet } from "@/components/ui/redesign/FilterSheet"
+import { EmptyState } from "@/components/ui/redesign/EmptyState"
 
 const MONTHS = [
   "January",
@@ -127,6 +132,8 @@ export default function CurrentAffairsQuizzesClient({
   const [activeQuizTab, setActiveQuizTab] = useState<"all" | "daily" | "weekly" | "special">("all")
   const [quizYear, setQuizYear] = useState<string>("ALL")
   const [quizMonth, setQuizMonth] = useState<string>("ALL")
+  const [pdfFilterOpen, setPdfFilterOpen] = useState(false)
+  const [quizFilterOpen, setQuizFilterOpen] = useState(false)
 
   // Single batched user status hook for all quiz cards (strictly per-user, zero cross-user cache)
   const quizIds = useMemo(() => dbQuizzes.map((t) => t.id), [dbQuizzes])
@@ -294,46 +301,143 @@ export default function CurrentAffairsQuizzesClient({
     ? "/teacher/test-series/create?type=CURRENT_AFFAIRS"
     : "/admin/test-series/create?type=CURRENT_AFFAIRS"
 
+  const hasPdfFilters = Boolean(pdfSearch.trim() || pdfYear !== "ALL" || pdfMonth !== "ALL" || pdfLang !== "ALL")
+  const pdfFilterCount = (pdfYear !== "ALL" ? 1 : 0) + (pdfMonth !== "ALL" ? 1 : 0)
+  const resetPdfFilters = () => {
+    setPdfSearch("")
+    setPdfYear("ALL")
+    setPdfMonth("ALL")
+    setPdfLang("ALL")
+  }
+
+  const hasQuizFilters = Boolean(quizSearch.trim() || quizYear !== "ALL" || quizMonth !== "ALL" || activeQuizTab !== "all")
+  const quizFilterCount = (quizYear !== "ALL" ? 1 : 0) + (quizMonth !== "ALL" ? 1 : 0)
+  const resetQuizFilters = () => {
+    setActiveQuizTab("all")
+    setQuizSearch("")
+    setQuizYear("ALL")
+    setQuizMonth("ALL")
+  }
+
+  const pdfFilterSelects = (mobile: boolean) => (
+    <>
+      <label className={mobile ? "block space-y-1.5" : "contents"}>
+        {mobile && <span className="text-xs font-semibold text-muted-foreground">Year</span>}
+        <select
+          value={pdfYear}
+          onChange={(e) => setPdfYear(e.target.value)}
+          aria-label="Filter digests by year"
+          className={`${mobile ? "w-full min-h-[44px]" : "w-auto min-h-[40px]"} px-3 py-2 text-xs sm:text-sm rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring`}
+        >
+          <option value="ALL">All Years</option>
+          {pdfYears.map((y) => (
+            <option key={y} value={y.toString()}>
+              {y}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className={mobile ? "block space-y-1.5" : "contents"}>
+        {mobile && <span className="text-xs font-semibold text-muted-foreground">Month</span>}
+        <select
+          value={pdfMonth}
+          onChange={(e) => setPdfMonth(e.target.value)}
+          aria-label="Filter digests by month"
+          className={`${mobile ? "w-full min-h-[44px]" : "w-auto min-h-[40px]"} px-3 py-2 text-xs sm:text-sm rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring`}
+        >
+          <option value="ALL">All Months</option>
+          {MONTHS.map((m, idx) => (
+            <option key={m} value={(idx + 1).toString()}>
+              {m}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  )
+
+  const quizFilterSelects = (mobile: boolean) => (
+    <>
+      <label className={mobile ? "block space-y-1.5" : "contents"}>
+        {mobile && <span className="text-xs font-semibold text-muted-foreground">Year</span>}
+        <select
+          value={quizYear}
+          onChange={(e) => setQuizYear(e.target.value)}
+          aria-label="Filter quizzes by year"
+          className={`${mobile ? "w-full min-h-[44px]" : "w-auto min-h-[40px]"} px-3 py-2 text-xs sm:text-sm rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring`}
+        >
+          <option value="ALL">All Years</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+        </select>
+      </label>
+
+      <label className={mobile ? "block space-y-1.5" : "contents"}>
+        {mobile && <span className="text-xs font-semibold text-muted-foreground">Month</span>}
+        <select
+          value={quizMonth}
+          onChange={(e) => setQuizMonth(e.target.value)}
+          aria-label="Filter quizzes by month"
+          className={`${mobile ? "w-full min-h-[44px]" : "w-auto min-h-[40px]"} px-3 py-2 text-xs sm:text-sm rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring`}
+        >
+          <option value="ALL">All Months</option>
+          {MONTHS.map((m, idx) => (
+            <option key={m} value={(idx + 1).toString()}>
+              {m}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  )
+
   return (
-    <div className="space-y-6 pb-16">
-      {/* Hero Header: 180 to 200px target */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#003B73] via-[#005B96] to-[#00A896] text-white p-5 sm:p-6 shadow-xl min-h-[180px]">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-teal-400/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-10 left-1/3 w-60 h-60 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs border border-white/20 text-xs font-bold uppercase tracking-wider text-teal-200">
-              <Flame className="w-3.5 h-3.5 text-amber-300 fill-amber-300 animate-pulse" />
-              <span>Current Affairs Command Center</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              Current Affairs &amp; Quizzes
-            </h1>
-            <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-              Stay ahead with curated monthly PDF digests, daily speed mocks, and bilingual practice
-              tests designed for UPSC, BPSC, SSC, and State PSC examinations.
-            </p>
-          </div>
-
-          {/* Action Buttons: Teacher/Admin gets Upload & Create; Guest/Student gets My Quiz History */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+    <div className="space-y-4 sm:space-y-6 pb-8">
+      <PageHeader
+        variant="hero"
+        title="Current Affairs & Quizzes"
+        subtitle="Stay ahead with curated monthly PDF digests, daily speed mocks, and bilingual practice tests for UPSC, BPSC, SSC, and State PSC."
+        eyebrow={
+          <>
+            <Flame className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+            <span>Current Affairs Command Center</span>
+          </>
+        }
+        trustRow={
+          <>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 border border-white/15 px-2 py-0.5 whitespace-nowrap">
+              {pdfs.length > 0 ? `${pdfs.length} Monthly Digests` : "Monthly Digests"}
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 border border-white/15 px-2 py-0.5 whitespace-nowrap">
+              {dbQuizzes.length > 0 ? `${dbQuizzes.length} Active Quizzes` : "Daily & Weekly Quizzes"}
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 border border-white/15 px-2 py-0.5 whitespace-nowrap">
+              100% Free PDFs
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/10 border border-white/15 px-2 py-0.5 whitespace-nowrap font-devanagari">
+              English &amp; हिंदी
+            </span>
+          </>
+        }
+        actions={
+          <div className="flex items-center gap-2 shrink-0">
             {isTeacherOrAdmin && (
               <>
                 <Link
                   href={uploadPdfHref}
                   data-testid="btn-upload-monthly-pdf"
-                  className="px-4 py-2 rounded-xl bg-white text-teal-800 font-bold text-xs sm:text-sm hover:bg-teal-50 transition-all shadow-md flex items-center justify-center gap-2 min-h-[40px]"
+                  className="px-3.5 py-2 rounded-xl bg-white text-teal-900 font-semibold text-xs hover:bg-slate-100 transition-colors flex items-center justify-center gap-1.5 min-h-[40px]"
                 >
-                  <Upload className="w-4 h-4 text-teal-600" />
+                  <Upload className="w-4 h-4" aria-hidden="true" />
                   <span>Upload Monthly PDF</span>
                 </Link>
                 <Link
                   href={createQuizHref}
                   data-testid="btn-create-ca-quiz"
-                  className="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-white font-bold text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2 min-h-[40px]"
+                  className="px-3.5 py-2 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 min-h-[40px] border border-white/20"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>Create CA Quiz</span>
                 </Link>
               </>
@@ -343,191 +447,249 @@ export default function CurrentAffairsQuizzesClient({
               href="/my-tests"
               onClick={handleMyQuizHistory}
               data-testid="btn-my-quiz-history"
-              className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 backdrop-blur-xs min-h-[40px]"
+              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 min-h-[40px]"
             >
-              <Award className="w-4 h-4 text-amber-300" />
+              <Award className="w-4 h-4 text-amber-300" aria-hidden="true" />
               <span>My Quiz History</span>
             </Link>
           </div>
-        </div>
+        }
+      />
 
-        {/* Quick Highlights Bar: ~56px height */}
-        <div className="mt-4 pt-3 border-t border-white/15 grid grid-cols-2 md:grid-cols-4 gap-2 text-center min-h-[56px] items-center">
-          <div>
-            <span className="text-xl sm:text-2xl font-black text-white">{pdfs.length}</span>
-            <p className="text-[11px] text-white/70 uppercase font-semibold">Monthly Digests</p>
-          </div>
-          <div>
-            <span className="text-xl sm:text-2xl font-black text-white">{dbQuizzes.length}</span>
-            <p className="text-[11px] text-white/70 uppercase font-semibold">Active Quizzes</p>
-          </div>
-          <div>
-            <span className="text-xl sm:text-2xl font-black text-emerald-300">100% Free</span>
-            <p className="text-[11px] text-white/70 uppercase font-semibold">Monthly PDFs</p>
-          </div>
-          <div>
-            <span className="text-xl sm:text-2xl font-black text-teal-200">Bilingual</span>
-            <p className="text-[11px] text-white/70 uppercase font-semibold">English &amp; हिंदी</p>
-          </div>
-        </div>
+      {/* Mobile quick actions (keeps My Quiz History & teacher actions 1 tap away) */}
+      <div className="flex sm:hidden items-center gap-2 overflow-x-auto no-scrollbar">
+        <Link
+          href="/my-tests"
+          onClick={handleMyQuizHistory}
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors"
+        >
+          <Award className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+          <span>My Quiz History</span>
+        </Link>
+        {isTeacherOrAdmin && (
+          <>
+            <Link
+              href={uploadPdfHref}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors"
+            >
+              <Upload className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+              <span>Upload Monthly PDF</span>
+            </Link>
+            <Link
+              href={createQuizHref}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-teal-600 transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Create CA Quiz</span>
+            </Link>
+          </>
+        )}
       </div>
 
-      {/* Goal Selector - thin strip on one row */}
+      <HubTabsStrip />
+
+      {/* Goal Selector - clean wrapping strip with no stray scrollbar */}
       <GoalSelectorBar
         title="Target Exams & Focus"
         compact={true}
       />
 
       {/* SECTION 1: Monthly Current Affairs PDFs */}
-      <section className="space-y-6" data-testid="section-monthly-pdfs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
+      <section className="space-y-3 sm:space-y-4" data-testid="section-monthly-pdfs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <FileText className="w-5 h-5" />
-              </div>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
+              <FileText className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+              <h2 className="text-[18px] leading-[24px] sm:text-xl font-bold tracking-tight text-foreground">
                 Monthly Current Affairs Digests (PDFs)
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            <p className="text-[13px] leading-[19px] sm:text-sm text-muted-foreground mt-0.5 line-clamp-2">
               Download and study high-yield monthly magazine compilations available in English and Hindi.
             </p>
           </div>
 
           {/* Language filter pills */}
-          <div className="flex items-center gap-1.5 p-1 bg-muted rounded-xl self-start md:self-auto">
+          <ChipScroller ariaLabel="Digest language filter" className="md:shrink-0">
             {(["ALL", "EN", "HI"] as const).map((lang) => (
               <button
                 key={lang}
+                type="button"
                 onClick={() => setPdfLang(lang)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  pdfLang === lang
-                    ? "bg-card text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                aria-pressed={pdfLang === lang}
+                className={`${chipClassName(pdfLang === lang)} ${lang === "HI" ? "font-devanagari" : ""}`}
               >
                 {lang === "ALL" ? "All Languages" : lang === "EN" ? "English" : "हिंदी"}
               </button>
             ))}
-          </div>
+          </ChipScroller>
         </div>
 
         {/* PDF Filters Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-3 rounded-2xl border border-border">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <div className="flex items-center gap-2 sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-3">
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
             <input
               type="text"
               placeholder="Search monthly digests by title, month..."
               value={pdfSearch}
               onChange={(e) => setPdfSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full min-h-[44px] sm:min-h-[40px] pl-9 pr-4 py-2 text-sm rounded-xl border border-input bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
-          <div className="flex items-center gap-2">
-            <select
-              value={pdfYear}
-              onChange={(e) => setPdfYear(e.target.value)}
-              className="px-3 py-2 text-xs sm:text-sm rounded-xl border border-input bg-background text-foreground focus:outline-none"
+          <div className="lg:hidden">
+            <FilterSheet
+              open={pdfFilterOpen}
+              onOpenChange={setPdfFilterOpen}
+              activeCount={pdfFilterCount}
+              onReset={resetPdfFilters}
+              title="Filter Monthly Digests"
+              testId="ca-pdf-filter-sheet"
             >
-              <option value="ALL">All Years</option>
-              {pdfYears.map((y) => (
-                <option key={y} value={y.toString()}>
-                  {y}
-                </option>
-              ))}
-            </select>
+              {pdfFilterSelects(true)}
+            </FilterSheet>
+          </div>
 
-            <select
-              value={pdfMonth}
-              onChange={(e) => setPdfMonth(e.target.value)}
-              className="px-3 py-2 text-xs sm:text-sm rounded-xl border border-input bg-background text-foreground focus:outline-none"
-            >
-              <option value="ALL">All Months</option>
-              {MONTHS.map((m, idx) => (
-                <option key={m} value={(idx + 1).toString()}>
-                  {m}
-                </option>
-              ))}
-            </select>
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            {pdfFilterSelects(false)}
           </div>
         </div>
 
-        {/* PDF Cards Grid */}
-        {filteredPdfs.length === 0 ? (
-          <div className="text-center py-4 px-4 rounded-2xl border border-border bg-card min-h-[110px] flex flex-col items-center justify-center">
-            <h4 className="text-xs sm:text-sm font-bold text-foreground">No Current Affairs PDFs match filters</h4>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              Try adjusting the year, month, language, or search query.
-            </p>
+        {/* PDF Active filter chips */}
+        {hasPdfFilters && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {pdfYear !== "ALL" && (
+              <button
+                type="button"
+                onClick={() => setPdfYear("ALL")}
+                className="inline-flex items-center gap-1 rounded-xl bg-accent text-accent-foreground border border-primary/20 px-2.5 min-h-[32px] text-xs font-semibold"
+              >
+                <span>{pdfYear}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+            {pdfMonth !== "ALL" && (
+              <button
+                type="button"
+                onClick={() => setPdfMonth("ALL")}
+                className="inline-flex items-center gap-1 rounded-xl bg-accent text-accent-foreground border border-primary/20 px-2.5 min-h-[32px] text-xs font-semibold"
+              >
+                <span>{MONTHS[Number(pdfMonth) - 1] || pdfMonth}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
+            {pdfLang !== "ALL" && (
+              <button
+                type="button"
+                onClick={() => setPdfLang("ALL")}
+                className="inline-flex items-center gap-1 rounded-xl bg-accent text-accent-foreground border border-primary/20 px-2.5 min-h-[32px] text-xs font-semibold"
+              >
+                <span>{pdfLang === "HI" ? "हिंदी" : "English"}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            )}
             <button
-              onClick={() => {
-                setPdfSearch("")
-                setPdfYear("ALL")
-                setPdfMonth("ALL")
-                setPdfLang("ALL")
-              }}
-              className="mt-2 px-3 py-1 rounded-lg text-[11px] font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              type="button"
+              onClick={resetPdfFilters}
+              className="text-xs text-primary hover:underline font-semibold px-2 min-h-[32px] ml-auto"
             >
               Reset Filters
             </button>
           </div>
+        )}
+
+        {/* PDF Cards Grid */}
+        {filteredPdfs.length === 0 ? (
+          pdfs.length === 0 || !hasPdfFilters ? (
+            <EmptyState
+              variant="empty"
+              testId="ca-pdf-empty-state"
+              className="py-5 px-4"
+              title="No monthly digests published yet"
+              description="Bilingual English and Hindi monthly magazine PDFs are being curated. Practice daily quizzes below or explore test series."
+              actions={
+                <Link
+                  href="/test-series"
+                  className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-4 rounded-xl border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors"
+                >
+                  Explore Test Series
+                </Link>
+              }
+            />
+          ) : (
+            <EmptyState
+              variant="filtered"
+              testId="ca-pdf-empty-state"
+              className="py-5 px-4"
+              title="No Current Affairs PDFs match filters"
+              description="Try adjusting the year, month, language, or search query."
+              actions={
+                <button
+                  type="button"
+                  onClick={resetPdfFilters}
+                  className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-4 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-teal-600 transition-colors"
+                >
+                  Reset Filters
+                </button>
+              }
+            />
+          )
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredPdfs.map((doc) => {
               const monthName = MONTHS[doc.month - 1] || "Monthly"
               return (
                 <div
                   key={doc.id}
                   data-testid="ca-pdf-card"
-                  className="group relative bg-card rounded-2xl border border-border hover:border-primary/50 shadow-xs hover:shadow-md transition-all p-5 flex flex-col justify-between"
+                  className="group relative bg-card rounded-2xl border border-border hover:border-primary/40 shadow-xs hover:shadow-md transition-all p-4 flex flex-col justify-between gap-3"
                 >
-                  <div className="space-y-3">
-                    {/* Period & Downloads */}
+                  <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-primary/10 text-primary">
-                        <Calendar className="w-3 h-3" />
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-accent text-accent-foreground border border-primary/20">
+                        <Calendar className="w-3 h-3" aria-hidden="true" />
                         {monthName} {doc.year}
                       </span>
-                      <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-                        <Download className="w-3 h-3" />
-                        {doc.downloadCount}
-                      </span>
+                      {userRole === "ADMIN" && doc.downloadCount > 0 && (
+                        <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
+                          <Download className="w-3 h-3" aria-hidden="true" />
+                          {doc.downloadCount}
+                        </span>
+                      )}
                     </div>
 
-                    {/* Title */}
                     <div>
-                      <h3 className="font-bold text-sm sm:text-base text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                      <h3 className="font-bold text-[15px] leading-[21px] text-foreground group-hover:text-primary transition-colors line-clamp-2">
                         {doc.title}
                       </h3>
                       {doc.titleHi && (
-                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
+                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1 font-devanagari">
                           {doc.titleHi}
                         </p>
                       )}
                     </div>
 
-                    {/* Available Editions */}
-                    <div className="flex items-center gap-2 pt-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25">
+                        Free
+                      </span>
                       {doc.pdfUrlEn && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
-                          <Globe className="w-2.5 h-2.5" />
-                          EN {doc.fileSizeKbEn ? `(${formatKb(doc.fileSizeKbEn)})` : ""}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-muted text-foreground border border-border">
+                          <Globe className="w-3 h-3" aria-hidden="true" />
+                          En {doc.fileSizeKbEn ? `(${formatKb(doc.fileSizeKbEn)})` : ""}
                         </span>
                       )}
                       {doc.pdfUrlHi && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
-                          <Globe className="w-2.5 h-2.5" />
-                          हिंदी {doc.fileSizeKbHi ? `(${formatKb(doc.fileSizeKbHi)})` : ""}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-muted text-foreground border border-border font-devanagari">
+                          <Globe className="w-3 h-3" aria-hidden="true" />
+                          हिं {doc.fileSizeKbHi ? `(${formatKb(doc.fileSizeKbHi)})` : ""}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  {/* Actions: View & Download */}
-                  <div className="mt-5 pt-3 border-t border-border flex items-center justify-between gap-2">
+                  <div className="pt-2.5 border-t border-border flex items-center justify-between gap-2">
                     <Link
                       href={buildPdfReaderHref({
                         src: `/api/current-affairs/file/${doc.id}?lang=${doc.pdfUrlEn ? "en" : "hi"}`,
@@ -537,32 +699,34 @@ export default function CurrentAffairsQuizzesClient({
                         badge: "Current Affairs Magazine",
                       })}
                       data-testid={`btn-view-pdf-${doc.id}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-border bg-background hover:bg-muted transition-colors text-foreground"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-semibold border border-border bg-card hover:bg-muted transition-colors text-foreground"
                     >
-                      <Eye className="w-3.5 h-3.5 text-muted-foreground" />
+                      <Eye className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
                       <span>View PDF</span>
                     </Link>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       {doc.pdfUrlEn && (
                         <button
+                          type="button"
                           onClick={() => handlePdfDownload(doc, "en")}
                           data-testid={`btn-download-en-${doc.id}`}
                           title="Download English PDF"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-xs"
+                          className="inline-flex items-center justify-center gap-1 px-3 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-teal-600 transition-colors shadow-xs"
                         >
-                          <Download className="w-3.5 h-3.5" />
+                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Download{doc.pdfUrlHi ? " (EN)" : ""}</span>
                         </button>
                       )}
                       {doc.pdfUrlHi && (
                         <button
+                          type="button"
                           onClick={() => handlePdfDownload(doc, "hi")}
                           data-testid={`btn-download-hi-${doc.id}`}
                           title="Download Hindi PDF"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 transition-colors shadow-xs"
+                          className="inline-flex items-center justify-center gap-1 px-3 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-semibold border border-border bg-card text-foreground hover:bg-muted transition-colors font-devanagari"
                         >
-                          <Download className="w-3.5 h-3.5" />
+                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>हिंदी</span>
                         </button>
                       )}
@@ -576,82 +740,68 @@ export default function CurrentAffairsQuizzesClient({
       </section>
 
       {/* SECTION 2: Current Affairs Quizzes (CBT) */}
-      <section className="space-y-6 pt-6 border-t border-border" data-testid="section-ca-quizzes">
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-teal-500/10 text-teal-600">
-              <FileQuestion className="w-5 h-5" />
+      <section className="space-y-3 sm:space-y-4 pt-4 border-t border-border" data-testid="section-ca-quizzes">
+        <div className="space-y-2.5">
+          <div>
+            <div className="flex items-center gap-2">
+              <FileQuestion className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
+              <h2 className="text-[18px] leading-[24px] sm:text-xl font-bold tracking-tight text-foreground">
+                Current Affairs Quizzes &amp; CBT Tests
+              </h2>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
-              Current Affairs Quizzes &amp; CBT Tests
-            </h2>
+            <p className="text-[13px] leading-[19px] sm:text-sm text-muted-foreground mt-0.5 line-clamp-2">
+              Test your knowledge with daily speed mocks and time-bound sectionals with real exam CBT analytics.
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Test your knowledge with daily speed mocks and time-bound sectionals with real exam CBT analytics.
-          </p>
 
-          {/* Horizontal Category Filter Pills on their own row to prevent clipping */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 w-full">
+          <ChipScroller ariaLabel="Quiz categories">
             {[
               { id: "all", label: "All Quizzes" },
               { id: "daily", label: "Daily Speed Tests" },
               { id: "weekly", label: "Weekly Roundups" },
               { id: "special", label: "State & Economy Specials" },
-            ].map((tab) => {
-              const isSelected = activeQuizTab === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveQuizTab(tab.id as any)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer shrink-0 min-h-[36px] ${
-                    isSelected
-                      ? "bg-teal-600 text-white shadow-xs"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              )
-            })}
-          </div>
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveQuizTab(tab.id as any)}
+                aria-pressed={activeQuizTab === tab.id}
+                className={chipClassName(activeQuizTab === tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </ChipScroller>
         </div>
 
         {/* Quiz Filters Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-card p-3 rounded-2xl border border-border">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <div className="flex items-center gap-2 sm:rounded-2xl sm:border sm:border-border sm:bg-card sm:p-3">
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
             <input
               type="text"
               placeholder="Search quizzes by title or keyword..."
               value={quizSearch}
               onChange={(e) => setQuizSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="w-full min-h-[44px] sm:min-h-[40px] pl-9 pr-4 py-2 text-sm rounded-xl border border-input bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
-          <div className="flex items-center gap-2">
-            <select
-              value={quizYear}
-              onChange={(e) => setQuizYear(e.target.value)}
-              className="px-3 py-2 text-xs sm:text-sm rounded-xl border border-input bg-background text-foreground focus:outline-none"
+          <div className="lg:hidden">
+            <FilterSheet
+              open={quizFilterOpen}
+              onOpenChange={setQuizFilterOpen}
+              activeCount={quizFilterCount}
+              onReset={resetQuizFilters}
+              title="Filter Quizzes"
+              testId="ca-quiz-filter-sheet"
             >
-              <option value="ALL">All Years</option>
-              <option value="2026">2026</option>
-              <option value="2025">2025</option>
-            </select>
+              {quizFilterSelects(true)}
+            </FilterSheet>
+          </div>
 
-            <select
-              value={quizMonth}
-              onChange={(e) => setQuizMonth(e.target.value)}
-              className="px-3 py-2 text-xs sm:text-sm rounded-xl border border-input bg-background text-foreground focus:outline-none"
-            >
-              <option value="ALL">All Months</option>
-              {MONTHS.map((m, idx) => (
-                <option key={m} value={(idx + 1).toString()}>
-                  {m}
-                </option>
-              ))}
-            </select>
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
+            {quizFilterSelects(false)}
           </div>
         </div>
 
@@ -659,14 +809,15 @@ export default function CurrentAffairsQuizzesClient({
         {errorMessage && (
           <div className="p-4 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-5 h-5 shrink-0" />
+              <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
               <p className="text-xs sm:text-sm font-medium">{errorMessage}</p>
             </div>
             <button
+              type="button"
               onClick={fetchQuizzes}
-              className="px-3 py-1.5 rounded-lg bg-destructive text-destructive-foreground text-xs font-bold hover:bg-destructive/90 flex items-center gap-1.5 shrink-0"
+              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-destructive text-destructive-foreground text-xs font-semibold hover:bg-destructive/90 flex items-center gap-1.5 shrink-0"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Retry
             </button>
           </div>
@@ -674,41 +825,64 @@ export default function CurrentAffairsQuizzesClient({
 
         {/* Loading Skeleton */}
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="bg-card rounded-2xl border border-border p-5 space-y-4 animate-pulse"
+                className="bg-card rounded-2xl border border-border p-4 space-y-3 animate-pulse"
               >
                 <div className="h-4 bg-muted rounded w-1/3" />
-                <div className="h-6 bg-muted rounded w-3/4" />
+                <div className="h-5 bg-muted rounded w-3/4" />
                 <div className="h-10 bg-muted rounded w-full" />
-                <div className="h-8 bg-muted rounded w-1/2 ml-auto" />
+                <div className="h-9 bg-muted rounded w-1/2 ml-auto" />
               </div>
             ))}
           </div>
         ) : filteredQuizzes.length === 0 ? (
-          <div className="text-center py-16 bg-card rounded-3xl border border-border p-8 space-y-3">
-            <FileQuestion className="w-12 h-12 text-muted-foreground mx-auto opacity-40" />
-            <h3 className="font-extrabold text-foreground text-base">No quizzes available yet</h3>
-            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-              No current affairs quizzes match your current filter or search query. Try changing
-              filters or search terms.
-            </p>
-            <button
-              onClick={() => {
-                setActiveQuizTab("all")
-                setQuizSearch("")
-                setQuizYear("ALL")
-                setQuizMonth("ALL")
-              }}
-              className="mt-2 px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 transition-colors"
-            >
-              Reset Filters
-            </button>
-          </div>
+          dbQuizzes.length === 0 || !hasQuizFilters ? (
+            <EmptyState
+              variant="empty"
+              testId="ca-quiz-empty-state"
+              icon={<FileQuestion className="w-6 h-6" aria-hidden="true" />}
+              title="No quizzes available yet"
+              description="New current affairs quizzes are added regularly. Practice full-length tests or explore previous year papers in the meantime."
+              actions={
+                <>
+                  <Link
+                    href="/test-series"
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-teal-600 transition-colors"
+                  >
+                    Explore Test Series
+                  </Link>
+                  <Link
+                    href="/pyqs"
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors"
+                  >
+                    Browse PYQs
+                  </Link>
+                </>
+              }
+            />
+          ) : (
+            <EmptyState
+              variant="filtered"
+              testId="ca-quiz-empty-state"
+              icon={<FileQuestion className="w-6 h-6" aria-hidden="true" />}
+              title="No matching quizzes found"
+              description="No current affairs quizzes match your current filter or search query. Try changing filters or search terms."
+              actions={
+                <button
+                  type="button"
+                  onClick={resetQuizFilters}
+                  className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-teal-600 transition-colors"
+                >
+                  Reset Filters
+                </button>
+              }
+            />
+          )
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredQuizzes.map((quiz) => {
               const targetSeriesId = quiz.seriesId
               if (!targetSeriesId) return null
@@ -718,84 +892,68 @@ export default function CurrentAffairsQuizzesClient({
                 <div
                   key={quiz.id}
                   data-testid="current-affairs-quiz-card"
-                  className="group relative bg-card rounded-2xl border border-border hover:border-teal-500/50 shadow-xs hover:shadow-xl transition-all duration-300 p-5 flex flex-col justify-between"
+                  className="group relative bg-card rounded-2xl border border-border hover:border-primary/40 shadow-xs hover:shadow-md transition-all p-4 flex flex-col gap-3"
                 >
-                  <div className="space-y-3">
-                    {/* Top Tags Row */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {quiz.isTeacherAuthored ? (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                            Faculty Authored
-                          </span>
-                        ) : (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-                            Current Affairs
-                          </span>
-                        )}
-                        {quiz.isFree && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-                            Free
-                          </span>
-                        )}
-                      </div>
-
-                      <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
-                        <Languages className="w-3 h-3" />
-                        <span>En / हिं</span>
+                  {/* Top Tags Row */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-accent text-accent-foreground border border-primary/20">
+                        {quiz.isTeacherAuthored ? "Faculty Authored" : "Current Affairs"}
                       </span>
-                    </div>
-
-                    {/* Quiz Title with Link to Public Slug Page */}
-                    <div>
-                      <Link href={`/current-affairs-quizzes/${quizSlug}`} className="group/link">
-                        <h3 className="font-extrabold text-base text-foreground group-hover/link:text-teal-600 dark:group-hover/link:text-teal-400 transition-colors line-clamp-2 leading-snug">
-                          {quiz.title}
-                        </h3>
-                      </Link>
-                      {quiz.titleHi && (
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-                          {quiz.titleHi}
-                        </p>
+                      {quiz.isFree && (
+                        <span className="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25">
+                          Free
+                        </span>
                       )}
                     </div>
 
-                    {/* Meta Row: Questions, Time, Marks (12 to 16px internal gap) */}
-                    <div className="mt-3 pt-2 grid grid-cols-3 gap-2 py-2 border-y border-border text-center">
-                      <div>
-                        <span className="text-xs font-black text-foreground">
-                          {quiz.questions}
-                        </span>
-                        <p className="text-[10px] text-muted-foreground uppercase font-semibold">
-                          Questions
-                        </p>
-                      </div>
-                      <div>
-                        <span className="text-xs font-black text-foreground">
-                          {quiz.durationMinutes}m
-                        </span>
-                        <p className="text-[10px] text-muted-foreground uppercase font-semibold">
-                          Time
-                        </p>
-                      </div>
-                      <div>
-                        <span className="text-xs font-black text-foreground">
-                          {quiz.marks}
-                        </span>
-                        <p className="text-[10px] text-muted-foreground uppercase font-semibold">
-                          Marks
-                        </p>
-                      </div>
+                    <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1 font-devanagari shrink-0">
+                      <Languages className="w-3 h-3" aria-hidden="true" />
+                      <span>En / हिं</span>
+                    </span>
+                  </div>
+
+                  {/* Quiz Title */}
+                  <div className="space-y-0.5">
+                    <Link href={`/current-affairs-quizzes/${quizSlug}`} className="group/link">
+                      <h3 className="font-bold text-[15px] leading-[21px] text-foreground group-hover/link:text-primary transition-colors line-clamp-2">
+                        {quiz.title}
+                      </h3>
+                    </Link>
+                    {quiz.titleHi && (
+                      <p className="text-xs text-muted-foreground line-clamp-1 font-devanagari">
+                        {quiz.titleHi}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Compact Meta Row */}
+                  <div className="grid grid-cols-3 gap-2 py-2 border-y border-border text-center">
+                    <div>
+                      <span className="text-xs font-bold text-foreground">{quiz.questions}</span>
+                      <p className="text-[11px] text-muted-foreground font-medium">Questions</p>
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-foreground">{quiz.durationMinutes}m</span>
+                      <p className="text-[11px] text-muted-foreground font-medium">Time</p>
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-foreground">{quiz.marks}</span>
+                      <p className="text-[11px] text-muted-foreground font-medium">Marks</p>
                     </div>
                   </div>
 
-                  {/* Footer Action: stacks on phones so the CTA is full width and cannot sit under the floating AI button */}
-                  <div className="mt-5 pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
-                    <span className="text-[11px] font-semibold text-muted-foreground">
-                      {typeof quiz.attempts === "number"
-                        ? `${quiz.attempts.toLocaleString()} attempted`
-                        : null}
-                    </span>
+                  {/* Footer Action: no dead whitespace above attempt count */}
+                  <div className="mt-auto pt-0.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    {userRole === "ADMIN" && typeof quiz.attempts === "number" && quiz.attempts > 0 ? (
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        {quiz.attempts.toLocaleString()} attempted
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        Ready to attempt
+                      </span>
+                    )}
                     <div className="w-full sm:w-auto">
                       <TestActionButton
                         testId={quiz.id}
@@ -806,7 +964,7 @@ export default function CurrentAffairsQuizzesClient({
                         returnPath={`/current-affairs-quizzes/${quizSlug}`}
                         isGuest={isGuest}
                         size="sm"
-                        className="w-full sm:w-auto"
+                        className="w-full sm:w-auto min-h-[44px] sm:min-h-[36px]"
                       />
                     </div>
                   </div>

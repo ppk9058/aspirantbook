@@ -37,7 +37,6 @@ const FALLBACK_TUTORIALS: TutorialItem[] = [
                 ],
             },
         ],
-        _count: { enrollments: 342 },
     },
     {
         id: "tut-pyq-masterclass",
@@ -56,7 +55,6 @@ const FALLBACK_TUTORIALS: TutorialItem[] = [
                 lessons: [{ id: "upsc-t-l1", title: "Basic Structure Doctrine & Evolution" }],
             },
         ],
-        _count: { enrollments: 890 },
     },
     {
         id: "tut-bpsc-special",
@@ -75,7 +73,6 @@ const FALLBACK_TUTORIALS: TutorialItem[] = [
                 lessons: [{ id: "bpsc-t-l1", title: "Magadha Empire & Mauryan Administration" }],
             },
         ],
-        _count: { enrollments: 520 },
     },
     {
         id: "tut-genai-mastery",
@@ -94,7 +91,6 @@ const FALLBACK_TUTORIALS: TutorialItem[] = [
                 lessons: [{ id: "ai-t-l1", title: "Hallucination Detection & Benchmarks" }],
             },
         ],
-        _count: { enrollments: 120 },
     },
 ]
 
@@ -115,9 +111,6 @@ async function fetchTutorials(isStaff: boolean, sortedGoalsStr: string): Promise
                         select: { id: true, title: true, type: true, videoUrl: true },
                     },
                 },
-            },
-            _count: {
-                select: { enrollments: true },
             },
         },
     })
@@ -170,7 +163,6 @@ async function fetchTutorials(isStaff: boolean, sortedGoalsStr: string): Promise
                     videoUrl: l.videoUrl,
                 })),
             })),
-            _count: t._count,
         }))
     }
 
@@ -208,7 +200,7 @@ export default async function TutorialsPage() {
     }
 
     return (
-        <div className="max-w-7xl mx-auto py-4 sm:py-6 px-4 sm:px-6 lg:px-8 pb-24 lg:pb-8">
+        <div className="max-w-7xl mx-auto py-2 sm:py-5 px-3 sm:px-6 lg:px-8 pb-24 lg:pb-8">
             <TutorialsClientView
                 key={goalIds.join(",") || "all"}
                 initialTutorials={tutorials}
