@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef } from "react"
-import { Upload, X, Image as ImageIcon, Loader2 } from "lucide-react"
+import { Upload, X, Image as ImageIcon, Loader2, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
 
@@ -11,83 +11,89 @@ interface ImageUploadProps {
     onRemove?: () => void
     disabled?: boolean
     folder?: string
+    /** Server-side upload endpoint (multipart POST, returns { url }). */
+    uploadUrl?: string
 }
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
 
 export function ImageUpload({
     value,
     onChange,
     onRemove,
     disabled = false,
-    folder = "images",
+    folder = "test-series-banners",
+    uploadUrl = "/api/exam/series/upload",
 }: ImageUploadProps) {
     const [uploading, setUploading] = useState(false)
-    const [progress, setProgress] = useState(0)
+    const [error, setError] = useState<string | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
+        const input = e.target
+        const file = input.files?.[0]
         if (!file) return
 
+        setError(null)
+
         // Validate file type
-        if (!file.type.startsWith("image/")) {
-            alert("Please select an image file")
+        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+            setError("Please select a PNG, JPG, WEBP or GIF image.")
+            input.value = ""
             return
         }
 
         // Validate file size (5MB max)
-        if (file.size > 5 * 1024 * 1024) {
-            alert("Image must be less than 5MB")
+        if (file.size > MAX_IMAGE_BYTES) {
+            setError("Image must be less than 5MB.")
+            input.value = ""
             return
         }
 
         try {
             setUploading(true)
-            setProgress(0)
 
-            // Get presigned URL from API
-            const response = await fetch("/api/upload/presigned-url", {
+            const formData = new FormData()
+            formData.append("file", file)
+            formData.append("folder", folder)
+
+            const response = await fetch(uploadUrl, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    filename: file.name,
-                    contentType: file.type,
-                    fileSize: file.size,
-                    folder,
-                }),
+                body: formData,
             })
+
+            let payload: any = null
+            try {
+                payload = await response.json()
+            } catch (parseError) {
+                console.error("Upload response was not JSON:", parseError)
+                payload = null
+            }
 
             if (!response.ok) {
-                const error = await response.json()
-                throw new Error(error.error || "Failed to get upload URL")
+                throw new Error(payload?.error || "Failed to upload image")
+            }
+            if (!payload?.url) {
+                throw new Error("Upload response did not include a file URL")
             }
 
-            const { presignedUrl, url } = await response.json()
-
-            // Upload file to S3
-            const uploadResponse = await fetch(presignedUrl, {
-                method: "PUT",
-                body: file,
-                headers: {
-                    "Content-Type": file.type,
-                },
-            })
-
-            if (!uploadResponse.ok) {
-                throw new Error("Failed to upload file")
-            }
-
-            setProgress(100)
-            onChange(url)
-        } catch (error) {
-            console.error("Upload error:", error)
-            alert(error instanceof Error ? error.message : "Failed to upload image")
+            onChange(payload.url)
+        } catch (uploadError) {
+            console.error("Upload error:", uploadError)
+            setError(
+                uploadError instanceof Error ? uploadError.message : "Failed to upload image"
+            )
         } finally {
             setUploading(false)
-            setProgress(0)
+            if (fileInputRef.current) {
+                fileInputRef.current.value = ""
+            }
         }
     }
 
     const handleRemove = () => {
+        setError(null)
         if (onRemove) {
             onRemove()
         } else {
@@ -99,11 +105,11 @@ export function ImageUpload({
     }
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-2.5">
             <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/webp,image/gif"
                 onChange={handleFileSelect}
                 disabled={disabled || uploading}
                 className="hidden"
@@ -115,6 +121,7 @@ export function ImageUpload({
                         src={value}
                         alt="Uploaded image"
                         fill
+                        sizes="(max-width: 768px) 100vw, 448px"
                         className="object-cover"
                     />
                     {!disabled && (
@@ -122,6 +129,7 @@ export function ImageUpload({
                             type="button"
                             variant="destructive"
                             size="icon"
+                            aria-label="Remove image"
                             className="absolute top-2 right-2"
                             onClick={handleRemove}
                         >
@@ -131,7 +139,16 @@ export function ImageUpload({
                 </div>
             ) : (
                 <div
+                    role="button"
+                    tabIndex={0}
+                    aria-disabled={disabled || uploading}
                     onClick={() => !disabled && !uploading && fileInputRef.current?.click()}
+                    onKeyDown={(e) => {
+                        if ((e.key === "Enter" || e.key === " ") && !disabled && !uploading) {
+                            e.preventDefault()
+                            fileInputRef.current?.click()
+                        }
+                    }}
                     className={`
                         relative aspect-video w-full max-w-md rounded-lg border-2 border-dashed
                         flex flex-col items-center justify-center gap-2
@@ -141,7 +158,7 @@ export function ImageUpload({
                     {uploading ? (
                         <>
                             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                            <p className="text-sm text-muted-foreground">Uploading... {progress}%</p>
+                            <p className="text-sm text-muted-foreground">Uploading...</p>
                         </>
                     ) : (
                         <>
@@ -153,6 +170,16 @@ export function ImageUpload({
                         </>
                     )}
                 </div>
+            )}
+
+            {error && (
+                <p
+                    role="alert"
+                    className="flex items-start gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400"
+                >
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{error}</span>
+                </p>
             )}
         </div>
     )

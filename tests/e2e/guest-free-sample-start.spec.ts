@@ -119,12 +119,13 @@ test.describe("Guest start free sample, mobile OTP login and student attempt flo
     const uniquePhone = `98${Math.floor(10000000 + Math.random() * 90000000)}`;
     await phoneInput.first().fill(uniquePhone);
 
-    const getOtpBtn = page.getByRole("button", { name: /Send OTP|Get OTP|Continue/i });
+    const getOtpBtn = page.getByRole("button", { name: /^(Send OTP|Get OTP|Continue)$/i });
     await getOtpBtn.click();
 
-    // Wait for OTP step (6 segmented tel inputs)
+    // Wait for OTP step (6 segmented tel inputs). Generous timeout because the
+    // dev server may compile /api/auth/mobile-login on the first request.
     const otpDigits = page.locator('input[type="tel"][maxlength="1"]');
-    await expect(otpDigits.first()).toBeVisible({ timeout: 5000 });
+    await expect(otpDigits.first()).toBeVisible({ timeout: 15000 });
 
     // Set up response listener for mobile-login API call
     const loginResponsePromise = page.waitForResponse(

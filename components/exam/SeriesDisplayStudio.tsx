@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   AlertCircle,
   ArrowDown,
@@ -59,13 +59,16 @@ export default function SeriesDisplayStudio({ packageId, packageSlug }: SeriesDi
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null)
   const [dirty, setDirty] = useState(false)
   const [showPreview, setShowPreview] = useState(true)
+  const loadRequestRef = useRef(0)
 
   const loadConfig = useCallback(async () => {
+    const requestId = ++loadRequestRef.current
     setLoading(true)
     setLoadError(null)
     try {
       const res = await fetch(endpoint)
       const json = await res.json().catch(() => null)
+      if (requestId !== loadRequestRef.current) return
       if (!res.ok || !json?.config) {
         throw new Error(json?.error || `Failed to load landing content (status ${res.status})`)
       }
@@ -73,15 +76,21 @@ export default function SeriesDisplayStudio({ packageId, packageSlug }: SeriesDi
       setDirty(false)
       setSaveError(null)
     } catch (err: any) {
+      if (requestId !== loadRequestRef.current) return
       console.error("[SeriesDisplayStudio] load error:", err)
       setLoadError(err?.message || "Failed to load landing content.")
     } finally {
-      setLoading(false)
+      if (requestId === loadRequestRef.current) setLoading(false)
     }
   }, [endpoint])
 
   useEffect(() => {
-    loadConfig()
+    void loadConfig()
+    // Drop stale responses (e.g. React StrictMode double effect in dev) so a
+    // late GET can never overwrite edits the user has already started.
+    return () => {
+      loadRequestRef.current += 1
+    }
   }, [loadConfig])
 
   const patchJourney = (patch: Partial<SeriesDisplayConfig["journey"]>) => {

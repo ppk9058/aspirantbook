@@ -42,6 +42,7 @@ describe("API v1: Exam Series, My-Tests, and Leaderboard Parity", () => {
         isFree: true,
         totalTests: 1,
         freeTests: 1,
+        languages: "English, Hindi",
         createdById: studentUser.id,
       },
     });
@@ -59,6 +60,7 @@ describe("API v1: Exam Series, My-Tests, and Leaderboard Parity", () => {
         positiveMarks: 1.0,
         negativeMarks: 0.25,
         isPublished: true,
+        syllabus: "Indian Polity, History",
         createdById: studentUser.id,
       },
     });
@@ -138,9 +140,19 @@ describe("API v1: Exam Series, My-Tests, and Leaderboard Parity", () => {
     assert.equal(json.ok, true);
     assert.equal(json.data.series.id, seriesId);
     assert.equal(json.data.isEnrolled, true);
+    assert.equal(json.data.series.price, null);
+    assert.equal(json.data.series.originalPrice, null);
+    assert.deepEqual(json.data.series.languages, ["English", "Hindi"]);
+    assert.ok(json.data.series.displayConfig, "Expected per-series displayConfig for mobile");
+    assert.equal(json.data.series.displayConfig.journey.enabled, true);
+    assert.equal(json.data.series.displayConfig.journey.steps.length, 6);
+    assert.equal(json.data.series.displayConfig.hero.ribbonText, "ONLINE");
     assert.ok(json.data.tests.length >= 1);
     const testItem = json.data.tests.find((t: any) => t.id === testId);
     assert.ok(testItem);
+    assert.deepEqual(testItem.languages, ["English", "Hindi"]);
+    assert.equal(testItem.syllabus, "Indian Polity, History");
+    assert.equal(testItem.syllabusHi, null);
     assert.equal(testItem.userStatus.status, "SUBMITTED");
     assert.equal(testItem.userStatus.score, 8.5);
   });
