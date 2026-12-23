@@ -803,7 +803,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                 {seriesData.title}
                             </h1>
 
-                            {/* Visual Banner (full banner visible, natural aspect ratio, never cropped) */}
+                            {/* Visual Banner (full banner visible, served directly from R2 CDN, never cropped) */}
                             {currentSeries.bannerUrl && (
                                 <div className="w-full rounded-2xl overflow-hidden border border-border shadow-xs bg-muted">
                                     <Image
@@ -811,6 +811,8 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                         alt={seriesData.title}
                                         width={1200}
                                         height={400}
+                                        priority
+                                        unoptimized
                                         sizes="(max-width: 1024px) 100vw, 66vw"
                                         className="block w-full h-auto object-contain"
                                     />
