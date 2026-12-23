@@ -279,25 +279,5 @@ export function normalizeSeriesDisplayConfig(raw: unknown): SeriesDisplayConfig 
   }
 }
 
-/** Rounded discount percentage when originalPrice > price, otherwise null. */
-export function computeDiscountPercent(
-  price: number | null | undefined,
-  originalPrice: number | null | undefined
-): number | null {
-  if (typeof price !== "number" || typeof originalPrice !== "number") return null
-  if (price <= 0 || originalPrice <= price) return null
-  const pct = Math.round(((originalPrice - price) / originalPrice) * 100)
-  return pct > 0 ? pct : null
-}
-
-/** Resolves the discount pill text: explicit override wins, otherwise auto-computed. */
-export function resolveDiscountLabel(
-  config: HeroConfig,
-  price: number | null | undefined,
-  originalPrice: number | null | undefined
-): string | null {
-  const override = config.discountLabel?.trim()
-  if (override) return override
-  const pct = computeDiscountPercent(price, originalPrice)
-  return pct ? `Discount of ${pct}% applied` : null
-}
+// Shared with the Expo app so both surfaces format discount pills the same way.
+export { computeDiscountPercent, resolveDiscountLabel } from "@aspirantbook/shared"

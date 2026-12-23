@@ -14,18 +14,17 @@ import { useSession } from "next-auth/react"
 import {
     Clock,
     Globe,
-    Share2,
     Check,
     Plus,
     CheckCheck,
     Lock,
-    Play,
+    PencilLine,
+    Target,
     ArrowRight,
     Search,
     X,
     Bookmark,
     Shield,
-    FileText,
     HelpCircle,
     ChevronRight,
     Award,
@@ -50,8 +49,8 @@ import { isIndividuallyPriced as checkIsPriced } from "@/lib/pricing/is-priced"
 import { resolveTestLockState, isPaidSeriesEnrolled } from "@/lib/test-series/lock-state"
 import { formatLiveEndTime, isLiveWindowActive } from "@/lib/test-series/live-window"
 import { TEST_TYPE_LABELS } from "@/lib/exam/labels"
+import { formatTestTypeKicker, resolveTestCardBullets } from "@aspirantbook/shared"
 import { ChipScroller, chipClassName } from "@/components/ui/redesign/ChipScroller"
-import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 import Image from "next/image"
 
 interface TestItem {
@@ -157,7 +156,6 @@ function TestCardItem({
 
     const hasEnglish = Boolean(test.syllabus?.trim())
     const hasHindi = Boolean(test.syllabusHi?.trim())
-    const hasSyllabus = hasEnglish || hasHindi
     const hasBothLanguages = hasEnglish && hasHindi
 
     const displayedSyllabus =
@@ -182,78 +180,144 @@ function TestCardItem({
         isEnrolled: isEnrolled || Boolean(hasActivePass),
     })
 
+    const kicker = formatTestTypeKicker(test.testType)
+    const bullets = resolveTestCardBullets(currentSeries?.examName, currentSeries?.category)
+    const isFreeBadge = Boolean(
+        test.isFree || (test as any).accessMode === "FREE" || (test as any).isFreeSample
+    )
+
     return (
-        <div className="p-4 sm:p-5 space-y-3 transition-colors hover:bg-gray-50/40 dark:hover:bg-white/5">
-            {/* Row 1: Title and All Action Buttons */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 flex-wrap min-w-0 flex-1">
-                    <h4 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white leading-snug break-words">
-                        {test.title}
-                    </h4>
-                    {currentSeries.isPro && (test.isFree || (test as any).accessMode === "FREE" || (test as any).isFreeSample) ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 uppercase shrink-0">
-                            Free
-                        </span>
-                    ) : test.isFree ? (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 uppercase shrink-0">
-                            Free
-                        </span>
-                    ) : (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1 uppercase shrink-0">
-                            <Lock className="h-2.5 w-2.5" />
-                            Pro
-                        </span>
-                    )}
-                </div>
+        <div
+            data-testid="series-test-card"
+            className="rounded-2xl border border-border bg-card p-3.5 sm:p-5 shadow-xs space-y-3 min-w-0"
+        >
+            {/* Type kicker */}
+            <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                <Star className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="break-words">{kicker}</span>
+            </div>
 
-                <div className="w-full sm:w-auto flex items-center justify-end flex-wrap gap-2 shrink-0">
-                    {canViewSolutions ? (
-                        <Link
-                            href={solutionsHref}
-                            className="min-h-[44px] px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/40 text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-                            title="View Solutions"
-                        >
-                            <Check className="h-3.5 w-3.5 text-emerald-600" />
-                            <span>Solutions</span>
-                        </Link>
-                    ) : (
-                        <button
-                            type="button"
-                            disabled
-                            className="min-h-[44px] px-3 py-2 rounded-xl border border-gray-200/70 dark:border-gray-800 text-gray-400 dark:text-gray-600 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-not-allowed opacity-60 shrink-0"
-                            title={solutionsLockedReason}
-                        >
-                            <Lock className="h-3.5 w-3.5" />
-                            <span>Solutions</span>
-                        </button>
-                    )}
+            {/* Title + tier badge */}
+            <div className="flex items-start justify-between gap-2.5 min-w-0">
+                <h4 className="text-[15px] sm:text-base font-bold text-foreground leading-snug break-words min-w-0 flex-1">
+                    {test.title}
+                </h4>
+                {isFreeBadge ? (
+                    <span className="inline-flex items-center rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 shrink-0">
+                        Free
+                    </span>
+                ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-amber-700 dark:text-amber-300 shrink-0">
+                        <Lock className="h-3 w-3" aria-hidden="true" />
+                        Pro
+                    </span>
+                )}
+            </div>
 
-                    {canViewLeaderboard ? (
-                        <Link
-                            href={`/test-series/${test.id}/leaderboard`}
-                            className="min-h-[44px] px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:text-sky-600 dark:hover:text-sky-400 hover:border-sky-500/40 text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-                            title="View Leaderboard"
-                        >
-                            <BarChart3 className="h-3.5 w-3.5 text-sky-600" />
-                            <span>Rankings</span>
-                        </Link>
-                    ) : (
-                        <button
-                            type="button"
-                            disabled
-                            className="min-h-[44px] px-3 py-2 rounded-xl border border-gray-200/70 dark:border-gray-800 text-gray-400 dark:text-gray-600 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-not-allowed opacity-60 shrink-0"
-                            title={leaderboardLockedReason}
-                        >
-                            <Lock className="h-3.5 w-3.5" />
-                            <span>Rankings</span>
-                        </button>
-                    )}
+            {/* Two short bullets */}
+            <ul className="space-y-1.5">
+                {bullets.map((line, idx) => (
+                    <li
+                        key={idx}
+                        className="flex items-start gap-2 text-xs sm:text-[13px] text-foreground/80 leading-relaxed"
+                    >
+                        <span
+                            className="mt-[7px] h-1 w-1 rounded-full bg-foreground/50 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span className="break-words">{line}</span>
+                    </li>
+                ))}
+            </ul>
 
+            {/* Meta pills */}
+            <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                    <PencilLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{test.questions} Questions</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-violet-50 dark:bg-violet-950/40 px-2.5 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300">
+                    <Target className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{test.marks} Marks</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                    <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{test.durationMinutes} Mins</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 dark:bg-teal-950/40 px-2.5 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 max-w-full">
+                    <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="break-words">{test.languages}</span>
+                </span>
+            </div>
+
+            {/* Solutions + All India Rankings pills */}
+            <div className="flex flex-wrap items-center gap-2">
+                {canViewSolutions ? (
+                    <Link
+                        href={solutionsHref}
+                        title="View Solutions"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted/70 transition-colors"
+                    >
+                        <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                        <span>Solutions Included</span>
+                    </Link>
+                ) : (
+                    <button
+                        type="button"
+                        disabled
+                        title={solutionsLockedReason}
+                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-muted-foreground cursor-not-allowed"
+                    >
+                        <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Solutions Included</span>
+                    </button>
+                )}
+
+                {canViewLeaderboard ? (
+                    <Link
+                        href={`/test-series/${test.id}/leaderboard`}
+                        title="View Leaderboard"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted/70 transition-colors"
+                    >
+                        <BarChart3 className="h-3.5 w-3.5 text-sky-600 shrink-0" aria-hidden="true" />
+                        <span>All India Rankings</span>
+                    </Link>
+                ) : (
+                    <button
+                        type="button"
+                        disabled
+                        title={leaderboardLockedReason}
+                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-muted-foreground cursor-not-allowed"
+                    >
+                        <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>All India Rankings</span>
+                    </button>
+                )}
+            </div>
+
+            {/* Bottom row: View Syllabus (left) + primary action (right) */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <button
+                    type="button"
+                    onClick={() => setSyllabusOpen((prev) => !prev)}
+                    aria-expanded={syllabusOpen}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-border bg-card text-foreground hover:bg-muted text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer shrink-0"
+                >
+                    <BookOpen className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
+                    <span className="whitespace-nowrap">View Syllabus</span>
+                    <ChevronDown
+                        className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${syllabusOpen ? "rotate-180" : ""}`}
+                        aria-hidden="true"
+                    />
+                </button>
+
+                <div className="flex items-center gap-2 shrink-0 ml-auto">
                     <TestActionButton
                         testId={test.id}
                         seriesId={currentSeries.id}
                         testTitle={test.title}
                         status={testStatusMap[test.id]}
+                        size="md"
                         loading={statusLoading || (!lockState.isFreeForUser && enrollmentLoading)}
                         returnPath={`/test-series/${currentSeries.id}`}
                         isLocked={lockState.lockedForUser}
@@ -272,86 +336,51 @@ function TestCardItem({
                 </div>
             </div>
 
-            {/* Row 2: Meta Row */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-gray-500 dark:text-gray-400 font-medium">
-                <span className="flex items-center gap-1">
-                    <FileText className="h-3.5 w-3.5 text-gray-400" />
-                    <span>{test.questions} Questions</span>
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                    <Award className="h-3.5 w-3.5 text-gray-400" />
-                    <span>{test.marks} Marks</span>
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5 text-gray-400" />
-                    <span>{test.durationMinutes} Mins</span>
-                </span>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                    <Globe className="h-3.5 w-3.5 text-gray-400" />
-                    <span>{test.languages}</span>
-                </span>
-            </div>
-
-            {/* Row 3: Collapsible Syllabus (hidden if no syllabus) */}
-            {hasSyllabus && displayedSyllabus && (
-                <div className="space-y-2">
-                    <button
-                        type="button"
-                        onClick={() => setSyllabusOpen((prev) => !prev)}
-                        aria-expanded={syllabusOpen}
-                        className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-lg border border-border bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground transition-colors cursor-pointer"
-                    >
-                        <BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                        <span>{syllabusOpen ? "Hide Syllabus" : "Syllabus"}</span>
-                        <ChevronDown
-                            className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${syllabusOpen ? "rotate-180" : ""}`}
-                            aria-hidden="true"
-                        />
-                    </button>
-
-                    {syllabusOpen && (
-                        <div className="bg-muted/40 rounded-xl p-3.5 sm:p-4 border border-border space-y-2.5">
-                            <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-1.5">
-                                    <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
-                                    <span className="text-xs font-bold text-foreground uppercase tracking-wider">
-                                        Syllabus
-                                    </span>
-                                </div>
-                                {hasBothLanguages && (
-                                    <div className="inline-flex rounded-lg border border-border p-0.5 bg-card text-xs font-semibold">
-                                        <button
-                                            type="button"
-                                            onClick={() => setSyllabusLang("en")}
-                                            className={`px-3 py-1.5 min-h-[36px] rounded-md transition-colors cursor-pointer inline-flex items-center justify-center ${
-                                                syllabusLang === "en"
-                                                    ? "bg-primary text-primary-foreground shadow-2xs"
-                                                    : "text-muted-foreground hover:text-foreground"
-                                            }`}
-                                        >
-                                            English
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setSyllabusLang("hi")}
-                                            className={`px-3 py-1.5 min-h-[36px] rounded-md transition-colors cursor-pointer inline-flex items-center justify-center font-devanagari ${
-                                                syllabusLang === "hi"
-                                                    ? "bg-primary text-primary-foreground shadow-2xs"
-                                                    : "text-muted-foreground hover:text-foreground"
-                                            }`}
-                                        >
-                                            हिन्दी
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                            <div className="text-[14px] sm:text-[15px] text-foreground/90 leading-relaxed whitespace-pre-line break-words font-devanagari">
-                                {displayedSyllabus}
-                            </div>
+            {/* Collapsible syllabus panel */}
+            {syllabusOpen && (
+                <div className="bg-muted/40 rounded-xl p-3.5 sm:p-4 border border-border space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                            <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
+                            <span className="text-xs font-bold text-foreground uppercase tracking-wider">
+                                Syllabus
+                            </span>
                         </div>
+                        {hasBothLanguages && (
+                            <div className="inline-flex rounded-lg border border-border p-0.5 bg-card text-xs font-semibold">
+                                <button
+                                    type="button"
+                                    onClick={() => setSyllabusLang("en")}
+                                    className={`px-3 py-1.5 min-h-[36px] rounded-md transition-colors cursor-pointer inline-flex items-center justify-center ${
+                                        syllabusLang === "en"
+                                            ? "bg-primary text-primary-foreground shadow-2xs"
+                                            : "text-muted-foreground hover:text-foreground"
+                                    }`}
+                                >
+                                    English
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setSyllabusLang("hi")}
+                                    className={`px-3 py-1.5 min-h-[36px] rounded-md transition-colors cursor-pointer inline-flex items-center justify-center font-devanagari ${
+                                        syllabusLang === "hi"
+                                            ? "bg-primary text-primary-foreground shadow-2xs"
+                                            : "text-muted-foreground hover:text-foreground"
+                                    }`}
+                                >
+                                    हिन्दी
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                    {displayedSyllabus ? (
+                        <div className="text-[14px] sm:text-[15px] text-foreground/90 leading-relaxed whitespace-pre-line break-words font-devanagari">
+                            {displayedSyllabus}
+                        </div>
+                    ) : (
+                        <p className="text-xs sm:text-sm text-muted-foreground">
+                            Syllabus details for this test will be shared soon.
+                        </p>
                     )}
                 </div>
             )}
@@ -523,7 +552,6 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
             fetchEnrollment()
         },
     })
-    const [shareCopied, setShareCopied] = useState(false)
     const [selectedTestToAttempt, setSelectedTestToAttempt] = useState<TestItem | null>(null)
 
     // Load tests from the database API on mount
@@ -649,14 +677,6 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
         )
     }
 
-    const handleShare = () => {
-        if (typeof window !== "undefined" && navigator?.clipboard) {
-            navigator.clipboard.writeText(window.location.href)
-            setShareCopied(true)
-            setTimeout(() => setShareCopied(false), 2000)
-        }
-    }
-
     if (seriesLoading) {
         return (
             <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
@@ -695,7 +715,6 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
 
     const mockTestsCount = tests.filter((t) => t.testType !== "PREVIOUS_YEAR").length
     const pypTestsCount = tests.filter((t) => t.testType === "PREVIOUS_YEAR").length
-    const firstFreeTest = tests.find((t) => t.isFree || (t as any).accessMode === "FREE")
     const hasAccess = isEnrolled || Boolean(passStatus.hasActivePass)
 
     // Sections scoped by active tab
@@ -845,27 +864,8 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                     }
                                 />
 
-                                <div className="flex flex-wrap items-center gap-2.5">
-                                    {!session?.user && firstFreeTest && (
-                                        <Link
-                                            href={`/test-series/${seriesId}/instructions?testId=${encodeURIComponent(firstFreeTest.id)}`}
-                                            className="min-h-[44px] px-4 py-2 rounded-xl border border-border bg-card text-primary hover:bg-muted font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5"
-                                        >
-                                            <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                                            <span>Start free test</span>
-                                        </Link>
-                                    )}
-
-                                    <button
-                                        type="button"
-                                        onClick={handleShare}
-                                        className="min-h-[44px] px-4 py-2 rounded-xl border border-border bg-card text-foreground hover:bg-muted font-semibold text-xs sm:text-sm transition-colors cursor-pointer inline-flex items-center gap-2"
-                                    >
-                                        <Share2 className="h-4 w-4 text-primary" aria-hidden="true" />
-                                        <span>{shareCopied ? "Link Copied!" : "Share"}</span>
-                                    </button>
-
-                                    {canCreate && (
+                                {canCreate && (
+                                    <div className="flex flex-wrap items-center gap-2.5">
                                         <Link
                                             href={`/teacher/test-series/create?seriesId=${seriesId}&category=${encodeURIComponent(currentSeries.category)}`}
                                             className="min-h-[44px] px-4 py-2 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-2"
@@ -873,16 +873,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                             <Plus className="h-4 w-4" aria-hidden="true" />
                                             <span>Create Test in Studio</span>
                                         </Link>
-                                    )}
-                                </div>
-                                {!(currentSeries?.isFree ?? (currentSeries?.isPro ? false : true)) && !(isEnrolled || passStatus.hasActivePass) && (
-                                    <CheckoutPolicyLinks
-                                        prefix={
-                                            isSeriesPriced
-                                                ? "Purchasing means you agree to our"
-                                                : "Getting the Pass means you agree to our"
-                                        }
-                                    />
+                                    </div>
                                 )}
                             </div>
                         </div>
@@ -990,18 +981,15 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                 if (slicedTests.length === 0) return null
 
                                 return (
-                                    <div
-                                        key={section.id}
-                                        className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs"
-                                    >
-                                        <div className="px-4 py-2.5 flex items-center gap-2 border-b border-border bg-muted/40">
+                                    <div key={section.id} className="space-y-2.5">
+                                        <div className="px-1 flex items-center gap-2">
                                             <div className="w-2 h-2 rounded-full shrink-0 bg-primary" aria-hidden="true" />
                                             <h3 className="text-xs sm:text-sm font-bold text-foreground uppercase tracking-wider">
                                                 {section.title} ({section.count})
                                             </h3>
                                         </div>
 
-                                        <div className="divide-y divide-border">
+                                        <div className="space-y-3">
                                             {slicedTests.map((test) => (
                                                 <TestCardItem
                                                     key={test.id}

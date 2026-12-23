@@ -153,6 +153,34 @@ export interface AttemptSolutionsDto {
   questions: QuestionSolutionDto[];
 }
 
+export interface ExamSeriesJourneyStepDto {
+  id: string;
+  badge: string;
+  title: string;
+  description: string;
+  icon: string;
+  accent: string;
+}
+
+export interface ExamSeriesJourneyConfigDto {
+  enabled: boolean;
+  heading: string;
+  headingHighlight: string;
+  steps: ExamSeriesJourneyStepDto[];
+}
+
+export interface ExamSeriesHeroConfigDto {
+  ribbonText: string;
+  badgeText: string;
+  discountLabel: string;
+  exploreLabel: string;
+}
+
+export interface ExamSeriesDisplayConfigDto {
+  journey: ExamSeriesJourneyConfigDto;
+  hero: ExamSeriesHeroConfigDto;
+}
+
 export interface ExamSeriesPackageDto {
   id: string;
   slug: string;
@@ -174,6 +202,9 @@ export interface ExamSeriesPackageDto {
   tags: string[];
   isFree: boolean;
   isPro: boolean;
+  price?: number | null;
+  originalPrice?: number | null;
+  displayConfig?: ExamSeriesDisplayConfigDto;
   isEnrolled?: boolean;
 }
 
@@ -188,6 +219,9 @@ export interface ExamSeriesTestItemDto {
   totalQuestions: number;
   accessMode: string;
   isFree: boolean;
+  languages?: string[];
+  syllabus?: string | null;
+  syllabusHi?: string | null;
   order: number;
   userStatus?: {
     attemptId?: string | null;

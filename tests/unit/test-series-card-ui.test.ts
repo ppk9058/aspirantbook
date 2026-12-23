@@ -1,0 +1,68 @@
+import assert from "node:assert/strict"
+import { describe, it } from "node:test"
+import fs from "node:fs"
+import path from "node:path"
+
+const ROOT = process.cwd()
+const read = (rel: string) => fs.readFileSync(path.resolve(ROOT, rel), "utf-8")
+
+describe("test series landing card UI contract", () => {
+  const page = read("app/(dashboard)/test-series/[id]/TestSeriesDetailClient.tsx")
+
+  it("renders standalone rounded test cards with the approved card anatomy", () => {
+    assert.match(page, /data-testid="series-test-card"/)
+    assert.match(page, /formatTestTypeKicker\(test\.testType\)/)
+    assert.match(page, /resolveTestCardBullets\(currentSeries\?\.examName, currentSeries\?\.category\)/)
+    assert.match(page, /Solutions Included/)
+    assert.match(page, /All India Rankings/)
+    assert.match(page, /View Syllabus/)
+    assert.match(page, /Questions/)
+    assert.match(page, /Marks/)
+    assert.match(page, /Mins/)
+    assert.match(page, /min-h-\[44px\]/)
+  })
+
+  it("removes the hero policy links, Start free test and Share controls", () => {
+    assert.doesNotMatch(page, /CheckoutPolicyLinks/)
+    assert.doesNotMatch(page, /Start free test/i)
+    assert.doesNotMatch(page, /Share2/)
+    assert.doesNotMatch(page, /handleShare/)
+    assert.doesNotMatch(page, /shareCopied/)
+    assert.match(page, /hidePolicyLinks/)
+  })
+})
+
+describe("test series admin image upload regression (no Unauthorized alert / fake progress)", () => {
+  const component = read("components/ui/image-upload.tsx")
+  const route = read("app/api/exam/series/upload/route.ts")
+
+  it("uses the server-side public upload endpoint with folder and inline errors", () => {
+    assert.match(component, /uploadUrl = "\/api\/exam\/series\/upload"/)
+    assert.match(component, /default.*test-series-banners|folder = "test-series-banners"/)
+    assert.match(component, /formData\.append\("file", file\)/)
+    assert.match(component, /formData\.append\("folder", folder\)/)
+    assert.match(component, /role="alert"/)
+    assert.match(component, /AlertCircle/)
+    assert.doesNotMatch(component, /\/api\/upload\/presigned-url/)
+    assert.doesNotMatch(component, /\balert\(/)
+    assert.doesNotMatch(component, /uploadProgress/)
+  })
+
+  it("route enforces admin/teacher auth, whitelisted folders and public storage", () => {
+    assert.match(route, /getCurrentUserContext\(\)/)
+    assert.match(route, /user\.role !== "ADMIN" && user\.role !== "TEACHER"/)
+    assert.match(route, /test-series-banners/)
+    assert.match(route, /test-series-thumbnails/)
+    assert.match(route, /storageClass: "public"/)
+    assert.match(route, /storeUpload\(/)
+    assert.doesNotMatch(route, /\/api\/upload\/presigned-url|generatePresigned/i)
+  })
+
+  it("studio modals pass whitelisted folders", () => {
+    const edit = read("components/exam/EditPackageModal.tsx")
+    const create = read("components/exam/CreateSeriesModal.tsx")
+    assert.match(edit, /folder="test-series-thumbnails"/)
+    assert.match(edit, /folder="test-series-banners"/)
+    assert.match(create, /folder="test-series-banners"/)
+  })
+})

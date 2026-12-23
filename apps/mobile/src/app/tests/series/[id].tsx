@@ -6,41 +6,112 @@ import {
   TouchableOpacity,
   RefreshControl,
   StyleSheet,
+  Image,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import * as WebBrowser from "expo-web-browser";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  Clock,
-  Award,
   ChevronLeft,
-  CheckCircle2,
-  Play,
-  RotateCcw,
-  BarChart2,
-  ExternalLink,
+  Star,
+  Globe,
   Layers,
+  Award,
+  Percent,
+  ShoppingCart,
+  CheckCircle2,
+  Monitor,
+  MessageSquare,
+  FileText,
+  ClipboardCheck,
+  Trophy,
+  BarChart2,
+  PlayCircle,
+  BookOpen,
+  Clock,
+  Target,
+  Users,
   Sparkles,
 } from "lucide-react-native";
 import { Card } from "../../../components/primitives/Card";
 import { Chip } from "../../../components/primitives/Chip";
-import { Badge } from "../../../components/primitives/Badge";
 import { Button } from "../../../components/primitives/Button";
 import { Skeleton } from "../../../components/primitives/Skeleton";
 import { EmptyState } from "../../../components/primitives/EmptyState";
-import { openWebUrl } from "../../../lib/web-links";
 import { ErrorState } from "../../../components/primitives/ErrorState";
+import { SeriesTestCard } from "../../../components/exam/SeriesTestCard";
+import { openWebUrl } from "../../../lib/web-links";
 import { useTheme } from "../../../theme/ThemeProvider";
+import { useAuth } from "../../../context/AuthContext";
 import { api } from "../../../lib/api";
-import { pluralize } from "../../../lib/formatters";
-import { ExamSeriesTestItemDto } from "@aspirantbook/shared";
+import {
+  ExamSeriesTestItemDto,
+  computeDiscountPercent,
+  isTestLockedForViewer,
+  resolveDiscountLabel,
+} from "@aspirantbook/shared";
 
 type TestFilter = "ALL" | "FULL_MOCK" | "SECTIONAL_TEST" | "FREE";
+
+const JOURNEY_ICONS: Record<string, React.ComponentType<{ size?: number; color?: string }>> = {
+  attempt: Monitor,
+  discussion: MessageSquare,
+  pdf: FileText,
+  snapshot: ClipboardCheck,
+  rank: Trophy,
+  swot: BarChart2,
+  video: PlayCircle,
+  notes: BookOpen,
+  clock: Clock,
+  target: Target,
+  users: Users,
+  sparkles: Sparkles,
+};
+
+function getJourneyAccent(accent: string, isDark: boolean) {
+  switch (accent) {
+    case "orange":
+      return {
+        badgeBg: "#f97316",
+        chipBg: isDark ? "rgba(249,115,22,0.25)" : "#fff7ed",
+        chipText: isDark ? "#fed7aa" : "#9a3412",
+        icon: isDark ? "#fb923c" : "#f97316",
+        border: "#f97316",
+      };
+    case "emerald":
+      return {
+        badgeBg: "#059669",
+        chipBg: isDark ? "rgba(16,185,129,0.25)" : "#ecfdf5",
+        chipText: isDark ? "#a7f3d0" : "#065f46",
+        icon: isDark ? "#34d399" : "#059669",
+        border: "#059669",
+      };
+    case "violet":
+      return {
+        badgeBg: "#7c3aed",
+        chipBg: isDark ? "rgba(124,58,237,0.3)" : "#f5f3ff",
+        chipText: isDark ? "#ddd6fe" : "#5b21b6",
+        icon: isDark ? "#a78bfa" : "#7c3aed",
+        border: "#7c3aed",
+      };
+    case "blue":
+    default:
+      return {
+        badgeBg: "#1448d8",
+        chipBg: isDark ? "rgba(20,72,216,0.35)" : "#eff6ff",
+        chipText: isDark ? "#bfdbfe" : "#1e40af",
+        icon: isDark ? "#60a5fa" : "#1448d8",
+        border: isDark ? "#3b82f6" : "#1448d8",
+      };
+  }
+}
 
 export default function ExamSeriesDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { colors, tokens } = useTheme();
+  const { colors, isDark } = useTheme();
+  const { hasActivePass } = useAuth();
+  const insets = useSafeAreaInsets();
   const [activeFilter, setActiveFilter] = useState<TestFilter>("ALL");
 
   const seriesQuery = useQuery({
@@ -59,7 +130,7 @@ export default function ExamSeriesDetailScreen() {
   const filteredTests = useMemo(() => {
     if (!data?.tests) return [];
     if (activeFilter === "ALL") return data.tests;
-    if (activeFilter === "FREE") return data.tests.filter((t) => t.isFree);
+    if (activeFilter === "FREE") return data.tests.filter((t) => t.isFree || t.accessMode === "FREE");
     return data.tests.filter((t) => t.testType === activeFilter);
   }, [data?.tests, activeFilter]);
 
@@ -112,6 +183,47 @@ export default function ExamSeriesDetailScreen() {
 
   const { series, tests, isEnrolled } = data;
 
+  const seriesIsFree = Boolean(series.isFree) || series.isPro === false;
+  const heroCfg = series.displayConfig?.hero;
+  const journeyCfg = series.displayConfig?.journey;
+  const ribbonText = heroCfg ? heroCfg.ribbonText : "ONLINE";
+  const badgeText = heroCfg ? heroCfg.badgeText : "NEW";
+  const showJourney = Boolean(
+    journeyCfg && journeyCfg.enabled !== false && journeyCfg.steps && journeyCfg.steps.length > 0
+  );
+
+  const price = typeof series.price === "number" ? series.price : null;
+  const originalPrice = typeof series.originalPrice === "number" ? series.originalPrice : null;
+  const isIndividuallyPriced = typeof price === "number" && Number.isFinite(price) && price > 0;
+  const hasStrikePrice =
+    isIndividuallyPriced && typeof originalPrice === "number" && originalPrice > (price as number);
+  const discountPercent = computeDiscountPercent(price, originalPrice);
+  const discountLabel = resolveDiscountLabel(heroCfg ?? { discountLabel: "" }, price, originalPrice);
+
+  const totalTestsCount =
+    typeof series.totalTests === "number" ? series.totalTests : tests.length;
+  const freeTestsCount = typeof series.freeTests === "number" ? series.freeTests : 0;
+  const languagesLabel =
+    series.languages && series.languages.length > 0
+      ? series.languages.join(", ")
+      : "English, Hindi";
+  const highlights = Array.isArray(series.highlights) ? series.highlights : [];
+
+  const showStickyBar = !isEnrolled && !hasActivePass && !seriesIsFree;
+  const showHeroPrice =
+    isIndividuallyPriced && !isEnrolled && !(hasActivePass && !seriesIsFree);
+  const stickyPrice = isIndividuallyPriced ? `₹${(price as number).toLocaleString("en-IN")}` : null;
+  const stickyOriginal = hasStrikePrice
+    ? `₹${(originalPrice as number).toLocaleString("en-IN")}`
+    : null;
+  const stickyTitle = isIndividuallyPriced
+    ? `${totalTestsCount} ${totalTestsCount === 1 ? "test" : "tests"} included`
+    : "Unlock All Tests";
+  const stickySubtitle = isIndividuallyPriced
+    ? null
+    : "Get Pass on website to access full series";
+  const stickyButtonLabel = isIndividuallyPriced ? "Buy Now" : "Get Pass";
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* 52px Top Header */}
@@ -130,7 +242,10 @@ export default function ExamSeriesDetailScreen() {
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          showStickyBar ? { paddingBottom: 132 + insets.bottom } : null,
+        ]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -140,52 +255,258 @@ export default function ExamSeriesDetailScreen() {
           />
         }
       >
-        {/* Series Overview Banner */}
-        <Card style={styles.bannerCard}>
-          <View style={styles.badgeRow}>
-            <Badge label={series.category} variant="primary" size="sm" />
-            {isEnrolled ? (
-              <Badge label="ENROLLED" variant="success" size="sm" />
-            ) : series.isFree ? (
-              <Badge label="FREE BUNDLE" variant="success" size="sm" />
-            ) : (
-              <Badge label="PRO SERIES" variant="pass" size="sm" />
-            )}
-          </View>
+        {/* Series Overview Hero Card */}
+        <Card style={styles.heroCard}>
+          {(ribbonText || badgeText) && (
+            <View style={styles.heroTopRow}>
+              {ribbonText ? (
+                <View style={[styles.ribbon, { backgroundColor: colors.primary }]}>
+                  <Text style={styles.ribbonText}>{ribbonText}</Text>
+                </View>
+              ) : (
+                <View />
+              )}
+              {badgeText ? (
+                <View style={styles.heroBadge}>
+                  <Text style={styles.heroBadgeText}>{badgeText}</Text>
+                </View>
+              ) : null}
+            </View>
+          )}
 
-          <Text style={[styles.seriesTitle, { color: colors.textPrimary }]}>
-            {series.title}
-          </Text>
-
-          {series.description ? (
-            <Text style={[styles.seriesDesc, { color: colors.textSecondary }]}>
-              {series.description}
+          <View style={styles.heroBody}>
+            <Text style={[styles.seriesTitle, { color: colors.textPrimary }]}>
+              {series.title}
             </Text>
-          ) : null}
 
-          <View style={styles.metaRow}>
-            <View style={styles.metaItem}>
-              <Layers size={14} color={colors.primary} />
-              <Text style={[styles.metaText, { color: colors.textPrimary }]}>
-                {series.totalTests} {series.totalTests === 1 ? "Total Test" : "Total Tests"}
-              </Text>
+            {series.bannerUrl ? (
+              <View style={[styles.bannerWrap, { borderColor: colors.border }]}>
+                <Image
+                  source={{ uri: series.bannerUrl }}
+                  style={styles.bannerImage}
+                  resizeMode="cover"
+                  accessibilityLabel={series.title}
+                />
+              </View>
+            ) : null}
+
+            {/* Key Stats Strip */}
+            <View style={styles.metaRow}>
+              <View
+                style={[
+                  styles.statPill,
+                  { backgroundColor: colors.surfaceSecondary, borderColor: colors.border },
+                ]}
+              >
+                <Layers size={13} color={colors.textSecondary} />
+                <Text style={[styles.statText, { color: colors.textPrimary }]}>
+                  {totalTestsCount} {totalTestsCount === 1 ? "Total Test" : "Total Tests"}
+                </Text>
+              </View>
+              {freeTestsCount > 0 && (
+                <View style={[styles.statPill, styles.freeStatPill]}>
+                  <Award size={13} color={isDark ? "#34d399" : "#047857"} />
+                  <Text style={[styles.statText, { color: isDark ? "#6ee7b7" : "#047857" }]}>
+                    {freeTestsCount} {freeTestsCount === 1 ? "FREE TEST" : "FREE TESTS"}
+                  </Text>
+                </View>
+              )}
+              <View style={[styles.statPill, styles.langStatPill]}>
+                <Globe size={13} color={isDark ? "#38bdf8" : "#0369a1"} />
+                <Text style={[styles.statText, { color: isDark ? "#7dd3fc" : "#0369a1" }]}>
+                  {languagesLabel}
+                </Text>
+              </View>
+              {isEnrolled && (
+                <View style={[styles.statPill, styles.enrolledPill]}>
+                  <CheckCircle2 size={13} color={isDark ? "#34d399" : "#047857"} />
+                  <Text style={[styles.statText, { color: isDark ? "#6ee7b7" : "#047857" }]}>
+                    ENROLLED
+                  </Text>
+                </View>
+              )}
             </View>
-            <View style={styles.metaItem}>
-              <Award size={14} color={colors.success} />
-              <Text style={[styles.metaText, { color: colors.textPrimary }]}>
-                {series.freeTests} {series.freeTests === 1 ? "Free Mock" : "Free Mocks"}
+
+            {/* Highlights as star bullets */}
+            {highlights.length > 0 && (
+              <View style={styles.highlights}>
+                {highlights.map((point, idx) => (
+                  <View key={idx} style={styles.highlightRow}>
+                    <Star
+                      size={15}
+                      color={isDark ? "#fbbf24" : "#f59e0b"}
+                      fill={isDark ? "rgba(251,191,36,0.25)" : "#fef3c7"}
+                    />
+                    <Text style={[styles.highlightText, { color: colors.textPrimary }]}>
+                      {point}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {series.description ? (
+              <Text style={[styles.seriesDesc, { color: colors.textSecondary }]}>
+                {series.description}
               </Text>
-            </View>
-            <View style={styles.metaItem}>
-              <Text style={[styles.metaText, { color: colors.textMuted }]}>
-                {series.languages?.join(", ") || "English, Hindi"}
-              </Text>
+            ) : null}
+
+            {/* Pricing + CTA */}
+            <View style={[styles.pricingBlock, { borderTopColor: colors.border }]}>
+              {showHeroPrice && (
+                <View style={styles.priceRow}>
+                  <Text style={[styles.priceText, { color: isDark ? "#7dd3fc" : "#0f766e" }]}>
+                    ₹{(price as number).toLocaleString("en-IN")}
+                  </Text>
+                  {hasStrikePrice && (
+                    <Text style={[styles.strikeText, { color: colors.textMuted }]}>
+                      ₹{(originalPrice as number).toLocaleString("en-IN")}
+                    </Text>
+                  )}
+                  {discountLabel ? (
+                    <View style={styles.discountPill}>
+                      <Percent size={12} color={isDark ? "#6ee7b7" : "#047857"} />
+                      <Text style={[styles.discountText, { color: isDark ? "#6ee7b7" : "#047857" }]}>
+                        {discountLabel}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+              )}
+
+              {isEnrolled ? (
+                <Button
+                  title="My Tests"
+                  variant="primary"
+                  size="md"
+                  icon={<CheckCircle2 size={16} color="#FFFFFF" />}
+                  onPress={() => router.push("/my-tests" as any)}
+                />
+              ) : hasActivePass && !seriesIsFree ? (
+                <View style={styles.passIncludedPill}>
+                  <CheckCircle2 size={14} color={isDark ? "#34d399" : "#047857"} />
+                  <Text style={[styles.passIncludedText, { color: isDark ? "#6ee7b7" : "#047857" }]}>
+                    Included in your Pass
+                  </Text>
+                </View>
+              ) : !seriesIsFree && isIndividuallyPriced ? (
+                <Button
+                  title="Buy Now"
+                  variant="primary"
+                  size="md"
+                  icon={<ShoppingCart size={16} color="#FFFFFF" />}
+                  onPress={handleUnlockOnWeb}
+                />
+              ) : !seriesIsFree ? (
+                <Button
+                  title="Get Pass"
+                  variant="primary"
+                  size="md"
+                  icon={<Award size={16} color="#FFFFFF" />}
+                  onPress={handleUnlockOnWeb}
+                />
+              ) : null}
             </View>
           </View>
         </Card>
 
+        {/* Colorful six-step journey band (per-series editable in studio) */}
+        {showJourney && journeyCfg && (
+          <View
+            accessibilityLabel="How this test series works"
+            testID="series-journey-strip"
+            style={[
+              styles.journeyBand,
+              {
+                backgroundColor: isDark ? "#0f172a" : "#fff7ed",
+                borderColor: isDark ? "#1e293b" : "#ffedd5",
+              },
+            ]}
+          >
+            <View style={styles.journeyHeader}>
+              <Text style={[styles.journeyTitle, { color: colors.textPrimary }]}>
+                {journeyCfg.heading}
+                {journeyCfg.headingHighlight ? (
+                  <Text style={styles.journeyHighlight}>
+                    {" "}
+                    {journeyCfg.headingHighlight}
+                  </Text>
+                ) : null}
+              </Text>
+            </View>
+
+            <View style={styles.journeyGrid}>
+              {journeyCfg.steps.map((step, idx) => {
+                const Icon = JOURNEY_ICONS[step.icon] || Sparkles;
+                const accent = getJourneyAccent(step.accent, isDark);
+                return (
+                  <View
+                    key={step.id}
+                    testID="series-journey-step"
+                    style={[
+                      styles.journeyStep,
+                      {
+                        backgroundColor: colors.surface,
+                        borderColor: colors.border,
+                        borderBottomColor: accent.border,
+                      },
+                    ]}
+                  >
+                    <View style={styles.journeyStepTop}>
+                      <View style={[styles.journeyNumber, { backgroundColor: accent.badgeBg }]}>
+                        <Text style={styles.journeyNumberText}>
+                          {String(idx + 1).padStart(2, "0")}
+                        </Text>
+                      </View>
+                      {step.badge ? (
+                        <View
+                          style={[styles.journeyBadge, { backgroundColor: accent.chipBg }]}
+                        >
+                          <Text
+                            style={[styles.journeyBadgeText, { color: accent.chipText }]}
+                            numberOfLines={1}
+                          >
+                            {step.badge}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
+
+                    <View
+                      style={[
+                        styles.journeyIconWrap,
+                        {
+                          backgroundColor: colors.surfaceSecondary,
+                        },
+                      ]}
+                    >
+                      <Icon size={22} color={accent.icon} />
+                    </View>
+
+                    <Text style={[styles.journeyStepTitle, { color: colors.textPrimary }]}>
+                      {step.title}
+                    </Text>
+                    {step.description ? (
+                      <Text
+                        style={[styles.journeyStepDesc, { color: colors.textSecondary }]}
+                      >
+                        {step.description}
+                      </Text>
+                    ) : null}
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
         {/* Filter Chips (web match: test-series/[id]/TestSeriesDetailClient.tsx) */}
-        <View style={styles.filterRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}
+          style={styles.filterScroll}
+        >
           <Chip
             label="All Tests"
             selected={activeFilter === "ALL"}
@@ -206,7 +527,7 @@ export default function ExamSeriesDetailScreen() {
             selected={activeFilter === "FREE"}
             onPress={() => setActiveFilter("FREE")}
           />
-        </View>
+        </ScrollView>
 
         {/* Tests List */}
         <View style={styles.testsList}>
@@ -220,137 +541,118 @@ export default function ExamSeriesDetailScreen() {
           ) : (
             filteredTests.map((test: ExamSeriesTestItemDto) => {
               const status = test.userStatus?.status || "NOT_STARTED";
-              const hasAttempt = status !== "NOT_STARTED";
-              const isSubmitted = status === "SUBMITTED";
-              const isInProgress = status === "IN_PROGRESS";
+              const isLocked = isTestLockedForViewer({
+                isFree: test.isFree,
+                accessMode: test.accessMode,
+                seriesIsFree,
+                isEnrolled,
+                hasActivePass,
+              });
 
               return (
-                <Card key={test.id} style={styles.testCard}>
-                  <View style={styles.testHeader}>
-                    <Badge
-                      label={test.isFree ? "FREE MOCK" : "PRO"}
-                      variant={test.isFree ? "success" : "neutral"}
-                      size="sm"
-                    />
-                    <View style={styles.timeTag}>
-                      <Clock size={12} color={colors.textMuted} />
-                      <Text style={[styles.timeText, { color: colors.textMuted }]}>
-                        {pluralize(test.durationMinutes, "min")}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <Text style={[styles.testTitle, { color: colors.textPrimary }]}>
-                    {test.title}
-                  </Text>
-
-                  <Text style={[styles.testMeta, { color: colors.textSecondary }]}>
-                    {pluralize(test.totalQuestions, "Question")} • {pluralize(test.totalMarks, "Mark")}
-                  </Text>
-
-                  {/* User Attempt Status Banner if applicable */}
-                  {hasAttempt && (
-                    <View
-                      style={[
-                        styles.statusBanner,
-                        {
-                          backgroundColor: isSubmitted
-                            ? "rgba(16, 185, 129, 0.1)"
-                            : "rgba(245, 158, 11, 0.1)",
-                        },
-                      ]}
-                    >
-                      {isSubmitted ? (
-                        <Text style={[styles.statusText, { color: colors.success }]}>
-                          Score: {test.userStatus?.score ?? 0} / {test.userStatus?.totalMarks ?? test.totalMarks}
-                        </Text>
-                      ) : (
-                        <Text style={[styles.statusText, { color: colors.warning }]}>
-                          Attempt In Progress
-                        </Text>
-                      )}
-                    </View>
-                  )}
-
-                  {/* Actions */}
-                  <View style={styles.testActionsRow}>
-                    {isInProgress ? (
-                      <Button
-                        title="Resume Test"
-                        variant="primary"
-                        size="sm"
-                        onPress={() =>
-                          router.push({
-                            pathname: "/tests/[id]/runner",
-                            params: { id: test.id, attemptId: test.userStatus?.attemptId || "" },
-                          })
-                        }
-                      />
-                    ) : isSubmitted ? (
-                      <View style={styles.buttonGroup}>
-                        <Button
-                          title="View Result"
-                          variant="secondary"
-                          size="sm"
-                          onPress={() =>
-                            router.push({
-                              pathname: "/tests/[id]/result",
-                              params: { id: test.id, attemptId: test.userStatus?.attemptId || "" },
-                            })
-                          }
-                        />
-                        <Button
-                          title="Retake"
-                          variant="ghost"
-                          size="sm"
-                          onPress={() => router.push(`/tests/${test.id}` as any)}
-                        />
-                      </View>
-                    ) : (
-                      <Button
-                        title="Start Test"
-                        variant={test.isFree ? "primary" : "secondary"}
-                        size="sm"
-                        onPress={() => router.push(`/tests/${test.id}` as any)}
-                      />
-                    )}
-                  </View>
-                </Card>
+                <SeriesTestCard
+                  key={test.id}
+                  test={test}
+                  examName={series.examName}
+                  category={series.category}
+                  seriesLanguages={series.languages}
+                  isLocked={isLocked}
+                  isIndividuallyPriced={isIndividuallyPriced}
+                  onStartTest={() => router.push(`/tests/${test.id}` as any)}
+                  onResumeTest={() =>
+                    router.push({
+                      pathname: "/tests/[id]/runner",
+                      params: { id: test.id, attemptId: test.userStatus?.attemptId || "" },
+                    } as any)
+                  }
+                  onViewResult={() =>
+                    router.push({
+                      pathname: "/tests/[id]/result",
+                      params: { id: test.id, attemptId: test.userStatus?.attemptId || "" },
+                    } as any)
+                  }
+                  onRetake={() => router.push(`/tests/${test.id}` as any)}
+                  onUnlock={handleUnlockOnWeb}
+                  onOpenSolutions={(attemptId) =>
+                    router.push({
+                      pathname: "/tests/[id]/solutions",
+                      params: { id: test.id, attemptId },
+                    } as any)
+                  }
+                  onOpenLeaderboard={() =>
+                    router.push({
+                      pathname: "/tests/[id]/leaderboard",
+                      params: { id: test.id },
+                    } as any)
+                  }
+                />
               );
             })
           )}
         </View>
       </ScrollView>
 
-      {/* Sticky Bottom Enrollment Bar (if not enrolled and pro) */}
-      {!isEnrolled && !series.isFree && (
+      {/* Sticky Bottom Enrollment Bar (not enrolled, paid series) */}
+      {showStickyBar && (
         <View
           style={[
             styles.stickyBottom,
             {
               backgroundColor: colors.surface,
               borderTopColor: colors.border,
+              paddingBottom: Math.max(insets.bottom, 12),
             },
           ]}
         >
           <View style={styles.stickyLeft}>
-            <Text style={[styles.stickyTitle, { color: colors.textPrimary }]}>
-              Unlock All Tests
+            {stickyPrice ? (
+              <View style={styles.stickyPriceRow}>
+                <Text style={[styles.stickyPrice, { color: colors.textPrimary }]}>
+                  {stickyPrice}
+                </Text>
+                {stickyOriginal ? (
+                  <Text style={[styles.stickyStrike, { color: colors.textMuted }]}>
+                    {stickyOriginal}
+                  </Text>
+                ) : null}
+                {discountPercent ? (
+                  <View style={styles.stickyOffPill}>
+                    <Text style={styles.stickyOffText}>{discountPercent}% OFF</Text>
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+            <Text
+              style={[
+                stickyPrice ? styles.stickyIncluded : styles.stickyTitle,
+                { color: stickyPrice ? colors.textSecondary : colors.textPrimary },
+              ]}
+              numberOfLines={1}
+            >
+              {stickyTitle}
             </Text>
-            <Text style={[styles.stickySubtitle, { color: colors.textSecondary }]}>
-              Enroll on website to access full series
-            </Text>
-            {unlockError && (
-              <Text style={{ color: colors.danger, fontSize: 12, marginTop: 4 }}>
+            {stickySubtitle ? (
+              <Text
+                style={[styles.stickySubtitle, { color: colors.textSecondary }]}
+                numberOfLines={1}
+              >
+                {stickySubtitle}
+              </Text>
+            ) : null}
+            {unlockError ? (
+              <Text style={[styles.stickyError, { color: colors.danger }]}>
                 {unlockError}
               </Text>
-            )}
+            ) : null}
           </View>
           <Button
-            title="Enroll on Web"
+            title={stickyButtonLabel}
             variant="primary"
             size="md"
+            icon={<ShoppingCart size={15} color="#FFFFFF" />}
             onPress={handleUnlockOnWeb}
+            style={styles.stickyButton}
+            textStyle={styles.stickyButtonText}
           />
         </View>
       )}
@@ -386,92 +688,251 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 80,
   },
-  bannerCard: {
-    padding: 16,
+  heroCard: {
+    padding: 0,
     marginBottom: 16,
+    overflow: "hidden",
   },
-  badgeRow: {
+  heroTopRow: {
     flexDirection: "row",
-    gap: 8,
-    marginBottom: 10,
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+  },
+  ribbon: {
+    borderBottomRightRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  ribbonText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 1.2,
+  },
+  heroBadge: {
+    backgroundColor: "#fbbf24",
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginRight: 16,
+    marginTop: 10,
+  },
+  heroBadgeText: {
+    color: "#78350f",
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 0.6,
+  },
+  heroBody: {
+    padding: 16,
+    gap: 12,
   },
   seriesTitle: {
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: "800",
-    lineHeight: 26,
-    marginBottom: 8,
+    lineHeight: 27,
   },
-  seriesDesc: {
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 14,
+  bannerWrap: {
+    width: "100%",
+    height: 176,
+    borderRadius: 14,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  bannerImage: {
+    width: "100%",
+    height: "100%",
   },
   metaRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 16,
-  },
-  metaItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  metaText: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  filterRow: {
-    flexDirection: "row",
     gap: 8,
-    marginBottom: 16,
   },
-  testsList: {
-    gap: 12,
-  },
-  testCard: {
-    padding: 16,
-  },
-  testHeader: {
+  statPill: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    gap: 5,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
   },
-  timeTag: {
+  freeStatPill: {
+    backgroundColor: "rgba(16,185,129,0.1)",
+    borderColor: "rgba(16,185,129,0.28)",
+  },
+  langStatPill: {
+    backgroundColor: "rgba(14,165,233,0.1)",
+    borderColor: "rgba(14,165,233,0.25)",
+  },
+  enrolledPill: {
+    backgroundColor: "rgba(16,185,129,0.1)",
+    borderColor: "rgba(16,185,129,0.28)",
+  },
+  statText: {
+    fontSize: 11.5,
+    fontWeight: "700",
+  },
+  highlights: {
+    gap: 8,
+    paddingTop: 2,
+  },
+  highlightRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+  },
+  highlightText: {
+    fontSize: 13,
+    lineHeight: 19,
+    flex: 1,
+  },
+  seriesDesc: {
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  pricingBlock: {
+    borderTopWidth: 1,
+    paddingTop: 12,
+    gap: 10,
+  },
+  priceRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+  },
+  priceText: {
+    fontSize: 26,
+    fontWeight: "900",
+    letterSpacing: -0.5,
+  },
+  strikeText: {
+    fontSize: 14,
+    fontWeight: "600",
+    textDecorationLine: "line-through",
+  },
+  discountPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    backgroundColor: "rgba(16,185,129,0.1)",
+    borderWidth: 1,
+    borderColor: "rgba(16,185,129,0.25)",
   },
-  timeText: {
+  discountText: {
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  passIncludedPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 6,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    backgroundColor: "rgba(16,185,129,0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(16,185,129,0.3)",
+  },
+  passIncludedText: {
     fontSize: 12,
+    fontWeight: "800",
   },
-  testTitle: {
-    fontSize: 16,
+  journeyBand: {
+    borderWidth: 1,
+    borderRadius: 20,
+    padding: 14,
+    marginBottom: 16,
+  },
+  journeyHeader: {
+    marginBottom: 14,
+    alignItems: "center",
+  },
+  journeyTitle: {
+    fontSize: 18,
+    fontWeight: "900",
+    lineHeight: 24,
+    textAlign: "center",
+  },
+  journeyHighlight: {
+    color: "#f97316",
+  },
+  journeyGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: 10,
+  },
+  journeyStep: {
+    width: "48.5%",
+    borderWidth: 1,
+    borderBottomWidth: 4,
+    borderRadius: 14,
+    padding: 10,
+    alignItems: "center",
+  },
+  journeyStepTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    alignSelf: "stretch",
+    gap: 6,
+    marginBottom: 8,
+  },
+  journeyNumber: {
+    borderRadius: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+  },
+  journeyNumberText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "900",
+  },
+  journeyBadge: {
+    borderRadius: 999,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    flexShrink: 1,
+  },
+  journeyBadgeText: {
+    fontSize: 10,
     fontWeight: "700",
-    lineHeight: 22,
+  },
+  journeyIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 6,
   },
-  testMeta: {
+  journeyStepTitle: {
     fontSize: 13,
-    marginBottom: 12,
+    fontWeight: "900",
+    textAlign: "center",
+    lineHeight: 17,
   },
-  statusBanner: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    marginBottom: 12,
+  journeyStepDesc: {
+    fontSize: 11,
+    lineHeight: 15,
+    textAlign: "center",
+    marginTop: 3,
   },
-  statusText: {
-    fontSize: 13,
-    fontWeight: "700",
+  filterScroll: {
+    marginBottom: 14,
+    marginHorizontal: -16,
   },
-  testActionsRow: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
+  filterRow: {
+    paddingHorizontal: 16,
   },
-  buttonGroup: {
-    flexDirection: "row",
-    gap: 8,
+  testsList: {
+    gap: 0,
   },
   stickyBottom: {
     position: "absolute",
@@ -481,8 +942,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 12,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingTop: 12,
     borderTopWidth: 1,
     elevation: 8,
     shadowColor: "#000",
@@ -492,14 +954,57 @@ const styles = StyleSheet.create({
   },
   stickyLeft: {
     flex: 1,
-    marginRight: 12,
+    minWidth: 0,
+  },
+  stickyPriceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  stickyPrice: {
+    fontSize: 18,
+    fontWeight: "900",
+  },
+  stickyStrike: {
+    fontSize: 12,
+    textDecorationLine: "line-through",
+    fontWeight: "600",
+  },
+  stickyOffPill: {
+    backgroundColor: "rgba(16,185,129,0.14)",
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  stickyOffText: {
+    color: "#047857",
+    fontSize: 10.5,
+    fontWeight: "900",
+  },
+  stickyIncluded: {
+    fontSize: 11.5,
+    fontWeight: "600",
+    marginTop: 1,
   },
   stickyTitle: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   stickySubtitle: {
-    fontSize: 12,
+    fontSize: 11.5,
     marginTop: 2,
+  },
+  stickyError: {
+    fontSize: 11.5,
+    fontWeight: "600",
+    marginTop: 3,
+  },
+  stickyButton: {
+    flexShrink: 0,
+    paddingHorizontal: 18,
+  },
+  stickyButtonText: {
+    fontSize: 13.5,
   },
 });
