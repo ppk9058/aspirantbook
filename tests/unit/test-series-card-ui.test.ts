@@ -71,4 +71,16 @@ describe("test series admin image upload regression (no Unauthorized alert / fak
     assert.match(edit, /folder="test-series-banners"/)
     assert.match(create, /folder="test-series-banners"/)
   })
+
+  it("compresses uploads to WebP, sets immutable R2 Cache-Control, and loads hero banner directly", () => {
+    const uploader = read("components/ui/image-upload.tsx")
+    const s3 = read("lib/s3.ts")
+    const detail = read("app/(dashboard)/test-series/[id]/TestSeriesDetailClient.tsx")
+
+    assert.match(uploader, /optimizeImageForUpload/)
+    assert.match(uploader, /image\/webp/)
+    assert.match(uploader, /unoptimized/)
+    assert.match(s3, /public, max-age=31536000, immutable/)
+    assert.match(detail, /src=\{currentSeries\.bannerUrl\}[\s\S]{0,300}priority[\s\S]{0,120}unoptimized/)
+  })
 })

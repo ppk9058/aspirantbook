@@ -17,6 +17,51 @@ interface ImageUploadProps {
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
+const MAX_UPLOAD_DIMENSION = 1600
+const WEBP_QUALITY = 0.85
+
+/**
+ * Resize and convert static raster images to WebP in the browser before upload
+ * so multi-megabyte PNGs upload ~10x faster and load instantly from R2.
+ * Falls back to the original file if compression is unsupported or not smaller.
+ */
+async function optimizeImageForUpload(file: File): Promise<File> {
+    if (
+        typeof window === "undefined" ||
+        file.type === "image/gif" ||
+        (file.type === "image/webp" && file.size <= 350 * 1024)
+    ) {
+        return file
+    }
+
+    let bitmap: ImageBitmap | null = null
+    try {
+        bitmap = await createImageBitmap(file)
+        const scale = Math.min(1, MAX_UPLOAD_DIMENSION / Math.max(bitmap.width, bitmap.height))
+        const targetWidth = Math.max(1, Math.round(bitmap.width * scale))
+        const targetHeight = Math.max(1, Math.round(bitmap.height * scale))
+
+        const canvas = document.createElement("canvas")
+        canvas.width = targetWidth
+        canvas.height = targetHeight
+        const ctx = canvas.getContext("2d")
+        if (!ctx) return file
+
+        ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight)
+
+        const blob = await new Promise<Blob | null>((resolve) =>
+            canvas.toBlob(resolve, "image/webp", WEBP_QUALITY)
+        )
+        if (!blob || blob.size >= file.size) return file
+
+        const baseName = file.name.replace(/\.[^.]+$/, "") || "image"
+        return new File([blob], `${baseName}.webp`, { type: "image/webp" })
+    } catch {
+        return file
+    } finally {
+        bitmap?.close()
+    }
+}
 
 export function ImageUpload({
     value,
@@ -32,20 +77,20 @@ export function ImageUpload({
 
     const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const input = e.target
-        const file = input.files?.[0]
-        if (!file) return
+        const selectedFile = input.files?.[0]
+        if (!selectedFile) return
 
         setError(null)
 
         // Validate file type
-        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        if (!ALLOWED_IMAGE_TYPES.includes(selectedFile.type)) {
             setError("Please select a PNG, JPG, WEBP or GIF image.")
             input.value = ""
             return
         }
 
         // Validate file size (5MB max)
-        if (file.size > MAX_IMAGE_BYTES) {
+        if (selectedFile.size > MAX_IMAGE_BYTES) {
             setError("Image must be less than 5MB.")
             input.value = ""
             return
@@ -53,6 +98,8 @@ export function ImageUpload({
 
         try {
             setUploading(true)
+
+            const file = await optimizeImageForUpload(selectedFile)
 
             const formData = new FormData()
             formData.append("file", file)
@@ -121,6 +168,7 @@ export function ImageUpload({
                         src={value}
                         alt="Uploaded image"
                         fill
+                        unoptimized
                         sizes="(max-width: 768px) 100vw, 448px"
                         className="object-cover"
                     />
