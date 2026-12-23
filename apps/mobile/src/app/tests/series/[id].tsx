@@ -113,6 +113,7 @@ export default function ExamSeriesDetailScreen() {
   const { hasActivePass } = useAuth();
   const insets = useSafeAreaInsets();
   const [activeFilter, setActiveFilter] = useState<TestFilter>("ALL");
+  const [bannerAspect, setBannerAspect] = useState(3);
 
   const seriesQuery = useQuery({
     queryKey: ["exam-series-detail", id],
@@ -283,9 +284,15 @@ export default function ExamSeriesDetailScreen() {
               <View style={[styles.bannerWrap, { borderColor: colors.border }]}>
                 <Image
                   source={{ uri: series.bannerUrl }}
-                  style={styles.bannerImage}
-                  resizeMode="cover"
+                  style={[styles.bannerImage, { aspectRatio: bannerAspect }]}
+                  resizeMode="contain"
                   accessibilityLabel={series.title}
+                  onLoad={(event) => {
+                    const source = event.nativeEvent?.source;
+                    if (source?.width && source?.height) {
+                      setBannerAspect(source.width / source.height);
+                    }
+                  }}
                 />
               </View>
             ) : null}
@@ -396,6 +403,7 @@ export default function ExamSeriesDetailScreen() {
                   size="md"
                   icon={<ShoppingCart size={16} color="#FFFFFF" />}
                   onPress={handleUnlockOnWeb}
+                  style={styles.compactBuyButton}
                 />
               ) : !seriesIsFree ? (
                 <Button
@@ -651,7 +659,11 @@ export default function ExamSeriesDetailScreen() {
             size="md"
             icon={<ShoppingCart size={15} color="#FFFFFF" />}
             onPress={handleUnlockOnWeb}
-            style={styles.stickyButton}
+            style={
+              isIndividuallyPriced
+                ? { ...styles.stickyButton, ...styles.compactBuyButton }
+                : styles.stickyButton
+            }
             textStyle={styles.stickyButtonText}
           />
         </View>
@@ -734,14 +746,12 @@ const styles = StyleSheet.create({
   },
   bannerWrap: {
     width: "100%",
-    height: 176,
     borderRadius: 14,
     borderWidth: 1,
     overflow: "hidden",
   },
   bannerImage: {
     width: "100%",
-    height: "100%",
   },
   metaRow: {
     flexDirection: "row",
@@ -1006,5 +1016,9 @@ const styles = StyleSheet.create({
   },
   stickyButtonText: {
     fontSize: 13.5,
+  },
+  // Compact Buy Now height (~30% shorter than the 48px md button).
+  compactBuyButton: {
+    minHeight: 34,
   },
 });

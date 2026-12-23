@@ -8,6 +8,7 @@ import {
   isTestLockedForViewer,
   resolveDiscountLabel,
   resolveTestCardBullets,
+  resolveTestCardTitleSize,
 } from "../../packages/shared/src/test-series-card"
 
 describe("shared test-series card helpers", () => {
@@ -33,6 +34,15 @@ describe("shared test-series card helpers", () => {
       "Strict previous-year pattern",
       "Designed as probable questions for the final exam",
     ])
+  })
+
+  it("shrinks the title size bucket as titles get longer", () => {
+    assert.equal(resolveTestCardTitleSize("Short Title"), "default")
+    assert.equal(resolveTestCardTitleSize("72nd BPSC Full Length Test 4"), "compact")
+    assert.equal(resolveTestCardTitleSize("A".repeat(25)), "compact")
+    assert.equal(resolveTestCardTitleSize("A".repeat(37)), "small")
+    assert.equal(resolveTestCardTitleSize("A".repeat(51)), "tiny")
+    assert.equal(resolveTestCardTitleSize(null), "default")
   })
 
   it("computes discount percentages and labels consistently", () => {

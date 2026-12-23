@@ -49,7 +49,7 @@ import { isIndividuallyPriced as checkIsPriced } from "@/lib/pricing/is-priced"
 import { resolveTestLockState, isPaidSeriesEnrolled } from "@/lib/test-series/lock-state"
 import { formatLiveEndTime, isLiveWindowActive } from "@/lib/test-series/live-window"
 import { TEST_TYPE_LABELS } from "@/lib/exam/labels"
-import { formatTestTypeKicker, resolveTestCardBullets } from "@aspirantbook/shared"
+import { formatTestTypeKicker, resolveTestCardBullets, resolveTestCardTitleSize } from "@aspirantbook/shared"
 import { ChipScroller, chipClassName } from "@/components/ui/redesign/ChipScroller"
 import Image from "next/image"
 
@@ -95,6 +95,7 @@ function TestCardItem({
     isEnrolled,
     enrollmentLoading,
     hasActivePass,
+    passPending,
     setIsPassModalOpen,
     onBuySeries,
 }: {
@@ -108,6 +109,7 @@ function TestCardItem({
     enrollmentLoading: boolean
     /** Database-backed Pass entitlement (server resolved). */
     hasActivePass?: boolean
+    passPending?: boolean
     setIsPassModalOpen: (open: boolean) => void
     onBuySeries?: () => void
 }) {
@@ -185,6 +187,12 @@ function TestCardItem({
     const isFreeBadge = Boolean(
         test.isFree || (test as any).accessMode === "FREE" || (test as any).isFreeSample
     )
+    const titleSizeClass = {
+        default: "text-[15px] sm:text-base",
+        compact: "text-[14px] sm:text-[15px]",
+        small: "text-[13px] sm:text-sm",
+        tiny: "text-[12px] sm:text-[13px]",
+    }[resolveTestCardTitleSize(test.title)]
 
     return (
         <div
@@ -197,9 +205,13 @@ function TestCardItem({
                 <span className="break-words">{kicker}</span>
             </div>
 
-            {/* Title + tier badge */}
-            <div className="flex items-start justify-between gap-2.5 min-w-0">
-                <h4 className="text-[15px] sm:text-base font-bold text-foreground leading-snug break-words min-w-0 flex-1">
+            {/* Title + tier badge (single line, long titles shrink/truncate) */}
+            <div className="flex items-center justify-between gap-2.5 min-w-0">
+                <h4
+                    title={test.title}
+                    data-testid="series-test-card-title"
+                    className={`${titleSizeClass} font-bold text-foreground leading-snug whitespace-nowrap overflow-hidden text-ellipsis min-w-0 flex-1`}
+                >
                     {test.title}
                 </h4>
                 {isFreeBadge ? (
@@ -250,58 +262,58 @@ function TestCardItem({
                 </span>
             </div>
 
-            {/* Solutions + All India Rankings pills */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Solutions + Ranking pills — always one row */}
+            <div data-testid="series-feature-pills" className="flex flex-nowrap items-center gap-2">
                 {canViewSolutions ? (
                     <Link
                         href={solutionsHref}
                         title="View Solutions"
-                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted/70 transition-colors"
+                        className="inline-flex flex-1 min-w-0 items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold text-foreground hover:bg-muted/70 transition-colors whitespace-nowrap"
                     >
                         <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
-                        <span>Solutions Included</span>
+                        <span className="truncate">Solutions</span>
                     </Link>
                 ) : (
                     <button
                         type="button"
                         disabled
                         title={solutionsLockedReason}
-                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-muted-foreground cursor-not-allowed"
+                        className="inline-flex flex-1 min-w-0 items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold text-muted-foreground cursor-not-allowed whitespace-nowrap"
                     >
                         <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>Solutions Included</span>
+                        <span className="truncate">Solutions</span>
                     </button>
                 )}
 
                 {canViewLeaderboard ? (
                     <Link
                         href={`/test-series/${test.id}/leaderboard`}
-                        title="View Leaderboard"
-                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted/70 transition-colors"
+                        title="View Ranking"
+                        className="inline-flex flex-1 min-w-0 items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold text-foreground hover:bg-muted/70 transition-colors whitespace-nowrap"
                     >
                         <BarChart3 className="h-3.5 w-3.5 text-sky-600 shrink-0" aria-hidden="true" />
-                        <span>All India Rankings</span>
+                        <span className="truncate">Ranking</span>
                     </Link>
                 ) : (
                     <button
                         type="button"
                         disabled
                         title={leaderboardLockedReason}
-                        className="inline-flex items-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-3 py-2 text-xs font-semibold text-muted-foreground cursor-not-allowed"
+                        className="inline-flex flex-1 min-w-0 items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-muted px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold text-muted-foreground cursor-not-allowed whitespace-nowrap"
                     >
                         <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>All India Rankings</span>
+                        <span className="truncate">Ranking</span>
                     </button>
                 )}
             </div>
 
-            {/* Bottom row: View Syllabus (left) + primary action (right) */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            {/* Bottom row: View Syllabus (left) + primary action (right), always one row */}
+            <div data-testid="series-card-bottom-row" className="flex flex-nowrap items-center justify-between gap-2 pt-0.5">
                 <button
                     type="button"
                     onClick={() => setSyllabusOpen((prev) => !prev)}
                     aria-expanded={syllabusOpen}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-border bg-card text-foreground hover:bg-muted text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer shrink-0"
+                    className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5 min-h-[44px] px-2 sm:px-3 rounded-xl border border-border bg-card text-foreground hover:bg-muted text-[11px] sm:text-[13px] font-semibold transition-colors cursor-pointer shrink"
                 >
                     <BookOpen className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
                     <span className="whitespace-nowrap">View Syllabus</span>
@@ -318,13 +330,15 @@ function TestCardItem({
                         testTitle={test.title}
                         status={testStatusMap[test.id]}
                         size="md"
-                        loading={statusLoading || (!lockState.isFreeForUser && enrollmentLoading)}
+                        className="shrink-0 whitespace-nowrap"
+                        loading={statusLoading || (!lockState.isFreeForUser && (enrollmentLoading || Boolean(passPending)))}
                         returnPath={`/test-series/${currentSeries.id}`}
                         isLocked={lockState.lockedForUser}
                         disabled={lockState.disabled}
                         disabledLabel="Locked"
                         price={isIndividuallyPriced ? (currentSeries as any).price : null}
                         onUnlockClick={() => {
+                            if (passPending || hasActivePass) return
                             if (isIndividuallyPriced && onBuySeries) {
                                 onBuySeries()
                             } else {
@@ -660,7 +674,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
     // series it is shown only when there are recommendations to display.
     const showRightColumn = (!isSeriesPriced && SHOW_PREMIUM_PLAN) || moreTestSeries.length > 0
     const handleBuySeries = () => {
-        if (!isSeriesPriced || isBuyingSeries) return
+        if (!isSeriesPriced || isBuyingSeries || passPending || passStatus.hasActivePass || isEnrolled) return
         void handleBuyNow(
             {
                 type: "series",
@@ -789,15 +803,16 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                 {seriesData.title}
                             </h1>
 
-                            {/* Visual Banner */}
+                            {/* Visual Banner (full banner visible, natural aspect ratio, never cropped) */}
                             {currentSeries.bannerUrl && (
-                                <div className="w-full h-44 sm:h-56 md:h-64 rounded-2xl overflow-hidden border border-border shadow-xs relative">
+                                <div className="w-full rounded-2xl overflow-hidden border border-border shadow-xs bg-muted">
                                     <Image
                                         src={currentSeries.bannerUrl}
                                         alt={seriesData.title}
-                                        fill
+                                        width={1200}
+                                        height={400}
                                         sizes="(max-width: 1024px) 100vw, 66vw"
-                                        className="object-cover"
+                                        className="block w-full h-auto object-contain"
                                     />
                                 </div>
                             )}
@@ -856,7 +871,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                             <a
                                                 href="#series-tests"
                                                 data-testid="series-explore-btn"
-                                                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border-2 border-teal-500/60 px-5 py-2.5 text-xs sm:text-sm font-black uppercase tracking-wide text-teal-600 hover:bg-teal-50 dark:border-sky-500/60 dark:text-sky-300 dark:hover:bg-sky-950/40 transition-colors"
+                                                className="inline-flex min-h-[32px] flex-1 items-center justify-center rounded-xl border-2 border-teal-500/60 px-4 py-1.5 text-xs sm:text-sm font-black uppercase tracking-wide text-teal-600 hover:bg-teal-50 dark:border-sky-500/60 dark:text-sky-300 dark:hover:bg-sky-950/40 transition-colors"
                                             >
                                                 {displayConfig.hero.exploreLabel}
                                             </a>
@@ -1002,6 +1017,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                                                     isEnrolled={isEnrolled}
                                                     enrollmentLoading={enrollmentLoading}
                                                     hasActivePass={passStatus.hasActivePass}
+                                                    passPending={passPending}
                                                     setIsPassModalOpen={(open) => (open ? openPassModal() : closePassModal())}
                                                     onBuySeries={handleBuySeries}
                                                 />
@@ -1322,7 +1338,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                 Priced series shows price + Buy Now (distinct testIds so hero keeps count=1).
                 Unpriced series keeps the existing Get Pass / Enroll bar. */}
             {!hasAccess && (
-                isSeriesPriced ? (
+                passPending ? null : isSeriesPriced ? (
                     <div
                         data-testid="mobile-sticky-buy-bar"
                         className="sm:hidden fixed bottom-[calc(5.125rem+env(safe-area-inset-bottom,0px))] left-0 right-0 px-3 py-2.5 bg-card/95 backdrop-blur-md border-t border-border z-30 shadow-md flex items-center justify-between gap-3 select-none"
@@ -1358,7 +1374,7 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                             onClick={handleBuySeries}
                             disabled={isBuyingSeries}
                             data-testid="mobile-sticky-buy-btn"
-                            className="shrink-0 min-h-[44px] px-5 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground text-xs font-bold shadow-xs transition-colors disabled:opacity-60"
+                            className="shrink-0 min-h-[32px] px-4 py-1.5 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground text-xs font-bold shadow-xs transition-colors disabled:opacity-60"
                         >
                             {isBuyingSeries ? "Opening..." : "Buy Now"}
                         </button>

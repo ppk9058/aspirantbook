@@ -63,7 +63,7 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
 
     // Duplicate Pass purchase guard (server-side). A user who already holds an
     // active Pass must never be charged a second time, regardless of what the
-    // client shows. Per-item orders are unaffected.
+    // client shows. Course orders remain unaffected.
     if (resolvedItemType === "pass") {
         const alreadyHasPass = await hasActivePass(userId)
         if (alreadyHasPass) {
@@ -264,6 +264,9 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
         if (existing?.status === "ACTIVE" && existing.enrollType === "PURCHASED") {
             throw new Error("You have already purchased this test series.")
         }
+        if (await hasActivePass(userId)) {
+            throw new Error("This test series is already included in your active AspirantBook Pass.")
+        }
         resolvedItemId = series.id
         amountInPaise = Math.round(series.price * 100)
     } else if (resolvedItemType === "batch") {
@@ -296,6 +299,9 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
         if (existing) {
             throw new Error("You have already purchased IET access.")
         }
+        if (await hasActivePass(userId)) {
+            throw new Error("IET access is already included in your active AspirantBook Pass.")
+        }
         resolvedItemId = "iet"
         amountInPaise = Math.round(ietPricing.price * 100)
     } else if (resolvedItemType === "book") {
@@ -325,6 +331,9 @@ export async function createRazorpayOrder(params: CreateOrderParams | "MONTHLY" 
         })
         if (existingBookPurchase || hasBookOrder) {
             throw new Error("You have already purchased this book.")
+        }
+        if (await hasActivePass(userId)) {
+            throw new Error("This book is already included in your active AspirantBook Pass.")
         }
         resolvedItemId = book.id
         amountInPaise = Math.round(book.price * 100)

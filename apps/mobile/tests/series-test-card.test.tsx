@@ -156,8 +156,8 @@ describe("T3: Test Series card redesign (mobile)", () => {
     expect(screen.getAllByText("150 Marks").length).toBe(2);
     expect(screen.getAllByText("120 Mins").length).toBe(2);
     expect(screen.getAllByText("English, Hindi").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText("Solutions Included").length).toBe(2);
-    expect(screen.getAllByText("All India Rankings").length).toBe(2);
+    expect(screen.getAllByText("Solutions").length).toBe(2);
+    expect(screen.getAllByText("Ranking").length).toBe(2);
     expect(screen.getAllByText("View Syllabus").length).toBe(2);
     expect(screen.getByText("FREE")).toBeTruthy();
     expect(screen.getByText("PRO")).toBeTruthy();
