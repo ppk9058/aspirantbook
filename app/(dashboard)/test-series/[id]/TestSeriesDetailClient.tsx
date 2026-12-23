@@ -569,6 +569,10 @@ export default function TestSeriesDetailClient({ initialSeries }: TestSeriesDeta
                             isLockedForGuest: Boolean(t.isLockedForGuest),
                             syllabus: t.syllabus || null,
                             syllabusHi: t.syllabusHi || null,
+                            isLive: Boolean(t.isLive),
+                            liveStartAt: t.liveStartAt || null,
+                            liveEndAt: t.liveEndAt || null,
+                            createdById: t.createdById || null,
                         })
                     }
                 }

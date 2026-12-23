@@ -20,3 +20,15 @@ test("Live test window formatting is timezone-stable (no hydration mismatch)", (
   assert.ok(!detail.includes("const now = new Date()"), "Must not read the clock during render")
   assert.ok(detail.includes("isLiveWindowActive("), "Detail page must use the timezone-stable live window helper")
 })
+
+test("TestSeriesDetailClient preserves live window and author fields from /api/exam/test/list", () => {
+  const detail = read("app/(dashboard)/test-series/[id]/TestSeriesDetailClient.tsx")
+  const pushMatch = detail.match(/unique\.push\(\{([\s\S]*?)\}\)/)
+  assert.ok(pushMatch, "Expected unique.push({ ... }) mapping in TestSeriesDetailClient.tsx")
+  const body = pushMatch[1]
+
+  assert.match(body, /isLive\s*:\s*Boolean\(t\.isLive\)/, "Must preserve isLive from test-list API")
+  assert.match(body, /liveStartAt\s*:\s*t\.liveStartAt/, "Must preserve liveStartAt from test-list API")
+  assert.match(body, /liveEndAt\s*:\s*t\.liveEndAt/, "Must preserve liveEndAt from test-list API")
+  assert.match(body, /createdById\s*:\s*t\.createdById/, "Must preserve createdById from test-list API")
+})
