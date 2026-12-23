@@ -54,6 +54,20 @@ export function resolveTestCardBullets(
   ];
 }
 
+/**
+ * Length-aware title size bucket for the single-line test card title.
+ * Long titles shrink instead of wrapping to a second line.
+ */
+export type TestCardTitleSize = "default" | "compact" | "small" | "tiny";
+
+export function resolveTestCardTitleSize(title?: string | null): TestCardTitleSize {
+  const length = (title || "").trim().length;
+  if (length <= 24) return "default";
+  if (length <= 36) return "compact";
+  if (length <= 50) return "small";
+  return "tiny";
+}
+
 /** Rounded discount percentage when originalPrice > price, otherwise null. */
 export function computeDiscountPercent(
   price: number | null | undefined,

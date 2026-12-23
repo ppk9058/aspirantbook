@@ -887,9 +887,17 @@ export async function getExamSeriesDetail(
           seriesId: series.id,
         },
       },
-      select: { status: true },
+      select: { status: true, enrollType: true, expiresAt: true },
     });
-    isEnrolled = enrollment?.status === "ACTIVE";
+    const isActiveEnrollment =
+      enrollment?.status === "ACTIVE" &&
+      (!enrollment.expiresAt || enrollment.expiresAt.getTime() > Date.now());
+    const seriesIsFree = series.isFree || !series.isPro;
+    isEnrolled =
+      isActiveEnrollment &&
+      (seriesIsFree ||
+        enrollment.enrollType === "PURCHASED" ||
+        enrollment.enrollType === "PASS");
 
     const testIds = series.tests.map((t) => t.id);
     const attempts = await prisma.examAttempt.findMany({

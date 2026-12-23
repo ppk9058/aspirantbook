@@ -110,7 +110,7 @@ export function TestActionButton({
 
   const sizeClasses = {
     sm: "px-3 py-1.5 text-xs min-h-[36px]",
-    md: "px-4 py-2 text-xs font-bold min-h-[44px]",
+    md: "px-3 sm:px-4 py-2 text-xs font-bold min-h-[44px]",
     lg: "px-6 py-2.5 text-sm font-extrabold min-h-[48px]",
   }[size]
 

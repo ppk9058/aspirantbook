@@ -5,6 +5,7 @@ import { useSession, getSession } from "next-auth/react"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
 import { useRazorpayCheckout } from "./useRazorpayCheckout"
 import { createRazorpayOrder } from "@/lib/actions/payment/razorpay"
+import { usePassStatus } from "@/lib/auth/usePassStatus"
 import { toast } from "sonner"
 
 export interface BuyNowItem {
@@ -28,6 +29,7 @@ export function useSamePageBuyNow() {
   const { data: session } = useSession()
   const { openMobileAuth } = useMobileAuth()
   const { openCheckout, isOpeningCheckout, checkoutError } = useRazorpayCheckout()
+  const passStatus = usePassStatus()
   const [isProcessing, setIsProcessing] = useState(false)
   const [successItem, setSuccessItem] = useState<BuyNowItem | null>(null)
 
@@ -47,6 +49,21 @@ export function useSamePageBuyNow() {
           : "/aspirant-logo.jpg"
 
       try {
+        if (
+          item.type !== "package" &&
+          item.type !== "course" &&
+          !item.isFree &&
+          passStatus.hasActivePass
+        ) {
+          const message =
+            item.type === "subscription"
+              ? "You already have an active AspirantBook Pass."
+              : "You already have an active AspirantBook Pass, which already includes this item."
+          toast.info(message)
+          callbacks?.onError?.(message)
+          return
+        }
+
         if (item.type === "course") {
           const numericAmount =
             typeof item.price === "number"
@@ -323,7 +340,7 @@ export function useSamePageBuyNow() {
         setIsProcessing(false)
       }
     },
-    [openCheckout]
+    [openCheckout, passStatus.hasActivePass]
   )
 
   const handleBuyNow = useCallback(

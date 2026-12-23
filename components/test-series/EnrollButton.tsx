@@ -114,6 +114,7 @@ export default function EnrollButton({
      * to the existing test-series / attempt flow.
      */
     const enrollWithPass = async () => {
+        if (passPending) return
         setEnrollError(null)
         setLoading(true)
         try {
@@ -140,7 +141,7 @@ export default function EnrollButton({
     const isPriced = isIndividuallyPriced(effectivePrice)
 
     const handleEnroll = async (e?: React.MouseEvent<HTMLButtonElement>) => {
-        if (enrolled || isProcessing) return
+        if (enrolled || isProcessing || passPending) return
 
         if (passStatus.hasActivePass) {
             await enrollWithPass()
@@ -196,7 +197,8 @@ export default function EnrollButton({
     const sizeClasses = {
         sm: "px-4 py-2 text-xs min-h-[44px]",
         md: "px-6 py-2.5 text-sm min-h-[44px]",
-        lg: "px-8 py-3 text-base min-h-[48px]",
+        // Hero CTA: compact (~30% shorter than the former 48px button).
+        lg: "px-6 py-1.5 text-sm sm:text-base min-h-[32px]",
     }
 
     if (loading) {

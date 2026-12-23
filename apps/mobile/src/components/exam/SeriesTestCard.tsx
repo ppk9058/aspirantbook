@@ -24,6 +24,7 @@ import {
   ExamSeriesTestItemDto,
   formatTestTypeKicker,
   resolveTestCardBullets,
+  resolveTestCardTitleSize,
 } from "@aspirantbook/shared";
 import { Card } from "../primitives/Card";
 import { Button } from "../primitives/Button";
@@ -80,6 +81,12 @@ export function SeriesTestCard({
   const kicker = formatTestTypeKicker(test.testType);
   const bullets = resolveTestCardBullets(examName, category);
   const isFreeBadge = Boolean(test.isFree || test.accessMode === "FREE");
+  const titleFontSize = {
+    default: 16,
+    compact: 15,
+    small: 14,
+    tiny: 13,
+  }[resolveTestCardTitleSize(test.title)];
 
   const hasSyllabusEn = Boolean(test.syllabus?.trim());
   const hasSyllabusHi = Boolean(test.syllabusHi?.trim());
@@ -126,9 +133,17 @@ export function SeriesTestCard({
         </Text>
       </View>
 
-      {/* Title + tier badge */}
+      {/* Title + tier badge (single line, long titles shrink) */}
       <View style={styles.titleRow}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>{test.title}</Text>
+        <Text
+          style={[styles.title, { fontSize: titleFontSize, color: colors.textPrimary }]}
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+        >
+          {test.title}
+        </Text>
         {isFreeBadge ? (
           <View
             style={[
@@ -194,11 +209,11 @@ export function SeriesTestCard({
         </View>
       </View>
 
-      {/* Solutions + All India Rankings pills */}
-      <View style={styles.pillWrap}>
+      {/* Solutions + Ranking pills — always one row */}
+      <View style={styles.featurePillRow}>
         {canViewSolutions ? (
           <TouchableOpacity
-            style={[styles.featurePill, styles.featurePillEnabled, { backgroundColor: colors.surfaceSecondary }]}
+            style={[styles.featurePill, styles.featurePillEnabled, styles.featurePillHalf, { backgroundColor: colors.surfaceSecondary }]}
             onPress={() => onOpenSolutions(attemptId)}
             activeOpacity={0.8}
             accessibilityRole="button"
@@ -206,37 +221,57 @@ export function SeriesTestCard({
             hitSlop={{ top: 4, bottom: 4 }}
           >
             <CheckCircle2 size={14} color={isDark ? "#34d399" : "#059669"} />
-            <Text style={[styles.featurePillText, { color: colors.textPrimary }]}>Solutions Included</Text>
+            <Text
+              style={[styles.featurePillText, { color: colors.textPrimary }]}
+              numberOfLines={1}
+            >
+              Solutions
+            </Text>
           </TouchableOpacity>
         ) : (
           <View
-            style={[styles.featurePill, { backgroundColor: colors.surfaceSecondary }]}
-            accessibilityLabel="Solutions Included (locked)"
+            style={[styles.featurePill, styles.featurePillHalf, { backgroundColor: colors.surfaceSecondary }]}
+            accessibilityLabel="Solutions (locked)"
           >
             <Lock size={13} color={colors.textMuted} />
-            <Text style={[styles.featurePillText, { color: colors.textSecondary }]}>Solutions Included</Text>
+            <Text
+              style={[styles.featurePillText, { color: colors.textSecondary }]}
+              numberOfLines={1}
+            >
+              Solutions
+            </Text>
           </View>
         )}
 
         {canViewLeaderboard ? (
           <TouchableOpacity
-            style={[styles.featurePill, styles.featurePillEnabled, { backgroundColor: colors.surfaceSecondary }]}
+            style={[styles.featurePill, styles.featurePillEnabled, styles.featurePillHalf, { backgroundColor: colors.surfaceSecondary }]}
             onPress={onOpenLeaderboard}
             activeOpacity={0.8}
             accessibilityRole="button"
-            accessibilityLabel="View All India Rankings"
+            accessibilityLabel="View Ranking"
             hitSlop={{ top: 4, bottom: 4 }}
           >
             <BarChart2 size={14} color={isDark ? "#38bdf8" : "#0284c7"} />
-            <Text style={[styles.featurePillText, { color: colors.textPrimary }]}>All India Rankings</Text>
+            <Text
+              style={[styles.featurePillText, { color: colors.textPrimary }]}
+              numberOfLines={1}
+            >
+              Ranking
+            </Text>
           </TouchableOpacity>
         ) : (
           <View
-            style={[styles.featurePill, { backgroundColor: colors.surfaceSecondary }]}
-            accessibilityLabel="All India Rankings (locked)"
+            style={[styles.featurePill, styles.featurePillHalf, { backgroundColor: colors.surfaceSecondary }]}
+            accessibilityLabel="Ranking (locked)"
           >
             <Lock size={13} color={colors.textMuted} />
-            <Text style={[styles.featurePillText, { color: colors.textSecondary }]}>All India Rankings</Text>
+            <Text
+              style={[styles.featurePillText, { color: colors.textSecondary }]}
+              numberOfLines={1}
+            >
+              Ranking
+            </Text>
           </View>
         )}
       </View>
@@ -431,16 +466,16 @@ const styles = StyleSheet.create({
   },
   titleRow: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
     marginBottom: 10,
   },
   title: {
-    fontSize: 16,
     fontWeight: "800",
     lineHeight: 22,
     flex: 1,
+    minWidth: 0,
   },
   tierBadge: {
     flexDirection: "row",
@@ -487,6 +522,12 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 10,
   },
+  featurePillRow: {
+    flexDirection: "row",
+    flexWrap: "nowrap",
+    gap: 8,
+    marginBottom: 10,
+  },
   metaPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -507,6 +548,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     minHeight: 36,
+  },
+  featurePillHalf: {
+    flex: 1,
+    justifyContent: "center",
+    minWidth: 0,
   },
   featurePillEnabled: {
     minHeight: 44,
