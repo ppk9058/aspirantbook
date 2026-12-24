@@ -1,16 +1,37 @@
 .rosera-interactive-canvas {
-  --rz-bg: var(--tutorial-bg, #e4efff);
-  --rz-card: var(--tutorial-card, #f5f9ff);
-  --rz-ink: var(--tutorial-ink, #1f2a6b);
+  --rz-bg: var(--tutorial-bg, #f8fafc);
+  --rz-card: var(--tutorial-card, #ffffff);
+  --rz-ink: var(--tutorial-ink, #0f172a);
   --rz-primary: var(--tutorial-primary, #3b2fd6);
   --rz-green: var(--tutorial-green, #0e9f78);
   --rz-yellow: var(--tutorial-yellow, #ffe066);
-  --rz-soft: var(--tutorial-soft, #d3e3ff);
-  --rz-code: var(--tutorial-code, #26338a);
-  --rz-lav: color-mix(in srgb, var(--rz-primary) 18%, white);
+  --rz-soft: var(--tutorial-soft, #eef2ff);
+  --rz-code: var(--tutorial-code, #1e293b);
+  --rz-lav: color-mix(in srgb, var(--rz-primary) 14%, var(--rz-card));
   background: var(--rz-bg);
   color: var(--rz-ink);
-  font-family: var(--tutorial-font-body, system-ui, sans-serif);
+  font-family: var(--tutorial-font-body, 'Inter', system-ui, sans-serif);
+}
+
+.dark .aspirantbook-container,
+.dark .rosera-interactive-canvas {
+  --tutorial-bg: hsl(var(--background));
+  --tutorial-card: hsl(var(--card));
+  --tutorial-ink: hsl(var(--foreground));
+  --tutorial-muted: hsl(var(--muted-foreground));
+  --tutorial-soft: hsl(var(--muted));
+  --tutorial-code: #0f172a;
+  --rz-bg: hsl(var(--background));
+  --rz-card: hsl(var(--card));
+  --rz-ink: hsl(var(--foreground));
+  --rz-soft: hsl(var(--muted));
+  --rz-code: #0f172a;
+  --rz-lav: color-mix(in srgb, var(--rz-primary) 28%, hsl(var(--card)));
+}
+
+.aspirantbook-container {
+  --tutorial-bw: 1px;
+  --tutorial-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.06);
 }
 
 .rz-mark {

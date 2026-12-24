@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
 import Link from "next/link"
-import { Search, Palette, Sparkles, CheckCircle2, Lock, ArrowRight, Settings, Menu, X } from "lucide-react"
+import { Search, Settings, Menu, X, Sun, Moon, Printer, ChevronLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react"
+import { useTheme } from "@/components/providers/ThemeProvider"
 import { RoseraRenderer, isFullDocumentHtml } from "./RoseraRenderer"
 import { inlineFmt } from "@/lib/rosera/inline"
 import { AuthwallGate } from "@/components/authwall/AuthwallGate"
@@ -413,45 +414,14 @@ export function AspirantbookTutorialView({
         return { defaultTheme: parsedTheme, meta: parsedMeta }
     }, [course, chapters])
 
-    // Theme cycling
-    const [themeIndex, setThemeIndex] = useState(0)
-    const themesList = useMemo(() => {
-        return [
-            defaultTheme,
-            {
-                ...defaultTheme,
-                colors: {
-                    ...defaultTheme.colors,
-                    bg: "#e0f2fe",
-                    card: "#f0f9ff",
-                    ink: "#0c4a6e",
-                    primary: "#0284c7",
-                    green: "#059669",
-                    yellow: "#fef08a",
-                    soft: "#bae6fd",
-                },
-            },
-            {
-                ...defaultTheme,
-                colors: {
-                    ...defaultTheme.colors,
-                    bg: "#fff1f2",
-                    card: "#fff5f5",
-                    ink: "#881337",
-                    primary: "#e11d48",
-                    green: "#059669",
-                    yellow: "#fde047",
-                    soft: "#fecdd3",
-                },
-            },
-        ]
-    }, [defaultTheme])
-
-    const theme = themesList[themeIndex % themesList.length]
-
-    const cycleTheme = () => {
-        setThemeIndex((prev) => prev + 1)
-    }
+    // Single global theme source of truth (html.dark + localStorage["ts_theme"])
+    const { theme: appTheme, toggleTheme } = useTheme()
+    const [themeMounted, setThemeMounted] = useState(false)
+    useEffect(() => {
+        setThemeMounted(true)
+    }, [])
+    const isDark = themeMounted && appTheme === "dark"
+    const theme = defaultTheme
 
     // Flatten all lessons in curriculum order
     const orderedLessons = useMemo(() => {
@@ -640,33 +610,36 @@ export function AspirantbookTutorialView({
         <div
             style={
                 {
-                    "--tutorial-bg": cBg,
-                    "--tutorial-card": cCard,
-                    "--tutorial-ink": cInk,
+                    ...(isDark
+                        ? {}
+                        : {
+                              "--tutorial-bg": cBg,
+                              "--tutorial-card": cCard,
+                              "--tutorial-ink": cInk,
+                              "--tutorial-soft": cSoft,
+                              "--rz-bg": cBg,
+                              "--rz-card": cCard,
+                              "--rz-ink": cInk,
+                              "--rz-soft": cSoft,
+                              "--bg": cBg,
+                              "--card": cCard,
+                              "--ink": cInk,
+                              "--soft": cSoft,
+                          }),
                     "--tutorial-primary": cPrimary,
                     "--tutorial-green": cGreen,
                     "--tutorial-yellow": cYellow,
-                    "--tutorial-soft": cSoft,
                     "--tutorial-code": cCode,
-                    "--rz-bg": cBg,
-                    "--rz-card": cCard,
-                    "--rz-ink": cInk,
                     "--rz-primary": cPrimary,
                     "--rz-green": cGreen,
                     "--rz-yellow": cYellow,
-                    "--rz-soft": cSoft,
                     "--rz-code": cCode,
-                    "--bg": cBg,
-                    "--card": cCard,
-                    "--ink": cInk,
                     "--primary": cPrimary,
                     "--green": cGreen,
                     "--yellow": cYellow,
-                    "--soft": cSoft,
-                    backgroundColor: "var(--tutorial-bg, #e4efff)",
-                    color: "var(--tutorial-ink, #1f2a6b)",
+                    backgroundColor: "var(--tutorial-bg, hsl(var(--background)))",
+                    color: "var(--tutorial-ink, hsl(var(--foreground)))",
                     minHeight: "100vh",
-                    fontFamily: `'${fontBody}', system-ui, sans-serif`,
                 } as React.CSSProperties
             }
             className="aspirantbook-container selection:bg-[color:var(--tutorial-soft,#d3e3ff)]"
@@ -906,21 +879,20 @@ export function AspirantbookTutorialView({
                         </div>
                     </div>
 
-                    {/* Theme button (min 44x44 touch target) */}
+                    {/* Global theme toggle (visible on all breakpoints) */}
                     <button
                         type="button"
-                        onClick={cycleTheme}
-                        style={{
-                            backgroundColor: cCard,
-                            border: `2px solid ${cInk}`,
-                            color: cInk,
-                            borderRadius: "10px",
-                        }}
-                        className="px-2.5 py-1.5 min-h-[44px] text-xs font-bold flex items-center gap-1.5 hover:brightness-95 active:translate-y-0.5 shadow-[2px_2px_0px_var(--tutorial-ink,#1f2a6b)] cursor-pointer"
-                        title="Switch theme palette"
+                        onClick={toggleTheme}
+                        data-testid="tutorial-theme-toggle"
+                        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                        title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                        className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-lg border border-border bg-card text-foreground hover:bg-muted transition-colors cursor-pointer"
                     >
-                        <span>🎨</span>
-                        <span className="hidden sm:inline">Theme</span>
+                        {isDark ? (
+                            <Sun className="w-4 h-4 text-amber-400" />
+                        ) : (
+                            <Moon className="w-4 h-4" />
+                        )}
                     </button>
 
                     {/* Teacher Studio toggle (if admin/teacher, desktop only) */}
@@ -1324,9 +1296,10 @@ export function AspirantbookTutorialView({
                                         {currentLesson.content && String(currentLesson.content).trim() ? (
                                             <RoseraRenderer
                                                 content={currentLesson.content}
-                                                theme={theme}
+                                                theme={isDark ? undefined : theme}
                                                 courseTitle={course.title}
                                                 bleedOnMobile={isImportedHtmlLesson}
+                                                resolvedTheme={appTheme}
                                             />
                                         ) : (
                                             <div className="p-8 my-4 text-center rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50">
