@@ -98,3 +98,15 @@ hero();
   assert.equal(scripts.length, 2, "Both author script and v2 bridge script must remain")
   scripts.forEach((m) => assert.doesNotThrow(() => new Function(m[1])))
 })
+
+test("bridge preserves $ / $$ / $& tokens in author scripts and includes late height listeners", () => {
+  const html = `<!doctype html><html><head></head><body><h2>No Id One</h2><h2>No Id Two</h2><script>const $ = s => document.querySelector(s); const $$ = s => [...document.querySelectorAll(s)]; const token = "$& $' $1 $$";</script></body></html>`
+  const out = injectTutorialEmbedBridge(html)
+  assert.ok(out.includes("const $ = s => document.querySelector(s);"))
+  assert.ok(out.includes("const $$ = s => [...document.querySelectorAll(s)];"))
+  assert.ok(out.includes(`const token = "$& $' $1 $$";`))
+  assert.ok(out.includes("document.fonts.ready"), "Bridge must re-measure after fonts load")
+  assert.ok(out.includes("ev.target.tagName === 'IMG'"), "Bridge must re-measure after img load")
+  assert.ok(out.includes("if (!el.id) el.id = id;"), "Bridge must auto-assign deterministic ids to headings without ids")
+  assert.match(out, /font-src 'self' data: https:\/\/fonts\.gstatic\.com https:;/)
+})

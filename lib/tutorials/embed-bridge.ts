@@ -13,7 +13,7 @@
 export const EMBED_BRIDGE_VERSION = "v2"
 
 export const EMBED_CSP_CONTENT =
-  "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://unpkg.com https://esm.sh https://aistudiocdn.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'none';"
+  "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://unpkg.com https://esm.sh https://aistudiocdn.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https:; img-src 'self' data: https: blob:; connect-src 'none';"
 
 export interface InjectBridgeOptions {
   isFixedScrollMode?: boolean
@@ -71,6 +71,8 @@ export function buildHeadInject(isFixedScrollMode: boolean, includeCsp: boolean)
   const bridgeStyle =
     '<style id="ab-bridge-style">' +
     'html.ab-embedded [data-ab-nav],html.ab-embedded [data-ab-autonav],html.ab-embedded .standalone-header,html.ab-embedded .brand{display:none!important}' +
+    'html.ab-embedded img,html.ab-embedded video,html.ab-embedded canvas{max-width:100%;height:auto}' +
+    'html.ab-embedded svg{max-width:100%}' +
     'html[data-theme="sepia"]{--bg:#FAF6EE;--card:#FFFDF8;--ink:#2B251E;--mut:#6B5E4F;--line:#E6DCCB;--soft:#F3ECE0;color-scheme:light}' +
     'html[data-theme="dark"]{--bg:#0B1120;--card:#111827;--line:#1E293B;--soft:#1E293B;color-scheme:dark}' +
     '</style>'
@@ -197,6 +199,7 @@ export function buildBridgeBlock(): string {
       while (map.has(id)) {
         id = base.slice(0, 60) + '-' + suffix++;
       }
+      if (!el.id) el.id = id;
       map.set(id, el);
       items.push({
         id: id,
@@ -291,6 +294,16 @@ export function buildBridgeBlock(): string {
           characterData: true
         });
       }
+    } catch (e) {}
+    try {
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function(){ report(true); });
+      }
+    } catch (e) {}
+    try {
+      document.addEventListener('load', function(ev){
+        if (ev && ev.target && ev.target.tagName === 'IMG') later();
+      }, true);
     } catch (e) {}
     report(true);
     post({ type: 'ready' });
