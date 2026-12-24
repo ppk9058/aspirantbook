@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -13,6 +13,7 @@ import type {
   ShouldStartLoadRequestEvent,
   WebViewErrorEvent,
   WebViewHttpErrorEvent,
+  WebViewMessageEvent,
 } from "react-native-webview/lib/WebViewTypes";
 import { useTheme } from "../../theme/ThemeProvider";
 import { extractReadableHtml } from "../../lib/html-fallback";
@@ -28,6 +29,10 @@ export interface SandboxedHtmlWebViewProps {
   browserError?: string | null;
   /** Fixed height for embedded use (e.g. inside a scrollable Rosera lesson). */
   embeddedHeight?: number;
+  /** Expand WebView height to match module height messages for single-page scroll. */
+  autoHeight?: boolean;
+  /** Optional progress callback (0..1) reported by the module. */
+  onProgress?: (value: number) => void;
 }
 
 function isLocalDocumentUrl(url: string): boolean {
@@ -55,12 +60,57 @@ export function SandboxedHtmlWebView({
   openingInBrowser = false,
   browserError = null,
   embeddedHeight,
+  autoHeight = false,
+  onProgress,
 }: SandboxedHtmlWebViewProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  const webViewRef = useRef<WebView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [contentHeight, setContentHeight] = useState<number>(380);
   const preparedHtml = useMemo(() => prepareHtmlForWebView(html), [html]);
   const readable = useMemo(() => extractReadableHtml(html), [html]);
+
+  const sendThemeToWebView = (dark: boolean) => {
+    const theme = dark ? "dark" : "light";
+    webViewRef.current?.injectJavaScript(
+      `try{window.postMessage({type:"ab-theme",theme:"${theme}"},"*");document.documentElement.setAttribute("data-theme","${theme}");document.documentElement.classList.toggle("dark",${dark});document.documentElement.style.colorScheme="${theme}";}catch(e){}true;`
+    );
+  };
+
+  useEffect(() => {
+    if (!loading) {
+      sendThemeToWebView(Boolean(isDark));
+    }
+  }, [isDark, loading]);
+
+  const handleMessage = (event: WebViewMessageEvent) => {
+    try {
+      const data = JSON.parse(event.nativeEvent.data);
+      if (!data || typeof data !== "object") return;
+      if (data.source === "aspirantbook-notes") {
+        if (data.type === "ready") {
+          sendThemeToWebView(Boolean(isDark));
+          return;
+        }
+        if (data.type === "height" && typeof data.height === "number" && Number.isFinite(data.height)) {
+          const next = Math.max(380, Math.min(Math.round(data.height), 100000));
+          setContentHeight((prev) => (Math.abs(prev - next) > 10 ? next : prev));
+          return;
+        }
+        if (data.type === "progress" && typeof data.value === "number" && Number.isFinite(data.value)) {
+          onProgress?.(Math.max(0, Math.min(1, data.value)));
+          return;
+        }
+      }
+      if (data.type === "ROSERA_IFRAME_RESIZE" && typeof data.height === "number" && Number.isFinite(data.height)) {
+        const next = Math.max(380, Math.min(Math.round(data.height), 100000));
+        setContentHeight((prev) => (Math.abs(prev - next) > 10 ? next : prev));
+      }
+    } catch {
+      // Ignore non-JSON messages
+    }
+  };
 
   const openExternal = async (url: string) => {
     setLoadError(null);
@@ -199,11 +249,12 @@ export function SandboxedHtmlWebView({
         styles.container,
         {
           backgroundColor: colors.background,
-          height: embeddedHeight,
+          height: autoHeight ? contentHeight : embeddedHeight,
         },
       ]}
     >
       <WebView
+        ref={webViewRef}
         testID="tutorial-html-webview"
         source={{ html: preparedHtml }}
         originWhitelist={["*"]}
@@ -218,11 +269,15 @@ export function SandboxedHtmlWebView({
         allowsInlineMediaPlayback={false}
         mediaPlaybackRequiresUserAction
         onShouldStartLoadWithRequest={handleShouldStartLoad}
+        onMessage={handleMessage}
         onLoadStart={() => {
           setLoadError(null);
           setLoading(true);
         }}
-        onLoadEnd={() => setLoading(false)}
+        onLoadEnd={() => {
+          setLoading(false);
+          sendThemeToWebView(Boolean(isDark));
+        }}
         onError={handleError}
         onHttpError={handleHttpError}
         style={styles.webView}

@@ -3,6 +3,7 @@ import { Viewer } from "@/lib/api/v1/viewer";
 import { resolveAccess } from "@/lib/authwall/resolveAccess";
 import { TutorialSummaryDto, LessonDetailDto } from "@aspirantbook/shared";
 import { isTutorialCatalogEntry } from "@/lib/courses/format";
+import { extractModuleHeadings, estimateReadMinutes } from "@/lib/tutorials/extract-seo";
 
 export async function getTutorialsList(viewer: Viewer): Promise<TutorialSummaryDto[]> {
   const courses = await prisma.course.findMany({
@@ -86,6 +87,13 @@ export async function getTutorialDetail(
               type: true,
               isTrial: true,
               gateMode: true,
+              content: true,
+              progress: viewer.userId
+                ? {
+                    where: { userId: viewer.userId },
+                    select: { completed: true },
+                  }
+                : false,
             },
           },
         },
@@ -113,14 +121,22 @@ export async function getTutorialDetail(
       id: ch.id,
       title: ch.title,
       order: ch.order,
-      lessons: ch.lessons.map((l) => ({
-        id: l.id,
-        title: l.title,
-        duration: l.durationText,
-        type: l.type,
-        isTrial: l.isTrial,
-        gateMode: l.gateMode,
-      })),
+      lessons: ch.lessons.map((l) => {
+        const isDone = Array.isArray((l as any).progress) && (l as any).progress.length > 0
+          ? Boolean((l as any).progress[0].completed)
+          : false;
+        return {
+          id: l.id,
+          title: l.title,
+          duration: l.durationText,
+          type: l.type,
+          isTrial: l.isTrial,
+          gateMode: l.gateMode,
+          sections: extractModuleHeadings(l.content, 20),
+          readMinutes: estimateReadMinutes(l.content),
+          progressPercent: isDone ? 100 : 0,
+        };
+      }),
     })),
   };
 }
@@ -246,10 +262,14 @@ export async function updateLessonProgress(
   });
 
   if (existing) {
-    await prisma.progress.update({
-      where: { id: existing.id },
-      data: { completed: data.completed },
-    });
+    // Never lower an already completed lesson
+    const nextCompleted = Boolean(existing.completed || data.completed);
+    if (nextCompleted !== existing.completed) {
+      await prisma.progress.update({
+        where: { id: existing.id },
+        data: { completed: nextCompleted },
+      });
+    }
   } else {
     await prisma.progress.create({
       data: {

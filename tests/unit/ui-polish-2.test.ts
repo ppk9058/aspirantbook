@@ -78,11 +78,18 @@ describe("UI polish 2 — one shared clearance for the floating AI button", () =
       /"pb-\[calc\(9rem\+env\(safe-area-inset-bottom,0px\)\)\] sm:pb-\[calc\(8\.5rem\+env\(safe-area-inset-bottom,0px\)\)\] lg:pb-24"/
     )
 
-    // Applied to all six branches: books / tutorials / default × collapsed / expanded.
+    // Applied to the four standard branches (books / default × collapsed / expanded).
+    // Tutorial pages use a tighter dedicated safe-area bottom clearance (77px mobile nav + inset)
+    // alongside the compact auto-hiding WhatsApp FAB.
     assert.equal(
       (shell.match(/\$\{bottomClearance\}/g) ?? []).length,
-      6,
-      "every <main> class branch must use the shared bottom clearance"
+      4,
+      "every standard <main> class branch must use the shared bottom clearance"
+    )
+    assert.equal(
+      (shell.match(/pb-\[calc\(5\.25rem\+env\(safe-area-inset-bottom,0px\)\)\] lg:pb-16/g) ?? []).length,
+      2,
+      "tutorial <main> branches must define safe-area bottom clearance"
     )
 
     // The video watch page keeps its full-bleed layout (player owns the viewport).
@@ -208,10 +215,12 @@ describe("UI polish 2 — protected surfaces stay identical to app/main", () => 
     assert.equal(fs.existsSync(path.resolve(ROOT, "components/layout/Chatbot.tsx")), false)
 
     const launcher = readRepoFile("components/layout/WhatsAppButton.tsx")
+    assert.match(launcher, /const positionClass = isTutorialPage/)
     assert.match(
       launcher,
-      /fixed bottom-\[calc\(5\.625rem\+env\(safe-area-inset-bottom,0px\)\)\] lg:bottom-6 right-3 sm:right-5 z-40 h-10 w-10 sm:h-11 sm:w-11/
+      /bottom-\[calc\(5\.625rem\+env\(safe-area-inset-bottom,0px\)\)\] lg:bottom-6 right-3 sm:right-5 h-10 w-10 sm:h-11 sm:w-11/
     )
+    assert.match(launcher, /fixed \$\{positionClass\} z-40/)
     assert.match(launcher, /https:\/\/wa\.me\/\$\{SUPPORT_WHATSAPP_E164\}/)
     assert.match(launcher, /SUPPORT_WHATSAPP_NUMBER = "8340665934"/)
     assert.match(launcher, /target="_blank"/)

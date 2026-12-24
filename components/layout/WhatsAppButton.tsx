@@ -46,6 +46,13 @@ export function WhatsAppButton() {
                 return
             }
 
+            const nearBottom =
+                currentY + window.innerHeight >= document.documentElement.scrollHeight - 80
+            if (nearBottom) {
+                setHiddenOnScroll(false)
+                return
+            }
+
             if (delta > 6) {
                 setHiddenOnScroll(true)
             } else if (delta < -6) {
@@ -88,9 +95,23 @@ export function WhatsAppButton() {
         !pathname.includes("/leaderboard")
     )
 
+    const isTutorialPage = Boolean(
+        pathname && pathname.startsWith("/tutorials/") && pathname !== "/tutorials"
+    )
+
     if (isHiddenFlow) {
         return null
     }
+
+    const positionClass = isTutorialPage
+        ? "bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-3 lg:left-auto lg:right-2.5 h-9 w-9"
+        : "bottom-[calc(5.625rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-3 sm:right-5 h-10 w-10 sm:h-11 sm:w-11"
+
+    const visibilityClass = hiddenOnScroll
+        ? "translate-y-4 opacity-0 pointer-events-none"
+        : isTutorialPage
+        ? "translate-y-0 opacity-70 hover:opacity-100"
+        : "translate-y-0 opacity-100"
 
     return (
         <a
@@ -100,15 +121,11 @@ export function WhatsAppButton() {
             data-testid="whatsapp-fab"
             aria-label={`Chat with AspirantBook support on WhatsApp (${SUPPORT_WHATSAPP_NUMBER})`}
             tabIndex={hiddenOnScroll ? -1 : 0}
-            className={`fixed bottom-[calc(5.625rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 right-3 sm:right-5 z-40 h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-[#25D366] text-white shadow-md hover:bg-[#1EBE5A] hover:shadow-lg items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366] ${
+            className={`fixed ${positionClass} z-40 rounded-full bg-[#25D366] text-white shadow-md hover:bg-[#1EBE5A] hover:shadow-lg items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#25D366] ${
                 isStickyBarPage ? "hidden sm:flex" : "flex"
-            } ${
-                hiddenOnScroll
-                    ? "translate-y-4 opacity-0 pointer-events-none"
-                    : "translate-y-0 opacity-100"
-            }`}
+            } ${visibilityClass}`}
         >
-            <WhatsAppGlyph className="h-5 w-5" />
+            <WhatsAppGlyph className={isTutorialPage ? "h-4 w-4" : "h-5 w-5"} />
         </a>
     )
 }

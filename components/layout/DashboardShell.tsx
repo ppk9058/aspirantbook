@@ -144,8 +144,8 @@ export default function DashboardShell({
                             : `lg:ml-[240px] pt-0 ${bottomClearance} px-0`
                         : isTutorialPage
                         ? effectiveSidebarCollapsed
-                            ? `lg:ml-[68px] pt-[60px] ${bottomClearance} px-0`
-                            : `lg:ml-[240px] pt-[60px] ${bottomClearance} px-0`
+                            ? `lg:ml-[68px] pt-[56px] lg:pt-[60px] pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-16 px-0 lg:pr-14`
+                            : `lg:ml-[240px] pt-[56px] lg:pt-[60px] pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-16 px-0 lg:pr-14`
                         : effectiveSidebarCollapsed
                         ? `lg:ml-[68px] pt-[60px] ${bottomClearance} px-4 sm:px-6 lg:px-8`
                         : `lg:ml-[240px] pt-[60px] ${bottomClearance} px-4 sm:px-6 lg:px-8`
@@ -158,15 +158,7 @@ export default function DashboardShell({
                             : "max-w-7xl mx-auto space-y-6"
                     }
                 >
-                    {!isBooksPage && (
-                        isTutorialPage ? (
-                            <div className="px-4 sm:px-6 lg:px-8 pt-2">
-                                <Breadcrumbs />
-                            </div>
-                        ) : (
-                            <Breadcrumbs />
-                        )
-                    )}
+                    {!isBooksPage && !isTutorialPage && <Breadcrumbs />}
                     {children}
                 </div>
             </main>
