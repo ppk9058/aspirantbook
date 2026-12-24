@@ -1333,8 +1333,7 @@ export function AspirantbookTutorialView({
                             >
                                 <div className="space-y-4">
                                     <h1
-                                        style={{ color: cInk }}
-                                        className="aspirantbook-head text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight"
+                                        className="aspirantbook-head text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-foreground"
                                     >
                                         {meta.title || course.title}
                                     </h1>
@@ -1345,8 +1344,7 @@ export function AspirantbookTutorialView({
                                         }}
                                     />
                                     <p
-                                        style={{ color: cInk }}
-                                        className="aspirantbook-head text-sm font-bold flex flex-wrap items-center gap-3 pt-1"
+                                        className="aspirantbook-head text-sm font-bold flex flex-wrap items-center gap-3 pt-1 text-foreground"
                                     >
                                         {meta.rating ? (
                                             <>
@@ -1389,7 +1387,7 @@ export function AspirantbookTutorialView({
                                     >
                                         {meta.includesTitle || "THIS MASTERCLASS INCLUDES:"}
                                     </b>
-                                    <ul className="space-y-2.5 text-xs sm:text-sm font-bold text-gray-700">
+                                    <ul className="space-y-2.5 text-xs sm:text-sm font-medium text-foreground/85">
                                         {(meta.includes || []).map((inc: string, idx: number) => (
                                             <li key={idx} className="flex items-start gap-2.5">
                                                 <span style={{ color: cGreen }} className="font-extrabold flex-shrink-0 mt-0.5">✦</span>
@@ -1412,14 +1410,12 @@ export function AspirantbookTutorialView({
                                         className="rounded-xl border border-border bg-card p-4"
                                     >
                                         <small
-                                            style={{ color: colors.muted || "var(--tutorial-muted, #4a5a9a)" }}
-                                            className="block text-[11px] font-extrabold uppercase tracking-wider"
+                                            className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground"
                                         >
                                             {s[0]}
                                         </small>
                                         <b
-                                            style={{ color: cInk }}
-                                            className="aspirantbook-head block text-base sm:text-lg lg:text-xl font-extrabold mt-1"
+                                            className="aspirantbook-head block text-base sm:text-lg lg:text-xl font-extrabold mt-1 text-foreground"
                                         >
                                             {s[1]}
                                         </b>
@@ -1479,8 +1475,7 @@ export function AspirantbookTutorialView({
                                                     <span className="text-2xl sm:text-3xl block">{emojis[idx % emojis.length]}</span>
                                                     <div>
                                                         <b
-                                                            style={{ color: cInk }}
-                                                            className="aspirantbook-head block text-base font-bold"
+                                                            className="aspirantbook-head block text-base font-bold text-foreground"
                                                         >
                                                             {ch.title}
                                                         </b>
