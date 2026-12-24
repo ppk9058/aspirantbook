@@ -59,7 +59,7 @@ export const viewport: Viewport = {
   ],
 }
 
-const themeInitScript = `(function(){try{var t=localStorage.getItem("ts_theme");if(t==="dark"){document.documentElement.classList.add("dark")}else{document.documentElement.classList.remove("dark")}}catch(e){}})();`
+const themeInitScript = `(function(){try{var s=localStorage.getItem("ts_theme");var t=(s==="dark"||s==="sepia")?s:"light";document.documentElement.dataset.theme=t;if(t==="dark"){document.documentElement.classList.add("dark")}else{document.documentElement.classList.remove("dark")}}catch(e){}})();`
 
 /**
  * C1: the root layout used to call `auth()` to seed SessionProvider. Because a

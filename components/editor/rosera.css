@@ -13,20 +13,38 @@
   font-family: var(--tutorial-font-body, 'Inter', system-ui, sans-serif);
 }
 
+[data-theme="sepia"] .aspirantbook-container,
+[data-theme="sepia"] .rosera-interactive-canvas {
+  --tutorial-bg: #FAF6EE;
+  --tutorial-card: #FFFDF8;
+  --tutorial-ink: #2B251E;
+  --tutorial-muted: #6B5E4F;
+  --tutorial-soft: #F3ECE0;
+  --tutorial-code: #2B251E;
+  --rz-bg: #FAF6EE;
+  --rz-card: #FFFDF8;
+  --rz-ink: #2B251E;
+  --rz-soft: #F3ECE0;
+  --rz-code: #2B251E;
+  --rz-lav: color-mix(in srgb, var(--rz-primary) 16%, #FFFDF8);
+}
+
 .dark .aspirantbook-container,
-.dark .rosera-interactive-canvas {
-  --tutorial-bg: hsl(var(--background));
-  --tutorial-card: hsl(var(--card));
-  --tutorial-ink: hsl(var(--foreground));
-  --tutorial-muted: hsl(var(--muted-foreground));
-  --tutorial-soft: hsl(var(--muted));
-  --tutorial-code: #0f172a;
-  --rz-bg: hsl(var(--background));
-  --rz-card: hsl(var(--card));
-  --rz-ink: hsl(var(--foreground));
-  --rz-soft: hsl(var(--muted));
-  --rz-code: #0f172a;
-  --rz-lav: color-mix(in srgb, var(--rz-primary) 28%, hsl(var(--card)));
+.dark .rosera-interactive-canvas,
+[data-theme="dark"] .aspirantbook-container,
+[data-theme="dark"] .rosera-interactive-canvas {
+  --tutorial-bg: #0B1120;
+  --tutorial-card: #111827;
+  --tutorial-ink: #F1F5F9;
+  --tutorial-muted: #94A3B8;
+  --tutorial-soft: #1E293B;
+  --tutorial-code: #0F172A;
+  --rz-bg: #0B1120;
+  --rz-card: #111827;
+  --rz-ink: #F1F5F9;
+  --rz-soft: #1E293B;
+  --rz-code: #0F172A;
+  --rz-lav: color-mix(in srgb, var(--rz-primary) 28%, #111827);
 }
 
 .aspirantbook-container {
