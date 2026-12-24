@@ -495,38 +495,41 @@ export default function EditPackageModal({
               2. Catalog Display &amp; Highlights
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
-                  Thumbnail / Cover URL
-                </label>
-                <input
-                  type="url"
-                  value={thumbnailUrl}
-                  onChange={(e) => {
-                    setThumbnailUrl(e.target.value)
-                    markDirty()
-                  }}
-                  placeholder="https://... image banner"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#071d33] text-xs text-gray-900 dark:text-white focus:outline-hidden focus:border-[#00A8FF] min-h-[44px]"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                Catalog Thumbnail / Cover Image (PNG, JPG, WEBP up to 5MB)
+              </label>
+              <ImageUpload
+                value={thumbnailUrl}
+                onChange={(url: string) => {
+                  setThumbnailUrl(url)
+                  markDirty()
+                }}
+                onRemove={() => {
+                  setThumbnailUrl("")
+                  markDirty()
+                }}
+                folder="test-series-thumbnails"
+              />
+              <p className="text-[11px] text-gray-500 mt-1">
+                Shown on test series catalogue cards. Uploaded to file storage (S3 / Cloudflare R2).
+              </p>
+            </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
-                  Supported Languages
-                </label>
-                <input
-                  type="text"
-                  value={languages}
-                  onChange={(e) => {
-                    setLanguages(e.target.value)
-                    markDirty()
-                  }}
-                  placeholder="English, Hindi"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#071d33] text-xs text-gray-900 dark:text-white focus:outline-hidden focus:border-[#00A8FF] min-h-[44px]"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                Supported Languages
+              </label>
+              <input
+                type="text"
+                value={languages}
+                onChange={(e) => {
+                  setLanguages(e.target.value)
+                  markDirty()
+                }}
+                placeholder="English, Hindi"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#071d33] text-xs font-semibold text-gray-900 dark:text-white focus:outline-hidden focus:border-[#00A8FF] min-h-[44px]"
+              />
             </div>
 
             {/* Highlights Array */}
@@ -579,7 +582,7 @@ export default function EditPackageModal({
 
             <div>
               <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
-                Test Banner (Recommended: 1200x400px or 16:9 aspect ratio, max 5MB)
+                Hero Banner Image — upload (recommended 1200x400px or 16:9, PNG/JPG/WEBP up to 5MB)
               </label>
               <ImageUpload
                 value={bannerUrl}

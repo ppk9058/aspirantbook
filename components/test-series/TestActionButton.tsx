@@ -110,7 +110,7 @@ export function TestActionButton({
 
   const sizeClasses = {
     sm: "px-3 py-1.5 text-xs min-h-[36px]",
-    md: "px-4 py-2 text-xs font-bold min-h-[44px]",
+    md: "px-3 sm:px-4 py-2 text-xs font-bold min-h-[44px]",
     lg: "px-6 py-2.5 text-sm font-extrabold min-h-[48px]",
   }[size]
 
@@ -144,7 +144,7 @@ export function TestActionButton({
         type="button"
         onClick={onUnlockClick}
         data-testid={priced ? "test-buy-unlock-btn" : "test-pass-unlock-btn"}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-xs transition-all cursor-pointer ${sizeClasses} ${className}`}
+        className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground font-semibold shadow-xs transition-colors cursor-pointer ${sizeClasses} ${className}`}
       >
         {priced && <Lock className="w-3.5 h-3.5" />}
         <span>{priced ? "Buy to unlock" : "Unlock with Pass"}</span>
@@ -237,7 +237,7 @@ export function TestActionButton({
     <Link
       href={startUrl}
       onClick={(e) => handleGuestClick(e, startUrl)}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs transition-colors ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-teal-600 text-primary-foreground font-semibold shadow-xs transition-colors ${sizeClasses} ${className}`}
     >
       <Play className="w-3.5 h-3.5 fill-current" />
       <span>Start Test</span>

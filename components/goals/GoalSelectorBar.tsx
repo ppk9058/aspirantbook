@@ -33,26 +33,27 @@ export function GoalSelectorBar({
         return (
             <div
                 data-testid="shared-goal-selector-bar"
-                className={`bg-white dark:bg-gray-800/90 border border-gray-200 dark:border-gray-700/80 rounded-2xl py-2 px-3.5 shadow-2xs flex items-center justify-between gap-2.5 min-h-[48px] overflow-x-auto ${className}`}
+                className={`bg-card border border-border rounded-2xl py-2 px-3 shadow-xs flex flex-wrap items-center justify-between gap-2 min-h-[48px] ${className}`}
             >
-                <div className="flex items-center gap-2 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-                    <span className="text-xs font-black text-gray-800 dark:text-gray-200 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
+                    <span className="text-xs font-bold text-muted-foreground shrink-0">
                         {title}:
                     </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                         {selectedGoals.map((g) => (
                             <span
                                 key={g.id}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-extrabold bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 border border-teal-300 dark:border-teal-700 shadow-2xs"
+                                aria-label={`Active exam target: ${g.name}`}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold bg-accent text-accent-foreground border border-primary/20 dark:border-primary/30 break-words"
                             >
-                                <GoalIcon name={g.icon} className="w-3.5 h-3.5" />
-                                <span>{g.name}</span>
+                                <GoalIcon name={g.icon} className="w-3.5 h-3.5 shrink-0" />
+                                <span className="leading-snug">{g.name}</span>
                                 {selectedGoalIds.length > 1 && (
                                     <button
                                         type="button"
                                         data-remove-goal={g.id}
                                         onClick={() => toggleGoal(g)}
-                                        className="text-teal-500 hover:text-red-600 transition-colors ml-0.5 p-0.5"
+                                        className="text-primary/70 hover:text-destructive transition-colors ml-0.5 p-1 -mr-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         title={`Remove ${g.name}`}
                                         aria-label={`Remove ${g.name}`}
                                     >
@@ -67,10 +68,10 @@ export function GoalSelectorBar({
                 <button
                     type="button"
                     onClick={openGoalModal}
-                    className="inline-flex items-center justify-center gap-1 px-2.5 py-1 min-h-[36px] rounded-xl bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 text-xs font-bold transition-all shadow-2xs shrink-0"
+                    className="inline-flex items-center justify-center gap-1 px-3 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-xl bg-card hover:bg-muted text-primary border border-border text-xs font-semibold transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-label="Add or switch exam targets"
                 >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-3.5 w-3.5 shrink-0" />
                     <span>Add exam target</span>
                 </button>
             </div>
@@ -80,18 +81,18 @@ export function GoalSelectorBar({
     return (
         <div
             data-testid="shared-goal-selector-bar"
-            className={`bg-white dark:bg-gray-800/90 border border-gray-200 dark:border-gray-700/80 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3 ${className}`}
+            className={`bg-card border border-border rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3 ${className}`}
         >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-accent text-primary flex items-center justify-center shrink-0">
                         <Target className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                        <h3 className="text-sm font-extrabold text-gray-900 dark:text-white truncate">
+                        <h3 className="text-sm font-bold text-foreground leading-snug">
                             {title}
                         </h3>
-                        <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                        <p className="text-xs text-muted-foreground leading-snug">
                             {subtitle}
                         </p>
                     </div>
@@ -100,10 +101,10 @@ export function GoalSelectorBar({
                 <button
                     type="button"
                     onClick={openGoalModal}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 text-xs font-bold transition-all shadow-2xs self-start sm:self-auto shrink-0"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-xl bg-card hover:bg-muted text-primary border border-border text-xs font-semibold transition-colors self-start sm:self-auto shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-label="Add or switch exam targets"
                 >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-3.5 w-3.5 shrink-0" />
                     <span>Add exam target</span>
                 </button>
             </div>
@@ -113,16 +114,17 @@ export function GoalSelectorBar({
                 {selectedGoals.map((g) => (
                     <span
                         key={g.id}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 border border-teal-300 dark:border-teal-700 shadow-2xs"
+                        aria-label={`Active exam target: ${g.name}`}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-accent text-accent-foreground border border-primary/20 dark:border-primary/30"
                     >
-                        <GoalIcon name={g.icon} className="w-3.5 h-3.5" />
-                        <span>{g.name}</span>
+                        <GoalIcon name={g.icon} className="w-3.5 h-3.5 shrink-0" />
+                        <span className="leading-snug">{g.name}</span>
                         {selectedGoalIds.length > 1 && (
                             <button
                                 type="button"
                                 data-remove-goal={g.id}
                                 onClick={() => toggleGoal(g)}
-                                className="text-teal-500 hover:text-red-600 transition-colors ml-0.5 p-0.5"
+                                className="text-primary/70 hover:text-destructive transition-colors ml-0.5 p-1 -mr-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 title={`Remove ${g.name}`}
                                 aria-label={`Remove ${g.name}`}
                             >

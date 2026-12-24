@@ -5,6 +5,7 @@ import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import TestSeriesDetailClient from "./TestSeriesDetailClient"
 import { adaptTestSeriesDetailSeo } from "@/lib/seo/adapters/test-series"
+import { getSeriesDisplayConfig } from "@/lib/test-series/display-config"
 
 interface TestSeriesDetailPageProps {
     params: Promise<{
@@ -126,6 +127,9 @@ export default async function TestSeriesDetailPage({ params, searchParams }: Tes
         notFound()
     }
 
+    // Per-series editable landing content (six-step journey band + hero extras).
+    const displayConfig = await getSeriesDisplayConfig(fullSeries.id)
+
     let highlights: string[] = Array.isArray(fullSeries.highlights) && fullSeries.highlights.length > 0 ? fullSeries.highlights : []
     let cleanDescription = (fullSeries.description || "").trim()
     let logoType = fullSeries.logoType && fullSeries.logoType !== "general" ? fullSeries.logoType : null
@@ -147,8 +151,6 @@ export default async function TestSeriesDetailPage({ params, searchParams }: Tes
     const publishedTests = fullSeries.tests || []
     const totalTestsCount = publishedTests.length
     const freeTestsCount = publishedTests.filter((t: any) => t.accessMode === "FREE").length
-    const usersCount = fullSeries.usersCount
-    const usersStr = usersCount >= 1000 ? `${(usersCount / 1000).toFixed(1)}k` : `${usersCount}`
 
     const initialSeries = {
         id: fullSeries.slug || fullSeries.id,
@@ -159,7 +161,6 @@ export default async function TestSeriesDetailPage({ params, searchParams }: Tes
         examName: fullSeries.examName,
         examType: "Civil Services",
         logoType,
-        users: usersStr,
         totalTests: totalTestsCount,
         freeTests: freeTestsCount,
         languages: fullSeries.languages,
@@ -180,6 +181,7 @@ export default async function TestSeriesDetailPage({ params, searchParams }: Tes
         seoMode: fullSeries.seoMode ?? "preview",
         gateTitle: fullSeries.gateTitle,
         gateSubtitle: fullSeries.gateSubtitle,
+        displayConfig,
     }
 
     const isUnpublishedOrArchived = !fullSeries.isPublished || Boolean(fullSeries.isArchived)

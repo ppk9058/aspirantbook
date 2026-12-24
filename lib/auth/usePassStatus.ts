@@ -66,6 +66,13 @@ export function usePassStatus(): PassStatus {
   )
 
   useEffect(() => {
+    // Wait for session resolution before settling guest state so a logged-in
+    // Pass holder never flashes "Buy Now" while status === "loading".
+    if (status === "loading") {
+      setState({ hasActivePass: false, isLoading: true, error: false })
+      return
+    }
+
     // Guests are settled immediately: no network request, no neutral "loading"
     // state and therefore no 401 in the console on every public page.
     if (!shouldFetch) {
@@ -78,7 +85,7 @@ export function usePassStatus(): PassStatus {
     return () => {
       signal.cancelled = true
     }
-  }, [shouldFetch, userId, load])
+  }, [status, shouldFetch, userId, load])
 
   return state
 }

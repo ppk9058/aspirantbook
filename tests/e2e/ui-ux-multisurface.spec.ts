@@ -63,7 +63,7 @@ async function assertKeyElementsDoNotOverlap(page: Page) {
   const selectors = [
     '[data-testid="series-buy-btn"]',
     '[data-testid="series-enroll-btn"]',
-    'button:has-text("Share")',
+    '[data-testid="series-explore-btn"]',
     'button:has-text("Take Test")',
   ]
   const boxes: Array<{
@@ -106,6 +106,55 @@ async function assertMobileBarsDoNotOverlap(page: Page) {
   }
 }
 
+async function assertTestCardsMatchApprovedLayout(page: Page) {
+  const cards = page.locator('[data-testid="series-test-card"]')
+  await expect(cards).toHaveCount(3)
+  const firstCard = cards.first()
+  await expect(firstCard).toContainText("FULL-LENGTH MOCK TEST")
+  await expect(firstCard).toContainText("Strict BPSC PYQ patterns")
+  await expect(firstCard).toContainText(
+    "Designed as probable BPSC questions can be asked in final exam"
+  )
+  await expect(firstCard).toContainText("100 Questions")
+  await expect(firstCard).toContainText("100 Marks")
+  await expect(firstCard).toContainText("120 Mins")
+  await expect(firstCard).toContainText("English, Hindi")
+  await expect(firstCard).toContainText("Solutions")
+  await expect(firstCard).toContainText("Ranking")
+  await expect(firstCard).toContainText("View Syllabus")
+  await expect(firstCard).toContainText("Free")
+  await expect(cards.nth(1)).toContainText("Pro")
+  await expect(cards.nth(1)).toContainText("Buy to unlock")
+
+  const count = await cards.count()
+  for (let i = 0; i < count; i++) {
+    const card = cards.nth(i)
+    const cardBox = await card.boundingBox()
+    expect(cardBox, `test card ${i} box`).not.toBeNull()
+    const syllabus = card.locator('button:has-text("View Syllabus")').first()
+    const action = card
+      .locator(
+        '[data-testid="test-buy-unlock-btn"], [data-testid="test-pass-unlock-btn"], a:has-text("Start Test"), button:has-text("Start Test")'
+      )
+      .first()
+    await expect(syllabus, `card ${i} View Syllabus`).toBeVisible()
+    await expect(action, `card ${i} primary action`).toBeVisible()
+    const syllabusBox = await syllabus.boundingBox()
+    const actionBox = await action.boundingBox()
+    expect(syllabusBox, `card ${i} syllabus box`).not.toBeNull()
+    expect(actionBox, `card ${i} action box`).not.toBeNull()
+    expect(syllabusBox!.x).toBeGreaterThanOrEqual(cardBox!.x - 1)
+    expect(actionBox!.x + actionBox!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width + 1)
+    expect(actionBox!.x).toBeGreaterThanOrEqual(syllabusBox!.x + syllabusBox!.width - 1)
+    expect(
+      Math.abs(
+        syllabusBox!.y + syllabusBox!.height / 2 - (actionBox!.y + actionBox!.height / 2)
+      ),
+      `card ${i} bottom row alignment`
+    ).toBeLessThan(6)
+  }
+}
+
 async function openSeries(page: Page, slug: string) {
   await page.goto(`${BASE_URL}/test-series/${slug}`, { waitUntil: "domcontentloaded" })
 }
@@ -128,6 +177,8 @@ async function assertPricedGuestUi(page: Page, label: string) {
   await expect(page.locator('[data-testid="series-price-display"]')).toHaveCount(1)
   await expect(page.locator('[data-testid="series-price-display"]')).toContainText("₹99")
   await expect(page.locator('[data-testid="series-price-display"]')).toContainText("₹499")
+  const discountPill = page.locator('[data-testid="series-price-display"]')
+  await expect(discountPill).toContainText("Discount of 80% applied")
   await expect(page.locator('[data-testid="series-buy-btn"]')).toHaveCount(1)
   await expect(page.locator('[data-testid="series-buy-btn"]')).toContainText("Buy Now")
   await expect(page.locator('[data-testid="test-buy-unlock-btn"]')).toHaveCount(2)
@@ -135,13 +186,19 @@ async function assertPricedGuestUi(page: Page, label: string) {
     await expect(btn).toContainText("Buy to unlock")
   }
   expect(bodyText, "locked rows must not repeat the price").not.toContain("Buy ₹")
-  expect(bodyText, "hero purchase legal must appear once").toContain("Purchasing means")
+  expect(bodyText, "no dev jargon badge on hero").not.toMatch(/individually priced/i)
+  expect(bodyText, "no business enrollment count exposed to students").not.toMatch(/\d+\s+enrolled/i)
+  expect(bodyText, "hero omits checkout policy legal links (kept in checkout modal)").not.toContain("Purchasing means")
+  expect(bodyText, "hero omits removed Start free test button").not.toContain("Start free test")
+  expect(bodyText, "hero omits removed Share button").not.toContain("Share")
+  await expect(page.locator('button:has-text("Share")')).toHaveCount(0)
 
   // Mobile sticky bar (which used to leak "Get Pass") is not rendered on priced pages.
   await expect(
     page.locator('div.fixed:has-text("Free Test Available"), div.fixed:has-text("Free Tests Available")')
   ).toHaveCount(0)
 
+  await assertTestCardsMatchApprovedLayout(page)
   await assertKeyElementsDoNotOverlap(page)
   await assertMobileBarsDoNotOverlap(page)
   await assertNoHorizontalScroll(page)
@@ -387,15 +444,15 @@ test.describe("Multi-surface priced/unpriced UI checks", () => {
       const bodyText = await page.locator("body").innerText()
       expect(bodyText).toContain("Get Pass")
       expect(bodyText).toContain("Unlock All Test Series of All Exams with Pass")
-      expect(bodyText).toContain("Getting the Pass means")
+      expect(bodyText).not.toContain("Getting the Pass means")
+      expect(bodyText).not.toMatch(/\d+\s+enrolled/i)
       await expect(page.locator('[data-testid="series-buy-btn"]')).toHaveCount(0)
       await expect(page.locator('[data-testid="series-price-display"]')).toHaveCount(0)
 
-      const sticky = page
-        .locator('div.fixed:has-text("Free Test Available"), div.fixed:has-text("Free Tests Available")')
-        .first()
+      const sticky = page.locator('[data-testid="mobile-sticky-pass-bar"]').first()
       if (vp.width < 640) {
         await expect(sticky).toBeVisible()
+        await expect(sticky).toContainText(/Free Tests? Available|Tests? Included/)
       } else {
         await expect(sticky).toBeHidden()
       }

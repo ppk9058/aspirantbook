@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test"
+import fs from "node:fs"
+import path from "node:path"
 
 /**
  * A6: every upload route must reject dangerous types, traversal names,
@@ -21,6 +23,7 @@ const ROUTES = [
   "/api/admin/current-affairs/upload",
   "/api/courses/teacher-photo-upload",
   "/api/upload",
+  "/api/exam/series/upload",
 ]
 
 test.describe("A6 upload hardening", () => {
@@ -37,6 +40,7 @@ test.describe("A6 upload hardening", () => {
           multipart: {
             file: { name, mimeType, buffer: PNG },
             type: "image",
+            folder: "test-series-banners",
           },
         })
         expect(
@@ -103,11 +107,55 @@ test.describe("A6 upload hardening", () => {
   })
 
   test("anonymous callers cannot upload", async ({ request }) => {
-    for (const route of ["/api/admin/courses/upload", "/api/books/upload", "/api/upload"]) {
+    for (const route of [
+      "/api/admin/courses/upload",
+      "/api/books/upload",
+      "/api/upload",
+      "/api/exam/series/upload",
+    ]) {
       const res = await request.post(route, {
-        multipart: { file: { name: "x.png", mimeType: "image/png", buffer: PNG } },
+        multipart: {
+          file: { name: "x.png", mimeType: "image/png", buffer: PNG },
+          folder: "test-series-banners",
+        },
       })
       expect([401, 403], `${route} anonymous`).toContain(res.status())
+    }
+  })
+
+  test("test series upload accepts only allowed folders and serves a public image", async ({
+    request,
+  }) => {
+    const badFolder = await request.post("/api/exam/series/upload", {
+      headers: ADMIN_HEADERS,
+      multipart: {
+        file: { name: "hero.png", mimeType: "image/png", buffer: PNG },
+        folder: "../courses",
+      },
+    })
+    expect(badFolder.status()).toBe(400)
+
+    const ok = await request.post("/api/exam/series/upload", {
+      headers: ADMIN_HEADERS,
+      multipart: {
+        file: { name: "my hero banner.png", mimeType: "image/png", buffer: PNG },
+        folder: "test-series-banners",
+      },
+    })
+    expect(ok.status()).toBe(200)
+    const body = await ok.json()
+    expect(body.success).toBe(true)
+    expect(body.url).toMatch(/^\/uploads\/test-series-banners\/[0-9a-f-]{36}\.png$/)
+    expect(body.url).not.toContain("my hero banner")
+    expect(body.fileName).not.toContain("my hero banner")
+
+    const fetched = await request.get(body.url)
+    expect(fetched.status()).toBe(200)
+    expect(fetched.headers()["content-type"]).toContain("image/png")
+
+    if (typeof body.url === "string" && body.url.startsWith("/uploads/")) {
+      const storedPath = path.join(process.cwd(), "public", body.url.replace(/^\//, ""))
+      if (fs.existsSync(storedPath)) fs.unlinkSync(storedPath)
     }
   })
 })

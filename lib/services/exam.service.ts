@@ -33,6 +33,7 @@ import { DEADLINE_EXPIRED_MESSAGE, examDeadline } from "@/lib/exam-deadline";
  * and a row created between the read and the transaction is protected too.
  */
 import { isExamBatchSyncEnabled } from "@/lib/exam-flags";
+import { getSeriesDisplayConfig } from "@/lib/test-series/display-config";
 import crypto from "crypto";
 
 async function applyAnswerBatch(
@@ -811,6 +812,8 @@ function formatSeriesPackage(s: any, isEnrolled = false): ExamSeriesPackageDto {
     tags: [s.category.toLowerCase()],
     isFree: s.isFree ?? false,
     isPro: s.isPro ?? false,
+    price: s.price ?? null,
+    originalPrice: s.originalPrice ?? null,
     isEnrolled,
   };
 }
@@ -884,9 +887,17 @@ export async function getExamSeriesDetail(
           seriesId: series.id,
         },
       },
-      select: { status: true },
+      select: { status: true, enrollType: true, expiresAt: true },
     });
-    isEnrolled = enrollment?.status === "ACTIVE";
+    const isActiveEnrollment =
+      enrollment?.status === "ACTIVE" &&
+      (!enrollment.expiresAt || enrollment.expiresAt.getTime() > Date.now());
+    const seriesIsFree = series.isFree || !series.isPro;
+    isEnrolled =
+      isActiveEnrollment &&
+      (seriesIsFree ||
+        enrollment.enrollType === "PURCHASED" ||
+        enrollment.enrollType === "PASS");
 
     const testIds = series.tests.map((t) => t.id);
     const attempts = await prisma.examAttempt.findMany({
@@ -911,6 +922,11 @@ export async function getExamSeriesDetail(
     }
   }
 
+  const packageLanguages =
+    typeof series.languages === "string"
+      ? series.languages.split(",").map((l) => l.trim()).filter(Boolean)
+      : ["English", "Hindi"];
+
   const tests: ExamSeriesTestItemDto[] = series.tests.map((t) => {
     const attempt = userAttemptsMap.get(t.id);
     return {
@@ -924,6 +940,9 @@ export async function getExamSeriesDetail(
       totalQuestions: t.totalQuestions,
       accessMode: t.accessMode,
       isFree: t.accessMode === "FREE",
+      languages: packageLanguages,
+      syllabus: t.syllabus || null,
+      syllabusHi: t.syllabusHi || null,
       order: t.order,
       userStatus: attempt
         ? {
@@ -938,8 +957,13 @@ export async function getExamSeriesDetail(
     };
   });
 
+  const displayConfig = await getSeriesDisplayConfig(series.id);
+
   return {
-    series: formatSeriesPackage(series, isEnrolled),
+    series: {
+      ...formatSeriesPackage(series, isEnrolled),
+      displayConfig,
+    },
     tests,
     isEnrolled,
   };

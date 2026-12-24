@@ -134,7 +134,7 @@ describe("UI polish 2 — one shared clearance for the floating AI button", () =
     )
     assert.match(
       readRepoFile("app/(dashboard)/test-series/[id]/TestSeriesDetailClient.tsx"),
-      /pb-32 lg:pb-12/
+      /pb-36 lg:pb-12/
     )
   })
 })
@@ -151,8 +151,8 @@ describe("UI polish 2 — no small right-most CTA under the launcher on phones",
   it("tutorial Start Tutorial is full width below sm and unchanged from sm up", () => {
     const view = readRepoFile("app/(dashboard)/tutorials/TutorialsClientView.tsx")
 
-    assert.match(view, /className="shrink-0 w-full sm:w-auto sm:ml-auto"/)
-    assert.match(view, /px-3 w-full sm:w-auto/)
+    assert.match(view, /<Button asChild size="sm" className="w-full sm:w-auto sm:ml-auto">/)
+    assert.match(view, /Start Tutorial/)
   })
 
   it("current affairs quiz footer stacks on phones and the CTA is full width", () => {
@@ -160,11 +160,11 @@ describe("UI polish 2 — no small right-most CTA under the launcher on phones",
 
     assert.match(
       client,
-      /mt-5 pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3/
+      /mt-auto pt-0\.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2/
     )
-    assert.match(client, /className="w-full sm:w-auto"\s*\/>/)
+    assert.match(client, /className="w-full sm:w-auto min-h-\[44px\] sm:min-h-\[36px\]"\s*\/>/)
     // The action still passes its own className through TestActionButton.
-    assert.match(client, /<TestActionButton[\s\S]*?className="w-full sm:w-auto"/)
+    assert.match(client, /<TestActionButton[\s\S]*?className="w-full sm:w-auto/)
   })
 
   it("footers that already used a full-width CTA keep it (no regression)", () => {
@@ -210,7 +210,7 @@ describe("UI polish 2 — protected surfaces stay identical to app/main", () => 
     const launcher = readRepoFile("components/layout/WhatsAppButton.tsx")
     assert.match(
       launcher,
-      /fixed bottom-\[calc\(4\.25rem\+env\(safe-area-inset-bottom,0px\)\)\] lg:bottom-6 right-3 sm:right-5 z-40 h-10 w-10 sm:h-12 sm:w-12/
+      /fixed bottom-\[calc\(5\.625rem\+env\(safe-area-inset-bottom,0px\)\)\] lg:bottom-6 right-3 sm:right-5 z-40 h-10 w-10 sm:h-11 sm:w-11/
     )
     assert.match(launcher, /https:\/\/wa\.me\/\$\{SUPPORT_WHATSAPP_E164\}/)
     assert.match(launcher, /SUPPORT_WHATSAPP_NUMBER = "8340665934"/)

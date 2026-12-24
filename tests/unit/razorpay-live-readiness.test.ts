@@ -43,6 +43,41 @@ describe("createRazorpayOrder — duplicate Pass purchase guard", () => {
         assert.match(source, /courseId\s*\?\s*"course"\s*:\s*"pass"/)
         assert.match(source, /if \(resolvedItemType === "pass"\) \{[\s\S]{0,400}hasActivePass\(userId\)/)
     })
+
+    test("blocks series, iet, and book orders when the user already has an active Pass", () => {
+        assert.match(
+            source,
+            /resolvedItemType === "series"[\s\S]*?This test series is already included in your active AspirantBook Pass\./
+        )
+        assert.match(
+            source,
+            /resolvedItemType === "iet"[\s\S]*?IET access is already included in your active AspirantBook Pass\./
+        )
+        assert.match(
+            source,
+            /resolvedItemType === "book"[\s\S]*?This book is already included in your active AspirantBook Pass\./
+        )
+    })
+})
+
+describe("Phase 4 Pass-holder client & mobile enrollment guards", () => {
+    test("usePassStatus stays loading while NextAuth session is loading", () => {
+        const src = readRepoFile("lib/auth/usePassStatus.ts")
+        assert.match(src, /if \(status === "loading"\) \{\s*setState\(\{ hasActivePass: false, isLoading: true, error: false \}\)\s*return/)
+    })
+
+    test("useSamePageBuyNow blocks Pass-included paid items before creating an order", () => {
+        const src = readRepoFile("lib/payments/useSamePageBuyNow.ts")
+        assert.match(src, /item\.type !== "course"/)
+        assert.match(src, /passStatus\.hasActivePass/)
+    })
+
+    test("mobile series detail checks enrollType and expiresAt for paid series", () => {
+        const src = readRepoFile("lib/services/exam.service.ts")
+        assert.match(src, /select:\s*\{\s*status:\s*true,\s*enrollType:\s*true,\s*expiresAt:\s*true\s*\}/)
+        assert.match(src, /enrollment\.enrollType === "PURCHASED" \|\|/)
+        assert.match(src, /enrollment\.enrollType === "PASS"/)
+    })
 })
 
 describe("Razorpay refund webhook handling", () => {

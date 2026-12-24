@@ -1,9 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, type ReactNode } from "react"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import { CheckCheck, Plus, Loader2, ShieldCheck, ArrowRight, AlertCircle, Play, ShoppingCart } from "lucide-react"
+import { CheckCheck, Plus, Loader2, ShieldCheck, ArrowRight, AlertCircle, Play, ShoppingCart, Percent } from "lucide-react"
 import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal"
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal"
@@ -21,6 +21,10 @@ interface EnrollButtonProps {
     size?: "sm" | "md" | "lg"
     onEnrolled?: () => void
     hidePolicyLinks?: boolean
+    /** Optional secondary CTA rendered beside the primary action (e.g. EXPLORE). */
+    secondaryAction?: ReactNode
+    /** Discount pill text, e.g. "Discount of 64% applied". Falls back to "Individually Priced". */
+    discountLabel?: string | null
 }
 
 export default function EnrollButton({
@@ -33,6 +37,8 @@ export default function EnrollButton({
     size = "md",
     onEnrolled,
     hidePolicyLinks = false,
+    secondaryAction,
+    discountLabel = null,
 }: EnrollButtonProps) {
     const { data: session } = useSession()
     const router = useRouter()
@@ -108,6 +114,7 @@ export default function EnrollButton({
      * to the existing test-series / attempt flow.
      */
     const enrollWithPass = async () => {
+        if (passPending) return
         setEnrollError(null)
         setLoading(true)
         try {
@@ -134,7 +141,7 @@ export default function EnrollButton({
     const isPriced = isIndividuallyPriced(effectivePrice)
 
     const handleEnroll = async (e?: React.MouseEvent<HTMLButtonElement>) => {
-        if (enrolled || isProcessing) return
+        if (enrolled || isProcessing || passPending) return
 
         if (passStatus.hasActivePass) {
             await enrollWithPass()
@@ -190,7 +197,8 @@ export default function EnrollButton({
     const sizeClasses = {
         sm: "px-4 py-2 text-xs min-h-[44px]",
         md: "px-6 py-2.5 text-sm min-h-[44px]",
-        lg: "px-8 py-3 text-base min-h-[48px]",
+        // Hero CTA: compact (~30% shorter than the former 48px button).
+        lg: "px-6 py-1.5 text-sm sm:text-base min-h-[32px]",
     }
 
     if (loading) {
@@ -242,6 +250,9 @@ export default function EnrollButton({
         isPriced &&
         typeof effectiveOriginalPrice === "number" &&
         effectiveOriginalPrice > effectivePrice
+    const discountPercent = hasStrikePrice
+        ? Math.round(((effectiveOriginalPrice! - effectivePrice) / effectiveOriginalPrice!) * 100)
+        : 0
     const buttonLabel = isProcessing
         ? "Processing…"
         : isPassHolder
@@ -252,6 +263,8 @@ export default function EnrollButton({
         ? "Enroll Free"
         : "Get Pass"
 
+    const hasSecondaryAction = Boolean(secondaryAction)
+
     const actionButton = (
         <button
             onClick={handleEnroll}
@@ -259,7 +272,7 @@ export default function EnrollButton({
             data-testid={showBuyPriced ? "series-buy-btn" : "series-enroll-btn"}
             data-hydrated="true"
             data-pass-holder={isPassHolder ? "true" : "false"}
-            className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${sizeClasses[size]} ${className}`}
+            className={`rounded-xl font-extrabold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer bg-[#1448d8] hover:bg-[#0f37a8] text-white shadow-md ${showBuyPriced ? "uppercase tracking-wide" : ""} ${hasSecondaryAction ? "flex-1" : ""} ${sizeClasses[size]} ${className}`}
             aria-label={isProcessing ? "Processing" : buttonLabel}
         >
             {isProcessing ? (
@@ -280,34 +293,52 @@ export default function EnrollButton({
     return (
         <>
             {showBuyPriced ? (
-                <div data-testid="series-buy-block" className="flex flex-col gap-2 min-w-0">
+                <div data-testid="series-buy-block" className="flex w-full flex-col gap-2.5 min-w-0">
                     <div
                         data-testid="series-price-display"
-                        className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
+                        className="flex flex-wrap items-center gap-x-2.5 gap-y-1"
                     >
-                        <span className="text-2xl sm:text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+                        <span className="text-2xl sm:text-3xl font-black tracking-tight text-teal-600 dark:text-sky-400">
                             {formattedPrice}
                         </span>
                         {hasStrikePrice && (
-                            <span className="text-sm font-semibold text-gray-500 dark:text-gray-400 line-through">
+                            <span className="text-sm sm:text-base font-semibold text-muted-foreground line-through">
                                 ₹{effectiveOriginalPrice!.toLocaleString("en-IN")}
                             </span>
                         )}
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-                            Individually Priced
-                        </span>
+                        {(discountLabel || discountPercent > 0) ? (
+                            <span
+                                data-testid="series-discount-pill"
+                                className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300"
+                            >
+                                <Percent className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                <span>{discountLabel || `Discount of ${discountPercent}% applied`}</span>
+                            </span>
+                        ) : (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                                Individually Priced
+                            </span>
+                        )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex flex-wrap items-stretch gap-2.5">
+                        {secondaryAction}
                         {actionButton}
                     </div>
                 </div>
             ) : (
-                <div className="inline-flex flex-wrap items-center gap-2">
+                <div
+                    className={
+                        hasSecondaryAction
+                            ? "flex w-full flex-wrap items-stretch gap-2.5"
+                            : "inline-flex flex-wrap items-center gap-2"
+                    }
+                >
                     {isPassHolder && isPriced && (
                         <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                             Included in your Pass
                         </span>
                     )}
+                    {secondaryAction}
                     {actionButton}
                 </div>
             )}

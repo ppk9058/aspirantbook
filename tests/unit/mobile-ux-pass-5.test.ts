@@ -112,7 +112,7 @@ describe("Mobile UX pass 5 — WhatsApp replaces the floating AI launcher", () =
   it("keeps the clearance slot the shared bottom padding was written for", () => {
     assert.match(
       launcher,
-      /fixed bottom-\[calc\(4\.25rem\+env\(safe-area-inset-bottom,0px\)\)\] lg:bottom-6 right-3 sm:right-5 z-40 h-10 w-10 sm:h-12 sm:w-12/
+      /fixed bottom-\[calc\(5\.625rem\+env\(safe-area-inset-bottom,0px\)\)\] lg:bottom-6 right-3 sm:right-5 z-40 h-10 w-10 sm:h-11 sm:w-11/
     )
     assert.match(shell, /WhatsAppButton/)
   })

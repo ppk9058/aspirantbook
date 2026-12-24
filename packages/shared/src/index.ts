@@ -2,6 +2,7 @@ export * from "./constants";
 export * from "./navigation";
 export * from "./formatters";
 export * from "./exam-grading";
+export * from "./test-series-card";
 export * from "./authwall";
 export * from "./client";
 export * from "./dto/auth.dto";

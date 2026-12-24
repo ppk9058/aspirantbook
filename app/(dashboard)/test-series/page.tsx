@@ -4,6 +4,7 @@ import {
   resolveListingForRender,
 } from "@/lib/exam/series-listing"
 import TestSeriesListingClient from "@/components/exam/TestSeriesListingClient"
+import { HubTabsStrip } from "@/components/ui/redesign/HubTabsStrip"
 
 // Public catalogue: static/ISR, tag + time-based revalidation. Personalised
 // filtering (goal, pass state, saved series) stays in the client child.
@@ -29,6 +30,9 @@ export default async function TestSeriesPage() {
   return (
     <>
       <SeoJsonLd schemas={seo.jsonLd} />
+      <div className="pt-2 pb-1">
+        <HubTabsStrip />
+      </div>
       <TestSeriesListingClient initialSeries={initialSeries} />
     </>
   )
