@@ -1410,6 +1410,7 @@ export interface TutorialSectionItem {
     id: string
     label: string
     top: number
+    level?: 2 | 3
 }
 
 export function sanitizeSectionId(raw: string): string {
@@ -1446,7 +1447,7 @@ function RoseraHtmlBlock({
 }: {
     content: string
     bleedOnMobile?: boolean
-    resolvedTheme?: "light" | "dark"
+    resolvedTheme?: "light" | "sepia" | "dark"
     safeTop?: number
     safeBottom?: number
     lazy?: boolean
@@ -1462,7 +1463,7 @@ function RoseraHtmlBlock({
         () => /100d?vh|h-screen|min-h-screen/.test(content),
         [content]
     )
-    const [isFixedScrollMode, setIsFixedScrollMode] = React.useState<boolean>(looksFullscreenApp)
+    const [isFixedScrollMode, setIsFixedScrollMode] = React.useState<boolean>(false)
 
     const rafIdRef = React.useRef<number | null>(null)
     const pendingHeightRef = React.useRef<number | null>(null)
@@ -1470,7 +1471,7 @@ function RoseraHtmlBlock({
     const smallUpdateTimestampsRef = React.useRef<number[]>([])
     const pausedUntilRef = React.useRef<number>(0)
 
-    const resolvedThemeRef = React.useRef<"light" | "dark">(resolvedTheme)
+    const resolvedThemeRef = React.useRef<"light" | "sepia" | "dark">(resolvedTheme)
     resolvedThemeRef.current = resolvedTheme
     const safeTopRef = React.useRef<number>(safeTop)
     safeTopRef.current = safeTop
@@ -1526,24 +1527,29 @@ function RoseraHtmlBlock({
             if (now < pausedUntilRef.current) return
 
             const prev = heightRef.current
+            const isExpanding = next > prev
             const delta = Math.abs(next - prev)
-            if (delta < IFRAME_HYSTERESIS_PX) return
 
-            if (delta < LOOP_GUARD_SMALL_DELTA_PX) {
-                const recent = smallUpdateTimestampsRef.current.filter(
-                    (ts) => now - ts < LOOP_GUARD_WINDOW_MS
-                )
-                recent.push(now)
-                smallUpdateTimestampsRef.current = recent
-                if (recent.length > LOOP_GUARD_MAX_SMALL_UPDATES) {
-                    pausedUntilRef.current = now + LOOP_GUARD_PAUSE_MS
-                    smallUpdateTimestampsRef.current = []
-                    return
+            // Always apply expansions immediately so the iframe never traps vertical scrolling.
+            if (!isExpanding) {
+                if (delta < IFRAME_HYSTERESIS_PX) return
+
+                if (delta < LOOP_GUARD_SMALL_DELTA_PX) {
+                    const recent = smallUpdateTimestampsRef.current.filter(
+                        (ts) => now - ts < LOOP_GUARD_WINDOW_MS
+                    )
+                    recent.push(now)
+                    smallUpdateTimestampsRef.current = recent
+                    if (recent.length > LOOP_GUARD_MAX_SMALL_UPDATES) {
+                        pausedUntilRef.current = now + LOOP_GUARD_PAUSE_MS
+                        smallUpdateTimestampsRef.current = []
+                        return
+                    }
+                } else {
+                    smallUpdateTimestampsRef.current = smallUpdateTimestampsRef.current.filter(
+                        (ts) => now - ts < LOOP_GUARD_WINDOW_MS
+                    )
                 }
-            } else {
-                smallUpdateTimestampsRef.current = smallUpdateTimestampsRef.current.filter(
-                    (ts) => now - ts < LOOP_GUARD_WINDOW_MS
-                )
             }
 
             heightRef.current = next
@@ -1594,7 +1600,8 @@ function RoseraHtmlBlock({
                         .map((it: any) => {
                             const id = sanitizeSectionId(it.id)
                             const label = String(it.label).replace(/\s+/g, " ").trim().slice(0, 80)
-                            return { id, label, top: Math.max(0, Math.round(it.top)) }
+                            const level: 2 | 3 = it.level === 3 ? 3 : 2
+                            return { id, label, level, top: Math.max(0, Math.round(it.top)) }
                         })
                         .filter((it: TutorialSectionItem) => {
                             if (!it.id || !it.label || seenIds.has(it.id)) return false
@@ -1609,7 +1616,11 @@ function RoseraHtmlBlock({
                     const iframe = iframeRef.current
                     if (iframe) {
                         const rect = iframe.getBoundingClientRect()
-                        const targetY = Math.max(0, rect.top + window.scrollY + data.top - 148)
+                        const stickyHeader = document.querySelector<HTMLElement>("[data-testid='tutorial-reader-header']")
+                        const headerOffset = stickyHeader
+                            ? Math.ceil(stickyHeader.getBoundingClientRect().bottom) + 16
+                            : 132
+                        const targetY = Math.max(0, rect.top + window.scrollY + data.top - headerOffset)
                         window.scrollTo({ top: targetY, behavior: "smooth" })
                     }
                     return
@@ -1637,17 +1648,16 @@ function RoseraHtmlBlock({
     if (!content) return null
 
     if (isFullDocument) {
-        const wrapperClass = bleedOnMobile
-            ? "my-0 -mx-0 w-full max-w-none rounded-none border-0 bg-transparent relative sm:my-2 sm:rounded-xl sm:border sm:border-border sm:bg-card sm:overflow-hidden"
-            : "my-4 w-full max-w-full rounded-xl overflow-hidden border border-border bg-card relative"
-
         return (
-            <div className={wrapperClass} data-rosera-html-block>
+            <div
+                className="relative w-full max-w-none bg-transparent my-0 p-0"
+                data-rosera-html-block
+            >
                 {looksFullscreenApp && (
                     <button
                         type="button"
                         onClick={() => setIsFixedScrollMode(!isFixedScrollMode)}
-                        className="tutorial-print-hide absolute top-2 right-2 z-10 px-2.5 min-h-[32px] rounded-md border border-border bg-card/90 backdrop-blur-xs text-[11px] font-medium text-foreground shadow-sm hover:bg-muted transition-colors cursor-pointer"
+                        className="tutorial-print-hide absolute top-2 right-2 z-10 px-2.5 min-h-[28px] rounded-full border border-border/70 bg-card/80 backdrop-blur-sm text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-card transition-colors cursor-pointer opacity-75 hover:opacity-100"
                     >
                         {isFixedScrollMode ? "Auto-expand" : "Fixed view"}
                     </button>
@@ -1658,7 +1668,7 @@ function RoseraHtmlBlock({
                     title="Interactive tutorial content"
                     loading={lazy ? "lazy" : undefined}
                     onLoad={postHostMessages}
-                    className="block w-full max-w-full border-0 bg-transparent"
+                    className={`block w-full max-w-full border-0 bg-transparent ${isFixedScrollMode ? "" : "overflow-hidden"}`}
                     style={{
                         height: isFixedScrollMode ? "max(600px, calc(100dvh - 100px))" : `${iframeHeight}px`,
                         minHeight: `${IFRAME_MIN_HEIGHT}px`,
@@ -1825,7 +1835,7 @@ export function RoseraRenderer({
     theme?: RoseraTheme
     courseTitle?: string
     bleedOnMobile?: boolean
-    resolvedTheme?: "light" | "dark"
+    resolvedTheme?: "light" | "sepia" | "dark"
     safeTop?: number
     safeBottom?: number
     onSections?: (items: TutorialSectionItem[]) => void

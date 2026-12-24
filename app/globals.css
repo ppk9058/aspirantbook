@@ -44,31 +44,73 @@
     --card-padding: 16px;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 199 89% 48%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
+  [data-theme="sepia"] {
+    --background: 40 50% 96%;
+    --foreground: 32 18% 14%;
+    --card: 43 100% 99%;
+    --card-foreground: 32 18% 14%;
+    --popover: 43 100% 99%;
+    --popover-foreground: 32 18% 14%;
+    --primary: 32 95% 37%;
+    --primary-foreground: 43 100% 99%;
+    --secondary: 38 40% 92%;
+    --secondary-foreground: 32 18% 14%;
+    --muted: 38 40% 92%;
+    --muted-foreground: 32 15% 36%;
+    --accent: 38 40% 92%;
+    --accent-foreground: 32 18% 14%;
+    --border: 38 34% 85%;
+    --input: 38 34% 85%;
+    --ring: 32 95% 37%;
+    --tutorial-bg: #FAF6EE;
+    --tutorial-card: #FFFDF8;
+    --tutorial-ink: #2B251E;
+    --tutorial-muted: #6B5E4F;
+    --tutorial-border: #E6DCCB;
+    --tutorial-soft: #F3ECE0;
+    --tutorial-primary: #B45309;
+    --rz-bg: #FAF6EE;
+    --rz-card: #FFFDF8;
+    --rz-ink: #2B251E;
+    --rz-soft: #F3ECE0;
+    --rz-primary: #B45309;
+    color-scheme: light;
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    --background: 223 47% 8%;
+    --foreground: 210 40% 96%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 96%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 38 92% 50%;
+    --primary-foreground: 223 47% 8%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 239 84% 67%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 199 89% 48%;
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 38 92% 50%;
+    --tutorial-bg: #0B1120;
+    --tutorial-card: #111827;
+    --tutorial-ink: #F1F5F9;
+    --tutorial-muted: #94A3B8;
+    --tutorial-border: #1E293B;
+    --tutorial-soft: #1E293B;
+    --tutorial-primary: #F59E0B;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+    color-scheme: dark;
   }
 
   body {

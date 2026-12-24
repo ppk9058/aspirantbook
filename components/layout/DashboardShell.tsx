@@ -103,7 +103,7 @@ export default function DashboardShell({
         "pb-[calc(9rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))] lg:pb-24"
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors w-full max-w-full overflow-x-hidden">
+        <div className="min-h-screen bg-gray-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors w-full max-w-full overflow-x-clip">
             {/* Header: Desktop always gets TopNavBar (>= 1024px); Mobile gets MobileAppHeader if flag on, else TopNavBar */}
             {!isVideoWatchPage && !isBooksPage && (
                 <>
@@ -163,7 +163,7 @@ export default function DashboardShell({
                 </div>
             </main>
 
-            {!isVideoWatchPage && <WhatsAppButton />}
+            {!isVideoWatchPage && !isTutorialPage && <WhatsAppButton />}
         </div>
     )
 }

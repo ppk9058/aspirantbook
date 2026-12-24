@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react"
 
-type Theme = "light" | "dark"
+export type Theme = "light" | "sepia" | "dark"
 
 interface ThemeContextType {
     theme: Theme
@@ -12,30 +12,50 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
+function applyThemeToDocument(nextTheme: Theme) {
+    if (typeof document === "undefined") return
+    document.documentElement.dataset.theme = nextTheme
+    document.documentElement.classList.toggle("dark", nextTheme === "dark")
+}
+
+function readStoredTheme(): Theme {
+    if (typeof window === "undefined") return "light"
+    try {
+        const saved = localStorage.getItem("ts_theme")
+        if (saved === "dark" || saved === "sepia" || saved === "light") return saved
+    } catch {}
+    return "light"
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const [theme, setThemeState] = useState<Theme>(() => {
         if (typeof document === "undefined") return "light"
+        const attr = document.documentElement.dataset.theme
+        if (attr === "dark" || attr === "sepia" || attr === "light") return attr
         return document.documentElement.classList.contains("dark") ? "dark" : "light"
     })
 
     useEffect(() => {
-        const savedTheme = localStorage.getItem("ts_theme") as Theme | null
-        const nextTheme = savedTheme === "dark" ? "dark" : "light"
+        const nextTheme = readStoredTheme()
         setThemeState(nextTheme)
-        document.documentElement.classList.toggle("dark", nextTheme === "dark")
+        applyThemeToDocument(nextTheme)
     }, [])
 
     const setTheme = useCallback((newTheme: Theme) => {
         setThemeState(newTheme)
-        localStorage.setItem("ts_theme", newTheme)
-        document.documentElement.classList.toggle("dark", newTheme === "dark")
+        try {
+            localStorage.setItem("ts_theme", newTheme)
+        } catch {}
+        applyThemeToDocument(newTheme)
     }, [])
 
     const toggleTheme = useCallback(() => {
         setThemeState((prev) => {
-            const nextTheme = prev === "light" ? "dark" : "light"
-            localStorage.setItem("ts_theme", nextTheme)
-            document.documentElement.classList.toggle("dark", nextTheme === "dark")
+            const nextTheme: Theme = prev === "dark" ? "light" : "dark"
+            try {
+                localStorage.setItem("ts_theme", nextTheme)
+            } catch {}
+            applyThemeToDocument(nextTheme)
             return nextTheme
         })
     }, [])

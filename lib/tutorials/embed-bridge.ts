@@ -62,10 +62,14 @@ export function buildHeadInject(isFixedScrollMode: boolean, includeCsp: boolean)
     ? `<meta http-equiv="Content-Security-Policy" content="${EMBED_CSP_CONTENT}">`
     : ""
   const resetStyle = !isFixedScrollMode
-    ? '<style id="rosera-embed-reset">html,body{height:auto!important;min-height:0!important}header.standalone-header,nav.standalone-nav,aside.standalone-sidebar{display:none!important}</style>'
+    ? '<style id="rosera-embed-reset">html,body{height:auto!important;min-height:0!important;overflow-y:hidden!important}header.standalone-header,nav.standalone-nav,aside.standalone-sidebar{display:none!important}</style>'
     : '<style id="rosera-embed-reset">header.standalone-header,nav.standalone-nav,aside.standalone-sidebar{display:none!important}</style>'
   const bridgeStyle =
-    '<style id="ab-bridge-style">html.ab-embedded [data-ab-nav],html.ab-embedded [data-ab-autonav]{display:none!important}</style>'
+    '<style id="ab-bridge-style">' +
+    'html.ab-embedded [data-ab-nav],html.ab-embedded [data-ab-autonav],html.ab-embedded .standalone-header,html.ab-embedded .brand{display:none!important}' +
+    'html[data-theme="sepia"]{--bg:#FAF6EE;--card:#FFFDF8;--ink:#2B251E;--mut:#6B5E4F;--line:#E6DCCB;--soft:#F3ECE0;color-scheme:light}' +
+    'html[data-theme="dark"]{--bg:#0B1120;--card:#111827;--line:#1E293B;--soft:#1E293B;color-scheme:dark}' +
+    '</style>'
 
   return `${cspTag}${resetStyle}${bridgeStyle}`
 }
@@ -125,19 +129,35 @@ export function buildBridgeBlock(): string {
     return !!(el && el.getClientRects && el.getClientRects().length > 0);
   }
 
-  /* opt-in [data-ab-section] wins; else h2; else h3 */
+  /* opt-in [data-ab-section] wins; else h2.sh[id]/h2[id]/h2 (+ nested h3[id] with level:3) in DOM order */
   function findSections(){
-    var selectors = ['[data-ab-section]', 'h2', 'h3'];
-    for (var i = 0; i < selectors.length; i++) {
-      var list = Array.prototype.slice.call(document.querySelectorAll(selectors[i])).filter(shown);
-      if (list.length >= (i ? 2 : 1)) return list;
+    var explicit = Array.prototype.slice.call(document.querySelectorAll('[data-ab-section]')).filter(shown);
+    if (explicit.length >= 1) {
+      return explicit.map(function(el){ return { el: el, level: 2 }; });
+    }
+    var h2s = Array.prototype.slice.call(document.querySelectorAll('h2.sh[id], h2[id], h2')).filter(shown);
+    if (h2s.length >= 2) {
+      var h3s = Array.prototype.slice.call(document.querySelectorAll('h3[id]')).filter(shown);
+      var combined = h2s.map(function(el){ return { el: el, level: 2 }; }).concat(
+        h3s.map(function(el){ return { el: el, level: 3 }; })
+      );
+      combined.sort(function(a, b){
+        if (a.el === b.el) return 0;
+        return (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
+      });
+      return combined;
+    }
+    var h3Only = Array.prototype.slice.call(document.querySelectorAll('h3')).filter(shown);
+    if (h3Only.length >= 2) {
+      return h3Only.map(function(el){ return { el: el, level: 3 }; });
     }
     return [];
   }
 
   function syncNavAndSections(force){
     map.clear();
-    var els = findSections();
+    var entries = findSections();
+    var els = entries.map(function(entry){ return entry.el; });
     /* hide the module's own sticky/fixed topic nav (links or buttons) only when at least 2 sections exist */
     if (els.length >= 2) {
       var navs = document.querySelectorAll('nav');
@@ -177,6 +197,7 @@ export function buildBridgeBlock(): string {
       items.push({
         id: id,
         label: label,
+        level: entries[k].level,
         top: Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))
       });
     }
@@ -198,9 +219,9 @@ export function buildBridgeBlock(): string {
         root.scrollHeight || 0
       );
       if (h > 50) {
-        post({ type: 'height', height: h });
+        post({ type: 'height', height: h + 16 });
         // Legacy compatibility for older hosts
-        window.parent.postMessage({ type: 'ROSERA_IFRAME_RESIZE', height: h }, '*');
+        window.parent.postMessage({ type: 'ROSERA_IFRAME_RESIZE', height: h + 16 }, '*');
       }
     } catch (e) {}
     syncNavAndSections(force);
@@ -214,10 +235,11 @@ export function buildBridgeBlock(): string {
   window.addEventListener('message', function(e){
     var d = e.data;
     if (!inFrame || e.source !== window.parent || !d || typeof d !== 'object') return;
-    if (d.type === 'ab-theme' && (d.theme === 'dark' || d.theme === 'light')) {
+    if (d.type === 'ab-theme' && (d.theme === 'dark' || d.theme === 'sepia' || d.theme === 'light')) {
       root.setAttribute('data-theme', d.theme);
       root.classList.toggle('dark', d.theme === 'dark');
-      root.style.colorScheme = d.theme;
+      root.classList.toggle('sepia', d.theme === 'sepia');
+      root.style.colorScheme = d.theme === 'dark' ? 'dark' : 'light';
       return;
     }
     if (d.type === 'ab-host') {
@@ -237,7 +259,9 @@ export function buildBridgeBlock(): string {
       }
       if (!el) return;
       var top = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
-      post({ type: 'section-offset', id: clean(d.id), top: top });
+      if (d.reply !== false) {
+        post({ type: 'section-offset', id: clean(d.id), top: top });
+      }
       if (root.scrollHeight > window.innerHeight + 8) {
         window.scrollTo(0, Math.max(0, top - 8));
       }
@@ -269,7 +293,10 @@ export function buildBridgeBlock(): string {
   }
 
   if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start);
+  else {
+    document.addEventListener('DOMContentLoaded', function(){ report(true); }, { once: true });
+    window.addEventListener('load', start);
+  }
   window.addEventListener('resize', later);
 })();
 </script>

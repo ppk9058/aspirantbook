@@ -2,8 +2,24 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
 import Link from "next/link"
-import { Search, Settings, Menu, X, Sun, Moon, Printer, ChevronLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react"
-import { useTheme } from "@/components/providers/ThemeProvider"
+import {
+    Search,
+    Settings,
+    Menu,
+    X,
+    Sun,
+    Moon,
+    BookOpen,
+    Maximize2,
+    Minimize2,
+    Printer,
+    ChevronLeft,
+    PanelLeftClose,
+    PanelLeftOpen,
+    MessageCircle,
+} from "lucide-react"
+import { useTheme, type Theme } from "@/components/providers/ThemeProvider"
+import { whatsappSupportHref } from "@/components/layout/WhatsAppButton"
 import { useSession } from "next-auth/react"
 import { RoseraRenderer, isFullDocumentHtml, sanitizeSectionId, type TutorialSectionItem } from "./RoseraRenderer"
 import { inlineFmt } from "@/lib/rosera/inline"
@@ -61,11 +77,17 @@ interface AspirantbookTutorialViewProps {
 
 interface ChapterIndexContentProps {
     courseSlug: string
+    courseTitle: string
     searchQuery: string
     setSearchQuery: (q: string) => void
+    searchInputRef?: React.RefObject<HTMLInputElement | null>
     activeId: string
     filteredChapters: Chapter[]
+    totalLessonsInCourse: number
     doneMap: Record<string, boolean>
+    sections: TutorialSectionItem[]
+    activeSectionId: string | null
+    onSelectSection: (section: TutorialSectionItem) => void
     onSelectOverview: () => void
     onSelectLesson: (lessonId: string, isLocked: boolean) => void
     activeItemRef?: React.RefObject<HTMLButtonElement | null>
@@ -79,11 +101,17 @@ interface ChapterIndexContentProps {
 
 function ChapterIndexContent({
     courseSlug,
+    courseTitle,
     searchQuery,
     setSearchQuery,
+    searchInputRef,
     activeId,
     filteredChapters,
+    totalLessonsInCourse,
     doneMap,
+    sections,
+    activeSectionId,
+    onSelectSection,
     onSelectOverview,
     onSelectLesson,
     activeItemRef,
@@ -94,103 +122,207 @@ function ChapterIndexContent({
     cPrimary,
     prefixId = "nav",
 }: ChapterIndexContentProps) {
+    const q = searchQuery.toLowerCase().trim()
+    const filteredSections = q
+        ? sections.filter((sec) => sec.label.toLowerCase().includes(q))
+        : sections
+
+    // Compute sequential numbering for major (level 2) topics across the unfiltered list
+    const majorIndexById = new Map<string, number>()
+    let runningNumber = 0
+    for (const sec of sections) {
+        if (sec.level !== 3) {
+            runningNumber += 1
+            majorIndexById.set(sec.id, runningNumber)
+        }
+    }
+
+    const showChaptersList = totalLessonsInCourse > 1
+
     return (
-        <div className="space-y-3">
-            {/* Real-time Search input */}
-            <div className="relative mb-3">
-                <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search chapters or topics..."
-                    style={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "var(--tutorial-bw, 1px) solid hsl(var(--border))",
-                        borderRadius: "8px",
-                        color: "hsl(var(--foreground))",
-                    }}
-                    className="w-full text-xs font-medium px-3 py-2 pl-8 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[color:var(--tutorial-primary,#3b2fd6)] min-h-[40px]"
-                />
-                <Search className="absolute left-2.5 top-3.5 h-3.5 w-3.5 text-gray-500" />
-            </div>
+        <div className="flex flex-col h-full min-h-0">
+            <div className="flex-1 space-y-3 overflow-y-auto pr-0.5">
+                {/* Real-time Search input (Cmd/Ctrl+K) */}
+                <div className="relative">
+                    <input
+                        ref={searchInputRef}
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search topics..."
+                        aria-label="Search topics"
+                        className="w-full text-xs font-medium px-3 py-2 pl-8 pr-12 rounded-lg border border-border bg-background/70 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[38px]"
+                    />
+                    <Search className="absolute left-2.5 top-3 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                    <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground bg-muted rounded border border-border absolute right-2 top-2 pointer-events-none">
+                        ⌘K
+                    </kbd>
+                </div>
 
-            {/* Course Overview Link */}
-            <div className="mb-3">
-                <Link
-                    href={`/tutorials/${courseSlug}`}
-                    onClick={onSelectOverview}
-                    className={`asp-nv ${activeId === "overview" ? "active" : ""}`}
-                >
-                    <span className="text-base">📖</span>
-                    <span>Course Overview &amp; Roadmap</span>
-                </Link>
-            </div>
+                {/* Numbered Topics / Sub-topics Outline from HTML Module */}
+                {sections.length > 0 && activeId !== "overview" && (
+                    <div className="space-y-1" data-testid={`${prefixId}-topics-outline`}>
+                        <div className="flex items-center justify-between px-2 pt-1 pb-1">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Contents
+                            </span>
+                            <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                                {sections.filter((s) => s.level !== 3).length} topics
+                            </span>
+                        </div>
 
-            {/* PHASES HIERARCHY */}
-            <div className="space-y-4">
-                {filteredChapters.map((ch, pIdx) => {
-                    const phaseLessons = ch.lessons || []
-
-                    return (
-                        <div key={ch.id || `${prefixId}-phase-${pIdx}`} className="space-y-1">
-                            {/* Green Phase Title */}
-                            <h5
-                                style={{ color: cGreen }}
-                                className="aspirantbook-head font-bold text-xs uppercase tracking-wider px-2 pt-2 pb-1"
-                            >
-                                {ch.title}
-                            </h5>
-
-                            {/* Phase Chapters / Lessons */}
+                        {filteredSections.length > 0 ? (
                             <div className="space-y-0.5">
-                                {phaseLessons.map((l) => {
-                                    const isSelected = activeId === l.id
-                                    const isDone = Boolean(doneMap[l.id])
-
-                                    let isComingSoon = false
-                                    try {
-                                        const parsed = JSON.parse(l.content)
-                                        if (parsed?.blocks?.[0]?.content?.includes("scheduled for an upcoming release")) {
-                                            isComingSoon = true
-                                        }
-                                    } catch {}
-
-                                    const isItemGated = Boolean((l as any).isLockedForGuest || (ch as any)?.isLockedForGuest)
-                                    const isFullyLocked = isItemGated && ((l as any).effectivePercentage === 0 || (ch as any)?.effectivePercentage === 0)
+                                {filteredSections.map((sec) => {
+                                    const isSubTopic = sec.level === 3
+                                    const isActive = activeSectionId === sec.id
+                                    const topicNum = majorIndexById.get(sec.id)
 
                                     return (
-                                        <Link
-                                            key={`${prefixId}-${l.id}`}
-                                            href={isComingSoon ? `/tutorials/${courseSlug}` : `/tutorials/${courseSlug}/${deriveLessonSlug(l)}`}
-                                            onClick={() => {
-                                                if (!isComingSoon) {
-                                                    onSelectLesson(l.id, false)
-                                                }
-                                            }}
-                                            className={`asp-nv ${isSelected ? "active" : ""} ${isComingSoon ? "disabled pointer-events-none opacity-60" : ""}`}
-                                            title={isComingSoon ? "Coming in a later phase" : isFullyLocked ? "Locked chapter — sign in to unlock" : l.title}
+                                        <button
+                                            key={`${prefixId}-sec-${sec.id}`}
+                                            type="button"
+                                            onClick={() => onSelectSection(sec)}
+                                            aria-current={isActive ? "location" : undefined}
+                                            className={`group relative w-full text-left flex items-center gap-2 rounded-lg py-2 pr-2.5 text-xs leading-snug transition-colors cursor-pointer min-h-[36px] ${
+                                                isSubTopic ? "pl-7" : "pl-2.5"
+                                            } ${
+                                                isActive
+                                                    ? "bg-primary/10 text-foreground font-semibold"
+                                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/70 font-medium"
+                                            }`}
                                         >
-                                            <span className="truncate pr-1">{l.title}</span>
-                                            {isDone && !isComingSoon && (
+                                            {isActive && (
                                                 <span
-                                                    style={{ color: cGreen }}
-                                                    className="ml-auto font-extrabold text-sm flex-shrink-0"
+                                                    aria-hidden="true"
+                                                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-primary"
+                                                />
+                                            )}
+                                            {!isSubTopic && topicNum !== undefined && (
+                                                <span
+                                                    className={`inline-flex items-center justify-center w-5 h-5 rounded-md text-[10px] font-bold tabular-nums shrink-0 ${
+                                                        isActive
+                                                            ? "bg-primary text-primary-foreground"
+                                                            : "bg-muted text-muted-foreground group-hover:text-foreground"
+                                                    }`}
                                                 >
-                                                    ✔
+                                                    {topicNum}
                                                 </span>
                                             )}
-                                            {isFullyLocked && (
-                                                <span className="ml-auto text-xs opacity-70 flex-shrink-0" title="Locked content">
-                                                    🔒
-                                                </span>
+                                            {isSubTopic && (
+                                                <span
+                                                    aria-hidden="true"
+                                                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                                        isActive ? "bg-primary" : "bg-border"
+                                                    }`}
+                                                />
                                             )}
-                                        </Link>
+                                            <span className="truncate">{sec.label}</span>
+                                        </button>
                                     )
                                 })}
                             </div>
-                        </div>
-                    )
-                })}
+                        ) : (
+                            <p className="px-2 py-2 text-xs text-muted-foreground">
+                                No matching topics.
+                            </p>
+                        )}
+                    </div>
+                )}
+
+                {/* Course Overview Link (multi-lesson tutorials) */}
+                {showChaptersList && (
+                    <div className="pt-1">
+                        <Link
+                            href={`/tutorials/${courseSlug}`}
+                            onClick={onSelectOverview}
+                            className={`asp-nv ${activeId === "overview" ? "active" : ""}`}
+                        >
+                            <span className="text-base">📖</span>
+                            <span>Course Overview &amp; Roadmap</span>
+                        </Link>
+                    </div>
+                )}
+
+                {/* PHASES & CHAPTERS HIERARCHY (multi-lesson tutorials, or single-lesson fallback before sections load) */}
+                {(showChaptersList || sections.length === 0) && (
+                    <div className="space-y-4">
+                        {filteredChapters.map((ch, pIdx) => {
+                            const phaseLessons = ch.lessons || []
+
+                            return (
+                                <div key={ch.id || `${prefixId}-phase-${pIdx}`} className="space-y-1">
+                                    <h5
+                                        style={{ color: cGreen }}
+                                        className="aspirantbook-head font-bold text-[11px] uppercase tracking-wider px-2 pt-2 pb-1"
+                                    >
+                                        {ch.title}
+                                    </h5>
+
+                                    <div className="space-y-0.5">
+                                        {phaseLessons.map((l) => {
+                                            const isSelected = activeId === l.id
+                                            const isDone = Boolean(doneMap[l.id])
+
+                                            let isComingSoon = false
+                                            try {
+                                                const parsed = JSON.parse(l.content)
+                                                if (parsed?.blocks?.[0]?.content?.includes("scheduled for an upcoming release")) {
+                                                    isComingSoon = true
+                                                }
+                                            } catch {}
+
+                                            const isItemGated = Boolean((l as any).isLockedForGuest || (ch as any)?.isLockedForGuest)
+                                            const isFullyLocked = isItemGated && ((l as any).effectivePercentage === 0 || (ch as any)?.effectivePercentage === 0)
+
+                                            return (
+                                                <Link
+                                                    key={`${prefixId}-${l.id}`}
+                                                    href={isComingSoon ? `/tutorials/${courseSlug}` : `/tutorials/${courseSlug}/${deriveLessonSlug(l)}`}
+                                                    onClick={() => {
+                                                        if (!isComingSoon) {
+                                                            onSelectLesson(l.id, false)
+                                                        }
+                                                    }}
+                                                    className={`asp-nv ${isSelected ? "active" : ""} ${isComingSoon ? "disabled pointer-events-none opacity-60" : ""}`}
+                                                    title={isComingSoon ? "Coming in a later phase" : isFullyLocked ? "Locked chapter — sign in to unlock" : l.title}
+                                                >
+                                                    <span className="truncate pr-1">{l.title}</span>
+                                                    {isDone && !isComingSoon && (
+                                                        <span
+                                                            style={{ color: cGreen }}
+                                                            className="ml-auto font-extrabold text-sm flex-shrink-0"
+                                                        >
+                                                            ✔
+                                                        </span>
+                                                    )}
+                                                    {isFullyLocked && (
+                                                        <span className="ml-auto text-xs opacity-70 flex-shrink-0" title="Locked content">
+                                                            🔒
+                                                        </span>
+                                                    )}
+                                                </Link>
+                                            )
+                                        })}
+                                    </div>
+                                </div>
+                            )
+                        })}
+                    </div>
+                )}
+            </div>
+
+            {/* Low-profile Sidebar Footer: WhatsApp Mentor Help (replaces floating button) */}
+            <div className="pt-3 mt-3 border-t border-border shrink-0">
+                <a
+                    href={whatsappSupportHref(`Hi AspirantBook team, I have a question on "${courseTitle}".`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors min-h-[38px]"
+                >
+                    <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span className="truncate">Ask a Mentor / WhatsApp Help</span>
+                </a>
             </div>
         </div>
     )
@@ -217,12 +349,28 @@ export function AspirantbookTutorialView({
         initialActiveLessonId || (isSingleLessonCourse && firstLessonId ? firstLessonId : "overview")
     )
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+    const [focusMode, setFocusMode] = useState(false)
+    const searchInputRef = useRef<HTMLInputElement | null>(null)
 
     useEffect(() => {
         try {
             const saved = localStorage.getItem("ts_tutorial_sidebar_collapsed")
             if (saved === "true") setIsSidebarCollapsed(true)
         } catch {}
+    }, [])
+
+    // Cmd/Ctrl+K focuses the sidebar search input (opening sidebar if collapsed)
+    useEffect(() => {
+        const handleKey = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault()
+                setFocusMode(false)
+                setIsSidebarCollapsed(false)
+                setTimeout(() => searchInputRef.current?.focus(), 40)
+            }
+        }
+        window.addEventListener("keydown", handleKey)
+        return () => window.removeEventListener("keydown", handleKey)
     }, [])
 
     const toggleSidebarCollapsed = useCallback(() => {
@@ -354,15 +502,15 @@ export function AspirantbookTutorialView({
     const { defaultTheme, meta } = useMemo(() => {
         let parsedTheme: any = {
             colors: {
-                bg: "#e4efff",
-                card: "#f5f9ff",
-                ink: "#1f2a6b",
-                muted: "#4a5a9a",
+                bg: "#ffffff",
+                card: "#f8fafc",
+                ink: "#0f172a",
+                muted: "#475569",
                 primary: "#3b2fd6",
                 green: "#0e9f78",
                 yellow: "#ffe066",
-                soft: "#d3e3ff",
-                code: "#26338a",
+                soft: "#eef2ff",
+                code: "#1e293b",
                 codeink: "#eaf1ff",
             },
             fonts: {
@@ -456,13 +604,15 @@ export function AspirantbookTutorialView({
         return { defaultTheme: parsedTheme, meta: parsedMeta }
     }, [course, chapters])
 
-    // Single global theme source of truth (html.dark + localStorage["ts_theme"])
-    const { theme: appTheme, toggleTheme } = useTheme()
+    // Single global theme source of truth (html[data-theme], html.dark, localStorage["ts_theme"])
+    const { theme: appTheme, setTheme } = useTheme()
     const [themeMounted, setThemeMounted] = useState(false)
     useEffect(() => {
         setThemeMounted(true)
     }, [])
-    const isDark = themeMounted && appTheme === "dark"
+    const activeTheme: Theme = themeMounted ? appTheme : "light"
+    const isDark = activeTheme === "dark"
+    const isSepia = activeTheme === "sepia"
     const theme = defaultTheme
 
     // Flatten all lessons in curriculum order
@@ -528,6 +678,7 @@ export function AspirantbookTutorialView({
     const [lessonPercentMap, setLessonPercentMap] = useState<Record<string, number>>({})
     const moduleReportedProgressRef = useRef<Record<string, boolean>>({})
     const syncedToServerRef = useRef<Record<string, boolean>>({})
+    const initialHashScrolledRef = useRef(false)
 
     const storageKey = `aspirantbook_done_${course.id}`
     const percentStorageKey = `aspirantbook_progress_${course.id}`
@@ -741,7 +892,7 @@ export function AspirantbookTutorialView({
             .map((h) => {
                 const rawId = h.id || h.text
                 const id = sanitizeSectionId(rawId)
-                return { id, label: h.text.slice(0, 80), top: -1 }
+                return { id, label: h.text.slice(0, 80), level: h.level, top: -1 }
             })
             .filter((s) => {
                 if (!s.id || !s.label || seen.has(s.id)) return false
@@ -761,7 +912,10 @@ export function AspirantbookTutorialView({
         if (item.top >= 0) {
             const rect = iframe.getBoundingClientRect()
             const iframeTop = rect.top + window.scrollY
-            const headerHeight = 148 // site header + slim tutorial sub-header + sections pill bar
+            const stickyHeader = document.querySelector<HTMLElement>("[data-testid='tutorial-reader-header']")
+            const headerHeight = stickyHeader
+                ? Math.ceil(stickyHeader.getBoundingClientRect().bottom) + 16
+                : 132
             window.scrollTo({
                 top: Math.max(0, iframeTop + item.top - headerHeight),
                 behavior: "smooth",
@@ -769,21 +923,26 @@ export function AspirantbookTutorialView({
         }
         try {
             iframe.contentWindow?.postMessage(
-                { type: "scroll-to-section", id: item.id, label: item.label },
+                { type: "scroll-to-section", id: item.id, label: item.label, reply: item.top < 0 },
                 "*"
             )
         } catch {}
     }, [])
 
-    // Scroll spy + initial #hash deep linking when sections exist
+    // Scroll spy + one-time initial #hash deep linking when sections exist
     useEffect(() => {
         if (effectiveSections.length === 0) return
 
-        const hash = typeof window !== "undefined" ? window.location.hash.replace(/^#/, "") : ""
-        if (hash) {
-            const match = effectiveSections.find((s) => s.id === sanitizeSectionId(decodeURIComponent(hash)))
-            if (match) {
-                setTimeout(() => scrollToSection(match), 150)
+        if (!initialHashScrolledRef.current) {
+            const hash = typeof window !== "undefined" ? window.location.hash.replace(/^#/, "") : ""
+            if (hash) {
+                const match = effectiveSections.find((s) => s.id === sanitizeSectionId(decodeURIComponent(hash)))
+                if (match) {
+                    initialHashScrolledRef.current = true
+                    setTimeout(() => scrollToSection(match), 150)
+                }
+            } else {
+                initialHashScrolledRef.current = true
             }
         }
 
@@ -895,7 +1054,7 @@ export function AspirantbookTutorialView({
         <div
             style={
                 {
-                    ...(isDark
+                    ...(isDark || isSepia
                         ? {}
                         : {
                               "--tutorial-bg": cBg,
@@ -1025,76 +1184,74 @@ export function AspirantbookTutorialView({
                 }
             ` }} />
 
-            {/* SLIM STICKY SUB-HEADER (44px mobile, 48px desktop) */}
+            {/* UNIFIED GLASSMORPHIC READER HEADER (56px) */}
             <header
-                className="tutorial-print-hide sticky top-[56px] lg:top-[60px] z-30 flex items-center justify-between px-2.5 sm:px-4 h-[44px] lg:h-[48px] gap-2 bg-card/95 backdrop-blur-sm border-b border-border"
+                data-testid="tutorial-reader-header"
+                className="tutorial-print-hide sticky top-[56px] lg:top-[60px] z-30 flex items-center justify-between px-2.5 sm:px-4 h-[56px] gap-2 bg-card/85 backdrop-blur-md border-b border-border"
             >
                 <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
-                    {/* Mobile Drawer Index button (multi-chapter only) */}
-                    {!isSingleLessonCourse && (
+                    {/* Mobile Drawer toggle */}
+                    {(chapters.length > 0 || effectiveSections.length > 0) && (
                         <button
                             ref={menuButtonRef}
                             type="button"
                             onClick={openDrawer}
-                            aria-label="Index"
+                            aria-label="Open contents"
                             aria-expanded={isDrawerOpen}
-                            className="lg:hidden inline-flex items-center gap-1 px-2 min-h-[36px] min-w-[36px] rounded-lg border border-border bg-card text-foreground text-xs font-medium hover:bg-muted cursor-pointer shrink-0"
+                            className="lg:hidden inline-flex items-center justify-center w-9 h-9 min-h-[36px] min-w-[36px] rounded-lg border border-border bg-card/80 text-foreground hover:bg-muted cursor-pointer shrink-0"
                         >
                             <Menu className="w-4 h-4" />
-                            <span className="hidden xs:inline">Index</span>
                         </button>
                     )}
 
-                    {/* Desktop Sidebar Collapse Toggle (multi-chapter only) */}
-                    {!isSingleLessonCourse && (
+                    {/* Desktop Sidebar Collapse/Expand toggle */}
+                    {(chapters.length > 0 || effectiveSections.length > 0) && (
                         <button
                             type="button"
-                            onClick={toggleSidebarCollapsed}
-                            aria-label={isSidebarCollapsed ? "Expand chapters" : "Collapse chapters"}
-                            title={isSidebarCollapsed ? "Expand chapters" : "Collapse chapters"}
-                            className="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border bg-card text-foreground hover:bg-muted cursor-pointer shrink-0"
+                            onClick={() => {
+                                if (focusMode) {
+                                    setFocusMode(false)
+                                    setIsSidebarCollapsed(false)
+                                } else {
+                                    toggleSidebarCollapsed()
+                                }
+                            }}
+                            aria-label={isSidebarCollapsed || focusMode ? "Expand contents sidebar" : "Collapse contents sidebar"}
+                            title={isSidebarCollapsed || focusMode ? "Expand contents sidebar" : "Collapse contents sidebar"}
+                            className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-card/80 text-foreground hover:bg-muted cursor-pointer shrink-0"
                         >
-                            {isSidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+                            {isSidebarCollapsed || focusMode ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
                         </button>
                     )}
 
                     {/* Back link to Tutorials catalog */}
                     <Link
                         href="/tutorials"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground shrink-0 px-1.5 py-1 rounded-md hover:bg-muted transition-colors"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground shrink-0 px-1.5 py-1.5 rounded-md hover:bg-muted transition-colors"
                     >
-                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <ChevronLeft className="w-4 h-4" />
                         <span className="hidden sm:inline">Tutorials</span>
                     </Link>
 
                     <span className="text-border hidden sm:inline">/</span>
 
-                    {/* Title: wraps up to 2 lines on mobile, ellipsis beyond */}
-                    <span className="text-xs sm:text-sm font-semibold text-foreground leading-tight line-clamp-2 sm:line-clamp-1 min-w-0">
+                    {/* Title breadcrumb */}
+                    <span className="text-xs sm:text-sm font-semibold text-foreground leading-tight line-clamp-1 min-w-0">
                         {meta.title || course.title}
                     </span>
-
-                    {/* Category pills: overview page only */}
-                    {activeId === "overview" && (meta.badge1 || meta.badge2) && (
-                        <div className="hidden lg:flex items-center gap-1.5 ml-2 shrink-0">
-                            {meta.badge1 && (
-                                <span className="asp-pill">{meta.badge1}</span>
-                            )}
-                            {meta.badge2 && (
-                                <span className="asp-pill">{meta.badge2}</span>
-                            )}
-                        </div>
-                    )}
                 </div>
 
-                {/* Right controls: Progress + Print + Theme + (Studio) */}
+                {/* Right controls: Progress Pill + Focus Mode + 3-way Theme Switcher + PDF + (Studio) */}
                 <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    {/* Reading progress */}
-                    <div className="flex items-center gap-1.5" data-testid="tutorial-progress">
-                        <span className="text-xs font-semibold tabular-nums text-foreground">
+                    {/* Compact progress pill */}
+                    <div
+                        data-testid="tutorial-progress"
+                        className="hidden sm:flex items-center gap-2 px-2.5 h-8 rounded-full border border-border bg-background/60"
+                    >
+                        <span className="text-[11px] font-semibold tabular-nums text-foreground">
                             {Math.round(progressPercent)}%
                         </span>
-                        <div className="hidden xs:flex w-12 sm:w-20 h-1.5 rounded-full bg-muted overflow-hidden">
+                        <div className="w-14 h-1.5 rounded-full bg-muted overflow-hidden">
                             <div
                                 style={{
                                     width: `${progressPercent}%`,
@@ -1106,6 +1263,59 @@ export function AspirantbookTutorialView({
                         </div>
                     </div>
 
+                    {/* Focus Mode toggle (collapses sidebar without remounting iframe) */}
+                    <button
+                        type="button"
+                        onClick={() => setFocusMode((prev) => !prev)}
+                        data-testid="tutorial-focus-toggle"
+                        aria-pressed={focusMode}
+                        aria-label={focusMode ? "Exit focus mode" : "Enter focus mode"}
+                        title={focusMode ? "Exit focus mode" : "Focus mode"}
+                        className={`hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors cursor-pointer ${
+                            focusMode
+                                ? "border-primary bg-primary/10 text-primary"
+                                : "border-border bg-card/80 text-foreground hover:bg-muted"
+                        }`}
+                    >
+                        {focusMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                    </button>
+
+                    {/* 3-way Theme Switcher: Light / Sepia / Dark */}
+                    <div
+                        role="group"
+                        aria-label="Reading theme"
+                        data-testid="tutorial-theme-toggle"
+                        className="inline-flex items-center p-0.5 rounded-lg border border-border bg-muted/60"
+                    >
+                        {(
+                            [
+                                { id: "light" as Theme, label: "Light theme", Icon: Sun },
+                                { id: "sepia" as Theme, label: "Sepia theme", Icon: BookOpen },
+                                { id: "dark" as Theme, label: "Dark theme", Icon: Moon },
+                            ] as const
+                        ).map(({ id, label, Icon }) => {
+                            const selected = activeTheme === id
+                            return (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    onClick={() => setTheme(id)}
+                                    aria-label={label}
+                                    aria-pressed={selected}
+                                    title={label}
+                                    data-testid={`tutorial-theme-${id}`}
+                                    className={`inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-md transition-colors cursor-pointer ${
+                                        selected
+                                            ? "bg-card text-foreground shadow-xs border border-border/60"
+                                            : "text-muted-foreground hover:text-foreground"
+                                    }`}
+                                >
+                                    <Icon className="w-3.5 h-3.5" />
+                                </button>
+                            )
+                        })}
+                    </div>
+
                     {/* Print / Save as PDF */}
                     <button
                         type="button"
@@ -1113,56 +1323,32 @@ export function AspirantbookTutorialView({
                         aria-label="Print or save as PDF"
                         title="Print / Save as PDF"
                         data-testid="tutorial-print-button"
-                        className="hidden sm:inline-flex items-center justify-center min-w-[34px] min-h-[34px] px-2 gap-1 rounded-lg border border-border bg-card text-foreground text-xs font-medium hover:bg-muted transition-colors cursor-pointer"
+                        className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-card/80 text-foreground hover:bg-muted transition-colors cursor-pointer"
                     >
                         <Printer className="w-3.5 h-3.5" />
-                        <span className="hidden md:inline">PDF</span>
                     </button>
 
-                    {/* Global theme toggle (visible on all breakpoints) */}
-                    <button
-                        type="button"
-                        onClick={toggleTheme}
-                        data-testid="tutorial-theme-toggle"
-                        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-                        title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-                        className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] rounded-lg border border-border bg-card text-foreground hover:bg-muted transition-colors cursor-pointer"
-                    >
-                        {isDark ? (
-                            <Sun className="w-4 h-4 text-amber-400" />
-                        ) : (
-                            <Moon className="w-4 h-4" />
-                        )}
-                    </button>
-
-                    {/* Teacher Studio toggle (if admin/teacher, desktop only) */}
+                    {/* Teacher Studio toggle (editors only, desktop) */}
                     {isEditor && onSwitchToStudio && (
                         <button
                             type="button"
                             onClick={onSwitchToStudio}
-                            style={{
-                                backgroundColor: cPrimary,
-                                border: `2px solid ${cInk}`,
-                                color: "#fff",
-                                borderRadius: "10px",
-                                boxShadow: `2px 2px 0 ${cInk}`,
-                            }}
-                            className="hidden lg:flex px-2.5 py-1.5 min-h-[44px] text-xs font-bold items-center gap-1 hover:brightness-110 active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+                            className="hidden lg:inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
                             title="Switch back to Teacher Studio editor"
                         >
                             <Settings className="w-3.5 h-3.5" />
-                            <span className="hidden md:inline">Back to Studio</span>
+                            <span>Studio</span>
                         </button>
                     )}
                 </div>
             </header>
 
-            {/* Sticky horizontal sections pill bar (module-reported or server-extracted fallback) */}
+            {/* Mobile-only horizontal sections pill bar (desktop topics live in the left sidebar) */}
             {effectiveSections.length > 0 && activeId !== "overview" && (
                 <nav
                     aria-label="Sections in this tutorial"
                     data-testid="tutorial-sections-bar"
-                    className="tutorial-print-hide sticky top-[100px] lg:top-[108px] z-20 flex items-center gap-1.5 overflow-x-auto px-3 sm:px-4 h-[40px] bg-card/95 backdrop-blur-sm border-b border-border no-scrollbar"
+                    className="tutorial-print-hide lg:hidden sticky top-[112px] z-20 flex items-center gap-1.5 overflow-x-auto px-3 sm:px-4 h-[40px] bg-card/90 backdrop-blur-sm border-b border-border no-scrollbar"
                 >
                     {effectiveSections.map((sec) => {
                         const isActive = activeSectionId === sec.id
@@ -1173,7 +1359,7 @@ export function AspirantbookTutorialView({
                                 onClick={() => scrollToSection(sec)}
                                 className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border ${
                                     isActive
-                                        ? "bg-[color:var(--tutorial-primary,#3b2fd6)] text-white border-transparent"
+                                        ? "bg-primary text-primary-foreground border-transparent"
                                         : "bg-muted/60 text-foreground border-border hover:bg-muted"
                                 }`}
                             >
@@ -1202,48 +1388,44 @@ export function AspirantbookTutorialView({
                 aria-label="Course Navigation"
                 onKeyDown={handleDrawerKeyDown}
                 tabIndex={-1}
-                style={{ backgroundColor: cCard, borderRight: `3px solid ${cInk}` }}
-                className={`aspirantbook-drawer fixed inset-y-0 left-0 z-50 w-[85vw] max-w-[380px] h-dvh flex flex-col shadow-2xl transition-transform duration-200 ease-in-out lg:hidden motion-reduce:transition-none motion-reduce:transform-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] ${
+                className={`aspirantbook-drawer fixed inset-y-0 left-0 z-50 w-[85vw] max-w-[340px] h-dvh flex flex-col bg-card border-r border-border shadow-2xl transition-transform duration-200 ease-in-out lg:hidden motion-reduce:transition-none motion-reduce:transform-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] ${
                     isDrawerOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
                 }`}
                 aria-hidden={!isDrawerOpen}
             >
                 {/* Drawer Header */}
-                <div
-                    style={{ borderBottom: `2px solid ${cInk}` }}
-                    className="flex items-center justify-between px-4 py-3 flex-shrink-0"
-                >
-                    <span
-                        style={{ color: cInk }}
-                        className="aspirantbook-head font-extrabold text-base tracking-tight"
-                    >
-                        Course Navigation
+                <div className="flex items-center justify-between px-4 py-3 border-b border-border flex-shrink-0">
+                    <span className="aspirantbook-head font-bold text-sm tracking-tight text-foreground">
+                        Contents
                     </span>
                     <button
                         ref={closeButtonRef}
                         type="button"
                         onClick={closeDrawer}
                         aria-label="Close navigation"
-                        style={{
-                            backgroundColor: cCard,
-                            border: `2px solid ${cInk}`,
-                            color: cInk,
-                        }}
-                        className="w-11 h-11 min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center hover:brightness-95 active:translate-y-0.5 transition-all cursor-pointer shadow-xs"
+                        className="w-10 h-10 min-h-[40px] min-w-[40px] rounded-lg border border-border bg-card text-foreground flex items-center justify-center hover:bg-muted transition-colors cursor-pointer"
                     >
-                        <X className="w-5 h-5" />
+                        <X className="w-4 h-4" />
                     </button>
                 </div>
 
                 {/* Scrollable Drawer Body */}
-                <div className="flex-1 overflow-y-auto p-3.5 sm:p-4">
+                <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 min-h-0">
                     <ChapterIndexContent
                         courseSlug={course.slug}
+                        courseTitle={meta.title || course.title}
                         searchQuery={searchQuery}
                         setSearchQuery={setSearchQuery}
                         activeId={activeId}
                         filteredChapters={filteredChapters}
+                        totalLessonsInCourse={totalLessonsInCourse}
                         doneMap={doneMap}
+                        sections={effectiveSections}
+                        activeSectionId={activeSectionId}
+                        onSelectSection={(sec) => {
+                            scrollToSection(sec)
+                            closeDrawer()
+                        }}
                         onSelectOverview={() => {
                             setActiveId("overview")
                             closeDrawer()
@@ -1264,26 +1446,35 @@ export function AspirantbookTutorialView({
                 </div>
             </aside>
 
-            {/* MAIN WORKSPACE: Single-chapter skips sidebar; multi-chapter uses collapsible 280px sidebar */}
+            {/* MAIN WORKSPACE: collapsible 280px sidebar (always available when chapters OR HTML sections exist; iframe never remounts) */}
             <div
                 className={
-                    isSingleLessonCourse || isSidebarCollapsed
-                        ? "grid grid-cols-1 min-h-[calc(100vh-108px)] min-w-0"
-                        : "grid grid-cols-1 lg:grid-cols-[280px_1fr] min-h-[calc(100vh-108px)] min-w-0"
+                    !(chapters.length > 0 || effectiveSections.length > 0) || isSidebarCollapsed || focusMode
+                        ? "grid grid-cols-1 min-h-[calc(100vh-116px)] min-w-0"
+                        : "grid grid-cols-1 lg:grid-cols-[280px_1fr] min-h-[calc(100vh-116px)] min-w-0"
                 }
             >
-                {/* LEFT SIDEBAR (Multi-chapter desktop only, collapsible) */}
-                {!isSingleLessonCourse && !isSidebarCollapsed && (
+                {/* LEFT SIDEBAR (desktop, collapsible / Focus Mode aware) */}
+                {(chapters.length > 0 || effectiveSections.length > 0) && !isSidebarCollapsed && !focusMode && (
                     <aside
-                        className="tutorial-print-hide hidden lg:block p-3.5 bg-card border-r border-border lg:sticky lg:top-[108px] lg:h-[calc(100vh-108px)] overflow-y-auto"
+                        data-testid="tutorial-outline-sidebar"
+                        className="tutorial-print-hide hidden lg:flex lg:flex-col p-3.5 bg-card border-r border-border lg:sticky lg:top-[116px] lg:h-[calc(100vh-116px)] overflow-hidden"
                     >
                         <ChapterIndexContent
                             courseSlug={course.slug}
+                            courseTitle={meta.title || course.title}
                             searchQuery={searchQuery}
                             setSearchQuery={setSearchQuery}
+                            searchInputRef={searchInputRef}
                             activeId={activeId}
                             filteredChapters={filteredChapters}
+                            totalLessonsInCourse={totalLessonsInCourse}
                             doneMap={doneMap}
+                            sections={effectiveSections}
+                            activeSectionId={activeSectionId}
+                            onSelectSection={(sec) => {
+                                scrollToSection(sec)
+                            }}
                             onSelectOverview={() => {
                                 setActiveId("overview")
                                 window.scrollTo({ top: 0, behavior: "smooth" })
@@ -1305,7 +1496,7 @@ export function AspirantbookTutorialView({
                 <main
                     className={
                         isImportedHtmlLesson
-                            ? "p-0 sm:p-4 lg:p-6 w-full max-w-full min-w-0 mx-auto"
+                            ? "p-0 w-full max-w-full min-w-0 mx-auto"
                             : "p-4 sm:p-6 lg:p-10 w-full max-w-full min-w-0 mx-auto"
                     }
                 >
@@ -1553,18 +1744,40 @@ export function AspirantbookTutorialView({
                                 ) : (
                                     <>
                                         {currentLesson.content && String(currentLesson.content).trim() ? (
-                                            <RoseraRenderer
-                                                content={currentLesson.content}
-                                                theme={isDark ? undefined : theme}
-                                                courseTitle={course.title}
-                                                bleedOnMobile={isImportedHtmlLesson}
-                                                resolvedTheme={appTheme}
-                                                safeTop={48}
-                                                safeBottom={77}
-                                                onSections={setSections}
-                                                onProgress={handleModuleProgress}
-                                                iframeRefExternal={moduleIframeRef}
-                                            />
+                                            currentLesson.isLockedForGuest && isImportedHtmlLesson ? (
+                                                /* Host-level visual gate: keeps the standalone HTML document + <script> 100% intact and executable */
+                                                <div className="relative max-h-[560px] overflow-hidden">
+                                                    <RoseraRenderer
+                                                        content={currentLesson.content}
+                                                        theme={isDark ? undefined : theme}
+                                                        courseTitle={course.title}
+                                                        bleedOnMobile={isImportedHtmlLesson}
+                                                        resolvedTheme={appTheme}
+                                                        safeTop={48}
+                                                        safeBottom={77}
+                                                        onSections={setSections}
+                                                        onProgress={handleModuleProgress}
+                                                        iframeRefExternal={moduleIframeRef}
+                                                    />
+                                                    <div
+                                                        aria-hidden="true"
+                                                        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--tutorial-bg,hsl(var(--background)))] to-transparent"
+                                                    />
+                                                </div>
+                                            ) : (
+                                                <RoseraRenderer
+                                                    content={currentLesson.content}
+                                                    theme={isDark ? undefined : theme}
+                                                    courseTitle={course.title}
+                                                    bleedOnMobile={isImportedHtmlLesson}
+                                                    resolvedTheme={appTheme}
+                                                    safeTop={48}
+                                                    safeBottom={77}
+                                                    onSections={setSections}
+                                                    onProgress={handleModuleProgress}
+                                                    iframeRefExternal={moduleIframeRef}
+                                                />
+                                            )
                                         ) : (
                                             <div className="p-8 my-4 text-center rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50">
                                                 <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">
