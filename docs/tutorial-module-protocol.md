@@ -1,0 +1,125 @@
+# AspirantBook Tutorial Module Protocol
+
+Standalone interactive HTML modules are embedded in AspirantBook inside a sandboxed `<iframe>` (`sandbox="allow-scripts allow-popups"`, **no** `allow-same-origin`) with a strict Content Security Policy. Because the iframe runs on an opaque origin, all communication uses `window.postMessage`.
+
+The host validates `event.source === iframe.contentWindow` for every incoming message.
+
+---
+
+## Module → Host Messages
+
+Every message from the module must include `source: "aspirantbook-notes"`.
+
+### `ready`
+Sent once the module DOM and initial scripts have loaded. The host responds with `ab-theme` and `ab-host`.
+
+```js
+window.parent.postMessage({ source: "aspirantbook-notes", type: "ready" }, "*");
+```
+
+### `height`
+Reports the full scrollable content height in CSS pixels. The host clamps values to `[380, 100000]`, ignores changes smaller than `10px`, throttles updates with `requestAnimationFrame`, and pauses updates for 2 seconds if more than 6 small (`< 40px`) updates fire within 2 seconds.
+
+```js
+function reportHeight() {
+  const h = Math.max(
+    document.documentElement.scrollHeight,
+    document.body.scrollHeight
+  );
+  window.parent.postMessage(
+    { source: "aspirantbook-notes", type: "height", height: h },
+    "*"
+  );
+}
+```
+
+> **Legacy compatibility:** The host still accepts `{ type: "ROSERA_IFRAME_RESIZE", height: number }` from older modules.
+
+### `sections` (optional)
+Declares navigable top-level sections inside the module. The host renders a sticky horizontal pill bar under the tutorial sub-header and maps `#id` URL hashes to section offsets.
+
+```js
+window.parent.postMessage(
+  {
+    source: "aspirantbook-notes",
+    type: "sections",
+    items: [
+      { id: "timeline", label: "Timeline", top: 140 },
+      { id: "kalinga", label: "Kalinga War", top: 1820 },
+      { id: "quiz", label: "Practice Quiz", top: 4120 }
+    ]
+  },
+  "*"
+);
+```
+
+Each item requires `{ id: string, label: string, top: number }`, where `top` is the element's pixel offset from the top of the iframe document.
+
+### `progress` (optional)
+Reports reading or completion progress normalized to `[0, 1]`. When provided, the host prefers this value over scroll-position estimation.
+
+```js
+window.parent.postMessage(
+  { source: "aspirantbook-notes", type: "progress", value: 0.65 },
+  "*"
+);
+```
+
+---
+
+## Host → Module Messages
+
+Because `srcDoc` runs on an opaque origin, the host posts messages with `targetOrigin: "*"` only to its own `iframe.contentWindow`.
+
+### `ab-theme`
+Sent on `ready`, on iframe load, and whenever the user toggles light/dark mode.
+
+```js
+{ type: "ab-theme", theme: "light" | "dark" }
+```
+
+Modules should respond by updating their root theme state:
+
+```js
+window.addEventListener("message", (event) => {
+  if (event.data?.type === "ab-theme") {
+    const theme = event.data.theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+  }
+});
+```
+
+### `ab-host`
+Describes the host chrome environment and safe-area offsets in pixels.
+
+```js
+{
+  type: "ab-host",
+  embedded: true,
+  safeTop: 48,
+  safeBottom: 77
+}
+```
+
+---
+
+## Injected Bridge Fallback (Legacy Modules)
+
+When the host renders a full HTML document, it automatically injects:
+1. A Content Security Policy `<meta>` tag.
+2. An in-memory `localStorage` / `sessionStorage` shim (so scripts do not throw `SecurityError` on opaque origins).
+3. `#rosera-embed-bridge`, which:
+   - Posts `{ source: "aspirantbook-notes", type: "ready" }` on load.
+   - Reports document height via both `ROSERA_IFRAME_RESIZE` and `{ source: "aspirantbook-notes", type: "height" }`, using `ResizeObserver` throttled with `requestAnimationFrame`.
+   - Applies `data-theme`, `.dark`, and `color-scheme` on `document.documentElement` when `ab-theme` arrives.
+4. Modules containing `100vh`, `100dvh`, `h-screen`, or `min-h-screen` stay in fixed-height mode by default and receive a small corner toggle (`Auto-expand` / `Fixed view`).
+
+---
+
+## Security Constraints
+
+- Never rely on cookies, parent DOM access, or `fetch()` (`connect-src 'none'`).
+- Do not assume `localStorage` persists across reloads inside the sandbox.
+- Only emit valid JSON-serializable payloads.

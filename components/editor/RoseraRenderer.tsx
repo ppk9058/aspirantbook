@@ -1405,21 +1405,94 @@ export function isFullDocumentHtml(content?: string | null): boolean {
     )
 }
 
+export interface TutorialSectionItem {
+    id: string
+    label: string
+    top: number
+}
+
+export const MODULE_PROTOCOL_SOURCE = "aspirantbook-notes"
+const IFRAME_MIN_HEIGHT = 380
+const IFRAME_MAX_HEIGHT = 100000
+const IFRAME_HYSTERESIS_PX = 10
+const LOOP_GUARD_WINDOW_MS = 2000
+const LOOP_GUARD_MAX_SMALL_UPDATES = 6
+const LOOP_GUARD_SMALL_DELTA_PX = 40
+const LOOP_GUARD_PAUSE_MS = 2000
+
 function RoseraHtmlBlock({
     content,
     bleedOnMobile = false,
+    resolvedTheme = "light",
+    safeTop = 48,
+    safeBottom = 0,
+    lazy = false,
+    onSections,
+    onProgress,
+    onIframeReady,
+    iframeRefExternal,
 }: {
     content: string
     bleedOnMobile?: boolean
+    resolvedTheme?: "light" | "dark"
+    safeTop?: number
+    safeBottom?: number
+    lazy?: boolean
+    onSections?: (items: TutorialSectionItem[]) => void
+    onProgress?: (value: number) => void
+    onIframeReady?: () => void
+    iframeRefExternal?: React.RefObject<HTMLIFrameElement | null>
 }) {
-    const iframeRef = React.useRef<HTMLIFrameElement>(null)
+    const internalRef = React.useRef<HTMLIFrameElement>(null)
+    const iframeRef = iframeRefExternal ?? internalRef
     const [iframeHeight, setIframeHeight] = React.useState<number>(550)
-    const looksFullscreenApp = /100d?vh|h-screen|min-h-screen/.test(content)
+    const looksFullscreenApp = React.useMemo(
+        () => /100d?vh|h-screen|min-h-screen/.test(content),
+        [content]
+    )
     const [isFixedScrollMode, setIsFixedScrollMode] = React.useState<boolean>(looksFullscreenApp)
+
+    const rafIdRef = React.useRef<number | null>(null)
+    const pendingHeightRef = React.useRef<number | null>(null)
+    const heightRef = React.useRef<number>(550)
+    const smallUpdateTimestampsRef = React.useRef<number[]>([])
+    const pausedUntilRef = React.useRef<number>(0)
+
+    const resolvedThemeRef = React.useRef<"light" | "dark">(resolvedTheme)
+    resolvedThemeRef.current = resolvedTheme
+    const safeTopRef = React.useRef<number>(safeTop)
+    safeTopRef.current = safeTop
+    const safeBottomRef = React.useRef<number>(safeBottom)
+    safeBottomRef.current = safeBottom
 
     const isFullDocument = isFullDocumentHtml(content)
 
-    // Lane B: Safe Sandboxed Embed with CSP, Storage Shim, and Auto-Height Reporting
+    const postHostMessages = React.useCallback(() => {
+        const win = iframeRef.current?.contentWindow
+        if (!win) return
+        try {
+            win.postMessage({ type: "ab-theme", theme: resolvedThemeRef.current }, "*")
+            win.postMessage(
+                {
+                    type: "ab-host",
+                    embedded: true,
+                    safeTop: safeTopRef.current,
+                    safeBottom: safeBottomRef.current,
+                },
+                "*"
+            )
+        } catch {
+            // Opaque-origin iframe may briefly reject before navigation finishes
+        }
+    }, [iframeRef])
+
+    // Post theme and host info whenever theme or safe-area insets change
+    React.useEffect(() => {
+        if (!isFullDocument) return
+        postHostMessages()
+    }, [isFullDocument, resolvedTheme, safeTop, safeBottom, postHostMessages])
+
+    // Lane B: Safe Sandboxed Embed with CSP, Storage Shim, and Auto-Height / Ready Reporting
     const safeSrcDoc = React.useMemo(() => {
         if (!isFullDocument) return content
 
@@ -1459,6 +1532,7 @@ ${resetStyle}
       var h = Math.max(document.body.scrollHeight || 0, document.documentElement.scrollHeight || 0, document.body.offsetHeight || 0);
       if (h > 50) {
         window.parent.postMessage({ type: 'ROSERA_IFRAME_RESIZE', height: h }, '*');
+        window.parent.postMessage({ source: 'aspirantbook-notes', type: 'height', height: h }, '*');
       }
     } catch(e) {}
   }
@@ -1470,7 +1544,19 @@ ${resetStyle}
       __roseraReportHeight();
     });
   }
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'ab-theme' && (e.data.theme === 'dark' || e.data.theme === 'light')) {
+      try {
+        document.documentElement.setAttribute('data-theme', e.data.theme);
+        document.documentElement.classList.toggle('dark', e.data.theme === 'dark');
+        document.documentElement.style.colorScheme = e.data.theme;
+      } catch(err) {}
+    }
+  });
   window.addEventListener('load', function() {
+    try {
+      window.parent.postMessage({ source: 'aspirantbook-notes', type: 'ready' }, '*');
+    } catch(e) {}
     __roseraReportHeight();
     setTimeout(__roseraReportHeight, 300);
     setTimeout(__roseraReportHeight, 1000);
@@ -1480,7 +1566,7 @@ ${resetStyle}
       }
     } catch(e) {}
   });
-  window.addEventListener('resize', __roseraReportHeight);
+  window.addEventListener('resize', __roseraScheduleReport);
 </script>`
 
         if (/<head[^>]*>/i.test(content)) {
@@ -1491,55 +1577,140 @@ ${resetStyle}
         return `<head>${embedPatcher}</head>${content}`
     }, [content, isFullDocument, isFixedScrollMode])
 
-    // Listen for postMessage height and progress updates safely without resize loop
+    const applyHeightUpdate = React.useCallback((rawHeight: number) => {
+        if (!Number.isFinite(rawHeight)) return
+        const targetHeight = Math.max(IFRAME_MIN_HEIGHT, Math.min(Math.round(rawHeight), IFRAME_MAX_HEIGHT))
+        pendingHeightRef.current = targetHeight
+
+        if (rafIdRef.current !== null) return
+        rafIdRef.current = requestAnimationFrame(() => {
+            rafIdRef.current = null
+            const next = pendingHeightRef.current
+            pendingHeightRef.current = null
+            if (next === null) return
+
+            const now = Date.now()
+            if (now < pausedUntilRef.current) return
+
+            const prev = heightRef.current
+            const delta = Math.abs(next - prev)
+            if (delta < IFRAME_HYSTERESIS_PX) return
+
+            if (delta < LOOP_GUARD_SMALL_DELTA_PX) {
+                const recent = smallUpdateTimestampsRef.current.filter(
+                    (ts) => now - ts < LOOP_GUARD_WINDOW_MS
+                )
+                recent.push(now)
+                smallUpdateTimestampsRef.current = recent
+                if (recent.length > LOOP_GUARD_MAX_SMALL_UPDATES) {
+                    pausedUntilRef.current = now + LOOP_GUARD_PAUSE_MS
+                    smallUpdateTimestampsRef.current = []
+                    return
+                }
+            } else {
+                smallUpdateTimestampsRef.current = smallUpdateTimestampsRef.current.filter(
+                    (ts) => now - ts < LOOP_GUARD_WINDOW_MS
+                )
+            }
+
+            heightRef.current = next
+            setIframeHeight(next)
+        })
+    }, [])
+
     React.useEffect(() => {
-        if (!isFullDocument || isFixedScrollMode) return
+        return () => {
+            if (rafIdRef.current !== null) {
+                cancelAnimationFrame(rafIdRef.current)
+                rafIdRef.current = null
+            }
+        }
+    }, [])
+
+    // Listen for both legacy ROSERA_IFRAME_RESIZE and aspirantbook-notes protocol messages
+    React.useEffect(() => {
+        if (!isFullDocument) return
 
         const handleMessage = (e: MessageEvent) => {
             // Verify message comes from our iframe
             if (e.source !== iframeRef.current?.contentWindow) return
+            const data = e.data
+            if (!data || typeof data !== "object") return
 
-            if (e.data?.type === "ROSERA_IFRAME_RESIZE" && typeof e.data.height === "number") {
-                const targetHeight = Math.max(380, Math.min(e.data.height, 12000))
-                setIframeHeight((prev) => (Math.abs(prev - targetHeight) > 10 ? targetHeight : prev))
+            if (data.source === MODULE_PROTOCOL_SOURCE) {
+                if (data.type === "ready") {
+                    postHostMessages()
+                    onIframeReady?.()
+                    return
+                }
+                if (data.type === "height" && typeof data.height === "number" && !isFixedScrollMode) {
+                    applyHeightUpdate(data.height)
+                    return
+                }
+                if (data.type === "sections" && Array.isArray(data.items) && onSections) {
+                    const sanitized = data.items
+                        .filter(
+                            (it: any) =>
+                                it &&
+                                typeof it.id === "string" &&
+                                typeof it.label === "string" &&
+                                typeof it.top === "number" &&
+                                Number.isFinite(it.top)
+                        )
+                        .map((it: any) => ({
+                            id: it.id,
+                            label: it.label,
+                            top: it.top,
+                        }))
+                    onSections(sanitized)
+                    return
+                }
+                if (data.type === "progress" && typeof data.value === "number" && Number.isFinite(data.value)) {
+                    const clamped = Math.max(0, Math.min(1, data.value))
+                    onProgress?.(clamped)
+                    return
+                }
+                return
+            }
+
+            // Legacy height message compatibility
+            if (data.type === "ROSERA_IFRAME_RESIZE" && typeof data.height === "number" && !isFixedScrollMode) {
+                applyHeightUpdate(data.height)
             }
         }
 
         window.addEventListener("message", handleMessage)
         return () => window.removeEventListener("message", handleMessage)
-    }, [isFullDocument, isFixedScrollMode])
+    }, [isFullDocument, isFixedScrollMode, iframeRef, postHostMessages, applyHeightUpdate, onSections, onProgress, onIframeReady])
 
     if (!content) return null
 
     if (isFullDocument) {
         const wrapperClass = bleedOnMobile
-            ? "-mx-4 my-4 w-[calc(100%+2rem)] max-w-none rounded-none border-x-0 border-y-2 border-[color:color-mix(in_srgb,var(--rz-primary)_20%,transparent)] bg-[color:var(--rz-card)] shadow-sm relative group overflow-hidden sm:mx-0 sm:my-5 sm:w-full sm:max-w-full sm:rounded-2xl sm:border-2"
-            : "my-5 w-full max-w-full rounded-2xl overflow-hidden border-2 border-[color:color-mix(in_srgb,var(--rz-primary)_20%,transparent)] bg-[color:var(--rz-card)] shadow-sm relative group"
+            ? "my-0 -mx-0 w-full max-w-none rounded-none border-0 bg-transparent relative sm:my-2 sm:rounded-xl sm:border sm:border-border sm:bg-card sm:overflow-hidden"
+            : "my-4 w-full max-w-full rounded-xl overflow-hidden border border-border bg-card relative"
 
         return (
             <div className={wrapperClass} data-rosera-html-block>
-                {/* Control bar: Fixed Scroll Toggle */}
-                <div className="flex items-center justify-between gap-2 px-3 py-1 bg-[color:var(--rz-card)] border-b border-[color:color-mix(in_srgb,var(--rz-ink)_15%,transparent)] text-[11px] font-bold text-[color:var(--rz-ink)]">
-                    <span className="flex items-center gap-1.5 min-w-0 truncate">
-                        <span className="inline-block w-2 h-2 rounded-full bg-[color:var(--rz-green)] shrink-0" />
-                        <span className="truncate">Interactive Sandboxed Module</span>
-                    </span>
+                {looksFullscreenApp && (
                     <button
                         type="button"
                         onClick={() => setIsFixedScrollMode(!isFixedScrollMode)}
-                        className="px-3 min-h-[44px] sm:min-h-[32px] rounded-lg bg-[color:var(--rz-soft)] hover:brightness-95 text-[color:var(--rz-ink)] transition-colors cursor-pointer shrink-0"
+                        className="tutorial-print-hide absolute top-2 right-2 z-10 px-2.5 min-h-[32px] rounded-md border border-border bg-card/90 backdrop-blur-xs text-[11px] font-medium text-foreground shadow-sm hover:bg-muted transition-colors cursor-pointer"
                     >
-                        {isFixedScrollMode ? "Auto-expand height" : "Fixed scroll view"}
+                        {isFixedScrollMode ? "Auto-expand" : "Fixed view"}
                     </button>
-                </div>
+                )}
                 <iframe
                     ref={iframeRef}
                     srcDoc={safeSrcDoc}
-                    title="Imported Interactive Content"
-                    className="block w-full max-w-full border-0 transition-all duration-300"
+                    title="Interactive tutorial content"
+                    loading={lazy ? "lazy" : undefined}
+                    onLoad={postHostMessages}
+                    className="block w-full max-w-full border-0 bg-transparent"
                     style={{
-                        height: isFixedScrollMode ? "max(600px, calc(100dvh - 140px))" : `${iframeHeight}px`,
-                        minHeight: "380px",
+                        height: isFixedScrollMode ? "max(600px, calc(100dvh - 100px))" : `${iframeHeight}px`,
+                        minHeight: `${IFRAME_MIN_HEIGHT}px`,
                     }}
                     sandbox="allow-scripts allow-popups"
                     allow="clipboard-write"
@@ -1550,7 +1721,7 @@ ${resetStyle}
 
     return (
         <div
-            className="my-5 rounded-2xl overflow-hidden rosera-custom-html-block"
+            className="my-5 rounded-xl overflow-hidden rosera-custom-html-block"
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }}
         />
     )
@@ -1691,11 +1862,25 @@ export function RoseraRenderer({
     theme,
     courseTitle,
     bleedOnMobile = false,
+    resolvedTheme = "light",
+    safeTop = 48,
+    safeBottom = 0,
+    onSections,
+    onProgress,
+    onIframeReady,
+    iframeRefExternal,
 }: {
     content: string | RoseraBlock[]
     theme?: RoseraTheme
     courseTitle?: string
     bleedOnMobile?: boolean
+    resolvedTheme?: "light" | "dark"
+    safeTop?: number
+    safeBottom?: number
+    onSections?: (items: TutorialSectionItem[]) => void
+    onProgress?: (value: number) => void
+    onIframeReady?: () => void
+    iframeRefExternal?: React.RefObject<HTMLIFrameElement | null>
 }) {
     const blocks = parseRoseraBlocks(content)
 
@@ -1823,7 +2008,21 @@ export function RoseraRenderer({
                         case "html":
                         case "rawHtml":
                         case "embed":
-                            return <RoseraHtmlBlock key={key} content={block.content || block.html || ""} bleedOnMobile={bleedOnMobile} />
+                            return (
+                                <RoseraHtmlBlock
+                                    key={key}
+                                    content={block.content || block.html || ""}
+                                    bleedOnMobile={bleedOnMobile}
+                                    resolvedTheme={resolvedTheme}
+                                    safeTop={safeTop}
+                                    safeBottom={safeBottom}
+                                    lazy={index > 0}
+                                    onSections={onSections}
+                                    onProgress={onProgress}
+                                    onIframeReady={onIframeReady}
+                                    iframeRefExternal={index === 0 ? iframeRefExternal : undefined}
+                                />
+                            )
 
                         case "tokenStream":
                         case "tokenSimulator":

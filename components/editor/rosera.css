@@ -30,3 +30,38 @@
   font-size: 0.88em;
   font-family: var(--tutorial-font-mono, ui-monospace, monospace);
 }
+
+@media print {
+  header,
+  nav,
+  aside,
+  [data-testid="whatsapp-fab"],
+  [data-testid="breadcrumbs"],
+  .tutorial-print-hide {
+    display: none !important;
+  }
+
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .aspirantbook-container,
+  .aspirantbook-container main,
+  [data-rosera-html-block] {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  [data-rosera-html-block] iframe {
+    width: 100% !important;
+    break-inside: auto !important;
+  }
+}
