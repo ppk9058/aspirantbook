@@ -55,6 +55,97 @@ window.parent.postMessage(
 
 Each item requires `{ id: string, label: string, top: number }`, where `top` is the element's pixel offset from the top of the iframe document.
 
+Validation & limits enforced by the host (`components/editor/RoseraRenderer.tsx`):
+- `id`: sanitized to lowercase `[a-z0-9-]` (max `64` chars); duplicates and empties are dropped.
+- `label`: normalized plain text, truncated to `80` chars, rendered strictly as JSX text (never HTML).
+- `top`: must be a finite number; clamped to `>= 0` and rounded.
+- Max count: `30` sections (`MAX_SECTIONS_COUNT`).
+- Deep linking & scroll spy: clicking a pill updates the host URL hash to `#<sanitized-id>` and scrolls to `iframeTop + top - 148`; loading `/tutorials/<slug>#<id>` jumps to that offset. If a module sends no `sections` message, the host falls back to server-extracted `h2`/`h3` headings and sends `scroll-to-section` on click.
+
+#### Copy-paste JS snippet for modules
+
+```html
+<script>
+  (function () {
+    function slugify(text, fallbackIndex) {
+      var slug = String(text || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 64);
+      return slug || ("section-" + fallbackIndex);
+    }
+
+    function sendSections() {
+      var seen = {};
+      var headings = document.querySelectorAll("h2");
+      var items = [];
+      for (var i = 0; i < headings.length && items.length < 30; i++) {
+        var el = headings[i];
+        var label = (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
+        if (!label) continue;
+        var id = slugify(el.id || label, i + 1);
+        if (seen[id]) id = id + "-" + (i + 1);
+        seen[id] = true;
+        if (!el.id) el.id = id;
+        var rect = el.getBoundingClientRect();
+        items.push({
+          id: id,
+          label: label,
+          top: Math.max(0, Math.round(rect.top + window.scrollY))
+        });
+      }
+      window.parent.postMessage(
+        { source: "aspirantbook-notes", type: "sections", items: items },
+        "*"
+      );
+    }
+
+    window.addEventListener("load", function () {
+      sendSections();
+      setTimeout(sendSections, 400);
+    });
+    window.addEventListener("resize", sendSections);
+  })();
+</script>
+```
+
+#### Handling `scroll-to-section` inside a module
+
+```js
+window.addEventListener("message", function (event) {
+  if (event.data?.type === "scroll-to-section" && typeof event.data.id === "string") {
+    var safeId = event.data.id.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    var target = safeId ? document.getElementById(safeId) : null;
+    if (target) {
+      var top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY));
+      window.parent.postMessage(
+        { source: "aspirantbook-notes", type: "section-offset", id: safeId, top: top },
+        "*"
+      );
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+});
+```
+
+#### Hiding standalone topic navigation when embedded
+
+The host sets `window.__EMBED_MODE__ = true` and hides `header.standalone-header`, `nav.standalone-nav`, and `aside.standalone-sidebar` automatically. Modules can also guard their own navigation:
+
+```js
+if (window.__EMBED_MODE__ || window.parent !== window) {
+  document.documentElement.classList.add("is-embedded");
+}
+```
+```css
+.is-embedded .topic-nav,
+.is-embedded .standalone-header {
+  display: none !important;
+}
+```
+
 ### `progress` (optional)
 Reports reading or completion progress normalized to `[0, 1]`. When provided, the host prefers this value over scroll-position estimation.
 

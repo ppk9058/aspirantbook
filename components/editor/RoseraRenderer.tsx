@@ -1411,7 +1411,18 @@ export interface TutorialSectionItem {
     top: number
 }
 
+export function sanitizeSectionId(raw: string): string {
+    return String(raw || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 64)
+}
+
 export const MODULE_PROTOCOL_SOURCE = "aspirantbook-notes"
+export const MAX_SECTIONS_COUNT = 30
 const IFRAME_MIN_HEIGHT = 380
 const IFRAME_MAX_HEIGHT = 100000
 const IFRAME_HYSTERESIS_PX = 10
@@ -1545,11 +1556,35 @@ ${resetStyle}
     });
   }
   window.addEventListener('message', function(e) {
-    if (e.data && e.data.type === 'ab-theme' && (e.data.theme === 'dark' || e.data.theme === 'light')) {
+    if (!e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'ab-theme' && (e.data.theme === 'dark' || e.data.theme === 'light')) {
       try {
         document.documentElement.setAttribute('data-theme', e.data.theme);
         document.documentElement.classList.toggle('dark', e.data.theme === 'dark');
         document.documentElement.style.colorScheme = e.data.theme;
+      } catch(err) {}
+      return;
+    }
+    if (e.data.type === 'scroll-to-section' && typeof e.data.id === 'string') {
+      try {
+        var targetId = e.data.id.toLowerCase().replace(/[^a-z0-9-]/g, '');
+        var el = targetId ? document.getElementById(targetId) : null;
+        if (!el && e.data.label && typeof e.data.label === 'string') {
+          var needle = e.data.label.trim().toLowerCase();
+          var headings = document.querySelectorAll('h2, h3');
+          for (var i = 0; i < headings.length; i++) {
+            if ((headings[i].textContent || '').trim().toLowerCase() === needle) {
+              el = headings[i];
+              break;
+            }
+          }
+        }
+        if (el) {
+          var rect = el.getBoundingClientRect();
+          var top = Math.max(0, Math.round(rect.top + window.scrollY));
+          window.parent.postMessage({ source: 'aspirantbook-notes', type: 'section-offset', id: targetId, top: top }, '*');
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       } catch(err) {}
     }
   });
@@ -1648,6 +1683,7 @@ ${resetStyle}
                     return
                 }
                 if (data.type === "sections" && Array.isArray(data.items) && onSections) {
+                    const seenIds = new Set<string>()
                     const sanitized = data.items
                         .filter(
                             (it: any) =>
@@ -1657,12 +1693,27 @@ ${resetStyle}
                                 typeof it.top === "number" &&
                                 Number.isFinite(it.top)
                         )
-                        .map((it: any) => ({
-                            id: it.id,
-                            label: it.label,
-                            top: it.top,
-                        }))
+                        .map((it: any) => {
+                            const id = sanitizeSectionId(it.id)
+                            const label = String(it.label).replace(/\s+/g, " ").trim().slice(0, 80)
+                            return { id, label, top: Math.max(0, Math.round(it.top)) }
+                        })
+                        .filter((it) => {
+                            if (!it.id || !it.label || seenIds.has(it.id)) return false
+                            seenIds.add(it.id)
+                            return true
+                        })
+                        .slice(0, MAX_SECTIONS_COUNT)
                     onSections(sanitized)
+                    return
+                }
+                if (data.type === "section-offset" && typeof data.top === "number" && Number.isFinite(data.top)) {
+                    const iframe = iframeRef.current
+                    if (iframe) {
+                        const rect = iframe.getBoundingClientRect()
+                        const targetY = Math.max(0, rect.top + window.scrollY + data.top - 148)
+                        window.scrollTo({ top: targetY, behavior: "smooth" })
+                    }
                     return
                 }
                 if (data.type === "progress" && typeof data.value === "number" && Number.isFinite(data.value)) {

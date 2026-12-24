@@ -6,7 +6,7 @@ import { updateLessonProgress } from "@/lib/services/tutorial.service"
 
 const patchSchema = z.object({
     lessonId: z.string().min(1),
-    percent: z.number().min(0).max(100).optional(),
+    percent: z.number().finite().optional(),
     completed: z.boolean().optional(),
 })
 
@@ -70,7 +70,9 @@ export async function PATCH(
     }
 
     const { lessonId, percent, completed } = parsed.data
-    const isCompleted = completed === true || (typeof percent === "number" && percent >= 90)
+    const clampedPercent =
+        typeof percent === "number" ? Math.max(0, Math.min(100, Math.round(percent))) : undefined
+    const isCompleted = completed === true || (typeof clampedPercent === "number" && clampedPercent >= 90)
 
     await updateLessonProgress(
         {
@@ -90,6 +92,6 @@ export async function PATCH(
         ok: true,
         lessonId,
         completed: isCompleted,
-        percent: typeof percent === "number" ? Math.round(percent) : isCompleted ? 100 : 0,
+        percent: clampedPercent ?? (isCompleted ? 100 : 0),
     })
 }

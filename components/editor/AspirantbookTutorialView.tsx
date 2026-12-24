@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Search, Settings, Menu, X, Sun, Moon, Printer, ChevronLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { useTheme } from "@/components/providers/ThemeProvider"
 import { useSession } from "next-auth/react"
-import { RoseraRenderer, isFullDocumentHtml, type TutorialSectionItem } from "./RoseraRenderer"
+import { RoseraRenderer, isFullDocumentHtml, sanitizeSectionId, type TutorialSectionItem } from "./RoseraRenderer"
 import { inlineFmt } from "@/lib/rosera/inline"
 import { AuthwallGate } from "@/components/authwall/AuthwallGate"
 import { AuthwallUnlockToast } from "@/components/authwall/AuthwallUnlockToast"
@@ -731,34 +731,63 @@ export function AspirantbookTutorialView({
         [activeId, updateLessonPercent]
     )
 
+    // Fallback sections extracted server-side from h2/h3 headings when the module sends none.
+    const effectiveSections = useMemo<TutorialSectionItem[]>(() => {
+        if (sections.length > 0) return sections
+        if (!isImportedHtmlLesson || extractedHeadings.length === 0) return []
+        const seen = new Set<string>()
+        return extractedHeadings
+            .filter((h) => h.level === 2 || extractedHeadings.filter((x) => x.level === 2).length < 2)
+            .map((h) => {
+                const rawId = h.id || h.text
+                const id = sanitizeSectionId(rawId)
+                return { id, label: h.text.slice(0, 80), top: -1 }
+            })
+            .filter((s) => {
+                if (!s.id || !s.label || seen.has(s.id)) return false
+                seen.add(s.id)
+                return true
+            })
+            .slice(0, 30)
+    }, [sections, isImportedHtmlLesson, extractedHeadings])
+
     const scrollToSection = useCallback((item: TutorialSectionItem) => {
         const iframe = moduleIframeRef.current
-        if (!iframe) return
-        const rect = iframe.getBoundingClientRect()
-        const iframeTop = rect.top + window.scrollY
-        const headerHeight = 148 // site header + slim tutorial sub-header + sections pill bar
         setActiveSectionId(item.id)
         try {
             window.history.replaceState(null, "", `#${encodeURIComponent(item.id)}`)
         } catch {}
-        window.scrollTo({
-            top: Math.max(0, iframeTop + item.top - headerHeight),
-            behavior: "smooth",
-        })
+        if (!iframe) return
+        if (item.top >= 0) {
+            const rect = iframe.getBoundingClientRect()
+            const iframeTop = rect.top + window.scrollY
+            const headerHeight = 148 // site header + slim tutorial sub-header + sections pill bar
+            window.scrollTo({
+                top: Math.max(0, iframeTop + item.top - headerHeight),
+                behavior: "smooth",
+            })
+        }
+        try {
+            iframe.contentWindow?.postMessage(
+                { type: "scroll-to-section", id: item.id, label: item.label },
+                "*"
+            )
+        } catch {}
     }, [])
 
-    // Scroll spy + initial #hash deep linking when module sends sections
+    // Scroll spy + initial #hash deep linking when sections exist
     useEffect(() => {
-        if (sections.length === 0) return
+        if (effectiveSections.length === 0) return
 
         const hash = typeof window !== "undefined" ? window.location.hash.replace(/^#/, "") : ""
         if (hash) {
-            const match = sections.find((s) => s.id === decodeURIComponent(hash))
+            const match = effectiveSections.find((s) => s.id === sanitizeSectionId(decodeURIComponent(hash)))
             if (match) {
                 setTimeout(() => scrollToSection(match), 150)
             }
         }
 
+        if (sections.length === 0) return
         let rafId: number | null = null
         const updateActive = () => {
             rafId = null
@@ -785,7 +814,7 @@ export function AspirantbookTutorialView({
             window.removeEventListener("scroll", onScroll)
             if (rafId !== null) cancelAnimationFrame(rafId)
         }
-    }, [sections, scrollToSection])
+    }, [sections, effectiveSections, scrollToSection])
 
     const nextLesson =
         currentLessonIndex >= 0 && currentLessonIndex + 1 < orderedLessons.length
@@ -1128,13 +1157,14 @@ export function AspirantbookTutorialView({
                 </div>
             </header>
 
-            {/* Optional sticky horizontal sections pill bar (only when module reports sections) */}
-            {sections.length > 0 && activeId !== "overview" && (
+            {/* Sticky horizontal sections pill bar (module-reported or server-extracted fallback) */}
+            {effectiveSections.length > 0 && activeId !== "overview" && (
                 <nav
                     aria-label="Sections in this tutorial"
+                    data-testid="tutorial-sections-bar"
                     className="tutorial-print-hide sticky top-[100px] lg:top-[108px] z-20 flex items-center gap-1.5 overflow-x-auto px-3 sm:px-4 h-[40px] bg-card/95 backdrop-blur-sm border-b border-border no-scrollbar"
                 >
-                    {sections.map((sec) => {
+                    {effectiveSections.map((sec) => {
                         const isActive = activeSectionId === sec.id
                         return (
                             <button

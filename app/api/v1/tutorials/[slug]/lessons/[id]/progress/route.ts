@@ -3,7 +3,7 @@ import { z } from "zod";
 import { UpdateLessonProgressRequestSchema } from "@aspirantbook/shared";
 
 const PatchLessonProgressSchema = z.object({
-  percent: z.number().min(0).max(100).optional(),
+  percent: z.number().finite().optional(),
   completed: z.boolean().optional(),
 });
 import { apiSuccess, apiError, handleApiError, getRequestId } from "@/lib/api/v1/response";
@@ -71,9 +71,13 @@ export async function PATCH(
     }
 
     const { slug, id } = await params;
+    const clampedPercent =
+      typeof parsed.data.percent === "number"
+        ? Math.max(0, Math.min(100, Math.round(parsed.data.percent)))
+        : undefined;
     const isCompleted =
       parsed.data.completed === true ||
-      (typeof parsed.data.percent === "number" && parsed.data.percent >= 90);
+      (typeof clampedPercent === "number" && clampedPercent >= 90);
 
     await updateLessonProgress(viewer, slug, id, { completed: isCompleted });
 
@@ -82,7 +86,7 @@ export async function PATCH(
         success: true,
         lessonId: id,
         completed: isCompleted,
-        percent: typeof parsed.data.percent === "number" ? Math.round(parsed.data.percent) : isCompleted ? 100 : 0,
+        percent: clampedPercent ?? (isCompleted ? 100 : 0),
       },
       200,
       {},

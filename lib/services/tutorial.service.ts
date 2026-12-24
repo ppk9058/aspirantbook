@@ -262,10 +262,14 @@ export async function updateLessonProgress(
   });
 
   if (existing) {
-    await prisma.progress.update({
-      where: { id: existing.id },
-      data: { completed: data.completed },
-    });
+    // Never lower an already completed lesson
+    const nextCompleted = Boolean(existing.completed || data.completed);
+    if (nextCompleted !== existing.completed) {
+      await prisma.progress.update({
+        where: { id: existing.id },
+        data: { completed: nextCompleted },
+      });
+    }
   } else {
     await prisma.progress.create({
       data: {
