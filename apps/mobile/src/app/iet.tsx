@@ -441,7 +441,6 @@ export default function IetScreen() {
         const question = typeof data.run.question === "string" ? data.run.question : "";
         const options = Array.isArray(data.run.options) ? (data.run.options as string[]) : [];
         setGuestLocked(false);
-        setShowGuestModal(false);
         setResult(normalized);
         setActiveQuestion(question);
         setActiveOptions(options);
@@ -463,7 +462,6 @@ export default function IetScreen() {
       const cached = await readCachedClaimedView();
       if (!cancelled && cached) {
         setGuestLocked(false);
-        setShowGuestModal(false);
         setResult(cached.result);
         setActiveQuestion(cached.question);
         setActiveOptions(cached.options);

@@ -17,6 +17,7 @@ import {
     X,
 } from "lucide-react"
 import { cleanDescriptionSnippet, formatDate, pluralize } from "@/lib/utils"
+import { deriveLessonSlug } from "@/lib/tutorials/lesson-slug"
 import { GoalSelectorBar } from "@/components/goals/GoalSelectorBar"
 import { PageHeader } from "@/components/ui/redesign/PageHeader"
 import { HubTabsStrip } from "@/components/ui/redesign/HubTabsStrip"
@@ -452,7 +453,7 @@ export function TutorialsClientView({ initialTutorials, userRole, currentGoal, g
                                                             {ch.lessons.map((lesson) => (
                                                                 <Link
                                                                     key={lesson.id}
-                                                                    href={`/courses/${tutorial.slug || tutorial.id}#lesson-${lesson.id}`}
+                                                                    href={`/tutorials/${tutorial.slug || tutorial.id}/${deriveLessonSlug(lesson)}`}
                                                                     className="text-xs text-muted-foreground hover:text-primary flex items-center gap-1.5 py-0.5 truncate transition-colors"
                                                                 >
                                                                     <FileText className="h-3 w-3 shrink-0" aria-hidden="true" />

@@ -96,7 +96,8 @@ const FALLBACK_TUTORIALS: TutorialItem[] = [
 
 import { cookies } from "next/headers"
 import { getStudentGoals } from "@/lib/goals/student-goals"
-import { doesCategoryMatchAnyGoal } from "@/lib/goals/goal-filters"
+import { applyCourseGoalFilter } from "@/lib/goals/goal-filters"
+import { classifyCourse } from "@/lib/course-classifier"
 
 async function fetchTutorials(isStaff: boolean, sortedGoalsStr: string): Promise<TutorialItem[]> {
     const goalIds = sortedGoalsStr ? sortedGoalsStr.split(",").filter(Boolean) : []
@@ -136,10 +137,20 @@ async function fetchTutorials(isStaff: boolean, sortedGoalsStr: string): Promise
         return true
     })
 
-    // Filter by Global Goal server-side (query/data layer with OR logic for multi-goal):
-    const goalFilteredTutorials = textTutorials.filter((t) => {
-        return doesCategoryMatchAnyGoal(t.technology, goalIds)
+    // Filter by Global Goal server-side (query/data layer with OR logic for multi-goal).
+    // Rows without a canonical `technology` (e.g. imported HTML tutorials) are
+    // classified from their title/slug/description/lessons instead of being hidden.
+    const classifiedTutorials = textTutorials.map((t) => {
+        const classified = classifyCourse(t as any)
+        return {
+            ...t,
+            goalId: classified.goalId,
+            category: classified.category,
+            subject: classified.subject,
+            tags: classified.tags,
+        }
     })
+    const goalFilteredTutorials = applyCourseGoalFilter(classifiedTutorials, goalIds)
 
     if (goalFilteredTutorials.length > 0) {
         return goalFilteredTutorials.map((t) => ({
@@ -149,7 +160,7 @@ async function fetchTutorials(isStaff: boolean, sortedGoalsStr: string): Promise
             description: t.description,
             status: t.status,
             difficulty: t.difficulty,
-            technology: t.technology,
+            technology: t.technology || t.category || "General",
             createdAt: t.createdAt instanceof Date ? t.createdAt.toISOString() : t.createdAt,
             updatedAt: t.updatedAt instanceof Date ? t.updatedAt.toISOString() : t.updatedAt,
             chapters: t.chapters?.map((ch) => ({

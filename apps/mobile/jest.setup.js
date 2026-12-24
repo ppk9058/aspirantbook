@@ -66,6 +66,19 @@ jest.mock("expo-video", () => {
   };
 });
 
+// React Native WebView native module mock
+jest.mock("react-native-webview", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  const WebView = ({ testID, style, ...props }: any) =>
+    React.createElement(View, { testID: testID || "react-native-webview", style, ...props });
+  return {
+    __esModule: true,
+    default: WebView,
+    WebView,
+  };
+});
+
 // React Native PDF & Blob Util native modules
 jest.mock("react-native-pdf", () => {
   const React = require("react");

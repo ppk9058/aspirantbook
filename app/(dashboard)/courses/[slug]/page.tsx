@@ -21,6 +21,7 @@ import { parseCourseMetadata, readSectionFlags } from "@/lib/courses/metadata-sc
 import { loadCourseSyllabus } from "@/lib/courses/syllabus"
 import { deriveRatingDistribution } from "@/lib/courses/ratings"
 import { isValidThumbnailUrl, sanitizeThumbnailUrl, generateCourseCoverSvg } from "@/lib/courses/cover-fallback"
+import { isTutorialCatalogEntry } from "@/lib/courses/format"
 
 export const dynamic = "force-dynamic"
 
@@ -159,17 +160,8 @@ export default async function CourseDetailPage({
 
     const cachedCourse = rawCachedCourse
     if (cachedCourse) {
-        // Detect if this course is a tutorial (e.g. format: tutorial in metadataJson or externalId set)
-        let isTutorialCourse = Boolean(cachedCourse.externalId)
-        if (cachedCourse.metadataJson) {
-            try {
-                const parsed = JSON.parse(cachedCourse.metadataJson)
-                if (parsed.format === "tutorial" || parsed.meta?.format === "tutorial" || parsed.type === "TUTORIAL") {
-                    isTutorialCourse = true
-                }
-            } catch {}
-        }
-        if (isTutorialCourse) {
+        // Detect tutorials via explicit metadata and legacy reading-only rows.
+        if (isTutorialCatalogEntry(cachedCourse)) {
             const sp = searchParams ? await searchParams : {}
             const searchParamsObj = new URLSearchParams()
             if (sp) {

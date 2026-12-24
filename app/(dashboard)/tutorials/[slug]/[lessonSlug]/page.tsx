@@ -11,43 +11,11 @@ import {
 } from "@/lib/tutorials/lesson-slug"
 import { loadTutorialWithLessons } from "@/lib/tutorials/tutorial-loader"
 
-export const revalidate = 3600
-export const dynamicParams = true
-
-export async function generateStaticParams() {
-  try {
-    const courses = await prisma.course.findMany({
-      where: { status: "PUBLISHED" },
-      select: {
-        slug: true,
-        chapters: {
-          select: {
-            lessons: {
-              select: { id: true, title: true, externalId: true },
-            },
-          },
-        },
-      },
-      take: 30,
-    })
-
-    const params: Array<{ slug: string; lessonSlug: string }> = []
-    for (const c of courses) {
-      if (!c.slug) continue
-      for (const ch of c.chapters) {
-        for (const l of ch.lessons) {
-          params.push({
-            slug: c.slug,
-            lessonSlug: deriveLessonSlug(l),
-          })
-        }
-      }
-    }
-    return params.slice(0, 100)
-  } catch {
-    return []
-  }
-}
+// Lesson routes must resolve from live data. Previously this route was ISR
+// (`revalidate = 3600`) and called notFound() when the loader returned null
+// (including build-time DB absence), which caused Next to cache a 404 for
+// derived lesson slugs such as `/tutorials/<slug>/<title>-<id-suffix>`.
+export const dynamic = "force-dynamic"
 
 export async function generateMetadata({
   params,

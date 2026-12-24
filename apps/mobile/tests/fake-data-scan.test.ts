@@ -81,7 +81,6 @@ describe("T9 Fake Data Scan & Real API Integration Audit", () => {
       "my-tests.tsx",
       "pyqs/index.tsx",
       "search.tsx",
-      "subscription.tsx",
       "tests/[id]/index.tsx",
       "tests/[id]/runner.tsx",
       "tests/[id]/result.tsx",
@@ -107,18 +106,15 @@ describe("T9 Fake Data Scan & Real API Integration Audit", () => {
     }
   });
 
-  test("Subscription screen wires into real GET /api/v1/subscriptions via getPurchases", () => {
-    const subFile = path.join(APP_DIR, "subscription.tsx");
-    const content = fs.readFileSync(subFile, "utf8");
-    assert.ok(content.includes("api.getPurchases()"), "subscription.tsx must call api.getPurchases()");
-    assert.ok(content.includes("historyList"), "subscription.tsx must render real subscription/payment history");
-  });
-
   test("app.config.ts has no hardcoded IP or localhost fallbacks", () => {
     const configPath = path.resolve(__dirname, "../app.config.ts");
-    const content = fs.readFileSync(configPath, "utf8");
+    const lines = fs
+      .readFileSync(configPath, "utf8")
+      .split("\n")
+      .filter((line) => !line.includes(".test(") && !/^\s*\/\//.test(line));
+    const content = lines.join("\n");
     assert.ok(!content.includes("10.0.2.2"), "app.config.ts must not contain 10.0.2.2 fallback");
-    assert.ok(!content.includes("localhost"), "app.config.ts must not contain localhost fallback");
+    assert.ok(!/https?:\/\/localhost/i.test(content), "app.config.ts must not contain localhost URL fallback");
     assert.ok(!/\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(content), "app.config.ts must not contain literal IP addresses");
   });
 

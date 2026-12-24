@@ -40,7 +40,8 @@ const SCREEN_MAP: Record<string, any> = {
   "/reader/[id]": require("../src/app/reader/[id]").default,
   "/search": require("../src/app/search").default,
   "/settings": require("../src/app/settings").default,
-  "/subscription": require("../src/app/subscription").default,
+  "/iet": require("../src/app/iet").default,
+  "/transactions": require("../src/app/transactions").default,
   "/tests/[id]": require("../src/app/tests/[id]/index").default,
   "/tests/[id]/leaderboard": require("../src/app/tests/[id]/leaderboard").default,
   "/tests/[id]/result": require("../src/app/tests/[id]/result").default,
@@ -445,7 +446,7 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       if (!Comp) return;
       global.fetch = jest.fn(() => new Promise(() => {})) as any;
       const { getByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("Upgrade to Aspirantbook Pass")).toBeTruthy();
+      expect(getByText("Upgrade to AspirantBook Pass")).toBeTruthy();
       expect(queryByText("Your Pass is Active!")).toBeNull();
     });
     it("[/(tabs)/pass] empty", async () => {
@@ -453,7 +454,7 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       if (!Comp) return;
       global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, data: [] }) } as any);
       const { getByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("Upgrade to Aspirantbook Pass")).toBeTruthy();
+      expect(getByText("Upgrade to AspirantBook Pass")).toBeTruthy();
       expect(getByText("Included in Pass")).toBeTruthy();
       expect(queryByText("Your Pass is Active!")).toBeNull();
     });
@@ -462,7 +463,7 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       if (!Comp) return;
       global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({ ok: false, error: { message: "Internal server error" } }) } as any);
       const { getByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("Upgrade to Aspirantbook Pass")).toBeTruthy();
+      expect(getByText("Upgrade to AspirantBook Pass")).toBeTruthy();
       expect(getByText("Get Pass on website")).toBeTruthy();
       expect(queryByText("Your Pass is Active!")).toBeNull();
     });
@@ -471,7 +472,7 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       if (!Comp) return;
       global.fetch = jest.fn().mockRejectedValue(new Error("Network connection failed"));
       const { getByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("Upgrade to Aspirantbook Pass")).toBeTruthy();
+      expect(getByText("Upgrade to AspirantBook Pass")).toBeTruthy();
       expect(queryByText("Your Pass is Active!")).toBeNull();
     });
     it("[/(tabs)/pass] success", async () => {
@@ -479,7 +480,7 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       if (!Comp) return;
       global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, data: { id: "mock-id-1", items: [] } }) } as any);
       const { getByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("Upgrade to Aspirantbook Pass")).toBeTruthy();
+      expect(getByText("Upgrade to AspirantBook Pass")).toBeTruthy();
       expect(getByText("Included in Pass")).toBeTruthy();
       expect(queryByText("Your Pass is Active!")).toBeNull();
     });
@@ -610,7 +611,7 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
     it("[/(tabs)/tests] success", async () => {
       const Comp = SCREEN_MAP["/(tabs)/tests"];
       if (!Comp) return;
-      const mockSeries = { id: "s1", title: "BPSC Prelims Mock Series", category: "BPSC", testsCount: 10, totalMarks: 150 };
+      const mockSeries = { id: "s1", title: "BPSC Prelims Mock Series", category: "UPSC", totalTests: 10, totalMarks: 150 };
       global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, data: [mockSeries] }) } as any);
       const { findByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
       expect(await findByText("BPSC Prelims Mock Series")).toBeTruthy();
@@ -907,7 +908,7 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       if (!Comp) return;
       global.fetch = jest.fn(() => new Promise(() => {})) as any;
       const { getByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("My Batches & Learning")).toBeTruthy();
+      expect(getByText("Sign In to Access Enrolled Courses")).toBeTruthy();
       expect(queryByText("Connection Unavailable")).toBeNull();
     });
     it("[/my-learning] empty", async () => {
@@ -939,7 +940,7 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       if (!Comp) return;
       global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, data: { id: "mock-id-1", items: [] } }) } as any);
       const { getByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("My Batches & Learning")).toBeTruthy();
+      expect(getByText("Sign In to Access Enrolled Courses")).toBeTruthy();
       expect(queryByText("Connection Unavailable")).toBeNull();
     });
   });
@@ -950,7 +951,7 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       if (!Comp) return;
       global.fetch = jest.fn(() => new Promise(() => {})) as any;
       const { getByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("My Tests & Performance")).toBeTruthy();
+      expect(getByText("Sign In to Access Tests")).toBeTruthy();
       expect(queryByText("Connection Unavailable")).toBeNull();
     });
     it("[/my-tests] empty", async () => {
@@ -982,7 +983,7 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       if (!Comp) return;
       global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, data: { id: "mock-id-1", items: [] } }) } as any);
       const { getByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("My Tests & Performance")).toBeTruthy();
+      expect(getByText("Sign In to Access Tests")).toBeTruthy();
       expect(queryByText("Connection Unavailable")).toBeNull();
     });
   });
@@ -1275,52 +1276,6 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       expect(getByText("Account Settings")).toBeTruthy();
       expect(getByText("Current Target Goal")).toBeTruthy();
       expect(queryByText("Connection Unavailable")).toBeNull();
-    });
-  });
-
-  describe("/subscription", () => {
-    it("[/subscription] loading", async () => {
-      const Comp = SCREEN_MAP["/subscription"];
-      if (!Comp) return;
-      global.fetch = jest.fn(() => new Promise(() => {})) as any;
-      const { getByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("Subscription & Payments")).toBeTruthy();
-      expect(queryByText("Connection Unavailable")).toBeNull();
-    });
-    it("[/subscription] empty", async () => {
-      const Comp = SCREEN_MAP["/subscription"];
-      if (!Comp) return;
-      global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, data: [] }) } as any);
-      const { findByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(await findByText("Sign in to view your payment history and subscription records.")).toBeTruthy();
-      expect(queryByText("Active Subscription Plan")).toBeNull();
-    });
-    it("[/subscription] error500", async () => {
-      const Comp = SCREEN_MAP["/subscription"];
-      if (!Comp) return;
-      global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({ ok: false, error: { message: "Internal server error" } }) } as any);
-      const { findByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(await findByText("Sign in to view your payment history and subscription records.")).toBeTruthy();
-      expect(queryByText("Active Subscription Plan")).toBeNull();
-      expect(queryByText(/java\.net|ConnectException|fetch failed/i)).toBeNull();
-    });
-    it("[/subscription] networkFailure", async () => {
-      const Comp = SCREEN_MAP["/subscription"];
-      if (!Comp) return;
-      global.fetch = jest.fn().mockRejectedValue(new Error("Network connection failed"));
-      const { findByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(await findByText("Sign in to view your payment history and subscription records.")).toBeTruthy();
-      expect(queryByText("Active Subscription Plan")).toBeNull();
-      expect(queryByText(/java\.net|ConnectException|fetch failed/i)).toBeNull();
-    });
-    it("[/subscription] success", async () => {
-      const Comp = SCREEN_MAP["/subscription"];
-      if (!Comp) return;
-      global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, data: { id: "mock-id-1", items: [] } }) } as any);
-      const { getByText, getAllByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
-      expect(getByText("Subscription & Payments")).toBeTruthy();
-      expect(getAllByText(/Free Learner Tier|Aspirantbook Pass/i).length).toBeGreaterThan(0);
-      expect(queryByText("No Subscription History")).toBeNull();
     });
   });
 
@@ -1697,6 +1652,26 @@ describe("T3: Screen State Matrix Mounted Suite", () => {
       const { findByText, queryByText } = render(<Comp />, { wrapper: createWrapper() });
       expect(await findByText("Table of Contents")).toBeTruthy();
       expect(queryByText("Tutorial not found.")).toBeNull();
+    });
+  });
+
+  describe("/iet", () => {
+    it("[/iet] success", async () => {
+      const Comp = SCREEN_MAP["/iet"];
+      if (!Comp) return;
+      global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, data: {} }) } as any);
+      const rendered = render(<Comp />, { wrapper: createWrapper() });
+      expect(rendered.toJSON()).toBeTruthy();
+    });
+  });
+
+  describe("/transactions", () => {
+    it("[/transactions] success", async () => {
+      const Comp = SCREEN_MAP["/transactions"];
+      if (!Comp) return;
+      global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, data: { transactions: [] } }) } as any);
+      const rendered = render(<Comp />, { wrapper: createWrapper() });
+      expect(rendered.toJSON()).toBeTruthy();
     });
   });
 

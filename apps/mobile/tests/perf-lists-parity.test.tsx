@@ -184,7 +184,7 @@ describe("F1: virtualized lists keep the exact same content", () => {
     await waitFor(() => {
       expect(screen.getByText("Alpha Course")).toBeTruthy();
       expect(screen.getByText("Gamma Course")).toBeTruthy();
-      expect(screen.getByText("1 structured end-to-end paths")).toBeTruthy();
+      expect(screen.getByText("1 structured end-to-end path")).toBeTruthy();
       expect(screen.getByText("Career & Skill Tracks")).toBeTruthy();
       expect(screen.getByText("All Levels")).toBeTruthy();
     });

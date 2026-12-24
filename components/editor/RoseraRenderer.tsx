@@ -1393,18 +1393,31 @@ function RoseraChartBlock({ chart }: { chart: any }) {
 // -------------------------------------------------------------
 // SUB-COMPONENT: FLUID RAW HTML / CUSTOM SVG EMBED (SAFE SANDBOX)
 // -------------------------------------------------------------
-function RoseraHtmlBlock({ content }: { content: string }) {
+export function isFullDocumentHtml(content?: string | null): boolean {
+    if (!content) return false
+    return (
+        content.includes("<!DOCTYPE") ||
+        content.includes("<!doctype") ||
+        content.includes("<html") ||
+        content.includes("<body") ||
+        content.includes("<script") ||
+        content.includes("<style")
+    )
+}
+
+function RoseraHtmlBlock({
+    content,
+    bleedOnMobile = false,
+}: {
+    content: string
+    bleedOnMobile?: boolean
+}) {
     const iframeRef = React.useRef<HTMLIFrameElement>(null)
     const [iframeHeight, setIframeHeight] = React.useState<number>(550)
     const looksFullscreenApp = /100d?vh|h-screen|min-h-screen/.test(content)
     const [isFixedScrollMode, setIsFixedScrollMode] = React.useState<boolean>(looksFullscreenApp)
 
-    const isFullDocument =
-        content.includes("<!DOCTYPE") ||
-        content.includes("<html") ||
-        content.includes("<body") ||
-        content.includes("<script") ||
-        content.includes("<style")
+    const isFullDocument = isFullDocumentHtml(content)
 
     // Lane B: Safe Sandboxed Embed with CSP, Storage Shim, and Auto-Height Reporting
     const safeSrcDoc = React.useMemo(() => {
@@ -1449,10 +1462,23 @@ ${resetStyle}
       }
     } catch(e) {}
   }
+  var __roseraRaf = 0;
+  function __roseraScheduleReport() {
+    if (__roseraRaf) return;
+    __roseraRaf = requestAnimationFrame(function() {
+      __roseraRaf = 0;
+      __roseraReportHeight();
+    });
+  }
   window.addEventListener('load', function() {
     __roseraReportHeight();
     setTimeout(__roseraReportHeight, 300);
     setTimeout(__roseraReportHeight, 1000);
+    try {
+      if (window.ResizeObserver && document.body) {
+        new ResizeObserver(__roseraScheduleReport).observe(document.body);
+      }
+    } catch(e) {}
   });
   window.addEventListener('resize', __roseraReportHeight);
 </script>`
@@ -1474,7 +1500,7 @@ ${resetStyle}
             if (e.source !== iframeRef.current?.contentWindow) return
 
             if (e.data?.type === "ROSERA_IFRAME_RESIZE" && typeof e.data.height === "number") {
-                const targetHeight = Math.max(380, Math.min(e.data.height, 5000))
+                const targetHeight = Math.max(380, Math.min(e.data.height, 12000))
                 setIframeHeight((prev) => (Math.abs(prev - targetHeight) > 10 ? targetHeight : prev))
             }
         }
@@ -1486,18 +1512,22 @@ ${resetStyle}
     if (!content) return null
 
     if (isFullDocument) {
+        const wrapperClass = bleedOnMobile
+            ? "-mx-4 my-4 w-[calc(100%+2rem)] max-w-none rounded-none border-x-0 border-y-2 border-[color:color-mix(in_srgb,var(--rz-primary)_20%,transparent)] bg-[color:var(--rz-card)] shadow-sm relative group overflow-hidden sm:mx-0 sm:my-5 sm:w-full sm:max-w-full sm:rounded-2xl sm:border-2"
+            : "my-5 w-full max-w-full rounded-2xl overflow-hidden border-2 border-[color:color-mix(in_srgb,var(--rz-primary)_20%,transparent)] bg-[color:var(--rz-card)] shadow-sm relative group"
+
         return (
-            <div className="my-5 w-full rounded-2xl overflow-hidden border-2 border-[color:color-mix(in_srgb,var(--rz-primary)_20%,transparent)] bg-[color:var(--rz-card)] shadow-sm relative group">
+            <div className={wrapperClass} data-rosera-html-block>
                 {/* Control bar: Fixed Scroll Toggle */}
-                <div className="flex items-center justify-between px-3 py-1.5 bg-[color:var(--rz-card)] border-b border-[color:color-mix(in_srgb,var(--rz-ink)_15%,transparent)] text-[11px] font-bold text-[color:var(--rz-ink)] opacity-90">
-                    <span className="flex items-center gap-1.5">
-                        <span className="inline-block w-2 h-2 rounded-full bg-[color:var(--rz-green)] animate-pulse" />
-                        Interactive Sandboxed Module
+                <div className="flex items-center justify-between gap-2 px-3 py-1 bg-[color:var(--rz-card)] border-b border-[color:color-mix(in_srgb,var(--rz-ink)_15%,transparent)] text-[11px] font-bold text-[color:var(--rz-ink)]">
+                    <span className="flex items-center gap-1.5 min-w-0 truncate">
+                        <span className="inline-block w-2 h-2 rounded-full bg-[color:var(--rz-green)] shrink-0" />
+                        <span className="truncate">Interactive Sandboxed Module</span>
                     </span>
                     <button
                         type="button"
                         onClick={() => setIsFixedScrollMode(!isFixedScrollMode)}
-                        className="px-2 py-0.5 rounded bg-[color:var(--rz-soft)] hover:brightness-95 text-[color:var(--rz-ink)] transition-colors cursor-pointer"
+                        className="px-3 min-h-[44px] sm:min-h-[32px] rounded-lg bg-[color:var(--rz-soft)] hover:brightness-95 text-[color:var(--rz-ink)] transition-colors cursor-pointer shrink-0"
                     >
                         {isFixedScrollMode ? "Auto-expand height" : "Fixed scroll view"}
                     </button>
@@ -1506,7 +1536,7 @@ ${resetStyle}
                     ref={iframeRef}
                     srcDoc={safeSrcDoc}
                     title="Imported Interactive Content"
-                    className="w-full border-0 transition-all duration-300"
+                    className="block w-full max-w-full border-0 transition-all duration-300"
                     style={{
                         height: isFixedScrollMode ? "max(600px, calc(100dvh - 140px))" : `${iframeHeight}px`,
                         minHeight: "380px",
@@ -1660,10 +1690,12 @@ export function RoseraRenderer({
     content,
     theme,
     courseTitle,
+    bleedOnMobile = false,
 }: {
     content: string | RoseraBlock[]
     theme?: RoseraTheme
     courseTitle?: string
+    bleedOnMobile?: boolean
 }) {
     const blocks = parseRoseraBlocks(content)
 
@@ -1791,7 +1823,7 @@ export function RoseraRenderer({
                         case "html":
                         case "rawHtml":
                         case "embed":
-                            return <RoseraHtmlBlock key={key} content={block.content || block.html || ""} />
+                            return <RoseraHtmlBlock key={key} content={block.content || block.html || ""} bleedOnMobile={bleedOnMobile} />
 
                         case "tokenStream":
                         case "tokenSimulator":

@@ -71,7 +71,7 @@ export function MobileAppHeader({
         >
           {/* Brand Logo Image */}
           <Image
-            source={require("../../../../assets/brand/icon-192.png")}
+            source={require("../../../../../assets/brand/icon-192.png")}
             style={styles.logoImage}
             resizeMode="contain"
           />

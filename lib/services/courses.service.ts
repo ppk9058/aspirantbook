@@ -16,6 +16,7 @@ import { parseCourseMetadata, readSectionFlags } from "@/lib/courses/metadata-sc
 import { deriveRatingDistribution } from "@/lib/courses/ratings";
 import { loadCourseSyllabus } from "@/lib/courses/syllabus";
 import { generateCourseCoverSvg, isValidThumbnailUrl } from "@/lib/courses/cover-fallback";
+import { isTutorialCatalogEntry } from "@/lib/courses/format";
 
 export async function getCoursesList(
   viewer: Viewer,
@@ -35,13 +36,24 @@ export async function getCoursesList(
       units: { orderBy: { order: "asc" } },
       chapters: {
         include: {
-          lessons: { select: { id: true } },
+          lessons: {
+            select: {
+              id: true,
+              type: true,
+              videoUrl: true,
+              attachmentType: true,
+              attachmentName: true,
+            },
+          },
         },
       },
     },
     orderBy: { createdAt: "desc" },
     take: query?.limit ? Math.min(query.limit, 50) : 50,
   });
+
+  // Text tutorials live exclusively under /tutorials (v1 /tutorials).
+  const courseRows = courses.filter((c) => !isTutorialCatalogEntry(c));
 
   let enrolledSet = new Set<string>();
   if (viewer.userId) {
@@ -52,7 +64,7 @@ export async function getCoursesList(
     enrolledSet = new Set(enrollments.map((e) => e.courseId));
   }
 
-  return courses.map((c) => {
+  return courseRows.map((c) => {
     const chaptersCount = c.chapters.length;
     let lessonsCount = 0;
     c.chapters.forEach((ch) => {
@@ -101,6 +113,11 @@ export async function getCourseDetail(
   });
 
   if (!course) {
+    throw new Error("NOT_FOUND: Course not found");
+  }
+
+  // Tutorials are served by /api/v1/tutorials, never the courses detail route.
+  if (isTutorialCatalogEntry(course)) {
     throw new Error("NOT_FOUND: Course not found");
   }
 
@@ -306,10 +323,34 @@ export async function enrollFreeCourse(
 
   const course = await prisma.course.findUnique({
     where: { id: courseId },
-    select: { id: true, price: true, isPremium: true, isPublished: true },
+    select: {
+      id: true,
+      price: true,
+      isPremium: true,
+      isPublished: true,
+      metadataJson: true,
+      externalId: true,
+      chapters: {
+        select: {
+          lessons: {
+            select: {
+              type: true,
+              videoUrl: true,
+              attachmentType: true,
+              attachmentName: true,
+            },
+          },
+        },
+      },
+    },
   });
 
   if (!course || !course.isPublished) {
+    throw new Error("NOT_FOUND: Course not found or not published");
+  }
+
+  // Text tutorials are read under /tutorials; they are not enrollable courses.
+  if (isTutorialCatalogEntry(course)) {
     throw new Error("NOT_FOUND: Course not found or not published");
   }
 
@@ -371,10 +412,29 @@ export async function getCourseLesson(
       slug: true,
       price: true,
       isPremium: true,
+      metadataJson: true,
+      externalId: true,
+      chapters: {
+        select: {
+          lessons: {
+            select: {
+              type: true,
+              videoUrl: true,
+              attachmentType: true,
+              attachmentName: true,
+            },
+          },
+        },
+      },
     },
   });
 
   if (!course) {
+    throw new Error("NOT_FOUND: Course not found");
+  }
+
+  // Tutorial lessons are served by /api/v1/tutorials/:slug/lessons/:id.
+  if (isTutorialCatalogEntry(course)) {
     throw new Error("NOT_FOUND: Course not found");
   }
 

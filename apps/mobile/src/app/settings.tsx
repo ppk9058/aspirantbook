@@ -31,6 +31,7 @@ export default function SettingsScreen() {
   const [deletePassword, setDeletePassword] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteSuccessMessage, setDeleteSuccessMessage] = useState<string | null>(null);
   const [deletionStatus, setDeletionStatus] = useState<string | null>(null);
 
   // Load the current deletion-request status so returning users see where their
@@ -70,9 +71,8 @@ export default function SettingsScreen() {
 
       setDeletionStatus(res.data?.status || "PENDING");
       setDeleteModalVisible(false);
-      Alert.alert(
-        "Request submitted",
-        "Your account deletion request has been received. You can track its status in Settings > Security."
+      setDeleteSuccessMessage(
+        "Your account deletion request has been received. You can track its status below."
       );
     } catch (err: any) {
       setDeleteError(err?.message || "An unexpected error occurred while submitting the deletion request.");
@@ -274,6 +274,27 @@ export default function SettingsScreen() {
                   size="md"
                   icon={<Shield size={16} color={colors.primary} />}
                 />
+
+                {deleteSuccessMessage ? (
+                  <View
+                    testID="settings-deletion-success"
+                    style={{
+                      backgroundColor: colors.surfaceSecondary,
+                      borderColor: colors.border,
+                      borderWidth: 1,
+                      borderRadius: 8,
+                      padding: 10,
+                      marginTop: 8,
+                    }}
+                  >
+                    <Text style={{ color: colors.textPrimary, fontWeight: "700", fontSize: 13 }}>
+                      Request submitted
+                    </Text>
+                    <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>
+                      {deleteSuccessMessage}
+                    </Text>
+                  </View>
+                ) : null}
 
                 {deletionStatus ? (
                   <View

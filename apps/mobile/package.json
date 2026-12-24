@@ -39,14 +39,15 @@
     "lucide-react-native": "^1.60.0",
     "query-string": "^7.1.3",
     "react": "19.2.3",
+    "react-dom": "19.2.3",
     "react-native": "0.86.3",
     "react-native-blob-util": "^0.25.1",
     "react-native-pdf": "7.0.5",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
     "react-native-svg": "15.15.4",
-    "zod": "^3.25.76",
-    "react-dom": "19.2.3"
+    "react-native-webview": "13.16.1",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

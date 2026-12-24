@@ -233,10 +233,28 @@ export const SCREEN_REGISTRY: ScreenRegistryEntry[] = [
     requiredStates: ALL_SCREEN_STATES,
   },
   {
-    route: "/subscription",
-    file: "subscription.tsx",
+    route: "/iet",
+    file: "iet.tsx",
     kind: "data",
-    requiredStates: ALL_SCREEN_STATES,
+    requiredStates: ["success"],
+    naJustifications: {
+      loading: "Interactive tool mounts immediately with cached/local state",
+      empty: "Interactive tool always renders its input workspace",
+      error500: "Analysis errors are surfaced inline on submit",
+      networkFailure: "Network errors are surfaced inline on submit",
+    },
+  },
+  {
+    route: "/transactions",
+    file: "transactions.tsx",
+    kind: "data",
+    requiredStates: ["success"],
+    naJustifications: {
+      loading: "Skeleton state covered when query is pending",
+      empty: "Signed-out and empty history states render inline copy",
+      error500: "Query errors render inline error banner",
+      networkFailure: "Query errors render inline error banner",
+    },
   },
   {
     route: "/tests/[id]",

@@ -9,6 +9,8 @@ import { POST as otpRequestRoute } from "../app/api/v1/auth/otp/request/route";
 import { POST as otpVerifyRoute } from "../app/api/v1/auth/otp/verify/route";
 import { POST as reauthRoute } from "../app/api/v1/auth/reauth/route";
 import { DELETE as deleteMeRoute } from "../app/api/v1/me/route";
+import { __setOtpProviderForTests, __resetOtpProviderForTests } from "../lib/services/sms-otp/provider";
+import { DevOtpProvider } from "../lib/services/sms-otp/dev.adapter";
 import { NextRequest } from "next/server";
 
 describe("SEC1: OTP / Reauth / Session Security Hardening", () => {
@@ -406,8 +408,9 @@ describe("SEC1: OTP / Reauth / Session Security Hardening", () => {
       assert.equal(delRes.status, 200, "Account deletion must succeed with fresh valid token");
 
       // 2. Registering again with the same phone number via the real two-step
-      //    OTP flow (dev adapter in the local test DB).
+      //    OTP flow (dev adapter via the test seam; never sends real SMS).
       process.env.TRUST_PROXY = "true";
+      __setOtpProviderForTests(new DevOtpProvider());
       const national = pwdlessUser.phoneNumber.replace(/^\+91/, "");
 
       const reqReq = new NextRequest("http://127.0.0.1:3047/api/v1/auth/otp/request", {
@@ -446,6 +449,7 @@ describe("SEC1: OTP / Reauth / Session Security Hardening", () => {
       await prisma.deviceSession.deleteMany({ where: { userId: verifyBody.data.user.id } }).catch(() => {});
       await prisma.user.delete({ where: { id: verifyBody.data.user.id } }).catch(() => {});
     } finally {
+      __resetOtpProviderForTests();
       if (origTrustProxy === undefined) delete process.env.TRUST_PROXY;
       else process.env.TRUST_PROXY = origTrustProxy;
     }

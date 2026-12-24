@@ -2,6 +2,7 @@ import React from "react"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { isCourseVisibleToUser } from "@/lib/courses/visibility"
+import { isTutorialCatalogEntry } from "@/lib/courses/format"
 import { auth } from "@/auth"
 import { AspirantbookTutorialView } from "@/components/editor/AspirantbookTutorialView"
 import { toSafeCourseDto } from "@/lib/courses/course-dto"
@@ -65,6 +66,10 @@ export default async function TutorialSlugPage({
                             durationText: true,
                             gateMode: true,
                             previewPercentage: true,
+                            type: true,
+                            videoUrl: true,
+                            attachmentType: true,
+                            attachmentName: true,
                             versions: {
                                 orderBy: { createdAt: "desc" },
                                 take: 1,
@@ -77,7 +82,7 @@ export default async function TutorialSlugPage({
         },
     })
 
-    if (!course || !isCourseVisibleToUser(course, userRole, userId)) {
+    if (!course || !isCourseVisibleToUser(course, userRole, userId) || !isTutorialCatalogEntry(course)) {
         notFound()
     }
 
