@@ -95,12 +95,12 @@ function ChapterIndexContent({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search chapters or topics..."
                     style={{
-                        backgroundColor: cCard,
-                        border: `2px solid ${cInk}`,
-                        borderRadius: "10px",
-                        color: cInk,
+                        backgroundColor: "hsl(var(--card))",
+                        border: "var(--tutorial-bw, 1px) solid hsl(var(--border))",
+                        borderRadius: "8px",
+                        color: "hsl(var(--foreground))",
                     }}
-                    className="w-full text-xs font-semibold px-3 py-2.5 pl-8 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[color:var(--tutorial-primary,#3b2fd6)] min-h-[44px]"
+                    className="w-full text-xs font-medium px-3 py-2 pl-8 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[color:var(--tutorial-primary,#3b2fd6)] min-h-[40px]"
                 />
                 <Search className="absolute left-2.5 top-3.5 h-3.5 w-3.5 text-gray-500" />
             </div>
@@ -194,8 +194,35 @@ export function AspirantbookTutorialView({
     initialActiveLessonId,
     onSwitchToStudio,
 }: AspirantbookTutorialViewProps) {
+    const totalLessonsInCourse = useMemo(
+        () => chapters.reduce((acc, ch) => acc + (ch.lessons?.length || 0), 0),
+        [chapters]
+    )
+    const isSingleLessonCourse = totalLessonsInCourse === 1
+    const firstLessonId = chapters[0]?.lessons?.[0]?.id
+
     const [searchQuery, setSearchQuery] = useState("")
-    const [activeId, setActiveId] = useState<string>(initialActiveLessonId || "overview")
+    const [activeId, setActiveId] = useState<string>(
+        initialActiveLessonId || (isSingleLessonCourse && firstLessonId ? firstLessonId : "overview")
+    )
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+
+    useEffect(() => {
+        try {
+            const saved = localStorage.getItem("ts_tutorial_sidebar_collapsed")
+            if (saved === "true") setIsSidebarCollapsed(true)
+        } catch {}
+    }, [])
+
+    const toggleSidebarCollapsed = useCallback(() => {
+        setIsSidebarCollapsed((prev) => {
+            const next = !prev
+            try {
+                localStorage.setItem("ts_tutorial_sidebar_collapsed", String(next))
+            } catch {}
+            return next
+        })
+    }, [])
 
     // Mobile / Tablet Drawer State (< 1024px)
     const [isDrawerOpen, setIsDrawerOpen] = useState(false)
@@ -328,18 +355,22 @@ export function AspirantbookTutorialView({
                 codeink: "#eaf1ff",
             },
             fonts: {
-                head: "'Space Grotesk', system-ui, sans-serif",
-                body: "'Nunito', system-ui, sans-serif",
-                mono: "'JetBrains Mono', ui-monospace, monospace",
+                head: "Inter",
+                body: "Inter",
+                mono: "JetBrains Mono",
             },
         }
+        let hasAuthoredFonts = false
 
         // Direct theme column on course model
         if (course.theme) {
             try {
                 const t = typeof course.theme === "string" ? JSON.parse(course.theme) : course.theme
                 if (t.colors) parsedTheme.colors = { ...parsedTheme.colors, ...t.colors }
-                if (t.fonts) parsedTheme.fonts = { ...parsedTheme.fonts, ...t.fonts }
+                if (t.fonts && Object.keys(t.fonts).length > 0) {
+                    parsedTheme.fonts = { ...parsedTheme.fonts, ...t.fonts }
+                    hasAuthoredFonts = true
+                }
             } catch {}
         }
 
@@ -573,19 +604,23 @@ export function AspirantbookTutorialView({
     const cCode = colors.code || "#26338a"
 
     const themeFonts = theme.fonts || {}
-    const fontHead = themeFonts.head || "Space Grotesk"
-    const fontBody = themeFonts.body || "Nunito"
+    const fontHead = themeFonts.head || "Inter"
+    const fontBody = themeFonts.body || "Inter"
     const fontMono = themeFonts.mono || "JetBrains Mono"
+    const shouldLoadCustomFonts = Boolean(
+        (course.theme && (typeof course.theme === "string" ? course.theme.includes("fonts") : course.theme?.fonts))
+    )
 
-    // Dynamically load Google fonts
+    // Dynamically load Google fonts only when authored in course.theme.fonts
     useEffect(() => {
+        if (!shouldLoadCustomFonts) return
         const rawFonts = [fontHead, fontBody, fontMono]
         const validFonts = rawFonts
             .filter((f): f is string => Boolean(f && typeof f === "string" && /^[\w\s-]+$/.test(f)))
             .map((f) => f.trim())
             .filter(
                 (f) =>
-                    !["system-ui", "sans-serif", "serif", "monospace", "ui-monospace", "inherit", "initial"].includes(
+                    !["system-ui", "sans-serif", "serif", "monospace", "ui-monospace", "inherit", "initial", "inter"].includes(
                         f.toLowerCase()
                     )
             )
@@ -604,7 +639,7 @@ export function AspirantbookTutorialView({
             document.head.appendChild(linkEl)
         }
         linkEl.href = href
-    }, [fontHead, fontBody, fontMono])
+    }, [shouldLoadCustomFonts, fontHead, fontBody, fontMono])
 
     return (
         <div
@@ -644,52 +679,49 @@ export function AspirantbookTutorialView({
             }
             className="aspirantbook-container selection:bg-[color:var(--tutorial-soft,#d3e3ff)]"
         >
-            {/* Custom Embedded Scoped CSS matching Image 1 to perfection */}
+            {/* Calm Scoped Tutorial CSS driven by --tutorial-bw and --tutorial-shadow */}
             <style dangerouslySetInnerHTML={{ __html: `
                 .aspirantbook-container * { box-sizing: border-box; }
-                .aspirantbook-head { font-family: '${fontHead}', system-ui, sans-serif; }
-                .aspirantbook-mono { font-family: '${fontMono}', ui-monospace, monospace; }
-                
-                /* Pill Badge */
+                .aspirantbook-head { font-family: ${shouldLoadCustomFonts ? `'${fontHead}', ` : ""}Inter, system-ui, sans-serif; }
+                .aspirantbook-mono { font-family: ${shouldLoadCustomFonts ? `'${fontMono}', ` : ""}'JetBrains Mono', ui-monospace, monospace; }
+
                 .asp-pill {
                     display: inline-block;
-                    background: ${cInk};
-                    color: ${cCard};
+                    background: var(--tutorial-soft, hsl(var(--muted)));
+                    color: var(--tutorial-ink, hsl(var(--foreground)));
+                    border: var(--tutorial-bw, 1px) solid hsl(var(--border));
                     border-radius: 99px;
-                    padding: 3px 14px;
-                    font-family: '${fontHead}', system-ui, sans-serif;
-                    font-size: 13px;
-                    font-weight: 700;
+                    padding: 2px 12px;
+                    font-size: 12px;
+                    font-weight: 600;
                 }
 
-                /* Sidebar Navigation Button */
                 .asp-nv {
                     display: flex;
                     align-items: center;
                     gap: 8px;
                     width: 100%;
                     text-align: left;
-                    border: 2px solid transparent;
+                    border: 1px solid transparent;
                     background: transparent;
-                    border-radius: 12px;
-                    padding: 8px 12px;
-                    min-height: 44px;
+                    border-radius: 8px;
+                    padding: 8px 10px;
+                    min-height: 40px;
                     margin: 2px 0;
-                    font-size: 13.5px;
-                    font-weight: 600;
-                    color: ${cInk};
+                    font-size: 13px;
+                    font-weight: 500;
+                    color: var(--tutorial-ink, hsl(var(--foreground)));
                     cursor: pointer;
-                    transition: all 0.15s ease;
+                    transition: background-color 0.15s ease, border-color 0.15s ease;
                 }
                 .asp-nv:hover:not(.disabled) {
-                    background: ${cSoft};
+                    background: var(--tutorial-soft, hsl(var(--muted)));
                 }
                 .asp-nv.active {
-                    background: ${cSoft} !important;
-                    border-color: ${cPrimary} !important;
-                    box-shadow: 3px 3px 0 ${cPrimary} !important;
-                    font-weight: 800 !important;
-                    color: ${cInk} !important;
+                    background: var(--tutorial-soft, hsl(var(--muted)));
+                    border-color: var(--tutorial-primary, #3b2fd6);
+                    font-weight: 600;
+                    color: var(--tutorial-ink, hsl(var(--foreground)));
                 }
                 .asp-nv.disabled {
                     opacity: 0.55;
@@ -703,181 +735,139 @@ export function AspirantbookTutorialView({
                     }
                 }
 
-                /* Action Neo-Brutalist Buttons */
                 .asp-btn {
                     display: inline-flex;
                     align-items: center;
                     gap: 8px;
-                    background: ${cPrimary};
+                    background: var(--tutorial-primary, #3b2fd6);
                     color: #fff;
-                    border: 3px solid ${cInk};
-                    border-radius: 12px;
-                    padding: 12px 24px;
-                    font-family: '${fontHead}', system-ui, sans-serif;
-                    font-weight: 700;
-                    font-size: 16px;
-                    box-shadow: 4px 4px 0 ${cInk};
+                    border: var(--tutorial-bw, 1px) solid transparent;
+                    border-radius: 10px;
+                    padding: 10px 18px;
+                    min-height: 40px;
+                    font-weight: 600;
+                    font-size: 14px;
+                    box-shadow: var(--tutorial-shadow, 0 1px 2px 0 rgb(15 23 42 / 0.06));
                     cursor: pointer;
-                    transition: transform 0.1s, box-shadow 0.1s;
+                    transition: opacity 0.15s ease, background-color 0.15s ease;
                 }
                 .asp-btn:hover {
-                    box-shadow: 5px 5px 0 ${cInk};
+                    opacity: 0.92;
                 }
                 .asp-btn:active {
-                    transform: translate(2px, 2px);
-                    box-shadow: 2px 2px 0 ${cInk};
+                    opacity: 0.85;
                 }
                 .asp-btn-yellow {
-                    background: ${cYellow};
-                    color: ${cInk};
-                    border: 3px solid ${cInk};
-                    box-shadow: 4px 4px 0 ${cInk};
-                }
-                .asp-btn-yellow:hover {
-                    filter: brightness(1.03);
+                    background: var(--tutorial-yellow, #ffe066);
+                    color: #0f172a;
+                    border: var(--tutorial-bw, 1px) solid hsl(var(--border));
+                    box-shadow: var(--tutorial-shadow, 0 1px 2px 0 rgb(15 23 42 / 0.06));
                 }
                 .asp-btn.complete-btn {
-                    background: ${cCard};
-                    color: ${cInk};
-                    border-color: ${cInk};
+                    background: hsl(var(--card));
+                    color: hsl(var(--foreground));
+                    border: var(--tutorial-bw, 1px) solid hsl(var(--border));
                 }
                 .asp-btn.complete-btn.is-done {
-                    background: ${cSoft};
-                    color: ${cGreen};
-                    border-color: ${cGreen};
+                    background: var(--tutorial-soft, hsl(var(--muted)));
+                    color: var(--tutorial-green, #0e9f78);
+                    border-color: var(--tutorial-green, #0e9f78);
                 }
             ` }} />
 
-            {/* TOP STICKY BAR matching Image 1 & 2 */}
+            {/* SLIM STICKY SUB-HEADER (44px mobile, 48px desktop) */}
             <header
-                style={{ backgroundColor: cCard, borderBottom: `3px solid ${cInk}` }}
-                className="sticky top-0 z-30 flex items-center justify-between px-2.5 sm:px-6 py-2 h-[58px] gap-1.5 sm:gap-4 overflow-hidden"
+                className="tutorial-print-hide sticky top-[56px] lg:top-[60px] z-30 flex items-center justify-between px-2.5 sm:px-4 h-[44px] lg:h-[48px] gap-2 bg-card/95 backdrop-blur-sm border-b border-border"
             >
-                <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 min-w-0">
-                    {/* MOBILE/TABLET INDEX BUTTON (< 1024px) */}
-                    <button
-                        ref={menuButtonRef}
-                        type="button"
-                        onClick={openDrawer}
-                        aria-label="Index"
-                        aria-expanded={isDrawerOpen}
-                        style={{
-                            backgroundColor: cCard,
-                            border: `2px solid ${cInk}`,
-                            color: cInk,
-                            borderRadius: "10px",
-                        }}
-                        className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 h-[44px] min-h-[44px] min-w-[44px] text-xs font-bold hover:brightness-95 active:translate-y-0.5 shadow-[2px_2px_0px_var(--tutorial-ink,#1f2a6b)] cursor-pointer flex-shrink-0"
-                    >
-                        <Menu className="w-4 h-4" />
-                        <span>Index</span>
-                    </button>
-
-                    <Link href="/tutorials" className="flex items-center gap-2 sm:gap-2.5 group min-w-0">
-                        <div
-                            style={{ backgroundColor: cGreen, border: `2px solid ${cInk}` }}
-                            className="w-[36px] h-[36px] rounded-[10px] text-white flex items-center justify-center font-bold text-lg aspirantbook-head shadow-xs flex-shrink-0"
+                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                    {/* Mobile Drawer Index button (multi-chapter only) */}
+                    {!isSingleLessonCourse && (
+                        <button
+                            ref={menuButtonRef}
+                            type="button"
+                            onClick={openDrawer}
+                            aria-label="Index"
+                            aria-expanded={isDrawerOpen}
+                            className="lg:hidden inline-flex items-center gap-1 px-2 min-h-[36px] min-w-[36px] rounded-lg border border-border bg-card text-foreground text-xs font-medium hover:bg-muted cursor-pointer shrink-0"
                         >
-                            A
-                        </div>
-                        {/* Title & Subtitle: visible on all viewports, truncated on mobile */}
-                        <div className="flex flex-col text-left min-w-0">
-                            <span
-                                style={{ color: cInk }}
-                                className="aspirantbook-head font-extrabold text-xs sm:text-sm lg:text-base leading-tight tracking-tight truncate max-w-[120px] xs:max-w-[160px] sm:max-w-[220px] md:max-w-xs lg:max-w-none"
-                            >
-                                {meta.brand || meta.title || course.title}
-                            </span>
-                            <span className="text-[10px] sm:text-[11px] font-bold text-gray-500 leading-tight truncate max-w-[120px] xs:max-w-[160px] sm:max-w-[220px] md:max-w-xs lg:max-w-none">
-                                {meta.subtitle || "Zero to Hero Mastery"}
-                            </span>
-                        </div>
+                            <Menu className="w-4 h-4" />
+                            <span className="hidden xs:inline">Index</span>
+                        </button>
+                    )}
+
+                    {/* Desktop Sidebar Collapse Toggle (multi-chapter only) */}
+                    {!isSingleLessonCourse && (
+                        <button
+                            type="button"
+                            onClick={toggleSidebarCollapsed}
+                            aria-label={isSidebarCollapsed ? "Expand chapters" : "Collapse chapters"}
+                            title={isSidebarCollapsed ? "Expand chapters" : "Collapse chapters"}
+                            className="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border bg-card text-foreground hover:bg-muted cursor-pointer shrink-0"
+                        >
+                            {isSidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+                        </button>
+                    )}
+
+                    {/* Back link to Tutorials catalog */}
+                    <Link
+                        href="/tutorials"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground shrink-0 px-1.5 py-1 rounded-md hover:bg-muted transition-colors"
+                    >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Tutorials</span>
                     </Link>
 
-                    {/* Category Tags / Pills (Desktop only >= 1024px) */}
-                    {(meta.badge1 || meta.badge2) && (
-                        <div className="hidden lg:flex items-center gap-1.5 ml-2">
+                    <span className="text-border hidden sm:inline">/</span>
+
+                    {/* Title: wraps up to 2 lines on mobile, ellipsis beyond */}
+                    <span className="text-xs sm:text-sm font-semibold text-foreground leading-tight line-clamp-2 sm:line-clamp-1 min-w-0">
+                        {meta.title || course.title}
+                    </span>
+
+                    {/* Category pills: overview page only */}
+                    {activeId === "overview" && (meta.badge1 || meta.badge2) && (
+                        <div className="hidden lg:flex items-center gap-1.5 ml-2 shrink-0">
                             {meta.badge1 && (
-                                <span
-                                    style={{
-                                        backgroundColor: cYellow,
-                                        border: `2px solid ${cInk}`,
-                                        color: cInk,
-                                    }}
-                                    className="px-2.5 py-0.5 rounded-full text-xs font-bold flex items-center gap-1"
-                                >
-                                    ✦ {meta.badge1}
-                                </span>
+                                <span className="asp-pill">{meta.badge1}</span>
                             )}
                             {meta.badge2 && (
-                                <span
-                                    style={{
-                                        backgroundColor: cSoft,
-                                        border: `2px solid ${cInk}`,
-                                        color: cInk,
-                                    }}
-                                    className="px-2.5 py-0.5 rounded-full text-xs font-bold flex items-center gap-1"
-                                >
-                                    ● {meta.badge2}
-                                </span>
+                                <span className="asp-pill">{meta.badge2}</span>
                             )}
                         </div>
                     )}
                 </div>
 
-                {/* Phase Tabs in Top Navigation (Desktop XL only) */}
-                <div className="hidden xl:flex items-center gap-4 text-xs font-bold" style={{ color: cInk }}>
-                    {chapters.slice(0, 6).map((ch, idx) => (
-                        <button
-                            key={ch.id || idx}
-                            type="button"
-                            onClick={() => {
-                                const firstLesson = ch.lessons?.[0]
-                                if (firstLesson) {
-                                    setActiveId(firstLesson.id)
-                                    window.scrollTo({ top: 0, behavior: "smooth" })
-                                } else {
-                                    setActiveId("overview")
-                                }
-                            }}
-                            className="hover:underline transition-all cursor-pointer opacity-80 hover:opacity-100 hover:text-[#3b2fd6]"
-                        >
-                            Phase {idx + 1}
-                        </button>
-                    ))}
-                </div>
-
-                {/* Right controls: Progress + Theme + (Studio on Desktop) */}
-                <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 ml-auto">
-                    {/* Progress */}
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                        <span
-                            style={{ color: cInk }}
-                            className="aspirantbook-head text-xs font-bold"
-                        >
+                {/* Right controls: Progress + Print + Theme + (Studio) */}
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    {/* Reading progress */}
+                    <div className="flex items-center gap-1.5" data-testid="tutorial-progress">
+                        <span className="text-xs font-semibold tabular-nums text-foreground">
                             {Math.round(progressPercent)}%
                         </span>
-                        <div
-                            style={{
-                                width: "clamp(48px, 10vw, 120px)",
-                                height: "10px",
-                                backgroundColor: cSoft,
-                                border: `2px solid ${cInk}`,
-                                borderRadius: "9px",
-                            }}
-                            className="overflow-hidden p-[1px] flex items-center"
-                        >
+                        <div className="hidden xs:flex w-12 sm:w-20 h-1.5 rounded-full bg-muted overflow-hidden">
                             <div
                                 style={{
                                     width: `${progressPercent}%`,
                                     backgroundColor: cGreen,
-                                    borderRadius: "8px",
-                                    height: "100%",
-                                    transition: "width 0.4s ease-out",
+                                    transition: "width 0.3s ease-out",
                                 }}
+                                className="h-full rounded-full"
                             />
                         </div>
                     </div>
+
+                    {/* Print / Save as PDF */}
+                    <button
+                        type="button"
+                        onClick={() => window.print()}
+                        aria-label="Print or save as PDF"
+                        title="Print / Save as PDF"
+                        data-testid="tutorial-print-button"
+                        className="hidden sm:inline-flex items-center justify-center min-w-[34px] min-h-[34px] px-2 gap-1 rounded-lg border border-border bg-card text-foreground text-xs font-medium hover:bg-muted transition-colors cursor-pointer"
+                    >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span className="hidden md:inline">PDF</span>
+                    </button>
 
                     {/* Global theme toggle (visible on all breakpoints) */}
                     <button
@@ -997,38 +987,51 @@ export function AspirantbookTutorialView({
                 </div>
             </aside>
 
-            {/* MAIN TWO-COLUMN WORKSPACE: Single Sidebar + Main Canvas */}
-            <div className="grid grid-cols-1 lg:grid-cols-[330px_1fr] min-h-[calc(100vh-58px)] min-w-0">
-                {/* LEFT SIDEBAR (Sticky single navigation index with Search, Desktop only >= 1024px) */}
-                <aside
-                    style={{ backgroundColor: cCard, borderRight: `3px solid ${cInk}` }}
-                    className="hidden lg:block p-3.5 sm:p-4 lg:sticky lg:top-[58px] lg:h-[calc(100vh-58px)] overflow-y-auto"
-                >
-                    <ChapterIndexContent
-                        courseSlug={course.slug}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        activeId={activeId}
-                        filteredChapters={filteredChapters}
-                        doneMap={doneMap}
-                        onSelectOverview={() => {
-                            setActiveId("overview")
-                            window.scrollTo({ top: 0, behavior: "smooth" })
-                        }}
-                        onSelectLesson={(lessonId, isLocked) => {
-                            handleSelectLesson(lessonId, isLocked)
-                        }}
-                        cCard={cCard}
-                        cInk={cInk}
-                        cGreen={cGreen}
-                        cSoft={cSoft}
-                        cPrimary={cPrimary}
-                        prefixId="desktop-nav"
-                    />
-                </aside>
+            {/* MAIN WORKSPACE: Single-chapter skips sidebar; multi-chapter uses collapsible 280px sidebar */}
+            <div
+                className={
+                    isSingleLessonCourse || isSidebarCollapsed
+                        ? "grid grid-cols-1 min-h-[calc(100vh-108px)] min-w-0"
+                        : "grid grid-cols-1 lg:grid-cols-[280px_1fr] min-h-[calc(100vh-108px)] min-w-0"
+                }
+            >
+                {/* LEFT SIDEBAR (Multi-chapter desktop only, collapsible) */}
+                {!isSingleLessonCourse && !isSidebarCollapsed && (
+                    <aside
+                        className="tutorial-print-hide hidden lg:block p-3.5 bg-card border-r border-border lg:sticky lg:top-[108px] lg:h-[calc(100vh-108px)] overflow-y-auto"
+                    >
+                        <ChapterIndexContent
+                            courseSlug={course.slug}
+                            searchQuery={searchQuery}
+                            setSearchQuery={setSearchQuery}
+                            activeId={activeId}
+                            filteredChapters={filteredChapters}
+                            doneMap={doneMap}
+                            onSelectOverview={() => {
+                                setActiveId("overview")
+                                window.scrollTo({ top: 0, behavior: "smooth" })
+                            }}
+                            onSelectLesson={(lessonId, isLocked) => {
+                                handleSelectLesson(lessonId, isLocked)
+                            }}
+                            cCard={cCard}
+                            cInk={cInk}
+                            cGreen={cGreen}
+                            cSoft={cSoft}
+                            cPrimary={cPrimary}
+                            prefixId="desktop-nav"
+                        />
+                    </aside>
+                )}
 
                 {/* RIGHT MAIN CONTENT CANVAS */}
-                <main className="p-4 sm:p-8 lg:p-12 w-full max-w-full min-w-0 mx-auto">
+                <main
+                    className={
+                        isImportedHtmlLesson
+                            ? "p-0 sm:p-4 lg:p-6 w-full max-w-full min-w-0 mx-auto"
+                            : "p-4 sm:p-6 lg:p-10 w-full max-w-full min-w-0 mx-auto"
+                    }
+                >
                     {/* VIEW 1: COURSE OVERVIEW HERO & ROADMAP (Exact Image 1 layout) */}
                     {activeId === "overview" && (
                         <div className="space-y-8 animate-in fade-in-50 duration-200">
@@ -1046,11 +1049,10 @@ export function AspirantbookTutorialView({
                             {/* Hero Card */}
                             <div
                                 style={{
-                                    backgroundColor: cCard,
-                                    border: `3px solid ${cInk}`,
-                                    boxShadow: `6px 6px 0 ${cPrimary}`,
+                                    borderWidth: "var(--tutorial-bw, 1px)",
+                                    boxShadow: "var(--tutorial-shadow, 0 1px 2px 0 rgb(15 23 42 / 0.06))",
                                 }}
-                                className="rounded-[18px] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 sm:gap-8 items-start"
+                                className="rounded-xl border border-border bg-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 sm:gap-8 items-start"
                             >
                                 <div className="space-y-4">
                                     <h1
@@ -1096,14 +1098,13 @@ export function AspirantbookTutorialView({
                                     </div>
                                 </div>
 
-                                {/* Includes Checklist Card (Image 1) */}
+                                {/* Includes Checklist Card */}
                                 <div
                                     style={{
-                                        backgroundColor: cCard,
-                                        border: `3px solid ${cInk}`,
-                                        boxShadow: `6px 6px 0 ${cPrimary}`,
+                                        borderWidth: "var(--tutorial-bw, 1px)",
+                                        boxShadow: "var(--tutorial-shadow, 0 1px 2px 0 rgb(15 23 42 / 0.06))",
                                     }}
-                                    className="rounded-[18px] p-5 sm:p-6 space-y-3.5"
+                                    className="rounded-xl border border-border bg-muted/40 p-5 sm:p-6 space-y-3.5"
                                 >
                                     <b
                                         style={{ color: cPrimary }}
@@ -1128,11 +1129,10 @@ export function AspirantbookTutorialView({
                                     <div
                                         key={idx}
                                         style={{
-                                            backgroundColor: cCard,
-                                            border: `2px solid ${cInk}`,
-                                            boxShadow: `3px 3px 0 ${cGreen}`,
+                                            borderWidth: "var(--tutorial-bw, 1px)",
+                                            boxShadow: "var(--tutorial-shadow, 0 1px 2px 0 rgb(15 23 42 / 0.06))",
                                         }}
-                                        className="rounded-xl p-4 transition-transform hover:-translate-y-0.5"
+                                        className="rounded-xl border border-border bg-card p-4"
                                     >
                                         <small
                                             style={{ color: colors.muted || "var(--tutorial-muted, #4a5a9a)" }}
@@ -1150,29 +1150,17 @@ export function AspirantbookTutorialView({
                                 ))}
                             </div>
 
-                            {/* Personal Learning Progress Card (Image 1) */}
+                            {/* Personal Learning Progress Card */}
                             <div
-                                style={{
-                                    backgroundColor: cSoft,
-                                    border: `2px solid ${cGreen}`,
-                                }}
-                                className="rounded-xl p-4 sm:p-5 space-y-2.5"
+                                className="rounded-xl border border-border bg-muted/40 p-4 sm:p-5 space-y-2.5"
                             >
-                                <div className="flex items-center justify-between text-xs sm:text-sm font-bold" style={{ color: cInk }}>
+                                <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-foreground">
                                     <span>Your Personal Learning Progress</span>
                                     <span>
                                         {completedCount} of {totalCount} chapters completed ({Math.round(progressPercent)}%)
                                     </span>
                                 </div>
-                                <div
-                                    style={{
-                                        height: "12px",
-                                        backgroundColor: cCard,
-                                        border: `2px solid ${cInk}`,
-                                        borderRadius: "9px",
-                                    }}
-                                    className="overflow-hidden p-[1px] flex items-center"
-                                >
+                                <div className="h-2.5 rounded-full bg-muted overflow-hidden flex items-center">
                                     <div
                                         style={{
                                             width: `${progressPercent}%`,
@@ -1205,11 +1193,10 @@ export function AspirantbookTutorialView({
                                             <div
                                                 key={ch.id || idx}
                                                 style={{
-                                                    backgroundColor: cCard,
-                                                    border: `3px solid ${cInk}`,
-                                                    boxShadow: `4px 4px 0 ${cGreen}`,
+                                                    borderWidth: "var(--tutorial-bw, 1px)",
+                                                    boxShadow: "var(--tutorial-shadow, 0 1px 2px 0 rgb(15 23 42 / 0.06))",
                                                 }}
-                                                className="rounded-xl p-4 sm:p-5 space-y-2.5 transition-transform"
+                                                className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-2.5"
                                             >
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-2xl sm:text-3xl block">{emojis[idx % emojis.length]}</span>
@@ -1255,10 +1242,10 @@ export function AspirantbookTutorialView({
                     {activeId !== "overview" && currentLesson && (
                         <div className="space-y-6 animate-in fade-in-50 duration-200">
                             {isImportedHtmlLesson ? (
-                                /* Full HTML imports render their own title/navigation inside the sandbox. */
-                                <h2 className="sr-only" style={{ color: cInk }}>
-                                    {currentLesson.title ? currentLesson.title.replace(/^\d+\.\s*/, "") : "Lesson"}
-                                </h2>
+                                /* Full HTML imports render their own title/navigation inside the sandbox. Keep one visually hidden h1 for SEO. */
+                                <h1 className="sr-only">
+                                    {currentLesson.title ? currentLesson.title.replace(/^\d+\.\s*/, "") : course.title}
+                                </h1>
                             ) : (
                                 <>
                                     {/* Phase Tag Pill */}

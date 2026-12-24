@@ -44,6 +44,7 @@ export async function generateMetadata({
   const derivedSlug = deriveLessonSlug(matchedLesson)
   const previewText = extractLessonText(matchedLesson.content, 155)
 
+  const isSingleLessonCourse = allLessons.length === 1
   const seo = adaptTutorialLessonSeo(
     {
       title: course.title,
@@ -59,6 +60,17 @@ export async function generateMetadata({
       updatedAt: (matchedLesson as any).updatedAt,
     }
   )
+
+  if (isSingleLessonCourse) {
+    const canonicalRoot = `/tutorials/${course.slug || slug}`
+    return {
+      ...seo.metadata,
+      alternates: {
+        ...(seo.metadata.alternates || {}),
+        canonical: canonicalRoot,
+      },
+    }
+  }
 
   return seo.metadata
 }
