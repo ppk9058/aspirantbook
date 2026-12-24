@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { Viewer } from "@/lib/api/v1/viewer";
 import { resolveAccess } from "@/lib/authwall/resolveAccess";
 import { TutorialSummaryDto, LessonDetailDto } from "@aspirantbook/shared";
+import { isTutorialCatalogEntry } from "@/lib/courses/format";
 
 export async function getTutorialsList(viewer: Viewer): Promise<TutorialSummaryDto[]> {
   const courses = await prisma.course.findMany({
@@ -16,6 +17,9 @@ export async function getTutorialsList(viewer: Viewer): Promise<TutorialSummaryD
       thumbnailUrl: true,
       technology: true,
       isGated: true,
+      price: true,
+      externalId: true,
+      metadataJson: true,
       _count: {
         select: {
           chapters: true,
@@ -26,12 +30,23 @@ export async function getTutorialsList(viewer: Viewer): Promise<TutorialSummaryD
           _count: {
             select: { lessons: true },
           },
+          lessons: {
+            select: {
+              type: true,
+              videoUrl: true,
+              attachmentType: true,
+              attachmentName: true,
+            },
+          },
         },
       },
     },
   });
 
-  return courses.map((c) => {
+  // Video courses live exclusively under /courses (v1 /courses).
+  const tutorialRows = courses.filter((c) => isTutorialCatalogEntry(c));
+
+  return tutorialRows.map((c) => {
     const totalLessons = c.chapters.reduce((sum, ch) => sum + ch._count.lessons, 0);
     return {
       id: c.id,
@@ -78,7 +93,7 @@ export async function getTutorialDetail(
     },
   });
 
-  if (!course) {
+  if (!course || !isTutorialCatalogEntry(course)) {
     throw new Error("NOT_FOUND: Tutorial course not found");
   }
 
@@ -143,6 +158,10 @@ export async function getLessonDetail(
   }
 
   const course = lesson.chapter.course;
+
+  if (!isTutorialCatalogEntry(course)) {
+    throw new Error("NOT_FOUND: Tutorial course not found");
+  }
 
   // Extract raw content or structured Rosera blocks
   let rawBlocks: any = [];

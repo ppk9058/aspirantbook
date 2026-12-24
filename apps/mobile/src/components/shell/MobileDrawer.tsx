@@ -202,7 +202,7 @@ export function MobileDrawer({ isOpen, onClose, testID }: MobileDrawerProps) {
               style={styles.logoRow}
             >
               <Image
-                source={require("../../../../assets/brand/icon-192.png")}
+                source={require("../../../../../assets/brand/icon-192.png")}
                 style={styles.logoImage}
                 resizeMode="contain"
               />

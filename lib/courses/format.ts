@@ -127,6 +127,18 @@ export function isTextTutorialForCatalog(course: CourseFormatInput): boolean {
 }
 
 /**
+ * Single source of truth for "does this row belong in the tutorials catalog?".
+ * Used by the web and v1 API listings/detail routes so text tutorials never leak
+ * into the video courses catalog and video courses are never exposed as tutorials.
+ */
+export function isTutorialCatalogEntry(course: CourseFormatInput): boolean {
+  const meta = parseMetadata(course.metadataJson)
+  const explicit = explicitFormat(meta)
+  if (explicit === "tutorial" || explicit === "document") return true
+  return isTextTutorialForCatalog(course)
+}
+
+/**
  * Tutorial URLs in app/sitemap.ts: the old rule only looked at the slug.
  * Kept separate so the sitemap output does not change.
  */

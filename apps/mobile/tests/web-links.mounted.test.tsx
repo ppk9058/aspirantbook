@@ -9,7 +9,6 @@ import { getWebOrigin, buildWebUrl, openWebUrl } from "../src/lib/web-links";
 
 // Screens / Components using web-links
 import CurrentAffairsScreen from "../src/app/current-affairs/index";
-import SubscriptionScreen from "../src/app/subscription";
 import PassTabScreen from "../src/app/(tabs)/pass";
 import TestSeriesDetailScreen from "../src/app/tests/series/[id]";
 import CourseDetailScreen from "../src/app/courses/[id]";

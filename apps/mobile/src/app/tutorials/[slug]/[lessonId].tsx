@@ -20,12 +20,17 @@ import {
   Code,
   Check,
   BookOpen,
+  ExternalLink,
 } from 'lucide-react-native';
 import { useTheme } from '../../../lib/theme';
 import { apiClient } from '../../../lib/api';
 import { AuthwallGate } from '../../../components/common/AuthwallGate';
 import { AvailableOnWebsiteModal } from '../../../components/common/AvailableOnWebsiteModal';
 import { RoseraErrorBoundary } from '../../../components/common/RoseraRenderer';
+import { SandboxedHtmlWebView } from '../../../components/common/SandboxedHtmlWebView';
+import { isFullDocumentHtml, normalizeRoseraBlock } from '../../../lib/rosera-parser';
+import { extractReadableHtml } from '../../../lib/html-fallback';
+import { openWebUrl } from '../../../lib/web-links';
 
 interface RoseraBlock {
   type: string;
@@ -34,6 +39,7 @@ interface RoseraBlock {
   items?: string[];
   language?: string;
   code?: string;
+  html?: string;
   calloutType?: 'info' | 'warning' | 'tip';
   url?: string;
   caption?: string;
@@ -54,6 +60,8 @@ export default function TutorialLessonScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedQuizAnswers, setSelectedQuizAnswers] = useState<Record<number, number>>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [htmlOpening, setHtmlOpening] = useState(false);
+  const [htmlOpenError, setHtmlOpenError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -91,11 +99,12 @@ export default function TutorialLessonScreen() {
   // Parse Rosera blocks
   const blocks: RoseraBlock[] = useMemo(() => {
     if (!lesson) return [];
-    if (Array.isArray(lesson.blocks)) return lesson.blocks;
+    if (Array.isArray(lesson.blocks)) return lesson.blocks.map(normalizeRoseraBlock);
+    if (Array.isArray(lesson.contentBlocks)) return lesson.contentBlocks.map(normalizeRoseraBlock);
     if (typeof lesson.content === 'string') {
       try {
         const parsed = JSON.parse(lesson.content);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) return parsed.map(normalizeRoseraBlock);
       } catch {
         // Fallback: parse raw markdown lines into basic blocks
         const lines = lesson.content.split('\n');
@@ -165,6 +174,25 @@ export default function TutorialLessonScreen() {
 
   const isLocked = lesson.isLockedForGuest || (lesson.previewCount != null && lesson.previewCount < lesson.totalItemsCount);
 
+  const isHtmlOnlyLesson = blocks.length === 1 && blocks[0]?.type === 'html';
+  const htmlBlock = blocks.find((block) => block.type === 'html');
+  const isImmersiveHtml = isHtmlOnlyLesson && !isLocked && Boolean(htmlBlock?.html);
+
+  const handleOpenInteractiveHtml = async () => {
+    setHtmlOpenError(null);
+    setHtmlOpening(true);
+    try {
+      const targetSlug = lesson.tutorialSlug || slug;
+      const targetLesson = lesson.slug || lessonId;
+      const result = await openWebUrl(`/tutorials/${targetSlug}/${targetLesson}`, 'tutorial_lesson');
+      if (!result.success) {
+        setHtmlOpenError(result.message || result.error || 'Could not open interactive module.');
+      }
+    } finally {
+      setHtmlOpening(false);
+    }
+  };
+
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Header */}
@@ -175,12 +203,50 @@ export default function TutorialLessonScreen() {
         <Text style={[styles.headerTitle, { color: theme.colors.text }]} numberOfLines={1}>
           {lesson.title}
         </Text>
-        <View style={{ width: 24 }} />
+        {isHtmlOnlyLesson ? (
+          <TouchableOpacity
+            style={styles.headerBtn}
+            onPress={handleOpenInteractiveHtml}
+            disabled={htmlOpening}
+            accessibilityRole="button"
+            accessibilityLabel="Open interactive module in browser"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <ExternalLink size={20} color={theme.colors.text} />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.headerSpacer} />
+        )}
       </View>
 
+      {isImmersiveHtml && htmlBlock?.html ? (
+        <View style={styles.immersiveHtml}>
+          {htmlOpenError ? (
+            <View
+              style={[
+                styles.inlineErrorBanner,
+                { backgroundColor: theme.colors.card, borderColor: theme.colors.border },
+              ]}
+            >
+              <Text style={[styles.inlineErrorText, { color: theme.colors.danger }]}>
+                {htmlOpenError}
+              </Text>
+            </View>
+          ) : null}
+          <SandboxedHtmlWebView
+            html={htmlBlock.html}
+            title={lesson.title}
+            onOpenInBrowser={handleOpenInteractiveHtml}
+            openingInBrowser={htmlOpening}
+            browserError={htmlOpenError}
+          />
+        </View>
+      ) : (
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Lesson Title */}
-        <Text style={[styles.mainTitle, { color: theme.colors.text }]}>{lesson.title}</Text>
+        {/* Lesson Title (imported HTML modules render their own title inside the card) */}
+        {!isHtmlOnlyLesson ? (
+          <Text style={[styles.mainTitle, { color: theme.colors.text }]}>{lesson.title}</Text>
+        ) : null}
 
         {/* Rosera Block Renderer */}
         <RoseraErrorBoundary>
@@ -350,6 +416,95 @@ export default function TutorialLessonScreen() {
               );
             }
 
+            case 'html': {
+              const html = block.html || '';
+              const readable = extractReadableHtml(html);
+              const isInteractiveDoc = isFullDocumentHtml(html) || readable.hasScripts;
+              const fallbackBlocks = readable.blocks.filter(
+                (b) => !(b.type === 'heading' && readable.title && b.text === readable.title)
+              );
+
+              return (
+                <View
+                  key={idx}
+                  style={[
+                    styles.htmlCard,
+                    { backgroundColor: theme.colors.card, borderColor: theme.colors.border },
+                  ]}
+                >
+                  <Text style={[styles.htmlBadge, { color: theme.colors.primary }]}>
+                    {isInteractiveDoc ? 'INTERACTIVE MODULE' : 'STUDY CONTENT'}
+                  </Text>
+                  <Text style={[styles.htmlTitle, { color: theme.colors.text }]}>
+                    {readable.title || lesson.title || 'Interactive module'}
+                  </Text>
+                  {readable.description ? (
+                    <Text style={[styles.htmlDescription, { color: theme.colors.textMuted }]}>
+                      {readable.description}
+                    </Text>
+                  ) : null}
+
+                  {fallbackBlocks.map((item, bIdx) => {
+                    if (item.type === 'heading') {
+                      const size = item.level === 1 ? 21 : item.level === 2 ? 18 : 16;
+                      return (
+                        <Text
+                          key={bIdx}
+                          style={[styles.htmlHeading, { fontSize: size, color: theme.colors.text }]}
+                        >
+                          {item.text}
+                        </Text>
+                      );
+                    }
+                    if (item.type === 'list') {
+                      return (
+                        <View key={bIdx} style={styles.listContainer}>
+                          {(item.items || []).map((li, liIdx) => (
+                            <View key={liIdx} style={styles.listItemRow}>
+                              <View
+                                style={[styles.listBullet, { backgroundColor: theme.colors.primary }]}
+                              />
+                              <Text style={[styles.listItemText, { color: theme.colors.text }]}>
+                                {li}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+                      );
+                    }
+                    return (
+                      <Text
+                        key={bIdx}
+                        style={[styles.htmlParagraph, { color: theme.colors.text }]}
+                      >
+                        {item.text}
+                      </Text>
+                    );
+                  })}
+
+                  {isInteractiveDoc ? (
+                    <>
+                      <TouchableOpacity
+                        style={[styles.htmlOpenBtn, { backgroundColor: theme.colors.primary }]}
+                        onPress={handleOpenInteractiveHtml}
+                        disabled={htmlOpening}
+                      >
+                        <Text style={styles.htmlOpenBtnText}>
+                          {htmlOpening ? 'Opening…' : 'Open interactive module'}
+                        </Text>
+                      </TouchableOpacity>
+                      <Text style={[styles.htmlHint, { color: theme.colors.textMuted }]}>
+                        Timeline, map, matching and quiz run in the web module.
+                      </Text>
+                      {htmlOpenError ? (
+                        <Text style={styles.htmlError}>{htmlOpenError}</Text>
+                      ) : null}
+                    </>
+                  ) : null}
+                </View>
+              );
+            }
+
             default:
               return (
                 <Text key={idx} style={[styles.paragraphBlock, { color: theme.colors.text }]}>
@@ -370,6 +525,7 @@ export default function TutorialLessonScreen() {
           />
         )}
       </ScrollView>
+      )}
 
       {/* Bottom Lesson Navigation */}
       <View style={[styles.bottomBar, { backgroundColor: theme.colors.card, borderTopColor: theme.colors.border }]}>
@@ -454,12 +610,33 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   headerBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: 4,
   },
+  headerSpacer: {
+    width: 44,
+  },
   headerTitle: {
+    flex: 1,
     fontSize: 16,
     fontWeight: '700',
-    maxWidth: 240,
+    textAlign: 'center',
+    marginHorizontal: 8,
+  },
+  immersiveHtml: {
+    flex: 1,
+  },
+  inlineErrorBanner: {
+    borderBottomWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  inlineErrorText: {
+    fontSize: 13,
+    lineHeight: 18,
   },
   content: {
     padding: 18,
@@ -606,6 +783,64 @@ const styles = StyleSheet.create({
   quizOptionText: {
     fontSize: 14,
     flex: 1,
+  },
+  htmlCard: {
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 16,
+  },
+  htmlBadge: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    marginBottom: 6,
+  },
+  htmlTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    lineHeight: 26,
+    marginBottom: 8,
+  },
+  htmlDescription: {
+    fontSize: 14,
+    lineHeight: 21,
+    marginBottom: 12,
+  },
+  htmlHeading: {
+    fontWeight: '700',
+    marginTop: 10,
+    marginBottom: 6,
+  },
+  htmlParagraph: {
+    fontSize: 15,
+    lineHeight: 23,
+    marginBottom: 10,
+  },
+  htmlOpenBtn: {
+    minHeight: 46,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    marginTop: 6,
+  },
+  htmlOpenBtnText: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  htmlHint: {
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  htmlError: {
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 8,
+    color: '#dc2626',
   },
   bottomBar: {
     flexDirection: 'row',

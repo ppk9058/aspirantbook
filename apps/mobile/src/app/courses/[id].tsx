@@ -397,7 +397,7 @@ export default function CourseDetailScreen() {
                 )}
               </View>
               {/* Additive v2 course detail blocks */}
-              <CourseDetailExtras data={course} lang="en" />
+              {data ? <CourseDetailExtras data={data} lang="en" /> : null}
             </View>
           </>
         )}

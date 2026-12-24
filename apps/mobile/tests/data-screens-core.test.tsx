@@ -12,7 +12,6 @@ import ProfileScreen from "../src/app/(tabs)/profile";
 import SettingsScreen from "../src/app/settings";
 import SearchScreen from "../src/app/search";
 import PassTabScreen from "../src/app/(tabs)/pass";
-import SubscriptionScreen from "../src/app/subscription";
 
 const { __mockPush, __setMockParams } = require("expo-router");
 
@@ -312,69 +311,11 @@ describe("T3: Mounted Tests - Core & Shell Domain Screens", () => {
 
       await waitFor(
         () => {
-          expect(screen.getByText("Upgrade to Aspirantbook Pass")).toBeTruthy();
+          expect(screen.getByText("Upgrade to AspirantBook Pass")).toBeTruthy();
           expect(
             screen.getByText("Unlimited Access to 500+ All India Mock Tests & Test Series")
           ).toBeTruthy();
           expect(screen.getByText("Get Pass on website")).toBeTruthy();
-        },
-        { timeout: 4000 }
-      );
-    });
-  });
-
-  describe("6. subscription", () => {
-    it("renders subscription details and payment history", async () => {
-      await Storage.setAccessToken("valid-token");
-      await Storage.setUser({ id: "u-sub-1", name: "Anil", email: "anil@test.com" });
-
-      global.fetch = jest.fn(async (url: any) => {
-        const urlStr = String(url);
-        if (urlStr.includes("/api/v1/me")) {
-          return {
-            ok: true,
-            status: 200,
-            json: async () => ({
-              ok: true,
-              data: { id: "u-sub-1", name: "Anil", email: "anil@test.com", role: "STUDENT" },
-            }),
-          } as any;
-        }
-
-        return {
-          ok: true,
-          status: 200,
-          json: async () => ({
-            ok: true,
-            data: {
-              activeSubscription: {
-                planName: "Annual Pass Pro",
-                status: "ACTIVE",
-                daysRemaining: 180,
-                expiresAt: "2027-04-22T00:00:00Z",
-              },
-              history: [
-                {
-                  id: "order-1",
-                  orderId: "ord_101",
-                  amount: 999,
-                  currency: "INR",
-                  status: "SUCCESS",
-                  createdAt: "2026-10-01T12:00:00Z",
-                  planName: "Annual Pass Pro",
-                },
-              ],
-            },
-          }),
-        } as any;
-      });
-
-      render(<SubscriptionScreen />, { wrapper: createWrapper() });
-
-      await waitFor(
-        () => {
-          expect(screen.getByText("Subscription & Payments")).toBeTruthy();
-          expect(screen.getByText("Upgrade on website")).toBeTruthy();
         },
         { timeout: 4000 }
       );

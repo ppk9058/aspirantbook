@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma"
 import { resolveAccess } from "@/lib/authwall/resolveAccess"
 import { toSafeCourseDto } from "@/lib/courses/course-dto"
 import { isCourseVisibleToUser } from "@/lib/courses/visibility"
+import { isTutorialCatalogEntry } from "@/lib/courses/format"
 import { findLessonBySlug, extractLessonText } from "./lesson-slug"
 
 export class TutorialUnavailableError extends Error {
@@ -61,6 +62,10 @@ export async function loadTutorialWithLessons(
                 gateMode: true,
                 previewPercentage: true,
                 externalId: true,
+                type: true,
+                videoUrl: true,
+                attachmentType: true,
+                attachmentName: true,
                 createdAt: true,
                 versions: {
                   orderBy: { createdAt: "desc" },
@@ -74,7 +79,7 @@ export async function loadTutorialWithLessons(
       },
     })
 
-    if (!course || !isCourseVisibleToUser(course, userRole, userId)) {
+    if (!course || !isCourseVisibleToUser(course, userRole, userId) || !isTutorialCatalogEntry(course)) {
       return null
     }
 

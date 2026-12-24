@@ -94,7 +94,6 @@ describe("T10 Route Manifest Integrity & Mutation Test", () => {
     assert.equal(routeExistsOnDisk("/"), true, "Root route");
     assert.equal(routeExistsOnDisk("/search"), true, "Search");
     assert.equal(routeExistsOnDisk("/settings"), true, "Settings");
-    assert.equal(routeExistsOnDisk("/subscription"), true, "Subscription");
     assert.equal(routeExistsOnDisk("/my-tests"), true, "My Tests");
     assert.equal(routeExistsOnDisk("/my-learning"), true, "My Learning");
     assert.equal(routeExistsOnDisk("/career-tracks"), true, "Career Tracks index");

@@ -35,7 +35,6 @@ describe("Phase 6: Courses, Video Player, My-Learning, and Tracks Parity", () =>
       "/pyqs",
       "/current-affairs",
       "/career-tracks",
-      "/subscription",
     ];
 
     for (const route of routes) {

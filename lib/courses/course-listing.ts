@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { classifyCourse } from "@/lib/course-classifier"
+import { isTutorialCatalogEntry } from "@/lib/courses/format"
 import { cleanDescriptionSnippet } from "@/lib/utils"
 
 export interface PublishedCourseItem {
@@ -67,20 +68,26 @@ export async function queryPublishedCourses(): Promise<PublishedCourseItem[]> {
       enrollmentCount: true,
       duration: true,
       isPremium: true,
+      price: true,
       technology: true,
+      metadataJson: true,
+      externalId: true,
       chapters: {
         select: {
           lessons: {
-            select: { type: true, videoUrl: true },
+            select: { type: true, videoUrl: true, attachmentType: true, attachmentName: true },
           },
         },
       },
     },
   })
 
-  return courses.map((c) => {
+  const publishedCourses: PublishedCourseItem[] = []
+  for (const c of courses) {
     const classified = classifyCourse(c)
-    return {
+    // Text tutorials live exclusively under /tutorials, never in the video course catalog.
+    if (classified.isTutorial || isTutorialCatalogEntry(c)) continue
+    publishedCourses.push({
       id: c.id,
       title: c.title,
       slug: c.slug,
@@ -92,13 +99,14 @@ export async function queryPublishedCourses(): Promise<PublishedCourseItem[]> {
       duration: c.duration,
       isPremium: c.isPremium,
       technology: c.technology,
-      isTutorial: classified.isTutorial,
+      isTutorial: false,
       goalId: classified.goalId,
       category: classified.category,
       subject: classified.subject,
       tags: classified.tags,
-    }
-  })
+    })
+  }
+  return publishedCourses
 }
 
 export async function fetchPublishedCoursesForListing(): Promise<PublishedCourseItem[]> {

@@ -145,7 +145,6 @@ describe("Phase 2: P4(c) Route Manifest Integrity", () => {
       "/my-tests",
       "/practice",
       "/profile",
-      "/subscription",
       "/settings",
       "/search",
       "/pyqs",

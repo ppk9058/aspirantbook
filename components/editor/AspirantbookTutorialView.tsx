@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
 import Link from "next/link"
 import { Search, Palette, Sparkles, CheckCircle2, Lock, ArrowRight, Settings, Menu, X } from "lucide-react"
-import { RoseraRenderer } from "./RoseraRenderer"
+import { RoseraRenderer, isFullDocumentHtml } from "./RoseraRenderer"
 import { inlineFmt } from "@/lib/rosera/inline"
 import { AuthwallGate } from "@/components/authwall/AuthwallGate"
 import { AuthwallUnlockToast } from "@/components/authwall/AuthwallUnlockToast"
@@ -561,6 +561,10 @@ export function AspirantbookTutorialView({
     // Currently selected lesson
     const currentLessonIndex = orderedLessons.findIndex((l) => l.lessonId === activeId)
     const currentLesson = currentLessonIndex >= 0 ? orderedLessons[currentLessonIndex] : null
+    const isImportedHtmlLesson = useMemo(
+        () => Boolean(currentLesson?.content && isFullDocumentHtml(String(currentLesson.content))),
+        [currentLesson?.content]
+    )
     const nextLesson =
         currentLessonIndex >= 0 && currentLessonIndex + 1 < orderedLessons.length
             ? orderedLessons[currentLessonIndex + 1]
@@ -1022,7 +1026,7 @@ export function AspirantbookTutorialView({
             </aside>
 
             {/* MAIN TWO-COLUMN WORKSPACE: Single Sidebar + Main Canvas */}
-            <div className="grid grid-cols-1 lg:grid-cols-[330px_1fr] min-h-[calc(100vh-58px)]">
+            <div className="grid grid-cols-1 lg:grid-cols-[330px_1fr] min-h-[calc(100vh-58px)] min-w-0">
                 {/* LEFT SIDEBAR (Sticky single navigation index with Search, Desktop only >= 1024px) */}
                 <aside
                     style={{ backgroundColor: cCard, borderRight: `3px solid ${cInk}` }}
@@ -1052,7 +1056,7 @@ export function AspirantbookTutorialView({
                 </aside>
 
                 {/* RIGHT MAIN CONTENT CANVAS */}
-                <main className="p-5 sm:p-8 lg:p-12 w-full max-w-full mx-auto">
+                <main className="p-4 sm:p-8 lg:p-12 w-full max-w-full min-w-0 mx-auto">
                     {/* VIEW 1: COURSE OVERVIEW HERO & ROADMAP (Exact Image 1 layout) */}
                     {activeId === "overview" && (
                         <div className="space-y-8 animate-in fade-in-50 duration-200">
@@ -1278,21 +1282,33 @@ export function AspirantbookTutorialView({
                     {/* VIEW 2: CHAPTER / LESSON CONTENT (Exact layout from Image 1) */}
                     {activeId !== "overview" && currentLesson && (
                         <div className="space-y-6 animate-in fade-in-50 duration-200">
-                            {/* Phase Tag Pill */}
-                            <div>
-                                <span className="asp-pill">{currentLesson.phaseTitle}</span>
-                            </div>
+                            {isImportedHtmlLesson ? (
+                                /* Full HTML imports render their own title/navigation inside the sandbox. */
+                                <h2 className="sr-only" style={{ color: cInk }}>
+                                    {currentLesson.title ? currentLesson.title.replace(/^\d+\.\s*/, "") : "Lesson"}
+                                </h2>
+                            ) : (
+                                <>
+                                    {/* Phase Tag Pill */}
+                                    <div>
+                                        <span className="asp-pill">{currentLesson.phaseTitle}</span>
+                                    </div>
 
-                            {/* Chapter Headline */}
-                            <h2
-                                style={{ color: cInk }}
-                                className="aspirantbook-head text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight"
-                            >
-                                {currentLesson.title ? currentLesson.title.replace(/^\d+\.\s*/, "") : "Lesson"}
-                            </h2>
+                                    {/* Chapter Headline */}
+                                    <h2
+                                        style={{ color: cInk }}
+                                        className="aspirantbook-head text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight"
+                                    >
+                                        {currentLesson.title ? currentLesson.title.replace(/^\d+\.\s*/, "") : "Lesson"}
+                                    </h2>
+                                </>
+                            )}
 
                             {/* Render lesson content using RoseraRenderer with exact theme colors */}
-                            <div className="pt-2 text-base" style={{ color: cInk }}>
+                            <div
+                                className={isImportedHtmlLesson ? "text-base" : "pt-2 text-base"}
+                                style={{ color: cInk }}
+                            >
                                 {currentLesson.isLockedForGuest && currentLesson.effectivePercentage === 0 ? (
                                     /* 0% Locked Chapter: Never show placeholder text or body, show AuthwallGate immediately */
                                     <AuthwallGate
@@ -1306,7 +1322,12 @@ export function AspirantbookTutorialView({
                                 ) : (
                                     <>
                                         {currentLesson.content && String(currentLesson.content).trim() ? (
-                                            <RoseraRenderer content={currentLesson.content} theme={theme} courseTitle={course.title} />
+                                            <RoseraRenderer
+                                                content={currentLesson.content}
+                                                theme={theme}
+                                                courseTitle={course.title}
+                                                bleedOnMobile={isImportedHtmlLesson}
+                                            />
                                         ) : (
                                             <div className="p-8 my-4 text-center rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50">
                                                 <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">
@@ -1332,7 +1353,7 @@ export function AspirantbookTutorialView({
                             {/* Bottom Actions Row: Mark Complete + Next Chapter */}
                             <div
                                 style={{ borderColor: `${cInk}33` }}
-                                className="flex flex-wrap items-center justify-between gap-4 pt-10 border-t-2 mt-12"
+                                className="flex flex-wrap items-center justify-between gap-4 pt-6 mt-8 sm:pt-10 sm:mt-12 border-t-2"
                             >
                                 <button
                                     type="button"

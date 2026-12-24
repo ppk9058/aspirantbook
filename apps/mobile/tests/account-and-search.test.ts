@@ -13,7 +13,6 @@ describe("Phase 7: Account, Settings, Search, and Pass Parity", () => {
       "settings.tsx",
       "search.tsx",
       "(tabs)/pass.tsx",
-      "subscription.tsx",
     ];
 
     for (const route of requiredRoutes) {
@@ -26,30 +25,27 @@ describe("Phase 7: Account, Settings, Search, and Pass Parity", () => {
     }
   });
 
-  it("subscription and pass screens strictly implement Reader model with utm_source", () => {
+  it("pass screen strictly implements Reader model with utm_source", () => {
     const passContent = fs.readFileSync(path.join(appRoot, "(tabs)/pass.tsx"), "utf8");
-    const subContent = fs.readFileSync(path.join(appRoot, "subscription.tsx"), "utf8");
-
-    assert.equal(
-      passContent.includes("WebBrowser.openBrowserAsync"),
-      true,
-      "Pass screen must direct to WebBrowser for pricing (Reader Model)"
-    );
-    assert.equal(
-      passContent.includes("utm_source=mobile_app"),
-      true,
-      "Pass screen pricing URL must include utm_source=mobile_app"
+    const webLinksContent = fs.readFileSync(
+      path.join(__dirname, "../src/lib/web-links.ts"),
+      "utf8"
     );
 
     assert.equal(
-      subContent.includes("WebBrowser.openBrowserAsync"),
+      passContent.includes("openWebUrl(\"/pricing\""),
       true,
-      "Subscription screen must direct to WebBrowser for pricing"
+      "Pass screen must direct to in-app web browser for pricing (Reader Model)"
     );
     assert.equal(
-      subContent.includes("utm_source=mobile_app"),
+      webLinksContent.includes("WebBrowser.openBrowserAsync"),
       true,
-      "Subscription screen pricing URL must include utm_source=mobile_app"
+      "openWebUrl helper must open links via WebBrowser.openBrowserAsync"
+    );
+    assert.equal(
+      webLinksContent.includes("utm_source=mobile_app"),
+      true,
+      "openWebUrl helper must append utm_source=mobile_app"
     );
   });
 
@@ -88,9 +84,9 @@ describe("Phase 7: Account, Settings, Search, and Pass Parity", () => {
       "Settings screen must support revoking all sessions"
     );
     assert.equal(
-      settingsContent.includes("deleteMe"),
+      settingsContent.includes("submitMobileDeletionRequest"),
       true,
-      "Settings screen must support permanent account deletion"
+      "Settings screen must support queue-backed account deletion request"
     );
   });
 });

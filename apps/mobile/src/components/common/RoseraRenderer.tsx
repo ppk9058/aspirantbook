@@ -1,6 +1,12 @@
 import React, { Component, ReactNode } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { parseRoseraBlock, ParsedRoseraBlock } from "../../lib/rosera-parser";
+import {
+  parseRoseraBlock,
+  normalizeRoseraBlock,
+  ParsedRoseraBlock,
+  isFullDocumentHtml,
+} from "../../lib/rosera-parser";
+import { extractReadableHtml } from "../../lib/html-fallback";
 
 export { parseRoseraBlock };
 export type { ParsedRoseraBlock };
@@ -12,6 +18,7 @@ export interface RoseraBlock {
   items?: string[];
   language?: string;
   code?: string;
+  html?: string;
   calloutType?: "info" | "warning" | "tip";
   url?: string;
   caption?: string;
@@ -75,13 +82,15 @@ export function RoseraBlockRenderer({ block, index, textColor = "#1e293b" }: Ros
     );
   }
 
-  const blockType = typeof block.type === "string" ? block.type.toLowerCase() : "unknown";
+  const normalized = normalizeRoseraBlock(block);
+  const blockType =
+    typeof normalized?.type === "string" ? normalized.type.toLowerCase() : "unknown";
 
   switch (blockType) {
     case "heading": {
-      const level = typeof block.level === "number" && block.level >= 1 && block.level <= 6 ? block.level : 2;
+      const level = typeof normalized.level === "number" && normalized.level >= 1 && normalized.level <= 6 ? normalized.level : 2;
       const fontSize = level === 1 ? 22 : level === 2 ? 18 : 16;
-      const text = typeof block.text === "string" ? block.text : "";
+      const text = typeof normalized.text === "string" ? normalized.text : "";
       return (
         <Text key={index} style={[styles.heading, { fontSize, color: textColor }]}>
           {text}
@@ -90,7 +99,7 @@ export function RoseraBlockRenderer({ block, index, textColor = "#1e293b" }: Ros
     }
 
     case "paragraph": {
-      const text = typeof block.text === "string" ? block.text : "";
+      const text = typeof normalized.text === "string" ? normalized.text : "";
       return (
         <Text key={index} style={[styles.paragraph, { color: textColor }]}>
           {text}
@@ -99,7 +108,7 @@ export function RoseraBlockRenderer({ block, index, textColor = "#1e293b" }: Ros
     }
 
     case "list": {
-      const items = Array.isArray(block.items) ? block.items : [];
+      const items = Array.isArray(normalized.items) ? normalized.items : [];
       return (
         <View key={index} style={styles.listContainer}>
           {items.map((item: any, i: number) => (
@@ -115,7 +124,7 @@ export function RoseraBlockRenderer({ block, index, textColor = "#1e293b" }: Ros
     }
 
     case "callout": {
-      const text = typeof block.text === "string" ? block.text : "";
+      const text = typeof normalized.text === "string" ? normalized.text : "";
       return (
         <View key={index} style={styles.callout}>
           <Text style={styles.calloutText}>{text}</Text>
@@ -124,7 +133,12 @@ export function RoseraBlockRenderer({ block, index, textColor = "#1e293b" }: Ros
     }
 
     case "code": {
-      const code = typeof block.code === "string" ? block.code : "";
+      const code =
+        typeof normalized.code === "string"
+          ? normalized.code
+          : typeof normalized.text === "string"
+          ? normalized.text
+          : "";
       return (
         <View key={index} style={styles.codeBlock}>
           <Text style={styles.codeText}>{code}</Text>
@@ -132,18 +146,59 @@ export function RoseraBlockRenderer({ block, index, textColor = "#1e293b" }: Ros
       );
     }
 
+    case "html": {
+      const html = typeof normalized.html === "string" ? normalized.html : "";
+      const readable = extractReadableHtml(html);
+      const isInteractive = isFullDocumentHtml(html) || readable.hasScripts;
+      return (
+        <View key={index} style={styles.htmlBlock} testID={`rosera-html-${index}`}>
+          <Text style={[styles.heading, { color: textColor }]}>
+            {readable.title || "Interactive module"}
+          </Text>
+          {readable.description ? (
+            <Text style={[styles.paragraph, { color: textColor }]}>{readable.description}</Text>
+          ) : null}
+          {readable.blocks.slice(0, 8).map((item, bIdx) =>
+            item.type === "heading" ? (
+              <Text key={bIdx} style={[styles.heading, { color: textColor }]}>
+                {item.text}
+              </Text>
+            ) : item.type === "list" ? (
+              <View key={bIdx} style={styles.listContainer}>
+                {(item.items || []).map((li, liIdx) => (
+                  <View key={liIdx} style={styles.listItem}>
+                    <Text style={[styles.bullet, { color: textColor }]}>• </Text>
+                    <Text style={[styles.listText, { color: textColor }]}>{li}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text key={bIdx} style={[styles.paragraph, { color: textColor }]}>
+                {item.text}
+              </Text>
+            )
+          )}
+          {isInteractive ? (
+            <Text style={styles.htmlHint}>
+              Open this lesson in the AspirantBook app or website to use the interactive module.
+            </Text>
+          ) : null}
+        </View>
+      );
+    }
+
     default: {
       // Safe fallback for unknown or future block types: display readable text if present
-      if (typeof block.text === "string" && block.text.trim().length > 0) {
+      if (typeof normalized.text === "string" && normalized.text.trim().length > 0) {
         return (
           <Text key={index} style={[styles.paragraph, { color: textColor }]} testID={`rosera-unknown-${index}`}>
-            {block.text}
+            {normalized.text}
           </Text>
         );
       }
       return (
         <View key={index} style={styles.unknownFallback} testID={`rosera-unknown-${index}`}>
-          <Text style={styles.unknownText}>[Unsupported content block: {String(block.type)}]</Text>
+          <Text style={styles.unknownText}>[Unsupported content block: {String(normalized.type)}]</Text>
         </View>
       );
     }
@@ -223,6 +278,19 @@ const styles = StyleSheet.create({
     color: "#f8fafc",
     fontFamily: "monospace",
     fontSize: 13,
+  },
+  htmlBlock: {
+    borderWidth: 1,
+    borderColor: "#cbd5e1",
+    borderRadius: 10,
+    padding: 12,
+    marginVertical: 8,
+  },
+  htmlHint: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: "#64748b",
+    marginTop: 6,
   },
   fallbackContainer: {
     padding: 12,

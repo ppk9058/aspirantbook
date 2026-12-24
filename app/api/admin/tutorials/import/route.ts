@@ -208,7 +208,10 @@ export async function POST(req: Request) {
               difficulty: (difficulty as any) || "BEGINNER",
               status: effectiveStatus as any,
               isPublished,
-              metadataJson: theme ? JSON.stringify({ theme }) : undefined,
+              metadataJson: JSON.stringify({
+                ...(theme ? { theme } : {}),
+                format: "tutorial",
+              }),
             },
           })
           await tx.chapter.createMany({ data: chapterRows })
@@ -252,7 +255,10 @@ export async function POST(req: Request) {
           createdById: creatorIdFor(user),
           thumbnailUrl: "/course-bpsc.svg",
           hasTrialLesson: true,
-          metadataJson: theme ? JSON.stringify({ theme }) : null,
+          metadataJson: JSON.stringify({
+            ...(theme ? { theme } : {}),
+            format: "tutorial",
+          }),
           chapters: {
             create: normalizedChapters.map((ch, chIdx) => ({
               title: ch.title.trim() || `Chapter ${chIdx + 1}`,

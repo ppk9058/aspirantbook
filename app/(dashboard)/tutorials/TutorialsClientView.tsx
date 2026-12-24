@@ -22,6 +22,7 @@ import {
     Filter,
 } from "lucide-react"
 import { cleanDescriptionSnippet, formatDate, pluralize } from "@/lib/utils"
+import { deriveLessonSlug } from "@/lib/tutorials/lesson-slug"
 
 interface Lesson {
     id: string
@@ -346,7 +347,7 @@ export function TutorialsClientView({ initialTutorials, userRole, currentGoal, g
                                                         {ch.lessons.map((lesson) => (
                                                             <Link
                                                                 key={lesson.id}
-                                                                href={`/courses/${tutorial.slug || tutorial.id}#lesson-${lesson.id}`}
+                                                                href={`/tutorials/${tutorial.slug || tutorial.id}/${deriveLessonSlug(lesson)}`}
                                                                 className="text-xs text-gray-600 dark:text-gray-400 hover:text-[#3A10E5] dark:hover:text-[#818cf8] flex items-center gap-1.5 py-0.5 truncate transition-colors"
                                                             >
                                                                 <FileText className="h-3 w-3 flex-shrink-0 text-gray-400" />

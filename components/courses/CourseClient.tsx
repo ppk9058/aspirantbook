@@ -30,6 +30,7 @@ interface Course {
     goalId?: string
     category?: string
     subject?: string
+    isTutorial?: boolean
 }
 
 interface CourseClientProps {
@@ -56,7 +57,7 @@ export default function CourseClient({
         dbCourses.forEach((dbc) => {
             const classified = classifyCourse(dbc)
             // Text-based tutorials do NOT belong in the Video Courses catalog
-            if (classified.isTutorial) return
+            if (dbc.isTutorial || classified.isTutorial) return
 
             if (!combined.some((c) => c.id === dbc.id || c.slug === dbc.slug)) {
                 combined.push({

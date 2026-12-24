@@ -77,6 +77,9 @@ export function extractLessonText(
             if (typeof val === "string") textParts.push(val)
           } else if (b.html) {
             textParts.push(b.html)
+          } else if (typeof b.x === "string" && b.t) {
+            // Schema-v1 blocks ({ t: "html", x: "<!doctype html>..." })
+            textParts.push(b.x)
           } else if (b.content) {
             textParts.push(String(b.content))
           }

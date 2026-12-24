@@ -210,7 +210,7 @@ describe("T2: Critical Screens - Shell & Navigation Mounted Tests", () => {
 
       const links = [
         { testId: "profile-sheet-link-profile", route: "/profile" },
-        { testId: "profile-sheet-link-subscription", route: "/subscription" },
+        { testId: "profile-sheet-link-subscription", route: "/(tabs)/pass" },
         { testId: "profile-sheet-link-settings", route: "/settings" },
       ];
 
@@ -340,7 +340,7 @@ describe("T2: Critical Screens - Shell & Navigation Mounted Tests", () => {
       ).toBe(true);
 
       // Pass tab
-      __setMockPathname("/subscription");
+      __setMockPathname("/pass");
       rerender(
         <ThemeProvider>
           <AuthProvider>
