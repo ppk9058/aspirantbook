@@ -81,3 +81,20 @@ test("chunkContent preserves standalone HTML documents as one intact atomic bloc
   assert.equal(blocks[0], html)
   assert.ok(blocks[0].includes("<script>window.rendered = true;</script>"))
 })
+
+test("stripExistingEmbedBridge preserves author JS when old /* embed bridge is appended inside same <script>", () => {
+  const html = `<!doctype html><html><head></head><body><svg id="hsvg"></svg><script>
+function hero(){ document.getElementById("hsvg").innerHTML = "<rect/>"; }
+hero();
+/* embed bridge: tells a host page the content height, and accepts a theme message */
+(function(){ var inFrame = window.parent !== window; })();
+</script></body></html>`
+  const out = injectTutorialEmbedBridge(html)
+  assert.ok(out.includes('function hero()'), "Author hero() function MUST be preserved")
+  assert.ok(out.includes("hero();"), "Author hero() call MUST be preserved")
+  assert.equal(out.includes("/* embed bridge:"), false, "Old inline bridge comment should be stripped")
+  assert.equal(countOccurrences(out, "<!-- ab-bridge start (v2) -->"), 1)
+  const scripts = [...out.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+  assert.equal(scripts.length, 2, "Both author script and v2 bridge script must remain")
+  scripts.forEach((m) => assert.doesNotThrow(() => new Function(m[1])))
+})

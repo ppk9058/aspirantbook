@@ -13,6 +13,7 @@ Read this file at the start of every task. The full UI standard lives in
 - Do not edit package.json or the lockfile unless the task needs it; say so first.
 
 ## 0.1 Branch Map & Repository Invariants
+- **Canonical Git Remote**: `aspirantbook` (`https://github.com/ppk9058/aspirantbook.git`). When explicitly asked to push or provide PR/Actions links, ALWAYS use `aspirantbook` — never `origin` (`ppk9058/TrillionSkill`), which is legacy.
 - **Web Canonical Branch**: `TrillionSkill-ver2` (web releases).
 - **Mobile App Canonical Branch**: `expo-mobile` (Expo React Native mobile client & v1 API).
 - **Stale Branches**: `authwall` is STALE (never branch from or merge into it).
