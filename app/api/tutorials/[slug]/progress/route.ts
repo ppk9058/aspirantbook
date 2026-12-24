@@ -75,9 +75,11 @@ export async function PATCH(
     await updateLessonProgress(
         {
             userId: session.user.id,
-            role: (session.user.role as any) || "STUDENT",
-            isAuthenticated: true,
-            requestId: "web-tutorial-progress",
+            email: session.user.email || null,
+            name: session.user.name || null,
+            role: String(session.user.role || "STUDENT"),
+            isGuest: false,
+            authMethod: "cookie",
         },
         slug,
         lessonId,
