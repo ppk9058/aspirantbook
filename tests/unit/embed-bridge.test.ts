@@ -1,6 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { injectTutorialEmbedBridge, stripExistingEmbedBridge } from "../../lib/tutorials/embed-bridge"
+import { chunkContent } from "../../lib/authwall/chunker"
 
 function countOccurrences(haystack: string, needle: string): number {
   return haystack.split(needle).length - 1
@@ -61,4 +62,22 @@ test("bridge script syntax is valid JS", () => {
 test("stripExistingEmbedBridge keeps unrelated scripts and markup untouched", () => {
   const html = `<!doctype html><html><body><h2>Sec</h2><script>console.log("keep me");</script></body></html>`
   assert.equal(stripExistingEmbedBridge(html), html)
+})
+
+test("auto-expand bridge disables internal iframe vertical scroll and adds +16px buffer", () => {
+  const html = "<!doctype html><html><head></head><body><h2>One</h2><h2>Two</h2></body></html>"
+  const auto = injectTutorialEmbedBridge(html, { isFixedScrollMode: false })
+  assert.match(auto, /overflow-y:hidden!important/)
+  assert.match(auto, /height:\s*h\s*\+\s*16/)
+
+  const fixed = injectTutorialEmbedBridge(html, { isFixedScrollMode: true })
+  assert.equal(/overflow-y:hidden!important/.test(fixed), false)
+})
+
+test("chunkContent preserves standalone HTML documents as one intact atomic block", () => {
+  const html = `<!doctype html><html><head><title>Test</title></head><body><section><h2>One</h2></section><section><h2>Two</h2></section><script>window.rendered = true;</script></body></html>`
+  const blocks = chunkContent(html)
+  assert.equal(blocks.length, 1)
+  assert.equal(blocks[0], html)
+  assert.ok(blocks[0].includes("<script>window.rendered = true;</script>"))
 })

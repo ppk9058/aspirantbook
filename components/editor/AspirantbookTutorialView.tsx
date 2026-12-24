@@ -1744,18 +1744,40 @@ export function AspirantbookTutorialView({
                                 ) : (
                                     <>
                                         {currentLesson.content && String(currentLesson.content).trim() ? (
-                                            <RoseraRenderer
-                                                content={currentLesson.content}
-                                                theme={isDark ? undefined : theme}
-                                                courseTitle={course.title}
-                                                bleedOnMobile={isImportedHtmlLesson}
-                                                resolvedTheme={appTheme}
-                                                safeTop={48}
-                                                safeBottom={77}
-                                                onSections={setSections}
-                                                onProgress={handleModuleProgress}
-                                                iframeRefExternal={moduleIframeRef}
-                                            />
+                                            currentLesson.isLockedForGuest && isImportedHtmlLesson ? (
+                                                /* Host-level visual gate: keeps the standalone HTML document + <script> 100% intact and executable */
+                                                <div className="relative max-h-[560px] overflow-hidden">
+                                                    <RoseraRenderer
+                                                        content={currentLesson.content}
+                                                        theme={isDark ? undefined : theme}
+                                                        courseTitle={course.title}
+                                                        bleedOnMobile={isImportedHtmlLesson}
+                                                        resolvedTheme={appTheme}
+                                                        safeTop={48}
+                                                        safeBottom={77}
+                                                        onSections={setSections}
+                                                        onProgress={handleModuleProgress}
+                                                        iframeRefExternal={moduleIframeRef}
+                                                    />
+                                                    <div
+                                                        aria-hidden="true"
+                                                        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--tutorial-bg,hsl(var(--background)))] to-transparent"
+                                                    />
+                                                </div>
+                                            ) : (
+                                                <RoseraRenderer
+                                                    content={currentLesson.content}
+                                                    theme={isDark ? undefined : theme}
+                                                    courseTitle={course.title}
+                                                    bleedOnMobile={isImportedHtmlLesson}
+                                                    resolvedTheme={appTheme}
+                                                    safeTop={48}
+                                                    safeBottom={77}
+                                                    onSections={setSections}
+                                                    onProgress={handleModuleProgress}
+                                                    iframeRefExternal={moduleIframeRef}
+                                                />
+                                            )
                                         ) : (
                                             <div className="p-8 my-4 text-center rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50">
                                                 <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">

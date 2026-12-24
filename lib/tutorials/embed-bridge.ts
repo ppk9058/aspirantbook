@@ -62,7 +62,7 @@ export function buildHeadInject(isFixedScrollMode: boolean, includeCsp: boolean)
     ? `<meta http-equiv="Content-Security-Policy" content="${EMBED_CSP_CONTENT}">`
     : ""
   const resetStyle = !isFixedScrollMode
-    ? '<style id="rosera-embed-reset">html,body{height:auto!important;min-height:0!important}header.standalone-header,nav.standalone-nav,aside.standalone-sidebar{display:none!important}</style>'
+    ? '<style id="rosera-embed-reset">html,body{height:auto!important;min-height:0!important;overflow-y:hidden!important}header.standalone-header,nav.standalone-nav,aside.standalone-sidebar{display:none!important}</style>'
     : '<style id="rosera-embed-reset">header.standalone-header,nav.standalone-nav,aside.standalone-sidebar{display:none!important}</style>'
   const bridgeStyle =
     '<style id="ab-bridge-style">' +
@@ -219,9 +219,9 @@ export function buildBridgeBlock(): string {
         root.scrollHeight || 0
       );
       if (h > 50) {
-        post({ type: 'height', height: h });
+        post({ type: 'height', height: h + 16 });
         // Legacy compatibility for older hosts
-        window.parent.postMessage({ type: 'ROSERA_IFRAME_RESIZE', height: h }, '*');
+        window.parent.postMessage({ type: 'ROSERA_IFRAME_RESIZE', height: h + 16 }, '*');
       }
     } catch (e) {}
     syncNavAndSections(force);
@@ -293,7 +293,10 @@ export function buildBridgeBlock(): string {
   }
 
   if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start);
+  else {
+    document.addEventListener('DOMContentLoaded', function(){ report(true); }, { once: true });
+    window.addEventListener('load', start);
+  }
   window.addEventListener('resize', later);
 })();
 </script>

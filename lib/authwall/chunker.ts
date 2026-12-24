@@ -202,6 +202,12 @@ export function chunkContent(rawContent: any): any[] {
       }
     }
 
+    // Standalone full HTML document: NEVER split mid-document (would cut off <script> tags
+    // and break JS-rendered SVGs/timelines/quizzes). Treat as one intact atomic block.
+    if (/^\s*(?:<!doctype\s+html|<html[\s>])/i.test(trimmed)) {
+      return [trimmed]
+    }
+
     // Check if HTML
     if (trimmed.includes("<") && trimmed.includes(">")) {
       return splitHtmlIntoBlocks(trimmed)

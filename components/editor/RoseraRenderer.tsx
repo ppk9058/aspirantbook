@@ -1463,7 +1463,7 @@ function RoseraHtmlBlock({
         () => /100d?vh|h-screen|min-h-screen/.test(content),
         [content]
     )
-    const [isFixedScrollMode, setIsFixedScrollMode] = React.useState<boolean>(looksFullscreenApp)
+    const [isFixedScrollMode, setIsFixedScrollMode] = React.useState<boolean>(false)
 
     const rafIdRef = React.useRef<number | null>(null)
     const pendingHeightRef = React.useRef<number | null>(null)
@@ -1527,24 +1527,29 @@ function RoseraHtmlBlock({
             if (now < pausedUntilRef.current) return
 
             const prev = heightRef.current
+            const isExpanding = next > prev
             const delta = Math.abs(next - prev)
-            if (delta < IFRAME_HYSTERESIS_PX) return
 
-            if (delta < LOOP_GUARD_SMALL_DELTA_PX) {
-                const recent = smallUpdateTimestampsRef.current.filter(
-                    (ts) => now - ts < LOOP_GUARD_WINDOW_MS
-                )
-                recent.push(now)
-                smallUpdateTimestampsRef.current = recent
-                if (recent.length > LOOP_GUARD_MAX_SMALL_UPDATES) {
-                    pausedUntilRef.current = now + LOOP_GUARD_PAUSE_MS
-                    smallUpdateTimestampsRef.current = []
-                    return
+            // Always apply expansions immediately so the iframe never traps vertical scrolling.
+            if (!isExpanding) {
+                if (delta < IFRAME_HYSTERESIS_PX) return
+
+                if (delta < LOOP_GUARD_SMALL_DELTA_PX) {
+                    const recent = smallUpdateTimestampsRef.current.filter(
+                        (ts) => now - ts < LOOP_GUARD_WINDOW_MS
+                    )
+                    recent.push(now)
+                    smallUpdateTimestampsRef.current = recent
+                    if (recent.length > LOOP_GUARD_MAX_SMALL_UPDATES) {
+                        pausedUntilRef.current = now + LOOP_GUARD_PAUSE_MS
+                        smallUpdateTimestampsRef.current = []
+                        return
+                    }
+                } else {
+                    smallUpdateTimestampsRef.current = smallUpdateTimestampsRef.current.filter(
+                        (ts) => now - ts < LOOP_GUARD_WINDOW_MS
+                    )
                 }
-            } else {
-                smallUpdateTimestampsRef.current = smallUpdateTimestampsRef.current.filter(
-                    (ts) => now - ts < LOOP_GUARD_WINDOW_MS
-                )
             }
 
             heightRef.current = next
@@ -1663,7 +1668,7 @@ function RoseraHtmlBlock({
                     title="Interactive tutorial content"
                     loading={lazy ? "lazy" : undefined}
                     onLoad={postHostMessages}
-                    className="block w-full max-w-full border-0 bg-transparent"
+                    className={`block w-full max-w-full border-0 bg-transparent ${isFixedScrollMode ? "" : "overflow-hidden"}`}
                     style={{
                         height: isFixedScrollMode ? "max(600px, calc(100dvh - 100px))" : `${iframeHeight}px`,
                         minHeight: `${IFRAME_MIN_HEIGHT}px`,
