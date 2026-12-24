@@ -4,7 +4,8 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
 import Link from "next/link"
 import { Search, Settings, Menu, X, Sun, Moon, Printer, ChevronLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { useTheme } from "@/components/providers/ThemeProvider"
-import { RoseraRenderer, isFullDocumentHtml } from "./RoseraRenderer"
+import { useSession } from "next-auth/react"
+import { RoseraRenderer, isFullDocumentHtml, type TutorialSectionItem } from "./RoseraRenderer"
 import { inlineFmt } from "@/lib/rosera/inline"
 import { AuthwallGate } from "@/components/authwall/AuthwallGate"
 import { AuthwallUnlockToast } from "@/components/authwall/AuthwallUnlockToast"
@@ -506,39 +507,145 @@ export function AspirantbookTutorialView({
         return list
     }, [chapters])
 
-    // Completed lessons state (synced with localStorage)
+    const { data: session } = useSession()
+    const isAuthenticated = Boolean(session?.user?.id)
+    const moduleIframeRef = useRef<HTMLIFrameElement | null>(null)
+    const [sections, setSections] = useState<TutorialSectionItem[]>([])
+    const [activeSectionId, setActiveSectionId] = useState<string | null>(null)
+
+    // Honest progress state: never auto-completes lesson 0 on first visit.
     const [doneMap, setDoneMap] = useState<Record<string, boolean>>({})
+    const [lessonPercentMap, setLessonPercentMap] = useState<Record<string, number>>({})
+    const moduleReportedProgressRef = useRef<Record<string, boolean>>({})
+    const syncedToServerRef = useRef<Record<string, boolean>>({})
 
     const storageKey = `aspirantbook_done_${course.id}`
+    const percentStorageKey = `aspirantbook_progress_${course.id}`
 
+    const persistProgressToServer = useCallback(
+        (lessonId: string, percent: number, completed: boolean) => {
+            if (!isAuthenticated) return
+            fetch(`/api/tutorials/${encodeURIComponent(course.slug)}/progress`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ lessonId, percent, completed }),
+            }).catch((err) => {
+                console.warn("Failed to sync tutorial progress:", err)
+            })
+        },
+        [isAuthenticated, course.slug]
+    )
+
+    // Load localStorage progress and migrate old buggy 1-chapter auto-complete values
     useEffect(() => {
+        let localDone: Record<string, boolean> = {}
+        let localPct: Record<string, number> = {}
         try {
-            const saved = localStorage.getItem(storageKey)
-            if (saved) {
-                setDoneMap(JSON.parse(saved))
-            } else {
-                if (orderedLessons.length > 0) {
-                    setDoneMap({ [orderedLessons[0].lessonId]: true })
+            const rawPct = localStorage.getItem(percentStorageKey)
+            const rawDone = localStorage.getItem(storageKey)
+            if (rawPct) {
+                localPct = JSON.parse(rawPct) || {}
+            }
+            if (rawDone) {
+                const parsed = JSON.parse(rawDone) || {}
+                // Migration: if a 1-chapter course has old auto-completed entry with no scroll/progress record, reset to 0.
+                const hasAnyScrollRecord = Object.values(localPct).some((v) => typeof v === "number" && v > 0)
+                if (orderedLessons.length === 1 && !rawPct && !hasAnyScrollRecord) {
+                    localDone = {}
+                    localStorage.setItem(storageKey, JSON.stringify({}))
+                } else {
+                    localDone = parsed
                 }
             }
         } catch {}
-    }, [storageKey, orderedLessons])
 
-    const markLessonDone = (lessonId: string) => {
-        setDoneMap((prev) => {
-            const updated = { ...prev, [lessonId]: true }
-            try {
-                localStorage.setItem(storageKey, JSON.stringify(updated))
-            } catch {}
-            return updated
-        })
-    }
+        setDoneMap(localDone)
+        setLessonPercentMap(localPct)
 
-    // Calculate progress
+        // When signed in, fetch server Progress and merge (max of guest and account)
+        if (!isAuthenticated) return
+        let cancelled = false
+        fetch(`/api/tutorials/${encodeURIComponent(course.slug)}/progress`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+                if (cancelled || !data || !Array.isArray(data.completedLessonIds)) return
+                const mergedDone: Record<string, boolean> = { ...localDone }
+                for (const id of data.completedLessonIds as string[]) {
+                    mergedDone[id] = true
+                }
+                setDoneMap(mergedDone)
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(mergedDone))
+                } catch {}
+
+                // Push any guest-completed lessons that are not yet completed on the server
+                const serverSet = new Set<string>(data.completedLessonIds)
+                for (const [id, done] of Object.entries(localDone)) {
+                    if (done && !serverSet.has(id) && !syncedToServerRef.current[id]) {
+                        syncedToServerRef.current[id] = true
+                        persistProgressToServer(id, 100, true)
+                    }
+                }
+            })
+            .catch((err) => {
+                console.warn("Failed to load server tutorial progress:", err)
+            })
+
+        return () => {
+            cancelled = true
+        }
+    }, [storageKey, percentStorageKey, orderedLessons.length, isAuthenticated, course.slug, persistProgressToServer])
+
+    const markLessonDone = useCallback(
+        (lessonId: string) => {
+            setDoneMap((prev) => {
+                if (prev[lessonId]) return prev
+                const updated = { ...prev, [lessonId]: true }
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(updated))
+                } catch {}
+                return updated
+            })
+            setLessonPercentMap((prev) => {
+                const updated = { ...prev, [lessonId]: 100 }
+                try {
+                    localStorage.setItem(percentStorageKey, JSON.stringify(updated))
+                } catch {}
+                return updated
+            })
+            persistProgressToServer(lessonId, 100, true)
+        },
+        [storageKey, percentStorageKey, persistProgressToServer]
+    )
+
+    const updateLessonPercent = useCallback(
+        (lessonId: string, pct: number) => {
+            const clamped = Math.max(0, Math.min(100, Math.round(pct)))
+            setLessonPercentMap((prev) => {
+                const current = prev[lessonId] || 0
+                if (clamped <= current) return prev
+                const updated = { ...prev, [lessonId]: clamped }
+                try {
+                    localStorage.setItem(percentStorageKey, JSON.stringify(updated))
+                } catch {}
+                return updated
+            })
+            if (clamped >= 90) {
+                markLessonDone(lessonId)
+            }
+        },
+        [percentStorageKey, markLessonDone]
+    )
+
+    // Calculate honest tutorial progress: completed lessons + partial progress of active lesson
     const unlockedLessons = orderedLessons.filter((l) => !l.isLocked)
     const completedCount = unlockedLessons.filter((l) => doneMap[l.lessonId]).length
+    const activePartial =
+        activeId !== "overview" && !doneMap[activeId]
+            ? Math.min(99, lessonPercentMap[activeId] || 0) / 100
+            : 0
     const totalCount = Math.max(unlockedLessons.length, 1)
-    const progressPercent = totalCount > 0 ? (completedCount / totalCount) * 100 : 0
+    const progressPercent = Math.min(100, ((completedCount + activePartial) / totalCount) * 100)
 
     // Filter chapters based on search query
     const filteredChapters = useMemo(() => {
@@ -566,6 +673,54 @@ export function AspirantbookTutorialView({
         () => Boolean(currentLesson?.content && isFullDocumentHtml(String(currentLesson.content))),
         [currentLesson?.content]
     )
+    // Track reading progress via window scroll relative to the HTML module iframe (rAF throttled)
+    useEffect(() => {
+        if (activeId === "overview" || !isImportedHtmlLesson) return
+        let rafId: number | null = null
+
+        const measure = () => {
+            rafId = null
+            if (moduleReportedProgressRef.current[activeId]) return
+            const iframe = moduleIframeRef.current
+            if (!iframe) return
+            const rect = iframe.getBoundingClientRect()
+            const height = rect.height
+            if (height <= 0) return
+            const scrolledInto = window.innerHeight - rect.top
+            if (scrolledInto <= 0) return
+            const ratio = Math.max(0, Math.min(1, scrolledInto / height))
+            updateLessonPercent(activeId, ratio * 100)
+        }
+
+        const onScroll = () => {
+            if (rafId !== null) return
+            rafId = requestAnimationFrame(measure)
+        }
+
+        window.addEventListener("scroll", onScroll, { passive: true })
+        window.addEventListener("resize", onScroll, { passive: true })
+        return () => {
+            window.removeEventListener("scroll", onScroll)
+            window.removeEventListener("resize", onScroll)
+            if (rafId !== null) cancelAnimationFrame(rafId)
+        }
+    }, [activeId, isImportedHtmlLesson, updateLessonPercent])
+
+    // Also clear module sections when switching lessons
+    useEffect(() => {
+        setSections([])
+        setActiveSectionId(null)
+    }, [activeId])
+
+    const handleModuleProgress = useCallback(
+        (value: number) => {
+            if (activeId === "overview") return
+            moduleReportedProgressRef.current[activeId] = true
+            updateLessonPercent(activeId, value * 100)
+        },
+        [activeId, updateLessonPercent]
+    )
+
     const nextLesson =
         currentLessonIndex >= 0 && currentLessonIndex + 1 < orderedLessons.length
             ? orderedLessons[currentLessonIndex + 1]
@@ -1287,6 +1442,11 @@ export function AspirantbookTutorialView({
                                                 courseTitle={course.title}
                                                 bleedOnMobile={isImportedHtmlLesson}
                                                 resolvedTheme={appTheme}
+                                                safeTop={48}
+                                                safeBottom={77}
+                                                onSections={setSections}
+                                                onProgress={handleModuleProgress}
+                                                iframeRefExternal={moduleIframeRef}
                                             />
                                         ) : (
                                             <div className="p-8 my-4 text-center rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50">
