@@ -35,8 +35,11 @@ const ROSERA_BRIDGE_SCRIPT_RE =
 const AB_BRIDGE_SCRIPT_RE =
   /<script\b[^>]*id=["']ab-bridge-script["'][^>]*>[\s\S]*?<\/script>\s*/gi
 
-const OLD_INLINE_EMBED_BRIDGE_SCRIPT_RE =
-  /<script\b[^>]*>(?:(?!<\/script>)[\s\S])*?\/\*\s*embed bridge[\s\S]*?<\/script>\s*/gi
+const OLD_INLINE_EMBED_BRIDGE_TAIL_RE =
+  /\/\*\s*embed bridge[\s\S]*?(?=<\/script>)/gi
+
+const OLD_STANDALONE_EMBED_BRIDGE_SCRIPT_RE =
+  /<script\b[^>]*>\s*\/\*\s*embed bridge[\s\S]*?<\/script>\s*/gi
 
 const INJECTED_CSP_META_RE =
   /<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*connect-src\s+'none'[^>]*>\s*/gi
@@ -53,7 +56,8 @@ export function stripExistingEmbedBridge(html: string): string {
     .replace(AB_BRIDGE_STYLE_RE, "")
     .replace(ROSERA_BRIDGE_SCRIPT_RE, "")
     .replace(AB_BRIDGE_SCRIPT_RE, "")
-    .replace(OLD_INLINE_EMBED_BRIDGE_SCRIPT_RE, "")
+    .replace(OLD_STANDALONE_EMBED_BRIDGE_SCRIPT_RE, "")
+    .replace(OLD_INLINE_EMBED_BRIDGE_TAIL_RE, "")
     .replace(INJECTED_CSP_META_RE, "")
 }
 
