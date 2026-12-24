@@ -3,6 +3,7 @@
 import React, { useState } from "react"
 import "./rosera.css"
 import { inlineFmt, sanitizeSvg, sanitizeHtml } from "@/lib/rosera/inline"
+import { injectTutorialEmbedBridge } from "@/lib/tutorials/embed-bridge"
 import {
     Sparkles,
     Check,
@@ -1503,117 +1504,10 @@ function RoseraHtmlBlock({
         postHostMessages()
     }, [isFullDocument, resolvedTheme, safeTop, safeBottom, postHostMessages])
 
-    // Lane B: Safe Sandboxed Embed with CSP, Storage Shim, and Auto-Height / Ready Reporting
+    // Lane B: Safe Sandboxed Embed via shared idempotent bridge injector (CSP, storage shim, auto-height, sections, nav hiding)
     const safeSrcDoc = React.useMemo(() => {
         if (!isFullDocument) return content
-
-        const resetStyle = !isFixedScrollMode
-            ? '<style id="rosera-embed-reset">html, body { height: auto !important; min-height: 0 !important; } header.standalone-header, nav.standalone-nav, aside.standalone-sidebar { display: none !important; }</style>'
-            : '<style id="rosera-embed-reset">header.standalone-header, nav.standalone-nav, aside.standalone-sidebar { display: none !important; }</style>'
-
-        const embedPatcher = `
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://unpkg.com https://esm.sh https://aistudiocdn.com; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'none';">
-${resetStyle}
-<script id="rosera-embed-bridge">
-  // In-memory storage shim for opaque-origin sandboxed iframes using Object.defineProperty
-  (function() {
-    var mem = {};
-    var shim = {
-      getItem: function(k) { return mem[k] !== undefined ? mem[k] : null; },
-      setItem: function(k, v) { mem[k] = String(v); },
-      removeItem: function(k) { delete mem[k]; },
-      clear: function() { mem = {}; },
-      key: function(i) { return Object.keys(mem)[i] || null; },
-      get length() { return Object.keys(mem).length; }
-    };
-    try {
-      Object.defineProperty(window, 'localStorage', { configurable: true, get: function() { return shim; } });
-      Object.defineProperty(window, 'sessionStorage', { configurable: true, get: function() { return shim; } });
-    } catch(e) {
-      try {
-        window.localStorage = shim;
-        window.sessionStorage = shim;
-      } catch(e2) {}
-    }
-  })();
-
-  window.__EMBED_MODE__ = true;
-  function __roseraReportHeight() {
-    try {
-      var h = Math.max(document.body.scrollHeight || 0, document.documentElement.scrollHeight || 0, document.body.offsetHeight || 0);
-      if (h > 50) {
-        window.parent.postMessage({ type: 'ROSERA_IFRAME_RESIZE', height: h }, '*');
-        window.parent.postMessage({ source: 'aspirantbook-notes', type: 'height', height: h }, '*');
-      }
-    } catch(e) {}
-  }
-  var __roseraRaf = 0;
-  function __roseraScheduleReport() {
-    if (__roseraRaf) return;
-    __roseraRaf = requestAnimationFrame(function() {
-      __roseraRaf = 0;
-      __roseraReportHeight();
-    });
-  }
-  window.addEventListener('message', function(e) {
-    if (!e.data || typeof e.data !== 'object') return;
-    if (e.data.type === 'ab-host') {
-      __roseraReportHeight();
-      return;
-    }
-    if (e.data.type === 'ab-theme' && (e.data.theme === 'dark' || e.data.theme === 'light')) {
-      try {
-        document.documentElement.setAttribute('data-theme', e.data.theme);
-        document.documentElement.classList.toggle('dark', e.data.theme === 'dark');
-        document.documentElement.style.colorScheme = e.data.theme;
-      } catch(err) {}
-      return;
-    }
-    if (e.data.type === 'scroll-to-section' && typeof e.data.id === 'string') {
-      try {
-        var targetId = e.data.id.toLowerCase().replace(/[^a-z0-9-]/g, '');
-        var el = targetId ? document.getElementById(targetId) : null;
-        if (!el && e.data.label && typeof e.data.label === 'string') {
-          var needle = e.data.label.trim().toLowerCase();
-          var headings = document.querySelectorAll('h2, h3');
-          for (var i = 0; i < headings.length; i++) {
-            if ((headings[i].textContent || '').trim().toLowerCase() === needle) {
-              el = headings[i];
-              break;
-            }
-          }
-        }
-        if (el) {
-          var rect = el.getBoundingClientRect();
-          var top = Math.max(0, Math.round(rect.top + window.scrollY));
-          window.parent.postMessage({ source: 'aspirantbook-notes', type: 'section-offset', id: targetId, top: top }, '*');
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      } catch(err) {}
-    }
-  });
-  window.addEventListener('load', function() {
-    try {
-      window.parent.postMessage({ source: 'aspirantbook-notes', type: 'ready' }, '*');
-    } catch(e) {}
-    __roseraReportHeight();
-    setTimeout(__roseraReportHeight, 300);
-    setTimeout(__roseraReportHeight, 1000);
-    try {
-      if (window.ResizeObserver && document.body) {
-        new ResizeObserver(__roseraScheduleReport).observe(document.body);
-      }
-    } catch(e) {}
-  });
-  window.addEventListener('resize', __roseraScheduleReport);
-</script>`
-
-        if (/<head[^>]*>/i.test(content)) {
-            return content.replace(/<head[^>]*>/i, (m) => `${m}${embedPatcher}`)
-        } else if (content.includes("<html>")) {
-            return content.replace("<html>", `<html><head>${embedPatcher}</head>`)
-        }
-        return `<head>${embedPatcher}</head>${content}`
+        return injectTutorialEmbedBridge(content, { isFixedScrollMode, includeCsp: true })
     }, [content, isFullDocument, isFixedScrollMode])
 
     const applyHeightUpdate = React.useCallback((rawHeight: number) => {
@@ -1702,7 +1596,7 @@ ${resetStyle}
                             const label = String(it.label).replace(/\s+/g, " ").trim().slice(0, 80)
                             return { id, label, top: Math.max(0, Math.round(it.top)) }
                         })
-                        .filter((it) => {
+                        .filter((it: TutorialSectionItem) => {
                             if (!it.id || !it.label || seenIds.has(it.id)) return false
                             seenIds.add(it.id)
                             return true

@@ -1,0 +1,64 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { injectTutorialEmbedBridge, stripExistingEmbedBridge } from "../../lib/tutorials/embed-bridge"
+
+function countOccurrences(haystack: string, needle: string): number {
+  return haystack.split(needle).length - 1
+}
+
+test("fixture: no bridge injects CSP, reset style, bridge style, and v2 script once", () => {
+  const html = "<!doctype html><html><head><title>Plain</title></head><body><h2>One</h2><h2>Two</h2></body></html>"
+  const out = injectTutorialEmbedBridge(html)
+
+  assert.equal(countOccurrences(out, "<!-- ab-bridge start (v2) -->"), 1)
+  assert.equal(countOccurrences(out, 'id="ab-bridge-script"'), 1)
+  assert.equal(countOccurrences(out, 'id="ab-bridge-style"'), 1)
+  assert.equal(countOccurrences(out, 'http-equiv="Content-Security-Policy"'), 1)
+  assert.match(out, /connect-src 'none'/)
+  assert.match(out, /e\.source !== window\.parent/)
+  assert.match(out, /window\.__AB_BRIDGE_INSTALLED__/)
+})
+
+test("fixture: idempotency — injecting twice never duplicates bridge or CSP", () => {
+  const html = "<!doctype html><html><head></head><body><h2>One</h2><h2>Two</h2></body></html>"
+  const once = injectTutorialEmbedBridge(html)
+  const twice = injectTutorialEmbedBridge(once)
+
+  assert.equal(countOccurrences(twice, "<!-- ab-bridge start"), 1)
+  assert.equal(countOccurrences(twice, 'id="ab-bridge-script"'), 1)
+  assert.equal(countOccurrences(twice, 'id="rosera-embed-reset"'), 1)
+  assert.equal(countOccurrences(twice, 'http-equiv="Content-Security-Policy"'), 1)
+})
+
+test("fixture: old bridge (/* embed bridge block + ab-bridge markers + rosera-embed-bridge) is stripped cleanly", () => {
+  const html = `<!doctype html><html><head>
+    <style id="rosera-embed-reset">body{height:auto}</style>
+    <script id="rosera-embed-bridge">window.parent.postMessage({type:'ROSERA_IFRAME_RESIZE',height:100},'*');</script>
+    <script>/* embed bridge v1 */ window.addEventListener('message', function(){});</script>
+  </head><body>
+    <p>Content</p>
+    <script>window.__USER_APP__ = true;</script>
+    <!-- ab-bridge start (v1) --><script>console.log('old');</script><!-- ab-bridge end -->
+  </body></html>`
+
+  const out = injectTutorialEmbedBridge(html)
+  assert.equal(countOccurrences(out, "<!-- ab-bridge start"), 1)
+  assert.equal(countOccurrences(out, 'id="ab-bridge-script"'), 1)
+  assert.equal(out.includes("embed bridge v1"), false)
+  assert.equal(out.includes('id="rosera-embed-bridge"'), false)
+  assert.equal(out.includes("console.log('old')"), false)
+  // Non-bridge author scripts must be preserved intact
+  assert.equal(out.includes("window.__USER_APP__ = true;"), true)
+})
+
+test("bridge script syntax is valid JS", () => {
+  const html = injectTutorialEmbedBridge("<!doctype html><html><head></head><body><p>Hi</p></body></html>")
+  const match = html.match(/<script id="ab-bridge-script">([\s\S]*?)<\/script>/)
+  assert.ok(match, "bridge script tag missing")
+  assert.doesNotThrow(() => new Function(match[1]))
+})
+
+test("stripExistingEmbedBridge keeps unrelated scripts and markup untouched", () => {
+  const html = `<!doctype html><html><body><h2>Sec</h2><script>console.log("keep me");</script></body></html>`
+  assert.equal(stripExistingEmbedBridge(html), html)
+})

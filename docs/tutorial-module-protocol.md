@@ -196,16 +196,20 @@ Describes the host chrome environment and safe-area offsets in pixels.
 
 ---
 
-## Injected Bridge Fallback (Legacy Modules)
+## Automatic Render-Time Injection (`ab-bridge` v2)
 
-When the host renders a full HTML document, it automatically injects:
-1. A Content Security Policy `<meta>` tag.
-2. An in-memory `localStorage` / `sessionStorage` shim (so scripts do not throw `SecurityError` on opaque origins).
-3. `#rosera-embed-bridge`, which:
-   - Posts `{ source: "aspirantbook-notes", type: "ready" }` on load.
-   - Reports document height via both `ROSERA_IFRAME_RESIZE` and `{ source: "aspirantbook-notes", type: "height" }`, using `ResizeObserver` throttled with `requestAnimationFrame`.
-   - Applies `data-theme`, `.dark`, and `color-scheme` on `document.documentElement` when `ab-theme` arrives.
-4. Modules containing `100vh`, `100dvh`, `h-screen`, or `min-h-screen` stay in fixed-height mode by default and receive a small corner toggle (`Auto-expand` / `Fixed view`).
+All full-HTML tutorial modules pass through `injectTutorialEmbedBridge()` in `lib/tutorials/embed-bridge.ts` at render time (called by `RoseraHtmlBlock` in `components/editor/RoseraRenderer.tsx`). Stored database rows are never modified and authors do **not** need to paste the bridge manually.
+
+The injector is **idempotent**: it strips any prior `<!-- ab-bridge start --> ... <!-- ab-bridge end -->` block, `#rosera-embed-reset`, `#ab-bridge-style`, `#rosera-embed-bridge`, `#ab-bridge-script`, and older inline `/* embed bridge` `<script>` blocks before injecting the current `v2` bridge, and guards runtime execution with `window.__AB_BRIDGE_INSTALLED__`.
+
+What the injected bridge does automatically:
+1. Injects a Content Security Policy `<meta>` tag (`connect-src 'none'`, no `allow-same-origin` on `sandbox`).
+2. Installs an in-memory `localStorage` / `sessionStorage` shim for opaque-origin iframes.
+3. Validates every incoming `postMessage` against `event.source === window.parent`.
+4. Reports `ready`, `height` (plus legacy `ROSERA_IFRAME_RESIZE`), and `sections` (`[data-ab-section]` → `h2` → `h3`, up to 30 items, `>= 2` required for `h2`/`h3`).
+5. Handles `ab-theme`, `ab-host` (re-posts `ready` + height + sections), and `scroll-to-section` (focuses target with `tabindex="-1"`, `preventScroll: true`, scrolls inside the frame only when `scrollHeight > innerHeight + 8`).
+6. Adds `html.ab-embedded` and marks sticky/fixed in-page topic `<nav>` elements (2+ `#hash` links or `<button>`s) with `data-ab-autonav` to hide them **only when at least 2 sections exist**. Add `data-ab-keep` to any `<nav>` to opt out. Other tabs and controls are untouched.
+7. Modules containing `100vh`, `100dvh`, `h-screen`, or `min-h-screen` stay in fixed-height mode by default and receive a small corner toggle (`Auto-expand` / `Fixed view`).
 
 ---
 
