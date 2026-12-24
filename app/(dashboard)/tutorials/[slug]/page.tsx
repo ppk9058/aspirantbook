@@ -9,7 +9,8 @@ import { toSafeCourseDto } from "@/lib/courses/course-dto"
 
 export const dynamic = "force-dynamic"
 
-import { adaptTutorialDetailSeo, buildTutorialDetailJsonLd, SeoJsonLd } from "@/lib/seo"
+import { adaptTutorialDetailSeo, buildTutorialDetailJsonLd, buildArticleJsonLd, canonicalUrl, SeoJsonLd } from "@/lib/seo"
+import { cleanTutorialMetaDescription, extractModuleHeadings } from "@/lib/tutorials/extract-seo"
 
 export async function generateMetadata({
     params,
@@ -30,7 +31,8 @@ export async function generateMetadata({
         notFound()
     }
 
-    return adaptTutorialDetailSeo(course).metadata
+    const cleanDescription = cleanTutorialMetaDescription(course.description, course.title, 155)
+    return adaptTutorialDetailSeo({ ...course, description: cleanDescription }).metadata
 }
 
 import { headers } from "next/headers"
@@ -184,15 +186,62 @@ export default async function TutorialSlugPage({
     }
 
     const safeCourse = toSafeCourseDto(course, hasAccess, hasAccess)
+    const cleanDescription = cleanTutorialMetaDescription(course.description, course.title, 155)
 
-    // Engine-built BreadcrumbList (Home > Tutorials > real title) plus the
-    // gated TechArticle / open Course schema.
-    const jsonLd = buildTutorialDetailJsonLd({
+    // Extract visible h2/h3 headings from the first lesson server-side for SEO & "What's inside"
+    const firstLessonContent = course.chapters?.[0]?.lessons?.[0]?.content || null
+    const extractedHeadings = extractModuleHeadings(firstLessonContent, 20)
+
+    // Up to 3 related tutorials (preferring same technology)
+    let relatedTutorials: Array<{
+        id: string
+        slug: string
+        title: string
+        description?: string | null
+        technology?: string | null
+    }> = []
+    try {
+        const candidates = await prisma.course.findMany({
+            where: {
+                isPublished: true,
+                status: "PUBLISHED",
+                id: { not: course.id },
+                ...(course.technology ? { technology: course.technology } : {}),
+            },
+            orderBy: { updatedAt: "desc" },
+            take: 6,
+            select: { id: true, slug: true, title: true, description: true, technology: true, metadataJson: true },
+        })
+        relatedTutorials = candidates
+            .filter((c) => isTutorialCatalogEntry(c))
+            .slice(0, 3)
+            .map((c) => ({
+                id: c.id,
+                slug: c.slug,
+                title: c.title,
+                description: cleanTutorialMetaDescription(c.description, c.title, 110),
+                technology: c.technology || null,
+            }))
+    } catch (e) {
+        console.warn("Failed loading related tutorials:", e)
+    }
+
+    // Engine-built BreadcrumbList + Course (or gated TechArticle) + Article schema
+    const baseSchemas = buildTutorialDetailJsonLd({
         title: course.title,
         slug: course.slug || slug,
-        description: course.description,
+        description: cleanDescription,
         isGated: Boolean(course.isGated),
     })
+    const articleSchema = buildArticleJsonLd({
+        type: "Article",
+        headline: course.title,
+        description: cleanDescription,
+        url: canonicalUrl(`/tutorials/${course.slug || slug}`),
+        isAccessibleForFree: !course.isGated,
+        dateModified: course.updatedAt ? new Date(course.updatedAt).toISOString() : undefined,
+    })
+    const jsonLd = [...baseSchemas, articleSchema]
 
     return (
         <>
@@ -201,6 +250,8 @@ export default async function TutorialSlugPage({
                 course={safeCourse as any}
                 chapters={safeCourse.chapters as any}
                 isEditor={isEditor}
+                relatedTutorials={relatedTutorials}
+                extractedHeadings={extractedHeadings}
             />
         </>
     )

@@ -49,6 +49,14 @@ interface AspirantbookTutorialViewProps {
     isEditor?: boolean
     initialActiveLessonId?: string
     onSwitchToStudio?: () => void
+    relatedTutorials?: Array<{
+        id: string
+        slug: string
+        title: string
+        description?: string | null
+        technology?: string | null
+    }>
+    extractedHeadings?: Array<{ level: 2 | 3; text: string; id?: string }>
 }
 
 interface ChapterIndexContentProps {
@@ -194,6 +202,8 @@ export function AspirantbookTutorialView({
     isEditor = false,
     initialActiveLessonId,
     onSwitchToStudio,
+    relatedTutorials = [],
+    extractedHeadings = [],
 }: AspirantbookTutorialViewProps) {
     const totalLessonsInCourse = useMemo(
         () => chapters.reduce((acc, ch) => acc + (ch.lessons?.length || 0), 0),
@@ -721,6 +731,62 @@ export function AspirantbookTutorialView({
         [activeId, updateLessonPercent]
     )
 
+    const scrollToSection = useCallback((item: TutorialSectionItem) => {
+        const iframe = moduleIframeRef.current
+        if (!iframe) return
+        const rect = iframe.getBoundingClientRect()
+        const iframeTop = rect.top + window.scrollY
+        const headerHeight = 148 // site header + slim tutorial sub-header + sections pill bar
+        setActiveSectionId(item.id)
+        try {
+            window.history.replaceState(null, "", `#${encodeURIComponent(item.id)}`)
+        } catch {}
+        window.scrollTo({
+            top: Math.max(0, iframeTop + item.top - headerHeight),
+            behavior: "smooth",
+        })
+    }, [])
+
+    // Scroll spy + initial #hash deep linking when module sends sections
+    useEffect(() => {
+        if (sections.length === 0) return
+
+        const hash = typeof window !== "undefined" ? window.location.hash.replace(/^#/, "") : ""
+        if (hash) {
+            const match = sections.find((s) => s.id === decodeURIComponent(hash))
+            if (match) {
+                setTimeout(() => scrollToSection(match), 150)
+            }
+        }
+
+        let rafId: number | null = null
+        const updateActive = () => {
+            rafId = null
+            const iframe = moduleIframeRef.current
+            if (!iframe) return
+            const rect = iframe.getBoundingClientRect()
+            const offsetInIframe = 160 - rect.top
+            let current = sections[0]?.id || null
+            for (const sec of sections) {
+                if (sec.top <= offsetInIframe) {
+                    current = sec.id
+                } else {
+                    break
+                }
+            }
+            setActiveSectionId(current)
+        }
+        const onScroll = () => {
+            if (rafId !== null) return
+            rafId = requestAnimationFrame(updateActive)
+        }
+        window.addEventListener("scroll", onScroll, { passive: true })
+        return () => {
+            window.removeEventListener("scroll", onScroll)
+            if (rafId !== null) cancelAnimationFrame(rafId)
+        }
+    }, [sections, scrollToSection])
+
     const nextLesson =
         currentLessonIndex >= 0 && currentLessonIndex + 1 < orderedLessons.length
             ? orderedLessons[currentLessonIndex + 1]
@@ -1061,6 +1127,32 @@ export function AspirantbookTutorialView({
                     )}
                 </div>
             </header>
+
+            {/* Optional sticky horizontal sections pill bar (only when module reports sections) */}
+            {sections.length > 0 && activeId !== "overview" && (
+                <nav
+                    aria-label="Sections in this tutorial"
+                    className="tutorial-print-hide sticky top-[100px] lg:top-[108px] z-20 flex items-center gap-1.5 overflow-x-auto px-3 sm:px-4 h-[40px] bg-card/95 backdrop-blur-sm border-b border-border no-scrollbar"
+                >
+                    {sections.map((sec) => {
+                        const isActive = activeSectionId === sec.id
+                        return (
+                            <button
+                                key={sec.id}
+                                type="button"
+                                onClick={() => scrollToSection(sec)}
+                                className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border ${
+                                    isActive
+                                        ? "bg-[color:var(--tutorial-primary,#3b2fd6)] text-white border-transparent"
+                                        : "bg-muted/60 text-foreground border-border hover:bg-muted"
+                                }`}
+                            >
+                                {sec.label}
+                            </button>
+                        )
+                    })}
+                </nav>
+            )}
 
             {/* Mobile / Tablet Drawer Backdrop */}
             {isDrawerOpen && (
@@ -1470,10 +1562,9 @@ export function AspirantbookTutorialView({
                                 )}
                             </div>
 
-                            {/* Bottom Actions Row: Mark Complete + Next Chapter */}
+                            {/* Bottom Actions Row: Mark Complete + Prev/Next */}
                             <div
-                                style={{ borderColor: `${cInk}33` }}
-                                className="flex flex-wrap items-center justify-between gap-4 pt-6 mt-8 sm:pt-10 sm:mt-12 border-t-2"
+                                className="tutorial-print-hide flex flex-wrap items-center justify-between gap-3 px-4 sm:px-0 pt-6 mt-8 border-t border-border"
                             >
                                 <button
                                     type="button"
@@ -1485,11 +1576,11 @@ export function AspirantbookTutorialView({
                                     <span>
                                         {doneMap[currentLesson.lessonId]
                                             ? "✔ Completed"
-                                            : "✔ Mark complete"}
+                                            : "Mark complete"}
                                     </span>
                                 </button>
 
-                                <div className="flex flex-wrap items-center gap-3">
+                                <div className="flex flex-wrap items-center gap-2.5">
                                     {prevLesson && (
                                         <Link
                                             href={`/tutorials/${course.slug}/${deriveLessonSlug({ id: prevLesson.lessonId, title: prevLesson.title })}`}
@@ -1497,9 +1588,9 @@ export function AspirantbookTutorialView({
                                                 setActiveId(prevLesson.lessonId)
                                                 window.scrollTo({ top: 0, behavior: "smooth" })
                                             }}
-                                            className="asp-btn bg-card text-foreground border-2 border-border shadow-xs hover:bg-muted"
+                                            className="asp-btn bg-card text-foreground border border-border hover:bg-muted"
                                         >
-                                            <span>⬅ Previous chapter</span>
+                                            <span>Previous</span>
                                         </Link>
                                     )}
 
@@ -1509,11 +1600,80 @@ export function AspirantbookTutorialView({
                                             onClick={handleGoNext}
                                             className="asp-btn"
                                         >
-                                            <span>Next chapter ➜</span>
+                                            <span>Next chapter</span>
                                         </Link>
                                     )}
                                 </div>
                             </div>
+
+                            {/* Visible "What's inside" topics extracted server-side for readers & SEO */}
+                            {extractedHeadings.length > 0 && (
+                                <section className="tutorial-print-hide mx-4 sm:mx-0 mt-8 p-4 sm:p-5 rounded-xl border border-border bg-card">
+                                    <h2 className="text-sm font-semibold text-foreground mb-3">
+                                        What&apos;s inside
+                                    </h2>
+                                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:text-sm text-muted-foreground">
+                                        {extractedHeadings.map((h, i) => (
+                                            <li key={`${h.text}-${i}`} className={h.level === 3 ? "pl-3" : "font-medium text-foreground"}>
+                                                {h.text}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
+                            )}
+
+                            {/* More tutorials row */}
+                            {relatedTutorials.length > 0 && (
+                                <section className="tutorial-print-hide mx-4 sm:mx-0 mt-8 space-y-3">
+                                    <h2 className="text-sm font-semibold text-foreground">More tutorials</h2>
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        {relatedTutorials.slice(0, 3).map((rel) => (
+                                            <Link
+                                                key={rel.id}
+                                                href={`/tutorials/${rel.slug}`}
+                                                className="p-4 rounded-xl border border-border bg-card hover:bg-muted/50 transition-colors flex flex-col gap-1.5"
+                                            >
+                                                {rel.technology && (
+                                                    <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                                                        {rel.technology}
+                                                    </span>
+                                                )}
+                                                <span className="text-sm font-semibold text-foreground line-clamp-2">
+                                                    {rel.title}
+                                                </span>
+                                                {rel.description && (
+                                                    <span className="text-xs text-muted-foreground line-clamp-2">
+                                                        {rel.description}
+                                                    </span>
+                                                )}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+
+                            {/* AspirantBook CTA card */}
+                            <section className="tutorial-print-hide mx-4 sm:mx-0 mt-8 p-5 rounded-xl border border-border bg-muted/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div className="space-y-1">
+                                    <h2 className="text-sm font-semibold text-foreground">
+                                        Continue preparing with AspirantBook
+                                    </h2>
+                                    <p className="text-xs text-muted-foreground">
+                                        Practice with mock tests, structured courses, and interactive study notes.
+                                    </p>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Link href="/courses" className="px-3 py-2 rounded-lg border border-border bg-card text-xs font-medium text-foreground hover:bg-muted">
+                                        Courses
+                                    </Link>
+                                    <Link href="/test-series" className="px-3 py-2 rounded-lg border border-border bg-card text-xs font-medium text-foreground hover:bg-muted">
+                                        Test Series
+                                    </Link>
+                                    <Link href="/tutorials" className="px-3 py-2 rounded-lg bg-[color:var(--tutorial-primary,#3b2fd6)] text-white text-xs font-medium hover:opacity-90">
+                                        All Notes
+                                    </Link>
+                                </div>
+                            </section>
                         </div>
                     )}
                 </main>
