@@ -1557,6 +1557,10 @@ ${resetStyle}
   }
   window.addEventListener('message', function(e) {
     if (!e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'ab-host') {
+      __roseraReportHeight();
+      return;
+    }
     if (e.data.type === 'ab-theme' && (e.data.theme === 'dark' || e.data.theme === 'light')) {
       try {
         document.documentElement.setAttribute('data-theme', e.data.theme);
@@ -1731,6 +1735,8 @@ ${resetStyle}
         }
 
         window.addEventListener("message", handleMessage)
+        // Re-sync with any SSR-loaded iframe that finished firing load before React hydrated.
+        postHostMessages()
         return () => window.removeEventListener("message", handleMessage)
     }, [isFullDocument, isFixedScrollMode, iframeRef, postHostMessages, applyHeightUpdate, onSections, onProgress, onIframeReady])
 
