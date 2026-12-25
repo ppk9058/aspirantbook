@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   },
   description: "Master competitive exams, video courses, test series, and comprehensive digital eBooks with AspirantBook.",
   icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
+    icon: '/favicon.ico?v=2',
+    apple: '/apple-touch-icon.png?v=2',
   },
   manifest: '/manifest.json',
   openGraph: {
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     description: "Master competitive exams, video courses, test series, and comprehensive digital eBooks with AspirantBook.",
     images: [
       {
-        url: "/aspirant-logo.jpg",
+        url: "/aspirant-logo.jpg?v=2",
         width: 1200,
         height: 630,
         alt: "AspirantBook",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AspirantBook - Interactive Learning Platform & Test Series",
     description: "Master competitive exams, video courses, test series, and comprehensive digital eBooks with AspirantBook.",
-    images: ["/aspirant-logo.jpg"],
+    images: ["/aspirant-logo.jpg?v=2"],
   },
   appleWebApp: {
     capable: true,

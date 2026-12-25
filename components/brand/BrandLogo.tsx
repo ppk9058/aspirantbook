@@ -5,6 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { useSession } from "next-auth/react"
 import { getDashboardHref } from "@/lib/auth/roles"
+import aspirantLogo from "@/public/aspirant-logo.png"
 
 export type BrandLogoSize = "sm" | "md" | "lg" | "xl"
 
@@ -78,7 +79,7 @@ export default function BrandLogo({
                 className={`relative flex ${config.box} flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-white p-0.5 shadow-xs ring-1 ring-black/5 transition-transform group-hover:scale-105 dark:border-gray-800 dark:bg-gray-900`}
             >
                 <Image
-                    src="/aspirant-logo.png"
+                    src={aspirantLogo}
                     alt="AspirantBook"
                     width={config.img}
                     height={config.img}
