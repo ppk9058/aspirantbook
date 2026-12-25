@@ -232,3 +232,59 @@ export function validateOrMapCanonicalGoals(input: string | null | undefined): {
         isValid: true,
     }
 }
+
+/**
+ * Infers a canonical goal label for a standalone HTML tutorial from its title
+ * and visible text. Standalone HTML embeds rarely carry a subject/category
+ * field, so the importer previously fell back to an invalid "Web Development"
+ * value (forcing every HTML import into DRAFT). Order matters: state PSC and
+ * exam-specific signals are checked before generic tech/skills terms.
+ */
+export function inferTutorialSubjectFromText(
+    title?: string | null,
+    text?: string | null
+): string {
+    const combined = `${title || ""}\n${(text || "").slice(0, 50000)}`.toLowerCase()
+
+    const labelForSlug = (slug: string): string =>
+        REQUIRED_GOAL_CATEGORIES.find((g) => g.slug === slug)?.name || "Skill & Tech"
+
+    const examRules: Array<{ pattern: RegExp; slug: string }> = [
+        { pattern: /\bbpsc\s*tre\b|\bteacher\s+recruitment\b/, slug: "bpsc-tre" },
+        { pattern: /\bbpsc\b|\bbihar\b/, slug: "bpsc" },
+        { pattern: /\buppsc\b|\buttar\s+pradesh\s+(?:psc|public\s+service\s+commission)\b/, slug: "uppsc" },
+        { pattern: /\bmppsc\b|\bmadhya\s+pradesh\s+(?:psc|public\s+service\s+commission)\b/, slug: "mppsc" },
+        { pattern: /\bupsc\b|\bcivil\s+services\b|\bupsc\s+cse\b|\bias\s+(?:prelims|mains)\b/, slug: "upsc" },
+        { pattern: /\bjee\b|\biit\b/, slug: "jee" },
+        { pattern: /\bneet\b|\bmedical\s+entrance\b/, slug: "neet" },
+        { pattern: /\bssc\b|\bcgl\b|\bchsl\b|\bmts\b/, slug: "ssc" },
+        { pattern: /\bibps\b|\bsbi\b|\bbanking\b|\bbank\s+po\b/, slug: "banking" },
+        { pattern: /\brrb\b|\brailways?\b|\bntpc\b/, slug: "railways" },
+    ]
+    const techRules: Array<{ pattern: RegExp; slug: string }> = [
+        { pattern: /\bdsa\b|\bdata\s+structures?\b|\balgorithms?\b|\bleetcode\b|\bcoding\s+interview\b|\bsystem\s+design\b/, slug: "dsa-interview" },
+        { pattern: /\bdata\s+science\b|\bmachine\s+learning\b|\bdeep\s+learning\b|\bgenerative\s+ai\b|\bgen\s*ai\b|\bgenai\b|\bllms?\b|\bneural\s+network\b|\bartificial\s+intelligence\b|\bai\b/, slug: "data-science" },
+    ]
+
+    // Explicit exam signals always outrank an incidental "Class 10" mention
+    // in the body (e.g. BPSC geography notes citing NCERT Class 10).
+    for (const rule of examRules) {
+        if (rule.pattern.test(combined)) {
+            return labelForSlug(rule.slug)
+        }
+    }
+
+    const classMatch = combined.match(/\bclass\s*(1[0-2]|[6-9])(?:th|st|nd|rd)?\b/)
+    if (classMatch) {
+        return labelForSlug(`class-${classMatch[1]}`)
+    }
+
+    for (const rule of techRules) {
+        if (rule.pattern.test(combined)) {
+            return labelForSlug(rule.slug)
+        }
+    }
+
+    // Generic interactive/programming/tutorial content stays in Skill & Tech.
+    return labelForSlug("skills")
+}

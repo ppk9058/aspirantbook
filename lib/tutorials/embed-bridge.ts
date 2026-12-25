@@ -123,6 +123,21 @@ export function buildBridgeBlock(): string {
     } catch (e) {}
   }
 
+  // Auto-height embeds render the whole document inside one tall iframe, where
+  // native loading="lazy" images can stay unloaded because the iframe viewport
+  // never scrolls. Inline/data URIs are already part of the document payload,
+  // so eager-load every image in embedded modules.
+  function eagerLoadImages(){
+    try {
+      var lazy = document.querySelectorAll('img[loading="lazy"]');
+      for (var i = 0; i < lazy.length; i++) {
+        var img = lazy[i];
+        img.setAttribute('loading', 'eager');
+        try { img.loading = 'eager'; } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
   function clean(s){
     return String(s || '')
       .toLowerCase()
@@ -235,6 +250,7 @@ export function buildBridgeBlock(): string {
   }
 
   function later(){
+    eagerLoadImages();
     clearTimeout(timer);
     timer = setTimeout(function(){ report(false); }, 120);
   }
@@ -279,8 +295,10 @@ export function buildBridgeBlock(): string {
 
   if (!inFrame) return;
   root.classList.add('ab-embedded');
+  eagerLoadImages();
 
   function start(){
+    eagerLoadImages();
     try {
       if ('ResizeObserver' in window && document.body) {
         new ResizeObserver(later).observe(document.body);
@@ -311,7 +329,7 @@ export function buildBridgeBlock(): string {
 
   if (document.readyState === 'complete') start();
   else {
-    document.addEventListener('DOMContentLoaded', function(){ report(true); }, { once: true });
+    document.addEventListener('DOMContentLoaded', function(){ eagerLoadImages(); report(true); }, { once: true });
     window.addEventListener('load', start);
   }
   window.addEventListener('resize', later);

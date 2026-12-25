@@ -42,6 +42,11 @@ interface TutorialImportPayload {
   publishImmediately?: boolean
 }
 
+// Mirrors experimental.serverActions.bodySizeLimit in next.config.js and the
+// middleware client body clone limit (50 MB). Large standalone HTML tutorials
+// embed base64 media, so the old 1 MB Server Action cap rejected valid files.
+const MAX_TUTORIAL_IMPORT_BYTES = 25 * 1024 * 1024
+
 export async function POST(req: Request) {
   try {
     const user = await getCurrentUserContext()
@@ -52,10 +57,41 @@ export async function POST(req: Request) {
       )
     }
 
-    const body: TutorialImportPayload = await req.json()
+    const contentLength = Number(req.headers.get("content-length") || "0")
+    if (Number.isFinite(contentLength) && contentLength > MAX_TUTORIAL_IMPORT_BYTES) {
+      return NextResponse.json(
+        { error: "Tutorial import is too large (maximum 25 MB)." },
+        { status: 413 }
+      )
+    }
+
+    const rawBody = await req.text()
+    if (Buffer.byteLength(rawBody, "utf8") > MAX_TUTORIAL_IMPORT_BYTES) {
+      return NextResponse.json(
+        { error: "Tutorial import is too large (maximum 25 MB)." },
+        { status: 413 }
+      )
+    }
+
+    let body: TutorialImportPayload
+    try {
+      const parsedBody = JSON.parse(rawBody)
+      if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+        throw new Error("Body must be a JSON object")
+      }
+      body = parsedBody as TutorialImportPayload
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 })
+    }
 
     // Schema v1 check: If meta and phases are present, use importTutorialPackage
     if (body.phases && (body.meta || body.schema)) {
+      // A8: teachers may only merge into a course they own.
+      if (body.courseId) {
+        const access = await requireManagedCourse(user, body.courseId)
+        if (access.response) return access.response
+      }
+
       // A9: the v1 importer defaults to DRAFT; a teacher can never publish.
       const wantsPublish = user.role === "ADMIN" && (
         body.publishImmediately ?? body.status === "PUBLISHED"
@@ -63,6 +99,7 @@ export async function POST(req: Request) {
       const result = await importTutorialPackage(body, {
         dryRun: body.dryRun,
         publishImmediately: Boolean(wantsPublish),
+        courseId: body.courseId,
         createdById: creatorIdFor(user) ?? undefined,
       })
 

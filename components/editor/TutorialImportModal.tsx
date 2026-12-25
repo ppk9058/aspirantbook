@@ -18,8 +18,9 @@ import {
     Check
 } from "lucide-react"
 import { toast } from "sonner"
-import { importTutorialPackage, ImportTutorialResult } from "@/lib/actions/admin/tutorial-import"
+import type { ImportTutorialResult } from "@/lib/actions/admin/tutorial-import"
 import { getTutorialCoursesAction } from "@/lib/actions/admin/courses"
+import { inferTutorialSubjectFromText } from "@/lib/tutorials-goal-categories"
 
 export interface ParsedTutorialData {
     title: string
@@ -611,14 +612,16 @@ export function parseTutorialInput(raw: string): ParsedTutorialData {
                 .trim()
         }
 
-        // Extract a clean description snippet for course card
-        const bodyText = trimmed
-            .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, "")
-            .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
+        // Extract clean visible text for description + subject/category inference
+        const plainText = trimmed
+            .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, " ")
+            .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, " ")
+            .replace(/data:[^"'\s>]+/gi, " ")
             .replace(/<[^>]+>/g, " ")
             .replace(/\s+/g, " ")
             .trim()
-            .slice(0, 280)
+        const bodyText = plainText.slice(0, 280)
+        const inferredSubject = inferTutorialSubjectFromText(title, plainText)
 
         // Store the raw HTML as a first-class Rosera HTML Block so styles and layout are preserved
         const htmlBlockContent = JSON.stringify({
@@ -638,7 +641,7 @@ export function parseTutorialInput(raw: string): ParsedTutorialData {
                 id: embedId,
                 title,
                 brand: "AspirantBook",
-                subject: "Web Development",
+                subject: inferredSubject,
                 level: "INTERMEDIATE",
                 status: "Free",
                 intro: bodyText || `Interactive tutorial: ${title}`,
@@ -667,7 +670,7 @@ export function parseTutorialInput(raw: string): ParsedTutorialData {
 
         return {
             title,
-            technology: "Generative AI",
+            technology: inferredSubject,
             difficulty: "INTERMEDIATE",
             description: bodyText || `Interactive tutorial: ${title}`,
             packageJson: embedPackageJson,
@@ -772,6 +775,61 @@ export function parseTutorialInput(raw: string): ParsedTutorialData {
     }
 }
 
+interface TutorialImportRequestOptions {
+    dryRun?: boolean
+    publishImmediately?: boolean
+    courseId?: string
+    signal?: AbortSignal
+}
+
+/**
+ * Sends schema-v1 tutorial packages through the HTTP API route instead of a
+ * Next.js Server Action. Server Actions have a 1 MB default body limit, which
+ * rejects standalone HTML modules with inline media (e.g. ~1.5 MB Bihar lab).
+ */
+async function postTutorialImportRequest(
+    packageJson: any,
+    options: TutorialImportRequestOptions
+): Promise<ImportTutorialResult> {
+    let response: Response
+    try {
+        response = await fetch("/api/admin/tutorials/import", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: options.signal,
+            body: JSON.stringify({
+                ...packageJson,
+                dryRun: Boolean(options.dryRun),
+                publishImmediately: Boolean(options.publishImmediately),
+                ...(options.courseId ? { courseId: options.courseId } : {}),
+            }),
+        })
+    } catch (err: any) {
+        if (err?.name === "AbortError") throw err
+        throw new Error(err?.message || "Network error while importing tutorial package")
+    }
+
+    let data: any = null
+    try {
+        data = await response.json()
+    } catch {
+        data = null
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data?.error || `Import request failed (HTTP ${response.status})`
+        )
+    }
+    if (!data || typeof data !== "object") {
+        throw new Error("Import server returned an invalid response")
+    }
+    if (data.success === false) {
+        throw new Error(data.error || "Tutorial import failed")
+    }
+    return data as ImportTutorialResult
+}
+
 export function TutorialImportModal({
     isOpen,
     onClose,
@@ -785,6 +843,7 @@ export function TutorialImportModal({
     const [isImporting, setIsImporting] = useState(false)
     const [isDryRunning, setIsDryRunning] = useState(false)
     const [dryRunResult, setDryRunResult] = useState<ImportTutorialResult | null>(null)
+    const [dryRunError, setDryRunError] = useState<string | null>(null)
     const [publishImmediately, setPublishImmediately] = useState(true)
     const [selectedCourseId, setSelectedCourseId] = useState<string>(courseId || "")
     const [availableTutorials, setAvailableTutorials] = useState<Array<{ id: string; title: string; slug: string }>>([])
@@ -812,17 +871,33 @@ export function TutorialImportModal({
     React.useEffect(() => {
         if (!isOpen || !parsedData?.packageJson) {
             setDryRunResult(null)
+            setDryRunError(null)
             return
         }
 
         let isMounted = true
+        const controller = new AbortController()
+        setDryRunResult(null)
+        setDryRunError(null)
         setIsDryRunning(true)
         const targetId = selectedCourseId || courseId
-        importTutorialPackage(parsedData.packageJson, { dryRun: true, courseId: targetId })
+        postTutorialImportRequest(parsedData.packageJson, {
+            dryRun: true,
+            courseId: targetId,
+            signal: controller.signal,
+        })
             .then((res) => {
-                if (isMounted) setDryRunResult(res)
+                if (!isMounted) return
+                setDryRunResult(res)
+                if (res.success === false) {
+                    setDryRunError(res.error || "Dry run failed")
+                }
             })
-            .catch((err) => {
+            .catch((err: any) => {
+                if (!isMounted || err?.name === "AbortError") return
+                const message = err?.message || "Dry run failed"
+                setDryRunResult(null)
+                setDryRunError(message)
                 console.error("Dry run error:", err)
             })
             .finally(() => {
@@ -831,6 +906,7 @@ export function TutorialImportModal({
 
         return () => {
             isMounted = false
+            controller.abort()
         }
     }, [isOpen, parsedData, selectedCourseId, courseId])
 
@@ -861,10 +937,11 @@ export function TutorialImportModal({
 
         setIsImporting(true)
         try {
-            // If schema v1 package is present, execute via atomic importTutorialPackage server action
+            // If schema v1 package is present, execute via the HTTP import API
+            // (same server-side importer + role guards, no 1 MB Server Action cap)
             if (parsedData.packageJson) {
                 const targetId = selectedCourseId || courseId
-                const result = await importTutorialPackage(parsedData.packageJson, {
+                const result = await postTutorialImportRequest(parsedData.packageJson, {
                     dryRun: false,
                     publishImmediately,
                     courseId: targetId,
@@ -1223,6 +1300,15 @@ export function TutorialImportModal({
                                         <strong>⚠️ Editor Modification Protected:</strong> One or more lessons contain newer manual edits in the studio. To avoid overwriting your work, the incoming package version will be saved as a review draft.
                                     </div>
                                 )}
+                            </div>
+                        )}
+
+                        {dryRunError && (
+                            <div
+                                role="alert"
+                                className="p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-[11px] text-rose-800 break-words"
+                            >
+                                <strong>⚠️ Preview check failed:</strong> {dryRunError}
                             </div>
                         )}
                     </div>
