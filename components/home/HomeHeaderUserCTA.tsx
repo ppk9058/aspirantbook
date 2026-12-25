@@ -39,11 +39,13 @@ export default function HomeHeaderUserCTA({ initialSession }: HomeHeaderUserCTAP
 
     return (
         <div className="flex items-center gap-1.5 sm:gap-3">
-            {/* Desktop-only dashboard shortcut; on phones it lives inside the avatar menu */}
+            {/* Desktop-only dashboard shortcut; on phones/tablets it lives inside the drawer/avatar menu */}
             <Link
                 href={dashboardHref}
                 prefetch={true}
-                className="hidden min-h-11 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F26522] to-amber-500 px-4 text-sm font-bold text-white shadow-sm transition-all hover:opacity-95 active:scale-95 sm:inline-flex"
+                className={`hidden min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[#F26522] to-amber-500 px-4 text-sm font-bold text-white shadow-sm transition-all hover:opacity-95 active:scale-95 ${
+                    session?.user ? "lg:inline-flex" : "xl:inline-flex"
+                }`}
                 aria-label="Go to Dashboard"
             >
                 <span>Dashboard</span>

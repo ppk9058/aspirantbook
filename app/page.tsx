@@ -78,22 +78,22 @@ export default async function LandingHomePage() {
 
             {/* Top Navigation Bar — sticky, compact on phones */}
             <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/90 backdrop-blur-lg dark:border-white/10 dark:bg-gray-950/85">
-                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:h-20 sm:gap-3 sm:px-8">
+                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:h-20 sm:gap-3 sm:px-6 xl:px-8">
                     {/* Mobile hamburger (below lg) + Brand Logo */}
-                    <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                    <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
                         <LandingMobileNav />
                         <HomeLogoLink />
                     </div>
 
-                    {/* Desktop Menu Links */}
-                    <nav className="hidden items-center gap-5 text-sm font-semibold lg:gap-7 md:flex">
+                    {/* Desktop Menu Links (lg+ to match LandingMobileNav lg:hidden) */}
+                    <nav className="hidden items-center gap-4 text-sm font-semibold lg:flex xl:gap-7">
                         {LANDING_NAV_ITEMS.map((item) => {
                             const isCoursesOrTest = item.href === "/courses" || item.href === "/test-series" || item.href === "/tutorials"
                             return (
                                 <Link
                                     key={item.name}
                                     href={item.href}
-                                    className={`flex items-center gap-1.5 transition-colors ${
+                                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors ${
                                         isCoursesOrTest
                                             ? "font-bold text-gray-800 hover:text-[#F26522] dark:text-gray-100"
                                             : item.href === "/practice"
