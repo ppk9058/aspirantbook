@@ -73,7 +73,23 @@ test.describe("Large standalone HTML tutorial import", () => {
   test("import modal accepts >1MB HTML, publishes BPSC tutorial, and renders embedded media/JS", async ({ page }) => {
     await loginAs(page, adminEmail)
 
+    const tutorialListRes = await page.request.get(`${BASE}/api/admin/tutorials`)
+    expect(tutorialListRes.status(), await tutorialListRes.text()).toBe(200)
+    const tutorialListBody = await tutorialListRes.json()
+    expect(Array.isArray(tutorialListBody.tutorials)).toBe(true)
+
     await page.goto(`${BASE}/admin/tutorials`, { waitUntil: "networkidle" })
+
+    // Importing a tutorial must be 100% HTTP API driven. Any Server Action call
+    // here breaks with "Server Action ... was not found on the server" when the
+    // page has a stale client bundle across deployments.
+    const serverActionRequests: string[] = []
+    page.on("request", (request) => {
+      if (request.method() === "POST" && request.headers()["next-action"]) {
+        serverActionRequests.push(request.url())
+      }
+    })
+
     await page.getByRole("button", { name: /Import from AI/i }).first().click()
     await page.getByRole("button", { name: /Upload File/i }).click()
 
@@ -91,6 +107,7 @@ test.describe("Large standalone HTML tutorial import", () => {
     await page.getByRole("button", { name: /Import & Publish Live/i }).click()
 
     await expect(page).toHaveURL(/\/admin\/tutorials\/[^/]+\/edit/, { timeout: 90000 })
+    expect(serverActionRequests).toEqual([])
 
     const course = await prisma.course.findFirst({
       where: { title },

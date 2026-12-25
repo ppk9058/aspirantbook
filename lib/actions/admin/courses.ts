@@ -24,6 +24,7 @@ import {
     assertManagedChapterForAction,
     assertManagedLessonForAction,
 } from "@/lib/auth/course-access-server"
+import { listTutorialCoursesForUser } from "@/lib/tutorials/list-tutorial-courses"
 
 const CourseDraftSchema = z.object({
     title: z.string().min(3, "Title must be at least 3 characters"),
@@ -592,31 +593,8 @@ export async function getTutorialCoursesAction() {
     if (!session || !isEditorUser(session.user)) {
         return []
     }
-    const accessUser = toCourseAccessUser(session.user)
-    const courses = await prisma.course.findMany({
-        // A8: teachers only see the courses they own in the studio.
-        where: accessUser.role === "ADMIN" ? undefined : { createdById: accessUser.userId },
-        orderBy: { updatedAt: "desc" },
-        select: {
-            id: true,
-            title: true,
-            slug: true,
-            externalId: true,
-            metadataJson: true,
-        },
+    return listTutorialCoursesForUser({
+        role: session.user.role || "",
+        userId: session.user.id,
     })
-    return courses
-        .filter((c) => {
-            let meta: any = null
-            try {
-              meta = c.metadataJson ? JSON.parse(c.metadataJson) : null
-            } catch {}
-            return meta?.format === "tutorial" || Boolean(c.externalId) || Boolean(meta?.meta)
-        })
-        .map((c) => ({
-            id: c.id,
-            title: c.title,
-            slug: c.slug,
-            externalId: c.externalId,
-        }))
 }

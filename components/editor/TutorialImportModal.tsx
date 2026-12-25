@@ -19,7 +19,6 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import type { ImportTutorialResult } from "@/lib/actions/admin/tutorial-import"
-import { getTutorialCoursesAction } from "@/lib/actions/admin/courses"
 import { inferTutorialSubjectFromText } from "@/lib/tutorials-goal-categories"
 
 export interface ParsedTutorialData {
@@ -847,14 +846,46 @@ export function TutorialImportModal({
     const [publishImmediately, setPublishImmediately] = useState(true)
     const [selectedCourseId, setSelectedCourseId] = useState<string>(courseId || "")
     const [availableTutorials, setAvailableTutorials] = useState<Array<{ id: string; title: string; slug: string }>>([])
+    const [courseListError, setCourseListError] = useState<string | null>(null)
+    const [courseListReloadKey, setCourseListReloadKey] = useState(0)
 
     React.useEffect(() => {
-        if (isOpen) {
-            getTutorialCoursesAction().then((courses) => {
-                setAvailableTutorials(courses)
-            }).catch(() => {})
+        if (!isOpen) return
+
+        let isMounted = true
+        const controller = new AbortController()
+        setCourseListError(null)
+
+        fetch("/api/admin/tutorials", { signal: controller.signal })
+            .then(async (response) => {
+                let data: any = null
+                try {
+                    data = await response.json()
+                } catch {
+                    data = null
+                }
+                if (!response.ok) {
+                    throw new Error(
+                        data?.error || `Could not load tutorials (HTTP ${response.status})`
+                    )
+                }
+                if (!data || !Array.isArray(data.tutorials)) {
+                    throw new Error("Tutorial list response was invalid")
+                }
+                if (isMounted) setAvailableTutorials(data.tutorials)
+            })
+            .catch((err: any) => {
+                if (!isMounted || err?.name === "AbortError") return
+                setAvailableTutorials([])
+                setCourseListError(err?.message || "Could not load existing tutorials")
+                console.error("Tutorial list fetch error:", err)
+            })
+
+        return () => {
+            isMounted = false
+            controller.abort()
         }
-    }, [isOpen])
+    }, [isOpen, courseListReloadKey])
 
     React.useEffect(() => {
         if (courseId) {
@@ -1311,6 +1342,24 @@ export function TutorialImportModal({
                                 <strong>⚠️ Preview check failed:</strong> {dryRunError}
                             </div>
                         )}
+                    </div>
+                )}
+
+                {courseListError && (
+                    <div
+                        role="alert"
+                        className="p-3 rounded-2xl bg-rose-50 border border-rose-300 text-xs text-rose-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                    >
+                        <span>
+                            <strong>⚠️ Could not load existing tutorials:</strong> {courseListError}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => setCourseListReloadKey((key) => key + 1)}
+                            className="self-start sm:self-auto px-3 py-1 rounded-lg border border-rose-400 font-bold text-rose-800 hover:bg-rose-100 transition-colors"
+                        >
+                            Retry
+                        </button>
                     </div>
                 )}
 
