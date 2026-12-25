@@ -110,3 +110,16 @@ test("bridge preserves $ / $$ / $& tokens in author scripts and includes late he
   assert.ok(out.includes("if (!el.id) el.id = id;"), "Bridge must auto-assign deterministic ids to headings without ids")
   assert.match(out, /font-src 'self' data: https:\/\/fonts\.gstatic\.com https:;/)
 })
+
+
+test("bridge eager-loads lazy images inside auto-height embeds", () => {
+  const html = `<!doctype html><html><head></head><body><p>Map</p><img id="map" loading="lazy" src="data:image/png;base64,AAAA"></body></html>`
+  const out = injectTutorialEmbedBridge(html)
+  assert.ok(out.includes("function eagerLoadImages()"), "Bridge must define eager image loader")
+  assert.ok(out.includes("img[loading=\"lazy\"]"), "Bridge must find lazy images")
+  assert.ok(out.includes("img.setAttribute('loading', 'eager')"), "Bridge must switch lazy images to eager")
+  assert.ok(out.includes("eagerLoadImages();"), "Bridge must invoke eager image loader")
+  const match = out.match(/<script id="ab-bridge-script">([\s\S]*?)<\/script>/)
+  assert.ok(match, "bridge script tag missing")
+  assert.doesNotThrow(() => new Function(match[1]))
+})

@@ -42,6 +42,12 @@ const nextConfig = {
         return legacyRedirects
     },
     experimental: {
+        // Large standalone HTML tutorials embed base64 media and can exceed 1 MB.
+        // Keep in sync with MAX_TUTORIAL_IMPORT_BYTES in
+        // app/api/admin/tutorials/import/route.ts (25 MB).
+        serverActions: {
+            bodySizeLimit: "25mb",
+        },
         // Admin PYQ PDF uploads go through middleware; the default 10MB body clone
         // limit truncated larger PDFs. Keep in sync with MAX_SIZE in
         // app/api/admin/pyqs/upload/route.ts (50MB).

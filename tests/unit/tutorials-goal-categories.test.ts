@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test, describe } from "node:test";
 import {
     doesCategoryMatchGoal,
+    inferTutorialSubjectFromText,
     resolveTokenToCanonicalGoals,
     validateOrMapCanonicalGoals,
 } from "../../lib/tutorials-goal-categories";
@@ -127,4 +128,34 @@ describe("Step 1 Unit Tests: Exact Goal Matching & No Substring Leaks", () => {
         const empty = validateOrMapCanonicalGoals("");
         assert.equal(empty.isValid, false);
     });
+
+
+    test("HTML tutorial subject inference maps Bihar/BPSC and exam content", () => {
+        assert.equal(
+            inferTutorialSubjectFromText("Bihar Geography Lab", "Bihar geography interactive lab. For BPSC Prelims."),
+            "BPSC"
+        );
+        assert.equal(
+            inferTutorialSubjectFromText("UPSC CSE Polity Notes", "Constitutional framework for civil services."),
+            "UPSC"
+        );
+        assert.equal(inferTutorialSubjectFromText("Class 10 Science", "Light and reflection"), "Class 10th");
+        assert.equal(
+            inferTutorialSubjectFromText("BPSC Geography Notes", "Includes NCERT Class 10 chapters"),
+            "BPSC"
+        );
+        assert.equal(
+            inferTutorialSubjectFromText("Class 10 Artificial Intelligence", "Basics of AI"),
+            "Class 10th"
+        );
+        assert.equal(
+            inferTutorialSubjectFromText("Quantum Computing Interactive Lab", "Explore Hadamard gates and qubits."),
+            "Skill & Tech"
+        );
+        assert.equal(
+            validateOrMapCanonicalGoals(inferTutorialSubjectFromText("Bihar Geography Lab", "For BPSC Prelims.")).isValid,
+            true
+        );
+    });
+
 });
