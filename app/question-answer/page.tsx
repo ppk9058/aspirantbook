@@ -236,6 +236,47 @@ export default async function QuestionAnswerHomePage({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
         {/* Main Column */}
         <div className="lg:col-span-8 min-w-0 space-y-3 sm:space-y-4">
+          {/* 71st BPSC Prelims — 15 Sets (10 Questions Each) */}
+          <section
+            data-testid="qa-bpsc-71st-sets"
+            className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/5 via-card to-teal-500/5 p-4 sm:p-5 space-y-3 shadow-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-primary">
+                  71st BPSC Prelims · Set H · 150 Questions
+                </p>
+                <h2 className="text-sm sm:text-base font-black text-foreground">
+                  Practice in 15 Sets (10 Questions Each)
+                </h2>
+              </div>
+              <Link
+                href="/pyqs/71st-bpsc-prelims-solved"
+                className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline whitespace-nowrap"
+              >
+                <span>Full 150-Q Paper</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              {Array.from({ length: 15 }, (_, idx) => {
+                const n = idx + 1
+                const s = idx * 10 + 1
+                const e = s + 9
+                return (
+                  <Link
+                    key={n}
+                    href={`/question-answer/71st-bpsc-prelims/set-${n}`}
+                    className="rounded-xl border border-border bg-card hover:border-primary hover:bg-primary/5 px-2.5 py-2 text-center transition-colors"
+                  >
+                    <span className="block text-xs font-extrabold text-foreground">Set {n}</span>
+                    <span className="block text-[10px] text-muted-foreground">Q{s}–{e}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+
           {/* Facet Chip Scrollers (single horizontal scroll row per facet, hidden scrollbar + fade edge) */}
           <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 space-y-2.5 shadow-xs">
             <div className="space-y-1">
