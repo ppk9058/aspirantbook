@@ -4,6 +4,7 @@ import { getPaymentMode } from "@/lib/payments/razorpay-config";
 import { getPersistBackend } from "@/lib/storage/persist-backend";
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 import { execSync } from "child_process";
 
 function getGitCommitSha(): string {
@@ -17,48 +18,94 @@ function getGitCommitSha(): string {
   }
 }
 
+export interface MigrationHealthStatus {
+  applied: number;
+  pending: number | null;
+  available: boolean;
+}
+
+function countMigrationsOnDisk(migrationsDir: string): number | null {
+  try {
+    if (!fs.existsSync(migrationsDir)) {
+      return null;
+    }
+    return fs.readdirSync(migrationsDir).filter((f) => {
+      try {
+        return fs.existsSync(path.join(migrationsDir, f, "migration.sql"));
+      } catch {
+        return false;
+      }
+    }).length;
+  } catch {
+    return null;
+  }
+}
+
+function hasValidHealthDetailsToken(reqHeaders?: Headers | null): boolean {
+  const requiredToken = process.env.HEALTH_DETAILS_TOKEN?.trim();
+  if (!requiredToken || !reqHeaders) {
+    return false;
+  }
+  const headerToken =
+    reqHeaders.get("x-health-details-token") ||
+    reqHeaders.get("health-details-token") ||
+    "";
+  if (!headerToken) {
+    return false;
+  }
+  const expected = Buffer.from(requiredToken);
+  const actual = Buffer.from(headerToken);
+  if (expected.length !== actual.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(expected, actual);
+}
+
 // 60-second in-memory cache for migration status
-let cachedMigrationStatus: { applied: number; pending: number; cachedAt: number } | null = null;
+let cachedMigrationStatus: (MigrationHealthStatus & { cachedAt: number }) | null = null;
 
 export function resetMigrationHealthCache(): void {
   cachedMigrationStatus = null;
 }
 
-export async function getMigrationStatus(): Promise<{ applied: number; pending: number }> {
+export async function getMigrationStatus(
+  migrationsDir = path.join(process.cwd(), "prisma/migrations")
+): Promise<MigrationHealthStatus> {
   const now = Date.now();
-  if (cachedMigrationStatus && now - cachedMigrationStatus.cachedAt < 60_000) {
-    return { applied: cachedMigrationStatus.applied, pending: cachedMigrationStatus.pending };
+  const isDefaultDir = migrationsDir === path.join(process.cwd(), "prisma/migrations");
+  if (isDefaultDir && cachedMigrationStatus && now - cachedMigrationStatus.cachedAt < 60_000) {
+    return {
+      applied: cachedMigrationStatus.applied,
+      pending: cachedMigrationStatus.pending,
+      available: cachedMigrationStatus.available,
+    };
   }
 
-  let onDisk = 0;
-  try {
-    const migrationsDir = path.join(process.cwd(), "prisma/migrations");
-    if (fs.existsSync(migrationsDir)) {
-      onDisk = fs.readdirSync(migrationsDir).filter((f) => {
-        try {
-          return fs.existsSync(path.join(migrationsDir, f, "migration.sql"));
-        } catch {
-          return false;
-        }
-      }).length;
-    }
-  } catch {
-    onDisk = 0;
-  }
+  const onDisk = countMigrationsOnDisk(migrationsDir);
 
   try {
     const appliedRes: any[] = await prisma.$queryRaw`
       SELECT count(*)::int as count FROM "_prisma_migrations" WHERE "finished_at" IS NOT NULL
     `;
     const applied = Number(appliedRes[0]?.count ?? 0);
-    const pending = Math.max(0, onDisk - applied);
+    const result: MigrationHealthStatus =
+      onDisk === null
+        ? { applied, pending: null, available: false }
+        : { applied, pending: Math.max(0, onDisk - applied), available: true };
 
-    cachedMigrationStatus = { applied, pending, cachedAt: now };
-    return { applied, pending };
-  } catch (err) {
-    return cachedMigrationStatus
-      ? { applied: cachedMigrationStatus.applied, pending: cachedMigrationStatus.pending }
-      : { applied: 0, pending: onDisk };
+    if (isDefaultDir) {
+      cachedMigrationStatus = { ...result, cachedAt: now };
+    }
+    return result;
+  } catch {
+    if (isDefaultDir && cachedMigrationStatus) {
+      return {
+        applied: cachedMigrationStatus.applied,
+        pending: cachedMigrationStatus.pending,
+        available: cachedMigrationStatus.available,
+      };
+    }
+    return { applied: 0, pending: onDisk, available: false };
   }
 }
 
@@ -80,16 +127,7 @@ export async function getHealthPayload(reqHeaders?: Headers | null): Promise<Rec
   const paymentsConfigured = stripeOk || razorpayOk;
   const commit = getGitCommitSha();
 
-  const requiredToken = process.env.HEALTH_DETAILS_TOKEN;
-  let includeDetails = true;
-
-  if (requiredToken) {
-    const headerToken =
-      reqHeaders?.get("x-health-details-token") ||
-      reqHeaders?.get("health-details-token") ||
-      "";
-    includeDetails = headerToken === requiredToken;
-  }
+  const includeDetails = hasValidHealthDetailsToken(reqHeaders);
 
   const responsePayload: Record<string, any> = {
     status: dbStatus === "healthy" ? "ok" : "degraded",
@@ -110,6 +148,7 @@ export async function getHealthPayload(reqHeaders?: Headers | null): Promise<Rec
     responsePayload.migrations = {
       applied: migrationStatus.applied,
       pending: migrationStatus.pending,
+      available: migrationStatus.available,
     };
     responsePayload.paymentsConfigured = paymentsConfigured;
     responsePayload.storageBackend = getPersistBackend();

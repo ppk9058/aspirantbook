@@ -32,5 +32,6 @@ export async function GET(req?: NextRequest): Promise<NextResponse> {
     revalidatedSinceHealthy = false;
   }
 
-  return NextResponse.json(payload);
+  const httpStatus = payload?.database?.status === "healthy" ? 200 : 503;
+  return NextResponse.json(payload, { status: httpStatus });
 }

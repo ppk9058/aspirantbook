@@ -39,7 +39,29 @@ const nextConfig = {
     },
     reactStrictMode: true,
     async redirects() {
-        return legacyRedirects
+        return [
+            ...legacyRedirects,
+            {
+                source: '/subscription',
+                destination: '/pricing',
+                permanent: true,
+            },
+            {
+                source: '/subscription/:path*',
+                destination: '/pricing',
+                permanent: true,
+            },
+            {
+                source: '/settings/subscription',
+                destination: '/pricing',
+                permanent: true,
+            },
+            {
+                source: '/settings/subscription/:path*',
+                destination: '/pricing',
+                permanent: true,
+            },
+        ]
     },
     experimental: {
         // Large standalone HTML tutorials embed base64 media and can exceed 1 MB.
@@ -181,30 +203,6 @@ const nextConfig = {
                         value: 'public, max-age=31536000, immutable',
                     },
                 ],
-            },
-        ]
-    },
-    async redirects() {
-        return [
-            {
-                source: '/subscription',
-                destination: '/pricing',
-                permanent: true,
-            },
-            {
-                source: '/subscription/:path*',
-                destination: '/pricing',
-                permanent: true,
-            },
-            {
-                source: '/settings/subscription',
-                destination: '/pricing',
-                permanent: true,
-            },
-            {
-                source: '/settings/subscription/:path*',
-                destination: '/pricing',
-                permanent: true,
             },
         ]
     },

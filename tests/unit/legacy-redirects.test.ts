@@ -51,10 +51,32 @@ describe("legacy redirect map", () => {
     assert.equal(resolveLegacyRedirect(""), null)
   })
 
-  it("wires the same table into next.config.js", () => {
+  it("wires the same table into a single next.config.js redirects() alongside subscription redirects", async () => {
     const config = read("next.config.js")
     assert.match(config, /require\("\.\/config\/legacy-redirects\.json"\)/)
-    assert.match(config, /async redirects\(\)/)
+    const redirectDefs = config.match(/async redirects\s*\(/g) ?? []
+    assert.equal(
+      redirectDefs.length,
+      1,
+      "next.config.js must define async redirects() exactly once so rules are not overwritten"
+    )
+
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const nextConfig = require(path.join(ROOT, "next.config.js"))
+    const rules = await nextConfig.redirects()
+    const sources = new Set(rules.map((r: { source: string }) => r.source))
+    for (const required of [
+      "/purchases",
+      "/books/orders",
+      "/hi/question-answer",
+      "/hi/question-answer/:path*",
+      "/subscription",
+      "/subscription/:path*",
+      "/settings/subscription",
+      "/settings/subscription/:path*",
+    ]) {
+      assert.ok(sources.has(required), `next.config.js redirects() missing ${required}`)
+    }
   })
 
   it("deleted the old route directories so no duplicate page can win", () => {

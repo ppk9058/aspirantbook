@@ -6,11 +6,13 @@ import dotenv from "dotenv";
 dotenv.config({ path: ".env.test" });
 
 import { GET } from "@/app/api/health/route";
-import { resetMigrationHealthCache } from "@/lib/health/health-service";
+import { getMigrationStatus, resetMigrationHealthCache } from "@/lib/health/health-service";
+import { prisma } from "@/lib/prisma";
 import { NextRequest } from "next/server";
 
 describe("Task G4: /api/health Completeness & Hardening", () => {
   const originalEnv = { ...process.env };
+  const TEST_TOKEN = "test_health_details_token_g4";
 
   beforeEach(() => {
     process.env = { ...originalEnv };
@@ -22,8 +24,13 @@ describe("Task G4: /api/health Completeness & Hardening", () => {
     if (resetMigrationHealthCache) resetMigrationHealthCache();
   });
 
-  test("1. Returns 200 OK with complete detailed telemetry when token is valid or unset", async () => {
-    const res = await GET(new NextRequest("http://127.0.0.1:3000/api/health"));
+  test("1. Returns 200 OK with complete detailed telemetry when HEALTH_DETAILS_TOKEN matches", async () => {
+    process.env.HEALTH_DETAILS_TOKEN = TEST_TOKEN;
+    const res = await GET(
+      new NextRequest("http://127.0.0.1:3000/api/health", {
+        headers: { "x-health-details-token": TEST_TOKEN },
+      })
+    );
     assert.equal(res.status, 200);
 
     const data = await res.json();
@@ -36,6 +43,7 @@ describe("Task G4: /api/health Completeness & Hardening", () => {
     assert.ok(data.migrations, "Migration status must be present");
     assert.ok(typeof data.migrations.applied === "number", "applied count must be number");
     assert.ok(typeof data.migrations.pending === "number", "pending count must be number");
+    assert.equal(data.migrations.available, true, "migrations.available must be true when dir exists");
 
     assert.ok(typeof data.paymentsConfigured === "boolean", "paymentsConfigured must be boolean");
     assert.ok(data.storageBackend === "db" || data.storageBackend === "fs", "storageBackend must be 'db' or 'fs'");
@@ -46,13 +54,18 @@ describe("Task G4: /api/health Completeness & Hardening", () => {
   });
 
   test("2. Correct 'pending migrations' detection when unapplied migration exists on disk", async () => {
+    process.env.HEALTH_DETAILS_TOKEN = TEST_TOKEN;
     const testMigrationDir = path.join(process.cwd(), "prisma/migrations/99999999999999_pending_test");
     try {
       fs.mkdirSync(testMigrationDir, { recursive: true });
       fs.writeFileSync(path.join(testMigrationDir, "migration.sql"), "-- mock pending migration\n");
 
       resetMigrationHealthCache();
-      const res = await GET(new NextRequest("http://127.0.0.1:3000/api/health"));
+      const res = await GET(
+        new NextRequest("http://127.0.0.1:3000/api/health", {
+          headers: { "x-health-details-token": TEST_TOKEN },
+        })
+      );
       assert.equal(res.status, 200);
       const data = await res.json();
 
@@ -66,8 +79,13 @@ describe("Task G4: /api/health Completeness & Hardening", () => {
   });
 
   test("3. Migration status is cached for 60 seconds", async () => {
+    process.env.HEALTH_DETAILS_TOKEN = TEST_TOKEN;
     resetMigrationHealthCache();
-    const res1 = await GET(new NextRequest("http://127.0.0.1:3000/api/health"));
+    const res1 = await GET(
+      new NextRequest("http://127.0.0.1:3000/api/health", {
+        headers: { "x-health-details-token": TEST_TOKEN },
+      })
+    );
     const data1 = await res1.json();
     const initialPending = data1.migrations.pending;
 
@@ -78,7 +96,11 @@ describe("Task G4: /api/health Completeness & Hardening", () => {
       fs.writeFileSync(path.join(testMigrationDir, "migration.sql"), "-- mock unapplied\n");
 
       // Without clearing the cache, health check should return cached value (cheap liveness)
-      const res2 = await GET(new NextRequest("http://127.0.0.1:3000/api/health"));
+      const res2 = await GET(
+        new NextRequest("http://127.0.0.1:3000/api/health", {
+          headers: { "x-health-details-token": TEST_TOKEN },
+        })
+      );
       const data2 = await res2.json();
       assert.equal(data2.migrations.pending, initialPending, "Must return cached pending count within 60s window");
     } finally {
@@ -89,7 +111,18 @@ describe("Task G4: /api/health Completeness & Hardening", () => {
     }
   });
 
-  test("4. Details hidden behind HEALTH_DETAILS_TOKEN when configured", async () => {
+  test("4. Details hidden behind HEALTH_DETAILS_TOKEN when configured, and hidden by default when unset", async () => {
+    // When unset, internal details MUST fail closed and stay hidden
+    delete process.env.HEALTH_DETAILS_TOKEN;
+    const unsetRes = await GET(new NextRequest("http://127.0.0.1:3000/api/health"));
+    assert.equal(unsetRes.status, 200);
+    const unsetData = await unsetRes.json();
+    assert.equal(unsetData.status, "ok");
+    assert.equal(unsetData.migrations, undefined, "Unset token must not leak migrations count");
+    assert.equal(unsetData.storageBackend, undefined, "Unset token must not leak storage backend");
+    assert.equal(unsetData.emailProviders, undefined, "Unset token must not leak email providers");
+    assert.equal(unsetData.paymentsConfigured, undefined, "Unset token must not leak paymentsConfigured");
+
     process.env.HEALTH_DETAILS_TOKEN = "super_secret_health_token_123";
 
     // Request without token gets cheap public liveness (no migration/storage details)
@@ -100,6 +133,17 @@ describe("Task G4: /api/health Completeness & Hardening", () => {
     assert.equal(publicData.status, "ok");
     assert.equal(publicData.migrations, undefined, "Public response must not leak migrations count");
     assert.equal(publicData.storageBackend, undefined, "Public response must not leak storage backend");
+
+    // Wrong token must also hide internal details
+    const wrongRes = await GET(
+      new NextRequest("http://127.0.0.1:3000/api/health", {
+        headers: { "x-health-details-token": "wrong_token" },
+      })
+    );
+    assert.equal(wrongRes.status, 200);
+    const wrongData = await wrongRes.json();
+    assert.equal(wrongData.migrations, undefined, "Wrong token must not leak migrations count");
+    assert.equal(wrongData.storageBackend, undefined, "Wrong token must not leak storage backend");
 
     // Request with valid token gets full telemetry
     const authedReq = new NextRequest("http://127.0.0.1:3000/api/health", {
@@ -183,5 +227,40 @@ describe("Task G4: /api/health Completeness & Hardening", () => {
       fs.writeFileSync = originalWriteFileSync;
       fs.mkdirSync = originalMkdirSync;
     }
+  });
+
+  test("7. Returns HTTP 503 with status degraded when database is unreachable", async () => {
+    const originalQueryRaw = prisma.$queryRaw.bind(prisma);
+    try {
+      (prisma as any).$queryRaw = async () => {
+        throw new Error("DB unreachable");
+      };
+
+      const res = await GET(new NextRequest("http://127.0.0.1:3000/api/health"));
+      assert.equal(res.status, 503, "Degraded health response must return HTTP 503");
+      const data = await res.json();
+      assert.equal(data.status, "degraded");
+      assert.equal(data.database.status, "unreachable");
+    } finally {
+      (prisma as any).$queryRaw = originalQueryRaw;
+    }
+  });
+
+  test("8. Reports pending:null and available:false when migrations dir is inaccessible", async () => {
+    const missingDir = path.join(process.cwd(), "prisma/__nonexistent_migrations_dir__");
+    const status = await getMigrationStatus(missingDir);
+    assert.equal(status.available, false, "Missing migrations dir must mark available=false");
+    assert.equal(status.pending, null, "Missing migrations dir must not falsely report pending=0");
+  });
+
+  test("9. Dockerfile runner stage copies prisma/migrations for accurate runtime health counts", () => {
+    const dockerfile = fs.readFileSync(path.join(process.cwd(), "Dockerfile"), "utf-8");
+    const runnerStage = dockerfile.match(/^[ \t]*FROM\s+\S+\s+AS\s+runner\b([\s\S]*)$/im);
+    assert.ok(runnerStage, "Dockerfile must define a runner stage");
+    assert.match(
+      runnerStage[1],
+      /COPY\s+--from=builder[^\n]*\/app\/prisma\/migrations\s+\.\/prisma\/migrations/,
+      "Runner stage must copy read-only prisma/migrations directory"
+    );
   });
 });

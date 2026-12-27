@@ -47,13 +47,14 @@ describe("R12-A: render.yaml validation", () => {
     assert.equal(svc.autoDeploy, false);
   });
 
-  it("A-R12-06: preDeployCommand runs migrate-deploy.sh", () => {
+  it("A-R12-06: preDeployCommand does not invoke missing migration script in runner image", () => {
     const content = fs.readFileSync(RENDER_YAML, "utf-8");
     doc = yaml.load(content) as any;
     const svc = doc.services[0];
-    assert.ok(
-      svc.preDeployCommand && svc.preDeployCommand.includes("migrate-deploy.sh"),
-      "preDeployCommand must reference migrate-deploy.sh"
+    assert.equal(
+      svc.preDeployCommand,
+      undefined,
+      "preDeployCommand must not reference scripts absent from the standalone Docker runner"
     );
   });
 

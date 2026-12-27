@@ -1,9 +1,10 @@
-import test, { describe, beforeEach, afterEach } from "node:test";
+import test, { describe, before, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import dotenv from "dotenv";
 dotenv.config({ path: ".env.test" });
 
 import { GET } from "@/app/api/health/route";
+import { prisma } from "@/lib/prisma";
 import { NextRequest } from "next/server";
 
 /**
@@ -45,6 +46,10 @@ const MIN_SECRET_POPULATION = 10;
 
 describe("Task G4 remediation: non-vacuous health secret-leak guard", () => {
   const originalEnv = { ...process.env };
+
+  before(async () => {
+    await prisma.$connect();
+  });
 
   beforeEach(() => {
     process.env = { ...originalEnv, ...SYNTHETIC };

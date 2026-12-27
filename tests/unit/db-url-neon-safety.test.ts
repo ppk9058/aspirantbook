@@ -128,4 +128,31 @@ describe("R12-B: DATABASE_URL safety for Neon (production only)", () => {
       assert.ok(!err.message.includes("secretdb"), "URL dbname must not appear in error");
     }
   });
+
+  it("B-R12-10: rejects missing or whitespace-only DATABASE_URL in production runtime", async () => {
+    const savedNextPhase = process.env.NEXT_PHASE;
+    delete process.env.NEXT_PHASE;
+    try {
+      setProdEnv({ DATABASE_URL: undefined });
+      await assert.rejects(() => loadBootGuard(), /DATABASE_URL.*not set/i);
+
+      setProdEnv({ DATABASE_URL: "   " });
+      await assert.rejects(() => loadBootGuard(), /DATABASE_URL.*not set/i);
+    } finally {
+      if (savedNextPhase === undefined) delete process.env.NEXT_PHASE;
+      else process.env.NEXT_PHASE = savedNextPhase;
+    }
+  });
+
+  it("B-R12-11: allows unset DATABASE_URL only during NEXT_PHASE=phase-production-build", async () => {
+    const savedNextPhase = process.env.NEXT_PHASE;
+    process.env.NEXT_PHASE = "phase-production-build";
+    try {
+      setProdEnv({ DATABASE_URL: undefined, DIRECT_URL: undefined });
+      await assert.doesNotReject(() => loadBootGuard());
+    } finally {
+      if (savedNextPhase === undefined) delete process.env.NEXT_PHASE;
+      else process.env.NEXT_PHASE = savedNextPhase;
+    }
+  });
 });

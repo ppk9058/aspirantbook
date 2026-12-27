@@ -7,9 +7,10 @@ import { getPersistBackend } from "@/lib/storage/persist-backend";
 
 export function validateBootSecurity() {
   const isProduction = process.env.NODE_ENV === "production";
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
   const allowDevBypass = process.env.ALLOW_DEV_MOBILE_LOGIN === "true";
   const isAppEnvTest = process.env.APP_ENV === "test";
-  const dbUrl = process.env.DATABASE_URL || "";
+  const dbUrl = process.env.DATABASE_URL?.trim() || "";
   const otpProviderConfigured = Boolean(
     process.env.FAST2SMS_API_KEY ||
     process.env.TWILIO_AUTH_TOKEN ||
@@ -48,7 +49,14 @@ export function validateBootSecurity() {
   }
 
   // 2. Guard: Production DATABASE_URL safety for Neon (R12-B)
-  if (isProduction && dbUrl) {
+  if (isProduction && !isBuildPhase) {
+    if (!dbUrl) {
+      throw new Error(
+        "[CRITICAL SECURITY REFUSAL AT BOOT] DATABASE_URL is not set in production. " +
+        "Production must use a remote database."
+      );
+    }
+
     let parsedDb: URL | null = null;
     try {
       parsedDb = new URL(dbUrl);
