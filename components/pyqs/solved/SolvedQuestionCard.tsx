@@ -243,11 +243,11 @@ export function SolvedQuestionCard({
     <article
       id={`q-${question.number}`}
       data-testid={`solved-q-${question.number}`}
-      className="scroll-mt-32 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 shadow-xs overflow-hidden break-inside-avoid-page print:rounded-lg print:shadow-none print:border-slate-300 print:mb-5"
+      className="scroll-mt-28 sm:scroll-mt-32 rounded-none sm:rounded-2xl border-y border-x-0 sm:border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 sm:shadow-xs overflow-hidden break-inside-avoid-page print:rounded-lg print:shadow-none print:border print:border-slate-300 print:mb-5"
     >
       {/* Question Panel Header */}
       <div
-        className={`flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b ${
+        className={`flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 border-b ${
           question.isDeleted
             ? "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800"
             : "bg-slate-50/90 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700"
@@ -288,7 +288,7 @@ export function SolvedQuestionCard({
       </div>
 
       {/* Original Question Body & Interactive Options */}
-      <div className="p-4 sm:p-5 space-y-4">
+      <div className="px-3.5 py-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
         <div className="space-y-2.5">
           <p className="text-[14.5px] sm:text-base font-semibold text-slate-900 dark:text-white leading-relaxed print:text-[11pt]">
             {question.questionText}

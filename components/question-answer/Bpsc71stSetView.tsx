@@ -80,11 +80,11 @@ export function Bpsc71stSetView({
   const nextSet = setNumber < totalSets ? setNumber + 1 : null
 
   return (
-    <div className="container mx-auto px-4 py-6 sm:py-8 max-w-7xl space-y-6">
+    <div className="-mx-4 sm:mx-0 px-0 py-2 sm:py-4 max-w-7xl space-y-4 sm:space-y-6">
       {/* Breadcrumb Navigation (matching /question-answer format) */}
       <nav
         aria-label="Breadcrumb"
-        className="text-xs sm:text-sm text-muted-foreground flex flex-wrap items-center gap-1.5 print:hidden"
+        className="text-xs sm:text-sm text-muted-foreground flex flex-wrap items-center gap-1.5 px-3.5 sm:px-0 print:hidden"
       >
         <Link href="/" className="hover:text-foreground transition-colors">
           Home
@@ -104,8 +104,8 @@ export function Bpsc71stSetView({
       </nav>
 
       {/* Badges Bar & Question Actions (matching PublicQuestionView) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 sm:px-0 pt-0.5">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Badge variant="default" className="text-xs bg-primary/90 font-semibold">
             71st BPSC Prelims · Set H
           </Badge>
@@ -120,11 +120,11 @@ export function Bpsc71stSetView({
       </div>
 
       {/* Main 12-column grid matching /question-answer PublicQuestionView */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
         {/* Main Column */}
-        <div className="lg:col-span-8 min-w-0 space-y-6">
+        <div className="lg:col-span-8 min-w-0 space-y-4 sm:space-y-6">
           {/* Set Header Card */}
-          <article className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-4 shadow-xs">
+          <article className="rounded-none sm:rounded-2xl border-y border-x-0 sm:border border-border bg-card px-3.5 py-4 sm:p-6 space-y-3.5 sm:space-y-4 sm:shadow-xs">
             <div className="space-y-1.5">
               <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
                 71st BPSC Prelims Solved — Set {setNumber} (Questions {startQ}–{endQ})
@@ -176,7 +176,7 @@ export function Bpsc71stSetView({
           </article>
 
           {/* 10 Question Cards */}
-          <div className="space-y-6">
+          <div className="space-y-3 sm:space-y-6">
             {questions.map((q) => (
               <SolvedQuestionCard
                 key={q.number}
@@ -193,7 +193,7 @@ export function Bpsc71stSetView({
           {series && (
             <Link
               href={`/test-series/${series.slug}`}
-              className="block rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 text-white p-5 sm:p-6 shadow-md hover:shadow-lg transition-shadow print:hidden"
+              className="block rounded-none sm:rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 text-white px-4 py-5 sm:p-6 shadow-sm sm:shadow-md hover:shadow-lg transition-shadow print:hidden"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="min-w-0 space-y-1">
@@ -215,7 +215,7 @@ export function Bpsc71stSetView({
           {/* Previous / Next Set Pagination */}
           <nav
             aria-label="Set pagination"
-            className="flex items-center justify-between gap-3 pt-2 print:hidden"
+            className="flex items-center justify-between gap-3 px-3.5 sm:px-0 pt-2 print:hidden"
           >
             {prevSet ? (
               <Link

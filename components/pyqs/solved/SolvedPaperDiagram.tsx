@@ -16,8 +16,8 @@ interface SolvedPaperDiagramProps {
  */
 export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramProps) {
   return (
-    <figure className="my-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/50 p-3.5 sm:p-4 break-inside-avoid print:bg-slate-50 print:border-slate-300">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+    <figure className="my-3 sm:my-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/50 p-2.5 sm:p-4 break-inside-avoid print:bg-slate-50 print:border-slate-300">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-3">
         <figcaption className="text-xs sm:text-sm font-bold text-[#0F2942] dark:text-sky-200 print:text-[#0F2942]">
           {title}
         </figcaption>
@@ -28,9 +28,9 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
 
       <div className="overflow-x-auto">
         {type === "hdi" && (
-          <div className="min-w-[280px] space-y-2.5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div className="rounded-lg border-t-4 border-[#0F766E] bg-white dark:bg-slate-800 p-3 shadow-xs">
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
+              <div className="rounded-lg border-t-4 border-[#0F766E] bg-white dark:bg-slate-800 p-2.5 sm:p-3 shadow-xs">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F766E] dark:text-teal-300 mb-1">
                   <HeartPulse className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>1. Health</span>
@@ -38,7 +38,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
                 <p className="text-[11px] text-slate-700 dark:text-slate-200 font-medium">Life expectancy at birth</p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">India: 58.6 yrs (1990) → ~72 yrs (2023)</p>
               </div>
-              <div className="rounded-lg border-t-4 border-[#0F2942] bg-white dark:bg-slate-800 p-3 shadow-xs">
+              <div className="rounded-lg border-t-4 border-[#0F2942] bg-white dark:bg-slate-800 p-2.5 sm:p-3 shadow-xs">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F2942] dark:text-sky-300 mb-1">
                   <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>2. Education</span>
@@ -46,7 +46,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
                 <p className="text-[11px] text-slate-700 dark:text-slate-200 font-medium">Mean &amp; expected years of schooling</p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Measures attainment &amp; access</p>
               </div>
-              <div className="rounded-lg border-t-4 border-[#B45309] bg-white dark:bg-slate-800 p-3 shadow-xs">
+              <div className="rounded-lg border-t-4 border-[#B45309] bg-white dark:bg-slate-800 p-2.5 sm:p-3 shadow-xs">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#B45309] dark:text-amber-300 mb-1">
                   <Coins className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>3. Standard of Living</span>
@@ -55,7 +55,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Purchasing-power adjusted income</p>
               </div>
             </div>
-            <div className="text-center text-[11px] font-semibold bg-[#0F2942] text-white rounded-lg py-1.5 px-3">
+            <div className="text-center text-[11px] font-semibold bg-[#0F2942] text-white rounded-lg py-2 px-3 leading-snug break-words">
               HDI = Geometric Mean of (Health Index × Education Index × Income Index) — since 2010
             </div>
           </div>
@@ -85,7 +85,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
         )}
 
         {type === "indus" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-[280px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
             <div className="rounded-lg border border-sky-300 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/30 p-3 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-extrabold text-[#0F2942] dark:text-sky-200">
@@ -134,7 +134,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
         )}
 
         {type === "cpm" && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 min-w-[280px]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
             {[
               { title: "Health Deprivation", detail: "Child malnutrition (underweight children)" },
               { title: "Education Deprivation", detail: "Female illiteracy (not male illiteracy)" },
@@ -155,7 +155,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
         )}
 
         {type === "plfs" && (
-          <div className="space-y-3 min-w-[280px]">
+          <div className="space-y-3 w-full">
             {[
               { label: "Rural Female LFPR", y17: 24.6, y23: 47.6 },
               { label: "Urban Female LFPR", y17: 20.4, y23: 28.0 },
@@ -198,7 +198,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
         )}
 
         {type === "bihar-economy" && (
-          <div className="space-y-3 min-w-[280px]">
+          <div className="space-y-3 w-full">
             <div className="flex h-7 w-full rounded-lg overflow-hidden border border-slate-300 dark:border-slate-600">
               <div
                 className="bg-[#0F766E] text-white text-[11px] font-bold flex items-center justify-center"
@@ -242,7 +242,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
         )}
 
         {type === "seventh-schedule" && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 min-w-[280px]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
             <div className="rounded-lg border-l-4 border-[#0F2942] bg-white dark:bg-slate-800 p-3">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#0F2942] dark:text-sky-300 mb-1">
                 <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
@@ -295,7 +295,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
         )}
 
         {type === "strait-vs-isthmus" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-[280px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
             <div className="rounded-lg border-2 border-[#0F766E] bg-white dark:bg-slate-800 p-3 space-y-1.5">
               <p className="text-xs font-extrabold text-[#0F766E] dark:text-teal-300">
                 Strait (जलडमरूमध्य)
@@ -335,7 +335,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
         )}
 
         {type === "energy-conservation" && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 min-w-[280px]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
             <div className="rounded-lg border-t-4 border-[#0F2942] bg-white dark:bg-slate-800 p-3 text-center">
               <p className="text-xs font-extrabold text-[#0F2942] dark:text-sky-200">Top (h = max)</p>
               <p className="text-[11px] text-slate-700 dark:text-slate-200 mt-1">PE = mgh (Max)</p>
@@ -355,7 +355,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
         )}
 
         {type === "cell-membrane" && (
-          <div className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-3 space-y-2 min-w-[280px]">
+          <div className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 p-3 space-y-2 w-full">
             <p className="text-[11px] font-bold text-[#0F2942] dark:text-sky-200 text-center">
               Fluid Mosaic Model — Singer &amp; Nicolson (1972)
             </p>
@@ -377,7 +377,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
         )}
 
         {type === "xylem-phloem" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-[280px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
             <div className="rounded-lg border-l-4 border-[#0F2942] bg-white dark:bg-slate-800 p-3 space-y-1">
               <p className="text-xs font-extrabold text-[#0F2942] dark:text-sky-200">Xylem (जाइलम)</p>
               <p className="text-[11px] text-slate-700 dark:text-slate-200">
@@ -400,7 +400,7 @@ export function SolvedPaperDiagram({ type, title, caption }: SolvedPaperDiagramP
         )}
 
         {type === "fruit-structure" && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 min-w-[280px]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
             <div className="rounded-lg border-2 border-[#B45309] bg-amber-50/70 dark:bg-amber-950/30 p-3 text-center">
               <p className="text-xs font-extrabold text-[#B45309] dark:text-amber-300">1. Epicarp</p>
               <p className="text-[11px] text-slate-700 dark:text-slate-200 mt-1">Outer thin skin / peel</p>
@@ -436,7 +436,7 @@ function FlowDiagram({
     accent === "teal" ? "text-[#0F766E] dark:text-teal-300" : "text-[#0F2942] dark:text-sky-200"
 
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 min-w-[260px]">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
       {steps.map((step, i) => (
         <div key={step.label} className="flex flex-col sm:flex-row items-center gap-2 flex-1 min-w-0">
           <div

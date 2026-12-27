@@ -143,7 +143,7 @@ export function SolvedPaperClient({
   }, [filteredQuestions])
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 lg:pb-14 space-y-6 solved-paper-root">
+    <div className="-mx-4 sm:mx-0 max-w-7xl px-0 sm:px-2 lg:px-0 py-2 sm:py-4 pb-28 lg:pb-14 space-y-4 sm:space-y-6 solved-paper-root">
       {/* Print-only A4 Portrait Editorial Stylesheet */}
       <style
         dangerouslySetInnerHTML={{
@@ -202,7 +202,7 @@ export function SolvedPaperClient({
       {/* Breadcrumb (hidden in print) */}
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground print:hidden"
+        className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground px-3.5 sm:px-0 print:hidden"
       >
         <Link href="/pyqs" className="inline-flex items-center gap-1 hover:text-foreground font-medium">
           <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -213,7 +213,7 @@ export function SolvedPaperClient({
       </nav>
 
       {/* Editorial Hero Header (navy + teal + gold accent) */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#0F2942] via-[#133A5A] to-[#0F766E] text-white p-5 sm:p-8 shadow-md space-y-5 print:bg-none print:bg-white print:text-[#0F2942] print:border-2 print:border-[#0F2942] print:shadow-none">
+      <section className="rounded-none sm:rounded-2xl bg-gradient-to-br from-[#0F2942] via-[#133A5A] to-[#0F766E] text-white px-3.5 py-5 sm:p-8 shadow-sm sm:shadow-md space-y-4 sm:space-y-5 print:bg-none print:bg-white print:text-[#0F2942] print:border-2 print:border-[#0F2942] print:shadow-none">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-white/15 border border-white/25 print:bg-slate-100 print:text-[#0F2942] print:border-slate-300">
@@ -286,9 +286,46 @@ export function SolvedPaperClient({
         </div>
       </section>
 
-      {/* Sticky Interactive Controls Bar (hidden in print) */}
-      <div className="sticky top-[56px] lg:top-[60px] z-20 rounded-2xl border border-border bg-card/95 backdrop-blur-md p-3 shadow-xs space-y-2.5 print:hidden">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Non-sticky Search & Q# Jump on mobile (scrolls away for maximum reading area) */}
+      <div className="px-3.5 sm:hidden flex items-center gap-2 print:hidden">
+        <div className="relative flex-1 min-w-0">
+          <Search
+            className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search question or topic..."
+            aria-label="Search questions"
+            className="w-full min-h-[40px] pl-9 pr-3 rounded-xl border border-input bg-card text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+        </div>
+        <form onSubmit={handleJump} className="flex items-center gap-1 shrink-0">
+          <input
+            type="number"
+            min={1}
+            max={150}
+            value={jumpInput}
+            onChange={(e) => setJumpInput(e.target.value)}
+            placeholder="Q#"
+            aria-label="Jump to question number"
+            className="w-14 min-h-[40px] px-2 rounded-xl border border-input bg-card text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          <button
+            type="submit"
+            className="min-h-[40px] px-3 rounded-xl border border-border bg-muted text-xs font-bold text-foreground cursor-pointer"
+          >
+            Go
+          </button>
+        </form>
+      </div>
+
+      {/* Sticky Interactive Controls Bar — compact single row on mobile (~46px), full toolbar on sm:+ */}
+      <div className="sticky top-[56px] lg:top-[60px] z-20 rounded-none sm:rounded-2xl border-y border-x-0 sm:border border-border bg-card/95 backdrop-blur-md px-3 py-2 sm:p-3 sm:shadow-xs sm:space-y-2.5 print:hidden">
+        {/* Desktop/tablet top row */}
+        <div className="hidden sm:flex flex-wrap items-center gap-2">
           {/* Search */}
           <div className="relative flex-1 min-w-[180px]">
             <Search
@@ -301,7 +338,7 @@ export function SolvedPaperClient({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search question, topic, or Q#..."
               aria-label="Search questions"
-              className="w-full min-h-[38px] pl-9 pr-3 rounded-xl border border-input bg-background text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="w-full min-h-[38px] pl-9 pr-3 rounded-xl border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
@@ -357,12 +394,26 @@ export function SolvedPaperClient({
           </div>
         </div>
 
-        {/* Section filter chips */}
+        {/* Single compact horizontal scroll strip on mobile (holds mode + score + sections) */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
           <button
             type="button"
+            onClick={() => setExpandAll((prev) => !prev)}
+            className="sm:hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-border bg-background text-[11px] font-bold text-foreground cursor-pointer"
+          >
+            <BookOpen className="w-3 h-3 text-[#0F766E]" aria-hidden="true" />
+            <span>{expandAll ? "Self-Test" : "Solutions"}</span>
+          </button>
+
+          <span className="sm:hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold text-emerald-900 dark:text-emerald-200">
+            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
+            {stats.correct}/{stats.attempted}
+          </span>
+
+          <button
+            type="button"
             onClick={() => setActiveSection("ALL")}
-            className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer border ${
+            className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-colors cursor-pointer border ${
               activeSection === "ALL"
                 ? "bg-[#0F2942] text-white border-transparent"
                 : "bg-muted/60 text-foreground border-border hover:bg-muted"
@@ -375,7 +426,7 @@ export function SolvedPaperClient({
               key={sec.code}
               type="button"
               onClick={() => setActiveSection(sec.code)}
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer border ${
+              className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-colors cursor-pointer border ${
                 activeSection === sec.code
                   ? "bg-[#0F766E] text-white border-transparent"
                   : "bg-muted/60 text-foreground border-border hover:bg-muted"
@@ -386,7 +437,7 @@ export function SolvedPaperClient({
           ))}
           <a
             href="#quick-revision-key"
-            className="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 hover:bg-amber-100"
+            className="shrink-0 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 hover:bg-amber-100"
           >
             Answer Key
           </a>
@@ -394,9 +445,9 @@ export function SolvedPaperClient({
       </div>
 
       {/* Main Content + Sidebar Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         {/* Main Column — All questions in one complete scrolling page */}
-        <div className="lg:col-span-9 min-w-0 space-y-8 print:col-span-12">
+        <div className="lg:col-span-9 min-w-0 space-y-6 sm:space-y-8 print:col-span-12">
           {/* Batch progress banner */}
           {questions.length < meta.totalTargetQuestions && (
             <div className="rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-teal-950 dark:text-teal-100 print:hidden">
@@ -431,8 +482,8 @@ export function SolvedPaperClient({
             </div>
           ) : (
             groupedSections.map((group) => (
-              <section key={group.code} className="space-y-5">
-                <div className="rounded-xl bg-[#0F2942] text-white px-4 py-3 border-l-8 border-[#0F766E] break-after-avoid">
+              <section key={group.code} className="space-y-3 sm:space-y-5">
+                <div className="rounded-none sm:rounded-xl bg-[#0F2942] text-white px-3.5 sm:px-4 py-2.5 sm:py-3 border-l-4 sm:border-l-8 border-[#0F766E] break-after-avoid">
                   <p className="text-[10px] font-extrabold uppercase tracking-widest text-teal-200">
                     Section {group.code}
                   </p>
@@ -441,7 +492,7 @@ export function SolvedPaperClient({
                   </h2>
                 </div>
 
-                <div className="space-y-6">
+                <div className="space-y-3 sm:space-y-6">
                   {group.items.map((q) => (
                     <SolvedQuestionCard
                       key={q.number}
@@ -461,7 +512,7 @@ export function SolvedPaperClient({
           {series && (
             <Link
               href={`/test-series/${series.slug}`}
-              className="block rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-500 text-white p-5 sm:p-6 shadow-md hover:shadow-lg transition-shadow print:hidden"
+              className="block rounded-none sm:rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-500 text-white px-4 py-5 sm:p-6 shadow-sm sm:shadow-md hover:shadow-lg transition-shadow print:hidden"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="min-w-0 space-y-1">
@@ -483,7 +534,7 @@ export function SolvedPaperClient({
           {/* Quick Revision Answer Key Table */}
           <section
             id="quick-revision-key"
-            className="scroll-mt-32 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 sm:p-6 space-y-4 break-before-page"
+            className="scroll-mt-28 sm:scroll-mt-32 rounded-none sm:rounded-2xl border-y border-x-0 sm:border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 px-3.5 py-4 sm:p-6 space-y-4 break-before-page"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -563,7 +614,7 @@ export function SolvedPaperClient({
 
           {/* High-Priority Revision — BPSC Probable Questions */}
           {highPriorityRevision.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 sm:p-6 space-y-5 break-before-page">
+            <section className="rounded-none sm:rounded-2xl border-y border-x-0 sm:border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 px-3.5 py-4 sm:p-6 space-y-4 sm:space-y-5 break-before-page">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#B45309] dark:text-amber-400">
                   Final Rapid Review
