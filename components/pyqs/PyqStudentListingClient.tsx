@@ -467,6 +467,55 @@ export function PyqStudentListingClient({
         </section>
       )}
 
+      {/* Featured Interactive Solved Paper Card (70th BPSC Prelims) */}
+      {(selectedCategory === "ALL" ||
+        selectedCategory.toLowerCase().includes("bpsc") ||
+        selectedCategory.toLowerCase().includes("bihar")) && (
+        <section
+          data-testid="featured-solved-pyq-card-70th"
+          className="rounded-2xl border border-[#0F2942]/20 dark:border-amber-700/40 bg-gradient-to-r from-[#1E3A5F] via-[#0F2942] to-[#0D6E6E] text-white p-4 sm:p-5 shadow-sm"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/15 border border-white/25">
+                  <Sparkles className="w-3 h-3 text-amber-300" aria-hidden="true" />
+                  70th BPSC Prelims · Solved
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-100 border border-amber-300/30">
+                  Interactive + Printable PDF
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-100 border border-emerald-300/30">
+                  Free
+                </span>
+              </div>
+              <h2 className="text-base sm:text-lg font-black tracking-tight leading-snug">
+                70th BPSC Prelims — Complete Solved Question Paper
+              </h2>
+              <p className="text-xs text-white/85 leading-relaxed max-w-2xl">
+                Complete 150 questions (Batches 1–6): interactive MCQs, structured concept explanations, tables, flowcharts, option-wise analysis, factual corrections &amp; A4 print-ready PDF.
+              </p>
+            </div>
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              <Link
+                href="/pyqs/70th-bpsc-prelims-solved"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-white text-[#0F2942] hover:bg-slate-100 text-xs font-extrabold shadow-xs transition-colors whitespace-nowrap"
+              >
+                <BookOpen className="w-4 h-4" aria-hidden="true" />
+                <span>Read Solved Paper</span>
+              </Link>
+              <Link
+                href="/pyqs/70th-bpsc-prelims-solved#quick-revision-key"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition-colors whitespace-nowrap"
+              >
+                <Eye className="w-4 h-4" aria-hidden="true" />
+                <span>Answer Key</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Paper Grid */}
       {filteredPapers.length === 0 ? (
         initialPapers.length === 0 || !hasActiveFilters ? (

@@ -277,6 +277,58 @@ export default async function QuestionAnswerHomePage({
             </div>
           </section>
 
+          {/* 70th BPSC Prelims — Sets (10 Questions Each, Complete Q1–150) */}
+          <section
+            data-testid="qa-bpsc-70th-sets"
+            className="rounded-2xl border border-teal-600/25 bg-gradient-to-br from-teal-500/5 via-card to-amber-500/5 p-4 sm:p-5 space-y-3 shadow-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                  70th BPSC Prelims · Complete (Q1–Q150)
+                </p>
+                <h2 className="text-sm sm:text-base font-black text-foreground">
+                  Practice in 15 Sets (10 Questions Each)
+                </h2>
+              </div>
+              <Link
+                href="/pyqs/70th-bpsc-prelims-solved"
+                className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap"
+              >
+                <span>Full Solved Paper</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              {[
+                { n: 1, label: "Q1–10" },
+                { n: 2, label: "Q11–20" },
+                { n: 3, label: "Q21–30" },
+                { n: 4, label: "Q31–40" },
+                { n: 5, label: "Q41–50" },
+                { n: 6, label: "Q51–60" },
+                { n: 7, label: "Q61–70" },
+                { n: 8, label: "Q71–80" },
+                { n: 9, label: "Q81–90" },
+                { n: 10, label: "Q91–100" },
+                { n: 11, label: "Q101–110" },
+                { n: 12, label: "Q111–120" },
+                { n: 13, label: "Q121–130" },
+                { n: 14, label: "Q131–140" },
+                { n: 15, label: "Q141–150" },
+              ].map((s) => (
+                <Link
+                  key={s.n}
+                  href={`/question-answer/70th-bpsc-prelims/set-${s.n}`}
+                  className="rounded-xl border border-border bg-card hover:border-teal-600 hover:bg-teal-500/5 px-2.5 py-2 text-center transition-colors"
+                >
+                  <span className="block text-xs font-extrabold text-foreground">Set {s.n}</span>
+                  <span className="block text-[10px] text-muted-foreground">{s.label}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
           {/* Facet Chip Scrollers (single horizontal scroll row per facet, hidden scrollbar + fade edge) */}
           <div className="rounded-2xl border border-border bg-card p-3 sm:p-4 space-y-2.5 shadow-xs">
             <div className="space-y-1">
