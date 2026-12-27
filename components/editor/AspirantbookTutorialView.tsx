@@ -1320,12 +1320,13 @@ export function AspirantbookTutorialView({
                     <button
                         type="button"
                         onClick={() => window.print()}
-                        aria-label="Print or save as PDF"
-                        title="Print / Save as PDF"
+                        aria-label="Print this as PDF"
+                        title="Print this as PDF"
                         data-testid="tutorial-print-button"
-                        className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border bg-card/80 text-foreground hover:bg-muted transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 h-8 sm:h-9 min-h-[32px] sm:min-h-[36px] rounded-lg border border-border bg-card/80 text-foreground hover:bg-muted transition-colors cursor-pointer text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0"
                     >
-                        <Printer className="w-3.5 h-3.5" />
+                        <Printer className="w-3.5 h-3.5 shrink-0" />
+                        <span>Print this as PDF</span>
                     </button>
 
                     {/* Teacher Studio toggle (editors only, desktop) */}
@@ -1342,33 +1343,6 @@ export function AspirantbookTutorialView({
                     )}
                 </div>
             </header>
-
-            {/* Mobile-only horizontal sections pill bar (desktop topics live in the left sidebar) */}
-            {effectiveSections.length > 0 && activeId !== "overview" && (
-                <nav
-                    aria-label="Sections in this tutorial"
-                    data-testid="tutorial-sections-bar"
-                    className="tutorial-print-hide lg:hidden sticky top-[112px] z-20 flex items-center gap-1.5 overflow-x-auto px-3 sm:px-4 h-[40px] bg-card/90 backdrop-blur-sm border-b border-border no-scrollbar"
-                >
-                    {effectiveSections.map((sec) => {
-                        const isActive = activeSectionId === sec.id
-                        return (
-                            <button
-                                key={sec.id}
-                                type="button"
-                                onClick={() => scrollToSection(sec)}
-                                className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border ${
-                                    isActive
-                                        ? "bg-primary text-primary-foreground border-transparent"
-                                        : "bg-muted/60 text-foreground border-border hover:bg-muted"
-                                }`}
-                            >
-                                {sec.label}
-                            </button>
-                        )
-                    })}
-                </nav>
-            )}
 
             {/* Mobile / Tablet Drawer Backdrop */}
             {isDrawerOpen && (
