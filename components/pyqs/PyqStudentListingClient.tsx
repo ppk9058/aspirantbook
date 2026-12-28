@@ -14,7 +14,7 @@ import {
 } from "@/lib/pyqs/pdf-reader"
 import { mergePyqPapersWithSolved } from "@/lib/pyqs/solved-papers"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
-import { buildDownloadCallbackUrl, triggerBrowserPdfDownload } from "@/lib/pdf/download-resume"
+import { buildDownloadCallbackUrl, downloadPdfWithErrorHandling } from "@/lib/pdf/download-resume"
 import {
   Search,
   Filter,
@@ -102,6 +102,8 @@ export function PyqStudentListingClient({
   // Set after a verified Pass payment when the file endpoint is not ready yet.
   const [unlockPaper, setUnlockPaper] = useState<PyqStudentPaper | null>(null)
   const [unlockState, setUnlockState] = useState<"idle" | "checking" | "pending" | "error">("idle")
+  const [downloadError, setDownloadError] = useState<string | null>(null)
+  const [downloadBusyUrl, setDownloadBusyUrl] = useState<string | null>(null)
   const [search, setSearch] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL")
   const [selectedStage, setSelectedStage] = useState<string>("ALL")
@@ -208,20 +210,39 @@ export function PyqStudentListingClient({
 
   // PDF download click: require login via MobileAuthModal (OTP + Google visible).
   // Both OTP (onSuccess) and Google OAuth (callbackUrl with ?autoDownload=) resume automatically.
+  const openLoginForDownload = (downloadUrl: string, filename?: string) => {
+    const currentPath =
+      typeof window !== "undefined" ? window.location.pathname + window.location.search : pathname || "/pyqs"
+    openMobileAuth({
+      actionType: "download",
+      callbackUrl: buildDownloadCallbackUrl(currentPath, downloadUrl, "/pyqs"),
+      onSuccess: () => {
+        void startDownload(downloadUrl, filename)
+      },
+    })
+  }
+
+  const startDownload = async (downloadUrl: string, filename?: string) => {
+    setDownloadBusyUrl(downloadUrl)
+    setDownloadError(null)
+    const res = await downloadPdfWithErrorHandling(downloadUrl, filename)
+    setDownloadBusyUrl(null)
+    if (!res.ok) {
+      if (res.reason === "auth_required") {
+        openLoginForDownload(downloadUrl, filename)
+        return
+      }
+      setDownloadError(res.message)
+    }
+  }
+
   const handleDownloadClick = (downloadUrl: string, filename?: string) => {
+    setDownloadError(null)
     if (!isAuthenticated) {
-      const currentPath =
-        typeof window !== "undefined" ? window.location.pathname + window.location.search : pathname || "/pyqs"
-      openMobileAuth({
-        actionType: "download",
-        callbackUrl: buildDownloadCallbackUrl(currentPath, downloadUrl, "/pyqs"),
-        onSuccess: () => {
-          triggerBrowserPdfDownload(downloadUrl, filename)
-        },
-      })
+      openLoginForDownload(downloadUrl, filename)
       return
     }
-    triggerBrowserPdfDownload(downloadUrl, filename)
+    void startDownload(downloadUrl, filename)
   }
 
   // Search and filters are client state, so they only work once React has
@@ -661,12 +682,17 @@ export function PyqStudentListingClient({
                           <button
                             type="button"
                             onClick={() => handleDownloadClick(downloadUrl, safeDownloadName)}
+                            disabled={downloadBusyUrl === downloadUrl}
                             data-testid="pyq-download-btn"
-                            className="min-h-[42px] px-3 text-xs font-semibold text-center rounded-xl bg-card text-foreground hover:bg-muted border border-border transition-colors flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                            className="min-h-[42px] px-3 text-xs font-semibold text-center rounded-xl bg-card text-foreground hover:bg-muted border border-border transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                             aria-label={`Download ${title}`}
                           >
                             <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span>Download Question Paper</span>
+                            <span>
+                              {downloadBusyUrl === downloadUrl
+                                ? "Preparing PDF..."
+                                : "Download Question Paper"}
+                            </span>
                           </button>
                         )}
                       </>
@@ -686,6 +712,15 @@ export function PyqStudentListingClient({
                   {passError && (
                     <p role="alert" className="text-[11px] font-semibold text-destructive">
                       {passError}
+                    </p>
+                  )}
+                  {downloadError && (
+                    <p
+                      role="alert"
+                      data-testid="pyq-download-error"
+                      className="text-[11px] font-semibold text-destructive"
+                    >
+                      {downloadError}
                     </p>
                   )}
                 </div>
