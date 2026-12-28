@@ -63,3 +63,22 @@ export function extractPyqStorageKey(urlOrKey: string | null | undefined): strin
 
   return candidateKey
 }
+
+/** True when a storage key already points to a stamped PDF copy. */
+export function isStampedPyqKey(key: string | null | undefined): boolean {
+  if (!key) return false
+  return /\.stamped\.pdf$/i.test(key.trim())
+}
+
+/**
+ * Derives the stamped companion object key while preserving the original key.
+ * Example: "pyq-private/abc.pdf" -> "pyq-private/abc.stamped.pdf".
+ * Idempotent for already-stamped keys.
+ */
+export function deriveStampedPyqKey(originalKey: string): string {
+  if (isStampedPyqKey(originalKey)) return originalKey
+  if (/\.pdf$/i.test(originalKey)) {
+    return originalKey.replace(/\.pdf$/i, ".stamped.pdf")
+  }
+  return `${originalKey}.stamped.pdf`
+}

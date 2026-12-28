@@ -2,12 +2,15 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
+import { useSession } from "next-auth/react"
 import type { OptionLetter, SolvedPaperMeta, SolvedQuestion } from "@/data/pyq-solved/types"
 import type { SeriesPromo } from "@/lib/pyq/series-match"
 import { PassBanner } from "@/components/test-series/PassBanner"
+import { useMobileAuth } from "@/components/auth/MobileAuthContext"
+import { buildDownloadCallbackUrl, triggerBrowserPdfDownload } from "@/lib/pdf/download-resume"
 import { SolvedQuestionCard } from "./SolvedQuestionCard"
 import {
-  Printer,
+  Download,
   Search,
   ChevronLeft,
   ChevronDown,
@@ -39,6 +42,8 @@ export function SolvedPaperClient({
   highPriorityRevision = [],
   series,
 }: SolvedPaperClientProps) {
+  const { status: sessionStatus } = useSession()
+  const { openMobileAuth } = useMobileAuth()
   const [search, setSearch] = useState("")
   const [activeSection, setActiveSection] = useState<string>("ALL")
   const [expandAll, setExpandAll] = useState(true)
@@ -124,8 +129,26 @@ export function SolvedPaperClient({
     }
   }
 
-  const handlePrint = () => {
-    window.print()
+  const pdfDownloadUrl = `/api/pyqs/solved/${encodeURIComponent(meta.slug)}/pdf`
+  const pdfFileName = `${meta.slug}.pdf`
+
+  const handleDownloadPdf = () => {
+    const isAuthenticated = sessionStatus === "authenticated"
+    if (!isAuthenticated) {
+      const currentPath =
+        typeof window !== "undefined"
+          ? window.location.pathname + window.location.search
+          : `/pyqs/${meta.slug}`
+      openMobileAuth({
+        actionType: "download",
+        callbackUrl: buildDownloadCallbackUrl(currentPath, pdfDownloadUrl, `/pyqs/${meta.slug}`),
+        onSuccess: () => {
+          triggerBrowserPdfDownload(pdfDownloadUrl, pdfFileName)
+        },
+      })
+      return
+    }
+    triggerBrowserPdfDownload(pdfDownloadUrl, pdfFileName)
   }
 
   // Group filtered questions by section so section headers render cleanly
@@ -236,12 +259,12 @@ export function SolvedPaperClient({
             </button>
             <button
               type="button"
-              onClick={handlePrint}
+              onClick={handleDownloadPdf}
               data-testid="solved-paper-print-btn"
               className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-white text-[#0F2942] hover:bg-slate-100 text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
             >
-              <Printer className="w-4 h-4" aria-hidden="true" />
-              <span>Print this as PDF</span>
+              <Download className="w-4 h-4" aria-hidden="true" />
+              <span>Download Solution PDF</span>
             </button>
           </div>
         </div>

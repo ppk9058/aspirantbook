@@ -1,8 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
+import { useSession } from "next-auth/react"
 import { Printer, ArrowLeft, Check, FileText } from "lucide-react"
+import { useMobileAuth } from "@/components/auth/MobileAuthContext"
 
 const PRINT_QUESTIONS = [
     {
@@ -64,9 +66,34 @@ const PRINT_QUESTIONS = [
 export default function PrintPaperPage() {
     const params = useParams()
     const router = useRouter()
+    const { status } = useSession()
+    const { openMobileAuth } = useMobileAuth()
     const [includeAnswers, setIncludeAnswers] = useState(true)
 
+    // Auto-resume print dialog if returning from OAuth login with ?autoPrint=1
+    useEffect(() => {
+        if (status !== "authenticated" || typeof window === "undefined") return
+        const sp = new URLSearchParams(window.location.search)
+        if (sp.get("autoPrint") === "1") {
+            sp.delete("autoPrint")
+            const clean = `${window.location.pathname}${sp.toString() ? `?${sp.toString()}` : ""}`
+            window.history.replaceState({}, "", clean)
+            window.print()
+        }
+    }, [status])
+
     const handlePrint = () => {
+        if (status !== "authenticated") {
+            const currentPath =
+                typeof window !== "undefined" ? window.location.pathname + window.location.search : "/"
+            const sep = currentPath.includes("?") ? "&" : "?"
+            openMobileAuth({
+                actionType: "download",
+                callbackUrl: `${currentPath}${sep}autoPrint=1`,
+                onSuccess: () => window.print(),
+            })
+            return
+        }
         window.print()
     }
 

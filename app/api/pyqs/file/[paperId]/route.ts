@@ -3,8 +3,12 @@ import { prisma } from "@/lib/prisma"
 import { getCurrentUserContext } from "@/lib/auth/rbac"
 import { isVerifiedSearchEngineCrawler } from "@/lib/authwall/bot-verify"
 import { checkPaperAccess, isPaperPaid } from "@/lib/pyqs/pyq-access"
-import { extractPyqStorageKey } from "@/lib/pyqs/pyq-storage-key"
-import { getPrivateFileSignedUrl } from "@/lib/s3"
+import {
+  extractPyqStorageKey,
+  deriveStampedPyqKey,
+  isStampedPyqKey,
+} from "@/lib/pyqs/pyq-storage-key"
+import { getPrivateFileSignedUrl, privateObjectExists } from "@/lib/s3"
 import fs from "fs/promises"
 import fsSync from "fs"
 import path from "path"
@@ -41,6 +45,25 @@ export async function GET(
       if (!isAdmin && !isOwner) {
         return NextResponse.json({ error: "Paper not found" }, { status: 404 })
       }
+    }
+
+    // 1b. Download Check: Every PDF download requires an authenticated user
+    if (isDownload && (!user.isAuthenticated || !user.userId)) {
+      return NextResponse.json(
+        {
+          error: "Authentication required to download",
+          code: "LOGIN_REQUIRED",
+          message: "Please sign in to download this PDF.",
+          loginUrl: "/login",
+        },
+        {
+          status: 401,
+          headers: {
+            "Cache-Control": "private, no-store",
+            Vary: "Cookie",
+          },
+        }
+      )
     }
 
     // 2. Access Check: Paid papers require an active Pass, admin/owner, or legacy unlock
@@ -139,7 +162,16 @@ export async function GET(
         }).catch((err) => console.error("Failed to increment download count:", err))
       }
 
-      const signedUrl = await getPrivateFileSignedUrl(storageKey, 60, {
+      // Prefer the watermarked/footer-stamped companion copy for both viewer and downloads
+      let keyToServe = storageKey
+      if (!isStampedPyqKey(storageKey)) {
+        const stampedKey = deriveStampedPyqKey(storageKey)
+        if (await privateObjectExists(stampedKey)) {
+          keyToServe = stampedKey
+        }
+      }
+
+      const signedUrl = await getPrivateFileSignedUrl(keyToServe, 60, {
         contentDisposition: disposition,
       })
 
@@ -188,6 +220,24 @@ export async function GET(
       paper.status === "PUBLISHED" && !isPaperPaid(paper.accessType)
         ? "public, max-age=3600"
         : "private, no-store, no-cache, must-revalidate"
+
+    // Stamp local downloads on the fly (idempotent: skips if already carries footer marker)
+    if (isDownload) {
+      const rawBuf = await fs.readFile(filePath)
+      const { stampPdfWithWatermarkAndFooter } = await import("@/lib/pdf/stamp-pdf")
+      const stamped = await stampPdfWithWatermarkAndFooter(rawBuf, {
+        title: paper.title,
+      })
+      return new NextResponse(Buffer.from(stamped.bytes), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Length": String(stamped.bytes.byteLength),
+          "Content-Disposition": disposition,
+          "Cache-Control": "private, no-store, no-cache, must-revalidate",
+        },
+      })
+    }
 
     const nodeStream = fsSync.createReadStream(filePath)
     const webStream = Readable.toWeb(nodeStream)

@@ -206,29 +206,40 @@ export default function CurrentAffairsQuizzesClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentGoalKey])
 
-  // PDF download handling with guest OTP intercept
+  // PDF download handling with guest login popup (OTP + Google) & auto-resume
   const handlePdfDownload = (doc: CurrentAffairsPdfDoc, lang: "en" | "hi") => {
+    const downloadUrl = `/api/current-affairs/file/${doc.id}?lang=${lang}&download=1`
+    const fileName = `${doc.title}_${lang.toUpperCase()}.pdf`
+
+    const startDownload = () => {
+      const link = document.createElement("a")
+      link.href = downloadUrl
+      link.setAttribute("download", fileName)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+
+      // Optimistically update local download count
+      setPdfs((prev) =>
+        prev.map((p) => (p.id === doc.id ? { ...p, downloadCount: (p.downloadCount || 0) + 1 } : p))
+      )
+    }
+
     if (isGuest) {
+      const currentPath =
+        typeof window !== "undefined"
+          ? window.location.pathname + window.location.search
+          : "/current-affairs-quizzes"
+      const callbackUrl = `${currentPath}${currentPath.includes("?") ? "&" : "?"}autoDownload=${encodeURIComponent(downloadUrl)}`
       openMobileAuth({
-        actionType: "login",
-        callbackUrl: `/current-affairs-quizzes`,
+        actionType: "download",
+        callbackUrl,
+        onSuccess: startDownload,
       })
       return
     }
 
-    // Direct download for authenticated users
-    const downloadUrl = `/api/current-affairs/file/${doc.id}?lang=${lang}&download=1`
-    const link = document.createElement("a")
-    link.href = downloadUrl
-    link.setAttribute("download", `${doc.title}_${lang.toUpperCase()}.pdf`)
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-
-    // Optimistically update local download count
-    setPdfs((prev) =>
-      prev.map((p) => (p.id === doc.id ? { ...p, downloadCount: (p.downloadCount || 0) + 1 } : p))
-    )
+    startDownload()
   }
 
   // "My Quiz History" click handling

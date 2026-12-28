@@ -220,7 +220,7 @@ export default function TutorialLessonScreen() {
       </View>
 
       {isImmersiveHtml && htmlBlock?.html ? (
-        <View style={styles.immersiveHtml}>
+        <ScrollView style={styles.immersiveHtml} contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 0 }}>
           {htmlOpenError ? (
             <View
               style={[
@@ -236,11 +236,12 @@ export default function TutorialLessonScreen() {
           <SandboxedHtmlWebView
             html={htmlBlock.html}
             title={lesson.title}
+            autoHeight
             onOpenInBrowser={handleOpenInteractiveHtml}
             openingInBrowser={htmlOpening}
             browserError={htmlOpenError}
           />
-        </View>
+        </ScrollView>
       ) : (
       <ScrollView contentContainerStyle={styles.content}>
         {/* Lesson Title (imported HTML modules render their own title inside the card) */}

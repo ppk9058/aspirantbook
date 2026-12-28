@@ -18,7 +18,7 @@ export interface MobileAuthCourseInfo {
 
 export interface MobileAuthOptions {
     course?: MobileAuthCourseInfo | null
-    actionType?: "enroll" | "buy" | "details" | "login"
+    actionType?: "enroll" | "buy" | "details" | "login" | "download"
     callbackUrl?: string
     onSuccess?: (user: any) => void
 }
@@ -34,7 +34,7 @@ interface MobileAuthContextType {
     errorMessage: string
     successMessage: string
     activeCourse: MobileAuthCourseInfo | null
-    actionType: "enroll" | "buy" | "details" | "login"
+    actionType: "enroll" | "buy" | "details" | "login" | "download"
     callbackUrl: string | null
     onSuccessCallback: ((user: any) => void) | null
     openMobileAuth: (options?: MobileAuthOptions) => void
@@ -73,7 +73,7 @@ export function MobileAuthProvider({ children }: { children: React.ReactNode }) 
     const [errorMessage, setErrorMessage] = useState("")
     const [successMessage, setSuccessMessage] = useState("")
     const [activeCourse, setActiveCourse] = useState<MobileAuthCourseInfo | null>(null)
-    const [actionType, setActionType] = useState<"enroll" | "buy" | "details" | "login">("login")
+    const [actionType, setActionType] = useState<"enroll" | "buy" | "details" | "login" | "download">("login")
     const [callbackUrl, setCallbackUrl] = useState<string | null>(null)
     const [onSuccessCallback, setOnSuccessCallback] = useState<((user: any) => void) | null>(null)
 

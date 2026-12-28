@@ -31,7 +31,8 @@ export async function POST(request: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer())
 
-    const stored = await storeUpload({
+    // Preserve the original unmodified PDF in private storage
+    const storedOriginal = await storeUpload({
       file,
       buffer,
       category: "pdf",
@@ -40,11 +41,46 @@ export async function POST(request: NextRequest) {
       visibility: "private",
     })
 
+    // Produce a stamped copy (diagonal watermark + rotating clickable footer).
+    // If stamping fails, fail open to the original URL and report stamped: false.
+    let stampedUrl: string | null = null
+    let stampSkippedFooter = false
+    try {
+      const { stampPdfWithWatermarkAndFooter } = await import("@/lib/pdf/stamp-pdf")
+      const cleanTitle = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim()
+      const stampedResult = await stampPdfWithWatermarkAndFooter(buffer, {
+        title: cleanTitle || "AspirantBook PYQ",
+      })
+      stampSkippedFooter = stampedResult.skippedFooter
+      if (!stampedResult.skippedFooter) {
+        const stampedBlob = new Blob([Buffer.from(stampedResult.bytes)], { type: "application/pdf" })
+        const stampedFile = new File(
+          [stampedBlob],
+          file.name.replace(/\.pdf$/i, ".stamped.pdf"),
+          { type: "application/pdf" }
+        )
+        const storedStamped = await storeUpload({
+          file: stampedFile,
+          buffer: Buffer.from(stampedResult.bytes),
+          category: "pdf",
+          folder: "pyq-private",
+          maxBytes: MAX_SIZE,
+          visibility: "private",
+        })
+        stampedUrl = storedStamped.url
+      }
+    } catch (stampErr) {
+      console.error("Failed to stamp uploaded PYQ PDF; keeping original:", stampErr)
+    }
+
     return NextResponse.json({
       success: true,
-      url: stored.url,
-      fileName: stored.fileName,
-      fileSizeKb: stored.sizeKb,
+      url: stampedUrl || storedOriginal.url,
+      originalUrl: storedOriginal.url,
+      stamped: Boolean(stampedUrl),
+      skippedFooter: stampSkippedFooter,
+      fileName: storedOriginal.fileName,
+      fileSizeKb: storedOriginal.sizeKb,
     })
   } catch (error: any) {
     console.error("POST /api/admin/pyqs/upload error:", error)

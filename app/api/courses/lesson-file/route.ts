@@ -103,6 +103,11 @@ export async function GET(req: NextRequest) {
       isEnrolled: Boolean(enrollment),
     })
 
+    // Downloads always require an authenticated user (inline viewing keeps existing access rules).
+    if (wantsDownload && !userId) {
+      return jsonError("Authentication required to download.", 401)
+    }
+
     if (!access.allowed) {
       return jsonError("You do not have access to this file.", 403)
     }
