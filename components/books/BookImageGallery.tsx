@@ -91,29 +91,30 @@ export default function BookImageGallery({
               ? "/images/books/cbse-10-solved-papers.svg"
               : resolvedThumb
             return (
-              <button
-                key={`${imgUrl}-${idx}`}
-                type="button"
-                data-testid={`book-thumb-${idx}`}
-                onClick={() => setActiveIndex(idx)}
-                aria-label={`View image ${idx + 1} of ${title}`}
-                aria-pressed={isActive}
-                className={`w-16 h-20 lg:w-16 lg:h-22 rounded-xl p-1 bg-white dark:bg-slate-900 border-2 transition-all flex items-center justify-center overflow-hidden shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                  isActive
-                    ? "border-sky-600 ring-2 ring-sky-200 dark:ring-sky-900"
-                    : "border-gray-200 dark:border-slate-700 hover:border-gray-400 opacity-85 hover:opacity-100"
-                }`}
-              >
-                <Image
-                  src={thumbSrc}
-                  alt={`${title} thumbnail ${idx + 1}`}
-                  width={64}
-                  height={80}
-                  unoptimized={isLocalBookGalleryImage(thumbSrc)}
-                  onError={() => handleThumbError(resolvedThumb)}
-                  className="h-full w-full object-contain"
-                />
-              </button>
+              <div key={`${imgUrl}-${idx}`} role="listitem" className="shrink-0">
+                <button
+                  type="button"
+                  data-testid={`book-thumb-${idx}`}
+                  onClick={() => setActiveIndex(idx)}
+                  aria-label={`View image ${idx + 1} of ${title}`}
+                  aria-pressed={isActive}
+                  className={`w-16 h-20 lg:w-16 lg:h-22 rounded-xl p-1 bg-white dark:bg-slate-900 border-2 transition-all flex items-center justify-center overflow-hidden shrink-0 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                    isActive
+                      ? "border-sky-600 ring-2 ring-sky-200 dark:ring-sky-900"
+                      : "border-gray-200 dark:border-slate-700 hover:border-gray-400 opacity-85 hover:opacity-100"
+                  }`}
+                >
+                  <Image
+                    src={thumbSrc}
+                    alt={`${title} thumbnail ${idx + 1}`}
+                    width={64}
+                    height={80}
+                    unoptimized={isLocalBookGalleryImage(thumbSrc)}
+                    onError={() => handleThumbError(resolvedThumb)}
+                    className="h-full w-full object-contain"
+                  />
+                </button>
+              </div>
             )
           })}
         </div>

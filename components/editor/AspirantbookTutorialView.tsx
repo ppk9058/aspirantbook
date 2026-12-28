@@ -1258,7 +1258,8 @@ export function AspirantbookTutorialView({
                     {/* Back link to Tutorials catalog */}
                     <Link
                         href="/tutorials"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground shrink-0 px-1.5 py-1.5 rounded-md hover:bg-muted transition-colors"
+                        aria-label="Back to Tutorials"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground shrink-0 px-2 py-2 min-h-10 min-w-10 justify-center rounded-md hover:bg-muted transition-colors"
                     >
                         <ChevronLeft className="w-4 h-4" />
                         <span className="hidden sm:inline">Tutorials</span>
@@ -1394,7 +1395,7 @@ export function AspirantbookTutorialView({
                 onKeyDown={handleDrawerKeyDown}
                 tabIndex={-1}
                 className={`aspirantbook-drawer fixed inset-y-0 left-0 z-50 w-[85vw] max-w-[340px] h-dvh flex flex-col bg-card border-r border-border shadow-2xl transition-transform duration-200 ease-in-out lg:hidden motion-reduce:transition-none motion-reduce:transform-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] ${
-                    isDrawerOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
+                    isDrawerOpen ? "translate-x-0 visible" : "-translate-x-full pointer-events-none invisible"
                 }`}
                 aria-hidden={!isDrawerOpen}
             >

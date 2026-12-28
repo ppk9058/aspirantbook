@@ -80,7 +80,7 @@ export default function BrandLogo({
             >
                 <Image
                     src={aspirantLogo}
-                    alt="AspirantBook"
+                    alt={showWordmark && !collapsed ? "" : "AspirantBook"}
                     width={config.img}
                     height={config.img}
                     className="h-full w-full rounded-full object-contain"
@@ -90,7 +90,7 @@ export default function BrandLogo({
             {showWordmark && !collapsed && (
                 <span
                     data-testid="brand-name"
-                    className={`${wordmarkClassName} text-[#ff0031] dark:text-[#ff385c] ${config.text}`}
+                    className={`${wordmarkClassName} text-[#c8102e] dark:text-[#ff6b81] ${config.text}`}
                 >
                     AspirantBook
                 </span>

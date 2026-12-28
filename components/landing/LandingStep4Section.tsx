@@ -130,15 +130,15 @@ export default function LandingStep4Section() {
               <div className="bg-white text-gray-900 p-3.5 space-y-2 text-xs">
                 <div className="p-2 rounded-lg bg-gray-50 border border-gray-150 flex items-center justify-between">
                   <span className="font-bold text-gray-800">BPSC Combined State</span>
-                  <span className="text-[10px] font-extrabold text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded">CCE</span>
+                  <span className="text-[10px] font-extrabold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded">CCE</span>
                 </div>
                 <div className="p-2 rounded-lg bg-gray-50 border border-gray-150 flex items-center justify-between">
                   <span className="font-bold text-gray-800">UPSC Civil Services</span>
-                  <span className="text-[10px] font-extrabold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">CSE</span>
+                  <span className="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">CSE</span>
                 </div>
                 <div className="p-2 rounded-lg bg-gray-50 border border-gray-150 flex items-center justify-between">
                   <span className="font-bold text-gray-800">Bihar Teacher TRE</span>
-                  <span className="text-[10px] font-extrabold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">TRE 3.0</span>
+                  <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">TRE 3.0</span>
                 </div>
               </div>
             </div>

@@ -189,7 +189,7 @@ export default async function LandingHomePage() {
                                     href="/login"
                                     data-track="cta_click"
                                     data-track-location="landing_hero"
-                                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-green-600 hover:bg-green-700 px-8 py-3.5 text-base font-extrabold text-white shadow-lg shadow-green-600/25 transition-all duration-200 hover:shadow-xl active:scale-95 sm:text-lg"
+                                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-green-700 hover:bg-green-800 px-8 py-3.5 text-base font-extrabold text-white shadow-lg shadow-green-700/25 transition-all duration-200 hover:shadow-xl active:scale-95 sm:text-lg"
                                 >
                                     <span>Get Started for Free</span>
                                     <ArrowRight className="h-5 w-5 stroke-[2.5]" />
@@ -214,6 +214,7 @@ export default async function LandingHomePage() {
                                     alt="Child learning on a device"
                                     fill
                                     priority
+                                    fetchPriority="high"
                                     sizes="(max-width: 640px) 300px, (max-width: 1024px) 380px, 420px"
                                     className="relative z-10 object-contain"
                                 />
@@ -231,10 +232,10 @@ export default async function LandingHomePage() {
                                 <div className={`mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md ${chip}`}>
                                     <Icon className="h-6 w-6 stroke-[2]" />
                                 </div>
-                                <h3 className="text-sm font-extrabold leading-tight text-gray-900 sm:text-base dark:text-white">
+                                <h2 className="text-sm font-extrabold leading-tight text-gray-900 sm:text-base dark:text-white">
                                     {title}
-                                </h3>
-                                <p className="mt-0.5 text-xs font-medium text-gray-500 dark:text-gray-400">
+                                </h2>
+                                <p className="mt-0.5 text-xs font-medium text-gray-600 dark:text-gray-400">
                                     {subtitle}
                                 </p>
                             </div>

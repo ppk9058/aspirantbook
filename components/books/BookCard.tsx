@@ -12,9 +12,15 @@ import Image from "next/image"
 
 interface BookCardProps {
   book: Book
+  priority?: boolean
+  headingLevel?: "h2" | "h3"
 }
 
-export default function BookCard({ book }: BookCardProps) {
+export default function BookCard({
+  book,
+  priority = false,
+  headingLevel = "h3",
+}: BookCardProps) {
   const { items, addToCart, updateQuantity, setIsCartOpen, isOwned } = useBookCart()
   const { isWishlisted, toggleWishlist } = useWishlist()
   const { hasActivePass } = usePassStatus()
@@ -26,6 +32,7 @@ export default function BookCard({ book }: BookCardProps) {
   const hasAccess = owned || hasActivePass
   const cartItem = items.find((i) => i.bookId === book.id)
   const wishlisted = isWishlisted(book.id)
+  const HeadingTag = headingLevel
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -72,6 +79,8 @@ export default function BookCard({ book }: BookCardProps) {
             src={book.coverImage}
             alt={book.title}
             fill
+            priority={priority}
+            fetchPriority={priority ? "high" : undefined}
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 220px"
             className="object-contain drop-shadow-md transition-transform duration-200 group-hover:scale-[1.03]"
           />
@@ -80,24 +89,24 @@ export default function BookCard({ book }: BookCardProps) {
           <button
             type="button"
             onClick={handleToggleHeart}
-            className="absolute top-2 right-2 z-20 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-800 shadow-sm border border-gray-200 dark:border-slate-700 flex items-center justify-center transition-transform active:scale-90"
+            className="absolute top-1.5 right-1.5 z-20 w-11 h-11 rounded-full bg-white/90 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-800 shadow-sm border border-gray-200 dark:border-slate-700 flex items-center justify-center transition-transform active:scale-90"
             title={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
             aria-label="Wishlist toggle"
           >
             <Heart
               className={`w-4 h-4 transition-colors ${
                 wishlisted
-                  ? "fill-rose-500 text-rose-500"
-                  : "text-gray-400 hover:text-rose-500"
+                  ? "fill-rose-600 text-rose-600"
+                  : "text-gray-600 hover:text-rose-600"
               }`}
             />
           </button>
         </div>
 
         {/* Book Title (2-line clamp) */}
-        <h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug min-h-[2.5rem]">
+        <HeadingTag className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white group-hover:text-indigo-700 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 leading-snug min-h-[2.5rem]">
           {book.title}
-        </h3>
+        </HeadingTag>
 
         {/* Edition Pill / Badge (gap 8 to 12px from title) */}
         <div className="mt-2 sm:mt-2.5 flex items-center justify-between gap-1">
@@ -158,12 +167,13 @@ export default function BookCard({ book }: BookCardProps) {
               e.preventDefault()
               e.stopPropagation()
             }}
-            className="flex items-center justify-between bg-white dark:bg-slate-800 border-2 border-indigo-600 rounded-xl px-1.5 py-1 shadow-sm min-h-[44px] sm:min-h-[40px]"
+            className="flex items-center justify-between bg-white dark:bg-slate-800 border-2 border-indigo-600 rounded-xl px-1 py-0.5 shadow-sm min-h-[44px]"
           >
             <button
               type="button"
               onClick={handleDecrement}
-              className="w-7 h-7 flex items-center justify-center text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded font-bold"
+              aria-label="Decrease quantity"
+              className="w-10 h-10 flex items-center justify-center text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded font-bold"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
@@ -173,7 +183,8 @@ export default function BookCard({ book }: BookCardProps) {
             <button
               type="button"
               onClick={handleIncrement}
-              className="w-7 h-7 flex items-center justify-center text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded font-bold"
+              aria-label="Increase quantity"
+              className="w-10 h-10 flex items-center justify-center text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded font-bold"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -186,7 +197,7 @@ export default function BookCard({ book }: BookCardProps) {
             data-track-action="add_to_cart"
             data-track-location="books_card"
             onClick={handleAdd}
-            className="w-full min-h-[44px] sm:min-h-[40px] px-2.5 rounded-xl border-2 border-indigo-600 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 font-extrabold text-xs transition-all shadow-2xs active:scale-95 flex items-center justify-center gap-1"
+            className="w-full min-h-[44px] sm:min-h-[40px] px-2.5 rounded-xl border-2 border-indigo-700 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-extrabold text-xs transition-all shadow-2xs active:scale-95 flex items-center justify-center gap-1"
           >
             <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
             <span>Add to Cart</span>
@@ -200,7 +211,7 @@ export default function BookCard({ book }: BookCardProps) {
           data-track-action="buy_now"
           data-track-location="books_card"
           onClick={handleBuyNow}
-          className="w-full min-h-[44px] sm:min-h-[40px] px-2.5 rounded-xl bg-[#fb641b] hover:bg-[#e85813] text-white font-black text-xs transition-all shadow-sm active:scale-95 flex items-center justify-center gap-1"
+          className="w-full min-h-[44px] sm:min-h-[40px] px-2.5 rounded-xl bg-[#c2410c] hover:bg-[#9a3412] text-white font-black text-xs transition-all shadow-sm active:scale-95 flex items-center justify-center gap-1"
         >
           <Zap className="w-3.5 h-3.5 fill-white shrink-0" />
           <span>Buy Now</span>
