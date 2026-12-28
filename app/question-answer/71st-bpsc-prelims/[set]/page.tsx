@@ -4,12 +4,18 @@ import { BPSC_71ST_QUESTIONS } from "@/data/pyq-solved/bpsc-71st"
 import { Bpsc71stSetView } from "@/components/question-answer/Bpsc71stSetView"
 import { findRelevantSeries, type SeriesPromo } from "@/lib/pyq/series-match"
 import { parseBpscSetSlug } from "@/lib/modules/content-engine/paths"
-import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
+import {
+  SeoJsonLd,
+  buildBreadcrumbListJsonLd,
+  buildMetadata,
+  canonicalUrl,
+  getBaseUrl,
+} from "@/lib/seo"
 
 const QUESTIONS_PER_SET = 10
 const TOTAL_SETS = Math.ceil(BPSC_71ST_QUESTIONS.length / QUESTIONS_PER_SET)
 
-export const dynamic = "force-dynamic"
+export const revalidate = 3600
 
 export async function generateStaticParams() {
   return Array.from({ length: TOTAL_SETS }, (_, i) => ({
@@ -33,14 +39,19 @@ export async function generateMetadata({
   const { setNumber } = parsed
   const startQ = (setNumber - 1) * QUESTIONS_PER_SET + 1
   const endQ = Math.min(setNumber * QUESTIONS_PER_SET, BPSC_71ST_QUESTIONS.length)
-  const canonical = canonicalUrl(`/question-answer/71st-bpsc-prelims/set-${setNumber}`)
-
-  return {
+  return buildMetadata({
     title: `71st BPSC Prelims Q${startQ}–Q${endQ} (Set ${setNumber}) — Solved Questions & Answers`,
-    description: `Practice 71st BPSC Prelims Set H questions ${startQ} to ${endQ} with interactive MCQs, official final answer key, structured explanations, tables, diagrams, and option-wise analysis.`,
-    ...(canonical ? { alternates: { canonical } } : {}),
-    robots: "index, follow",
-  }
+    description: `Practice 71st BPSC Prelims questions ${startQ} to ${endQ} with interactive MCQs, official BPSC final answer key, structured concept explanations, tables, diagrams, and option-wise analysis.`,
+    canonicalPath: `/question-answer/71st-bpsc-prelims/set-${setNumber}`,
+    isPublished: true,
+    isIndexable: true,
+    keywords: [
+      `71st BPSC Prelims set ${setNumber}`,
+      `71st BPSC Prelims Q${startQ}-${endQ}`,
+      "71st BPSC Prelims preliminary exam solved questions",
+      "BPSC prelims practice set",
+    ],
+  })
 }
 
 export default async function Bpsc71stQuestionSetPage({

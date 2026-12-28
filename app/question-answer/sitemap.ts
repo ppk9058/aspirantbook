@@ -4,6 +4,7 @@ import { qaPath, examHubPath, yearHubPath } from "@/lib/modules/content-engine/p
 import { getBaseUrl } from "@/lib/seo/core"
 import { BPSC_70TH_QUESTIONS } from "@/data/pyq-solved/bpsc-70th"
 import { BPSC_71ST_QUESTIONS } from "@/data/pyq-solved/bpsc-71st"
+import { CONTENT_DATES, sitemapLastMod } from "@/lib/seo/content-dates"
 
 export const dynamic = "force-dynamic"
 
@@ -32,17 +33,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     prisma.contentEngineQuestion.groupBy({
       by: ["exam"],
       where: { isPublished: true, exam: { not: null } },
+      _max: { updatedAt: true },
     }),
     prisma.contentEngineQuestion.groupBy({
       by: ["exam", "year"],
       where: { isPublished: true, exam: { not: null }, year: { not: null } },
+      _max: { updatedAt: true },
     }),
   ])
 
   const entries: MetadataRoute.Sitemap = [
     {
       url: `${BASE_URL}/question-answer`,
-      lastModified: new Date(),
+      ...sitemapLastMod(CONTENT_DATES.questionAnswerHub),
       changeFrequency: "daily",
       priority: 0.9,
     },
@@ -57,7 +60,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (let i = 1; i <= group.count; i++) {
       entries.push({
         url: `${BASE_URL}/question-answer/${group.slug}/set-${i}`,
-        lastModified: new Date(),
+        ...sitemapLastMod(
+          group.slug === "71st-bpsc-prelims"
+            ? CONTENT_DATES.bpsc71stPracticeSets
+            : CONTENT_DATES.bpsc70thPracticeSets
+        ),
         changeFrequency: "monthly",
         priority: 0.7,
       })
@@ -69,7 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (e.exam) {
       entries.push({
         url: `${BASE_URL}${examHubPath("en", e.exam)}`,
-        lastModified: new Date(),
+        ...sitemapLastMod(e._max?.updatedAt ?? CONTENT_DATES.questionAnswerExamHub),
         changeFrequency: "weekly",
         priority: 0.8,
       })
@@ -81,7 +88,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (y.exam && y.year) {
       entries.push({
         url: `${BASE_URL}${yearHubPath("en", y.exam, y.year)}`,
-        lastModified: new Date(),
+        ...sitemapLastMod(y._max?.updatedAt),
         changeFrequency: "monthly",
         priority: 0.7,
       })
@@ -93,7 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (q.exam && q.sub && q.slug) {
       entries.push({
         url: `${BASE_URL}${qaPath("en", q.exam, q.sub, q.slug)}`,
-        lastModified: q.updatedAt,
+        ...sitemapLastMod(q.updatedAt),
         changeFrequency: "monthly",
         priority: 0.6,
       })

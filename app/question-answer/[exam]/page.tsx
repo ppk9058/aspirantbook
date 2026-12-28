@@ -4,7 +4,7 @@ import Link from "next/link"
 import { unslugify, slugify, examHubPath, yearHubPath, qaPath } from "@/lib/modules/content-engine/paths"
 import { resolveExamBySlug } from "@/lib/modules/content-engine/db-service"
 import { Badge } from "@/components/ui/badge"
-import { Calendar, Layers, BookOpen } from "lucide-react"
+import { ArrowRight, BookOpenCheck, Calendar, GraduationCap, Layers, BookOpen } from "lucide-react"
 import { Metadata } from "next"
 import LanguageToggle from "@/components/question-answer/LanguageToggle"
 import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
@@ -122,6 +122,7 @@ export default async function ExamHubPage({
   }
 
   const realExamName = questions[0]?.exam || resolvedExam
+  const isBpscExam = slugify(realExamName).toLowerCase() === "bpsc"
   const baseUrl = getBaseUrl()
   const breadcrumbJsonLd = buildBreadcrumbListJsonLd([
     { name: "Home", url: canonicalUrl("/question-answer", baseUrl) || "/question-answer" },
@@ -151,6 +152,97 @@ export default async function ExamHubPage({
         </div>
         <LanguageToggle />
       </div>
+
+      {/* BPSC solved papers & hub cross-links (BPSC hub only) */}
+      {isBpscExam && (
+        <section
+          data-testid="qa-exam-bpsc-solved"
+          className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/5 via-card to-teal-500/5 p-4 sm:p-5 space-y-4 shadow-xs"
+        >
+          <div className="space-y-1">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-primary">
+              BPSC Prelims · Solved Papers &amp; Practice
+            </p>
+            <h2 className="text-base sm:text-lg font-black text-foreground">
+              Full Solved BPSC Prelims Papers (150 Questions Each)
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Attempt the complete 71st and 70th BPSC Prelims papers with official answer keys and detailed explanations, or practise them in 15 ten-question sets.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <Link
+                    href="/pyqs/71st-bpsc-prelims-solved"
+                    className="inline-flex items-center gap-1.5 text-xs font-extrabold text-primary hover:underline"
+                  >
+                    <BookOpenCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    71st BPSC Prelims Solved Paper
+                  </Link>
+                  <p className="text-xs text-muted-foreground">
+                    150 questions · official final answer key · diagrams &amp; explanations
+                  </p>
+                </div>
+                <GraduationCap className="h-5 w-5 shrink-0 text-primary/70" aria-hidden="true" />
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-[11px] font-semibold">
+                <Link href="/pyqs/71st-bpsc-prelims-solved" className="inline-flex min-h-[44px] items-center gap-1 text-primary hover:underline">
+                  Full paper <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
+                <Link href="/question-answer/71st-bpsc-prelims/set-1" className="inline-flex min-h-[44px] items-center text-primary underline hover:no-underline">
+                  Start Set 1
+                </Link>
+              </div>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <Link
+                    href="/pyqs/70th-bpsc-prelims-solved"
+                    className="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-700 dark:text-teal-400 hover:underline"
+                  >
+                    <BookOpenCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    70th BPSC Prelims Solved Paper
+                  </Link>
+                  <p className="text-xs text-muted-foreground">
+                    150 questions · structured explanations · Bihar Special notes
+                  </p>
+                </div>
+                <GraduationCap className="h-5 w-5 shrink-0 text-teal-700/70 dark:text-teal-400/70" aria-hidden="true" />
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-[11px] font-semibold">
+                <Link href="/pyqs/70th-bpsc-prelims-solved" className="inline-flex min-h-[44px] items-center gap-1 text-teal-700 dark:text-teal-400 hover:underline">
+                  Full paper <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
+                <Link href="/question-answer/70th-bpsc-prelims/set-1" className="inline-flex min-h-[44px] items-center text-teal-700 dark:text-teal-400 underline hover:no-underline">
+                  Start Set 1
+                </Link>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              href="/bpsc"
+              data-track="nav_click"
+              data-track-item="bpsc_hub"
+              data-track-feature="qna"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span>BPSC Preparation Hub</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/question-answer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-4 text-xs font-bold text-foreground transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span>All 30 BPSC Practice Sets</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Years Grid */}
       {years.length > 0 && (

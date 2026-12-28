@@ -193,6 +193,35 @@ describe("analytics events: bucketing, whitelist, PII dropping, no-op", () => {
     assert.deepEqual(safe, { item: "books", feature: "books" })
   })
 
+  it("whitelists PYQ study and test-series promo events while dropping unknown keys", () => {
+    assert.deepEqual(
+      sanitizeEventParams("pyq_study_action", {
+        action: "select_option",
+        feature: "pyqs",
+        paper: "70th",
+        surface: "solved_paper",
+        detail: "q_42",
+        questionText: "private question text",
+        email: "user@example.com",
+      }),
+      {
+        action: "select_option",
+        feature: "pyqs",
+        paper: "70th",
+        surface: "solved_paper",
+        detail: "q_42",
+      }
+    )
+    assert.deepEqual(
+      sanitizeEventParams("test_series_click", {
+        location: "solved_paper_mid",
+        feature: "pyqs",
+        slug: "should-drop",
+      }),
+      { location: "solved_paper_mid", feature: "pyqs" }
+    )
+  })
+
   it("is a safe no-op when GA is not loaded", () => {
     assert.doesNotThrow(() => trackEvent("buy_pass_click", { location: "pricing" }))
     assert.doesNotThrow(() => trackPageView("/books?q=1"))
@@ -212,6 +241,53 @@ describe("analytics events: bucketing, whitelist, PII dropping, no-op", () => {
     assert.equal(calls.length, 2)
     assert.deepEqual(calls[0], ["event", "buy_pass_click", { location: "pricing" }])
     assert.deepEqual(calls[1], ["event", "page_view", { page_path: "/books" }])
+  })
+})
+
+describe("PYQ analytics instrumentation coverage", () => {
+  it("tracks solved-paper, practice-set, and QuestionActions interactions", () => {
+    const solved = readFileSync(
+      resolve(__dirname, "../../components/pyqs/solved/SolvedPaperClient.tsx"),
+      "utf8"
+    )
+    assert.match(solved, /trackEvent\("pyq_study_action"/)
+    assert.match(solved, /handleToggleMode/)
+    assert.match(solved, /handleSelectSection/)
+    assert.match(solved, /trackAction\("share", "copied"\)/)
+    assert.match(solved, /trackAction\("share", "failed"\)/)
+    assert.match(solved, /trackAction\("print"\)/)
+
+    const card = readFileSync(
+      resolve(__dirname, "../../components/pyqs/solved/SolvedQuestionCard.tsx"),
+      "utf8"
+    )
+    assert.match(card, /trackEvent\("pyq_study_action"/)
+    assert.match(card, /action,/)
+    assert.match(card, /handleSelectOption/)
+
+    for (const file of [
+      "../../components/question-answer/Bpsc70thSetView.tsx",
+      "../../components/question-answer/Bpsc71stSetView.tsx",
+    ]) {
+      const src = readFileSync(resolve(__dirname, file), "utf8")
+      assert.match(src, /action: "set_completed"/)
+      assert.match(src, /trackAction\("reset_all"\)/)
+      assert.match(src, /analytics=\{analyticsBase\}/)
+    }
+
+    const actions = readFileSync(
+      resolve(__dirname, "../../components/pyq/QuestionActions.tsx"),
+      "utf8"
+    )
+    assert.match(actions, /trackAction\("print"\)/)
+    assert.match(actions, /trackAction\("share", "failed"\)/)
+  })
+
+  it("documents the new events and dashboard blueprint", () => {
+    const docs = readFileSync(resolve(__dirname, "../../docs/analytics.md"), "utf8")
+    assert.match(docs, /pyq_study_action/)
+    assert.match(docs, /test_series_click/)
+    assert.match(docs, /Dashboard & Exploration Blueprint/)
   })
 })
 

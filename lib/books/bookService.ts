@@ -229,6 +229,7 @@ type BookRow = {
   originalPrice: number | null
   salesCount: number
   data: unknown
+  updatedAt?: Date | string
 }
 
 type OrderRow = {
@@ -266,6 +267,14 @@ function bookRowToBook(row: BookRow): Book {
     price: row.price,
     originalPrice: row.originalPrice ?? parseNullableInt(raw.originalPrice ?? raw.mrp),
     salesCount: row.salesCount,
+    // Use the real row timestamp for sitemap lastmod instead of the seed JSON
+    // value or a fallback to "now".
+    updatedAt:
+      row.updatedAt instanceof Date
+        ? row.updatedAt.toISOString()
+        : typeof row.updatedAt === "string"
+          ? row.updatedAt
+          : raw.updatedAt,
   })
 }
 

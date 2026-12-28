@@ -55,12 +55,12 @@ const VALUE_PILLARS = [
     },
 ] as const
 
-const AUDIENCE_CHIPS = [
+const AUDIENCE_CHIPS: ReadonlyArray<{ label: string; className: string; href?: string }> = [
     { label: "UPSC", className: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
-    { label: "BPSC", className: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
+    { label: "BPSC", href: "/bpsc", className: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
     { label: "Class 6–10", className: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30" },
     { label: "Coding Skills", className: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 dark:bg-fuchsia-500/15 dark:text-fuchsia-300 dark:border-fuchsia-500/30" },
-] as const
+]
 
 export default async function LandingHomePage() {
     // C1: no `auth()` here. Reading the session on the server made this route
@@ -160,14 +160,27 @@ export default async function LandingHomePage() {
 
                             {/* Audience chips — real product lines only */}
                             <div className="flex flex-wrap gap-2 pt-1">
-                                {AUDIENCE_CHIPS.map((chip) => (
-                                    <span
-                                        key={chip.label}
-                                        className={`rounded-full border px-3 py-1.5 text-xs font-bold ${chip.className}`}
-                                    >
-                                        {chip.label}
-                                    </span>
-                                ))}
+                                {AUDIENCE_CHIPS.map((chip) =>
+                                    chip.href ? (
+                                        <Link
+                                            key={chip.label}
+                                            href={chip.href}
+                                            data-track="nav_click"
+                                            data-track-item="bpsc_hub"
+                                            data-track-feature="home"
+                                            className={`inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 text-xs font-bold transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${chip.className}`}
+                                        >
+                                            {chip.label}
+                                        </Link>
+                                    ) : (
+                                        <span
+                                            key={chip.label}
+                                            className={`inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 text-xs font-bold ${chip.className}`}
+                                        >
+                                            {chip.label}
+                                        </span>
+                                    )
+                                )}
                             </div>
 
                             {/* Primary + secondary actions */}

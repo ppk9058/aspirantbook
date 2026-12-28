@@ -5,31 +5,53 @@ import { useSession } from "next-auth/react"
 import { Share2, Download, Check } from "lucide-react"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
 import { buildDownloadCallbackUrl, triggerBrowserPdfDownload } from "@/lib/pdf/download-resume"
+import { trackEvent } from "@/lib/analytics/events"
 
 /**
  * Share + Download-Solution-PDF actions for a public question page.
  * Guests clicking Download Solution PDF open MobileAuthModal (with OTP & Google
  * login) and resume the download automatically after login.
  */
-export function QuestionActions({ pdfDownloadUrl }: { pdfDownloadUrl?: string } = {}) {
+interface QuestionActionsProps {
+  pdfDownloadUrl?: string
+  analytics?: {
+    feature: string
+    paper: string
+    surface: string
+  }
+}
+
+export function QuestionActions({ pdfDownloadUrl, analytics }: QuestionActionsProps = {}) {
   const { status } = useSession()
   const { openMobileAuth } = useMobileAuth()
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState(false)
+
+  const trackAction = (action: string, detail?: string) => {
+    if (!analytics) return
+    trackEvent("pyq_study_action", {
+      ...analytics,
+      action,
+      ...(detail ? { detail } : {}),
+    })
+  }
 
   const share = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href)
       setCopied(true)
       setError(false)
+      trackAction("share", "copied")
       setTimeout(() => setCopied(false), 2000)
     } catch {
       setError(true)
+      trackAction("share", "failed")
       setTimeout(() => setError(false), 2500)
     }
   }
 
   const handleDownload = () => {
+    trackAction("print")
     const isAuthenticated = status === "authenticated"
     const currentPath =
       typeof window !== "undefined" ? window.location.pathname + window.location.search : "/pyqs"

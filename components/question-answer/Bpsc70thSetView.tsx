@@ -1,11 +1,12 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { PassBanner } from "@/components/test-series/PassBanner"
 import { QuestionActions } from "@/components/pyq/QuestionActions"
 import { SolvedQuestionCard } from "@/components/pyqs/solved/SolvedQuestionCard"
+import { trackEvent } from "@/lib/analytics/events"
 import type { OptionLetter, SolvedQuestion } from "@/data/pyq-solved/types"
 import type { SeriesPromo } from "@/lib/pyq/series-match"
 import {
@@ -42,6 +43,8 @@ export function Bpsc70thSetView({
 }: Bpsc70thSetViewProps) {
   const [answers, setAnswers] = useState<Record<number, OptionLetter>>({})
   const [expandAll, setExpandAll] = useState(true)
+  const completedRef = useRef(false)
+  const analyticsBase = { feature: "qna", paper: "70th", surface: "practice_set" }
 
   const stats = useMemo(() => {
     let attempted = 0
@@ -60,6 +63,38 @@ export function Bpsc70thSetView({
       accuracy: attempted > 0 ? Math.round((correct / attempted) * 100) : 0,
     }
   }, [questions, answers])
+
+  const trackAction = (action: string, detail?: string) => {
+    trackEvent("pyq_study_action", {
+      ...analyticsBase,
+      action,
+      ...(detail ? { detail } : {}),
+    })
+  }
+
+  const handleToggleMode = () => {
+    const next = !expandAll
+    setExpandAll(next)
+    trackAction("toggle_mode", next ? "solutions" : "self_test")
+  }
+
+  const scorableTotal = questions.filter((q) => !q.isDeleted).length
+  useEffect(() => {
+    if (stats.attempted > 0 && stats.attempted >= scorableTotal) {
+      if (!completedRef.current) {
+        completedRef.current = true
+        trackEvent("pyq_study_action", {
+          feature: "qna",
+          paper: "70th",
+          surface: "practice_set",
+          action: "set_completed",
+          detail: `set_${setNumber}`,
+        })
+      }
+    } else {
+      completedRef.current = false
+    }
+  }, [stats.attempted, scorableTotal, setNumber])
 
   const handleSelectOption = (num: number, letter: OptionLetter) => {
     setAnswers((prev) => ({ ...prev, [num]: letter }))
@@ -85,6 +120,10 @@ export function Bpsc70thSetView({
       >
         <Link href="/" className="hover:text-foreground transition-colors">
           Home
+        </Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/bpsc" className="hover:text-foreground transition-colors">
+          BPSC Hub
         </Link>
         <span aria-hidden="true">/</span>
         <Link href="/question-answer" className="hover:text-foreground transition-colors">
@@ -113,7 +152,7 @@ export function Bpsc70thSetView({
             {questions.length} Questions
           </Badge>
         </div>
-        <QuestionActions />
+        <QuestionActions analytics={analyticsBase} />
       </div>
 
       {/* Main 12-column grid matching /question-answer */}
@@ -133,7 +172,7 @@ export function Bpsc70thSetView({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setExpandAll((prev) => !prev)}
+                  onClick={handleToggleMode}
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl border border-border bg-background hover:bg-muted text-xs font-bold text-foreground cursor-pointer"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
@@ -150,7 +189,10 @@ export function Bpsc70thSetView({
                   {stats.attempted > 0 && (
                     <button
                       type="button"
-                      onClick={() => setAnswers({})}
+                      onClick={() => {
+                        setAnswers({})
+                        trackAction("reset_all")
+                      }}
                       title="Reset set score"
                       aria-label="Reset set score"
                       className="hover:opacity-75 cursor-pointer"
@@ -163,6 +205,9 @@ export function Bpsc70thSetView({
 
               <Link
                 href="/pyqs/70th-bpsc-prelims-solved"
+                data-track="nav_click"
+                data-track-item="full_paper"
+                data-track-feature="qna"
                 className="text-xs font-bold text-primary hover:underline"
               >
                 View all loaded ({totalQuestions}) on one page →
@@ -179,6 +224,7 @@ export function Bpsc70thSetView({
                 selectedOption={answers[q.number]}
                 onSelectOption={handleSelectOption}
                 onResetOption={handleResetOption}
+                analytics={analyticsBase}
               />
             ))}
           </div>
@@ -186,6 +232,9 @@ export function Bpsc70thSetView({
           {series && (
             <Link
               href={`/test-series/${series.slug}`}
+              data-track="test_series_click"
+              data-track-location="practice_set_mid"
+              data-track-feature="qna"
               className="block rounded-none sm:rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 text-white px-4 py-5 sm:p-6 shadow-sm sm:shadow-md hover:shadow-lg transition-shadow print:hidden"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -212,6 +261,9 @@ export function Bpsc70thSetView({
             {prevSet ? (
               <Link
                 href={`/question-answer/70th-bpsc-prelims/set-${prevSet}`}
+                data-track="nav_click"
+                data-track-item="prev_set"
+                data-track-feature="qna"
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border border-border bg-card hover:bg-muted text-xs sm:text-sm font-bold text-foreground transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -223,6 +275,9 @@ export function Bpsc70thSetView({
 
             <Link
               href="/question-answer"
+              data-track="nav_click"
+              data-track-item="all_qna"
+              data-track-feature="qna"
               className="text-xs font-semibold text-muted-foreground hover:text-foreground"
             >
               All Q&amp;A
@@ -231,6 +286,9 @@ export function Bpsc70thSetView({
             {nextSet ? (
               <Link
                 href={`/question-answer/70th-bpsc-prelims/set-${nextSet}`}
+                data-track="nav_click"
+                data-track-item="next_set"
+                data-track-feature="qna"
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs sm:text-sm font-bold transition-colors"
               >
                 <span>Set {nextSet}</span>
@@ -239,6 +297,9 @@ export function Bpsc70thSetView({
             ) : (
               <Link
                 href="/pyqs/70th-bpsc-prelims-solved"
+                data-track="nav_click"
+                data-track-item="full_paper"
+                data-track-feature="qna"
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs sm:text-sm font-bold transition-colors"
               >
                 <span>Full Solved Paper</span>
@@ -266,6 +327,9 @@ export function Bpsc70thSetView({
                     <Link
                       key={n}
                       href={`/question-answer/70th-bpsc-prelims/set-${n}`}
+                      data-track="nav_click"
+                      data-track-item="set_jump"
+                      data-track-feature="qna"
                       className={`rounded-xl border px-2 py-2 text-center transition-colors ${
                         active
                           ? "bg-primary text-primary-foreground border-primary font-extrabold"

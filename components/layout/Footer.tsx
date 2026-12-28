@@ -46,6 +46,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/bpsc" className="hover:text-slate-950 dark:hover:text-white transition-colors">
+                  BPSC Preparation Hub
+                </Link>
+              </li>
+              <li>
                 <Link href="/tutorials" className="hover:text-slate-950 dark:hover:text-white transition-colors">
                   Tutorials &amp; Articles
                 </Link>
