@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import { BPSC_71ST_QUESTIONS } from "@/data/pyq-solved/bpsc-71st"
 import { Bpsc71stSetView } from "@/components/question-answer/Bpsc71stSetView"
 import { findRelevantSeries, type SeriesPromo } from "@/lib/pyq/series-match"
+import { parseBpscSetSlug } from "@/lib/modules/content-engine/paths"
+import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
 
 const QUESTIONS_PER_SET = 10
 const TOTAL_SETS = Math.ceil(BPSC_71ST_QUESTIONS.length / QUESTIONS_PER_SET)
@@ -15,30 +17,29 @@ export async function generateStaticParams() {
   }))
 }
 
-function parseSetNumber(raw: string): number | null {
-  const m = /^set-(\d+)$/i.exec(raw.trim())
-  if (!m) return null
-  const num = Number(m[1])
-  if (!Number.isInteger(num) || num < 1 || num > TOTAL_SETS) return null
-  return num
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ set: string }>
 }): Promise<Metadata> {
   const { set } = await params
-  const setNumber = parseSetNumber(set)
-  if (!setNumber) {
-    return { title: "Question Set Not Found | AspirantBook" }
+  const parsed = parseBpscSetSlug(set, TOTAL_SETS)
+  if (!parsed) {
+    return {
+      title: "Question Set Not Found",
+      robots: { index: false, follow: true },
+    }
   }
+  const { setNumber } = parsed
   const startQ = (setNumber - 1) * QUESTIONS_PER_SET + 1
   const endQ = Math.min(setNumber * QUESTIONS_PER_SET, BPSC_71ST_QUESTIONS.length)
+  const canonical = canonicalUrl(`/question-answer/71st-bpsc-prelims/set-${setNumber}`)
 
   return {
-    title: `71st BPSC Prelims Q${startQ}–Q${endQ} (Set ${setNumber}) — Solved Questions & Answers | AspirantBook`,
+    title: `71st BPSC Prelims Q${startQ}–Q${endQ} (Set ${setNumber}) — Solved Questions & Answers`,
     description: `Practice 71st BPSC Prelims Set H questions ${startQ} to ${endQ} with interactive MCQs, official final answer key, structured explanations, tables, diagrams, and option-wise analysis.`,
+    ...(canonical ? { alternates: { canonical } } : {}),
+    robots: "index, follow",
   }
 }
 
@@ -48,9 +49,15 @@ export default async function Bpsc71stQuestionSetPage({
   params: Promise<{ set: string }>
 }) {
   const { set } = await params
-  const setNumber = parseSetNumber(set)
-  if (!setNumber) {
+  const parsed = parseBpscSetSlug(set, TOTAL_SETS)
+  if (!parsed) {
     notFound()
+  }
+
+  const { setNumber, isCanonical } = parsed
+  const canonicalPath = `/question-answer/71st-bpsc-prelims/set-${setNumber}`
+  if (!isCanonical) {
+    permanentRedirect(canonicalPath)
   }
 
   const startIdx = (setNumber - 1) * QUESTIONS_PER_SET
@@ -65,14 +72,30 @@ export default async function Bpsc71stQuestionSetPage({
     series = null
   }
 
+  const baseUrl = getBaseUrl()
+  const breadcrumbJsonLd = buildBreadcrumbListJsonLd([
+    { name: "Home", url: canonicalUrl("/", baseUrl) || "/" },
+    { name: "BPSC", url: canonicalUrl("/bpsc", baseUrl) || "/bpsc" },
+    {
+      name: "71st BPSC Prelims Solved Paper",
+      url:
+        canonicalUrl("/pyqs/71st-bpsc-prelims-solved", baseUrl) ||
+        "/pyqs/71st-bpsc-prelims-solved",
+    },
+    { name: `Set ${setNumber}`, url: canonicalUrl(canonicalPath, baseUrl) || canonicalPath },
+  ])
+
   return (
-    <Bpsc71stSetView
-      setNumber={setNumber}
-      totalSets={TOTAL_SETS}
-      startQ={startIdx + 1}
-      endQ={endIdx}
-      questions={slice}
-      series={series}
-    />
+    <>
+      <SeoJsonLd schemas={[breadcrumbJsonLd]} />
+      <Bpsc71stSetView
+        setNumber={setNumber}
+        totalSets={TOTAL_SETS}
+        startQ={startIdx + 1}
+        endQ={endIdx}
+        questions={slice}
+        series={series}
+      />
+    </>
   )
 }
