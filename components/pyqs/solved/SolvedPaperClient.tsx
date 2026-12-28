@@ -57,17 +57,27 @@ export function SolvedPaperClient({
   const [downloadBusy, setDownloadBusy] = useState(false)
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
+  const is68thPaper = meta.slug.includes("68th")
+  const is69thPaper = meta.slug.includes("69th")
   const is70thPaper = meta.slug.includes("70th")
-  const siblingPaperHref = is70thPaper
-    ? "/pyqs/71st-bpsc-prelims-solved"
-    : "/pyqs/70th-bpsc-prelims-solved"
-  const siblingPaperLabel = is70thPaper
-    ? "71st BPSC Solved Paper"
-    : "70th BPSC Solved Paper"
+  const siblingPaperHref = is68thPaper
+    ? "/pyqs/69th-bpsc-prelims-solved"
+    : is69thPaper
+      ? "/pyqs/70th-bpsc-prelims-solved"
+      : is70thPaper
+        ? "/pyqs/71st-bpsc-prelims-solved"
+        : "/pyqs/70th-bpsc-prelims-solved"
+  const siblingPaperLabel = is68thPaper
+    ? "69th BPSC Solved Paper"
+    : is69thPaper
+      ? "70th BPSC Solved Paper"
+      : is70thPaper
+        ? "71st BPSC Solved Paper"
+        : "70th BPSC Solved Paper"
   const practiceSetBase = is70thPaper ? "70th-bpsc-prelims" : "71st-bpsc-prelims"
   const analyticsBase = {
     feature: "pyqs",
-    paper: is70thPaper ? "70th" : "71st",
+    paper: is68thPaper ? "68th" : is69thPaper ? "69th" : is70thPaper ? "70th" : "71st",
     surface: "solved_paper",
   }
   const trackAction = (action: string, detail?: string) => {
@@ -179,56 +189,67 @@ export function SolvedPaperClient({
     }
   }
 
-  const paperKey = meta.slug.includes("69th")
-    ? "69th"
-    : meta.slug.includes("70th")
-      ? "70th"
-      : "71st"
-  const inlinePromos = useMemo(
-    () => [
-      {
-        key: "test-series",
-        href: "/test-series",
-        badge: "Test Series",
-        title: series ? series.title : "BPSC PYQ Series",
-        subtitle: series
-          ? `${series.totalTests} Total Tests · ${series.freeTests} Free Tests · For BPSC aspirants`
-          : "Full-length mock tests & CBT practice · For BPSC aspirants",
-        cta: "Start Now",
-        Icon: Zap,
-      },
-      {
-        key: "books",
-        href: "/books",
-        badge: "Books & Notes",
-        title: "AspirantBook Library",
-        subtitle: "Curated study books, Bihar Special notes & revision guides · aspirantbook.com/books",
-        cta: "Explore Books",
-        Icon: BookOpen,
-      },
-      {
-        key: "iet",
-        href: "/iet",
-        badge: "IET Practice",
-        title: "Intelligent Exam Trainer (IET)",
-        subtitle: "Adaptive quizzes, instant explanations & exam readiness tracking · aspirantbook.com/iet",
-        cta: "Try IET",
-        Icon: Target,
-      },
-      {
-        key: "tutorials",
-        href: "/tutorials",
-        badge: "Tutorials",
-        title: "Structured BPSC Tutorials",
-        subtitle: "Topic-wise lessons, flowcharts & quick revision chapters · aspirantbook.com/tutorials",
-        cta: "Start Learning",
-        Icon: GraduationCap,
-      },
-    ],
-    [series]
-  )
+  const paperKey = meta.slug.includes("68th")
+    ? "68th"
+    : meta.slug.includes("69th")
+      ? "69th"
+      : meta.slug.includes("70th")
+        ? "70th"
+        : "71st"
+  const inlinePromos = useMemo(() => {
+    const ietPromo = {
+      key: "iet",
+      href: "/iet",
+      badge: "IET Practice · aspirantbook.com/iet",
+      title: "First Ever Elimination Technique Engine (IET)",
+      subtitle: "Adaptive elimination drills, instant explanations & exam readiness · aspirantbook.com/iet",
+      cta: "Try IET",
+      Icon: Target,
+    }
+    const testSeriesPromo = {
+      key: "test-series",
+      href: "/test-series",
+      badge: "Test Series · aspirantbook.com/test-series",
+      title: series ? series.title : "BPSC PYQ Test Series",
+      subtitle: series
+        ? `${series.totalTests} Total Tests · ${series.freeTests} Free Tests · aspirantbook.com/test-series`
+        : "Full-length mock tests & CBT practice for BPSC aspirants · aspirantbook.com/test-series",
+      cta: "Start Now",
+      Icon: Zap,
+    }
+    const booksPromo = {
+      key: "books",
+      href: "/books",
+      badge: "Books & Notes · aspirantbook.com/books",
+      title: "Books for BPSC Preparation",
+      subtitle: "Curated study books, Bihar Special notes & revision guides · aspirantbook.com/books",
+      cta: "Explore Books",
+      Icon: BookOpen,
+    }
+    const tutorialsPromo = {
+      key: "tutorials",
+      href: "/tutorials",
+      badge: "Tutorials · aspirantbook.com/tutorials",
+      title: "Structured BPSC Tutorials",
+      subtitle: "Topic-wise lessons, flowcharts & quick revision chapters · aspirantbook.com/tutorials",
+      cta: "Start Learning",
+      Icon: GraduationCap,
+    }
+    if (paperKey === "68th") {
+      // Strictly alternating after every 10 questions: IET -> Test Series -> Books
+      return [ietPromo, testSeriesPromo, booksPromo]
+    }
+    return [testSeriesPromo, booksPromo, ietPromo, tutorialsPromo]
+  }, [series, paperKey])
 
-  const setParam = paperKey === "69th" ? "?set=a" : paperKey === "71st" ? "?set=h" : ""
+  const setParam =
+    paperKey === "68th"
+      ? "?set=b"
+      : paperKey === "69th"
+        ? "?set=a"
+        : paperKey === "71st"
+          ? "?set=h"
+          : ""
   const pdfDownloadUrl = `/api/pyqs/solved/${encodeURIComponent(meta.slug)}/pdf${setParam}`
   const pdfFileName = `${meta.slug}.pdf`
 
