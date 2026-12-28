@@ -21,6 +21,8 @@ import {
 import { useTheme, type Theme } from "@/components/providers/ThemeProvider"
 import { whatsappSupportHref } from "@/components/layout/WhatsAppButton"
 import { useSession } from "next-auth/react"
+import { useMobileAuth } from "@/components/auth/MobileAuthContext"
+import { PrintBrandOverlay } from "@/components/pdf/PrintBrandOverlay"
 import { RoseraRenderer, isFullDocumentHtml, sanitizeSectionId, type TutorialSectionItem } from "./RoseraRenderer"
 import { inlineFmt } from "@/lib/rosera/inline"
 import { AuthwallGate } from "@/components/authwall/AuthwallGate"
@@ -667,7 +669,34 @@ export function AspirantbookTutorialView({
         return list
     }, [chapters])
 
-    const { data: session } = useSession()
+    const { data: session, status: sessionStatus } = useSession()
+    const { openMobileAuth } = useMobileAuth()
+
+    useEffect(() => {
+        if (sessionStatus !== "authenticated" || typeof window === "undefined") return
+        const sp = new URLSearchParams(window.location.search)
+        if (sp.get("autoPrint") === "1") {
+            sp.delete("autoPrint")
+            const clean = `${window.location.pathname}${sp.toString() ? `?${sp.toString()}` : ""}`
+            window.history.replaceState({}, "", clean)
+            window.print()
+        }
+    }, [sessionStatus])
+
+    const handleTutorialPrint = useCallback(() => {
+        if (sessionStatus !== "authenticated") {
+            const currentPath =
+                typeof window !== "undefined" ? window.location.pathname + window.location.search : "/tutorials"
+            const sep = currentPath.includes("?") ? "&" : "?"
+            openMobileAuth({
+                actionType: "download",
+                callbackUrl: `${currentPath}${sep}autoPrint=1`,
+                onSuccess: () => window.print(),
+            })
+            return
+        }
+        window.print()
+    }, [sessionStatus, openMobileAuth])
     const isAuthenticated = Boolean(session?.user?.id)
     const moduleIframeRef = useRef<HTMLIFrameElement | null>(null)
     const [sections, setSections] = useState<TutorialSectionItem[]>([])
@@ -1083,7 +1112,7 @@ export function AspirantbookTutorialView({
                     "--yellow": cYellow,
                     backgroundColor: "var(--tutorial-bg, hsl(var(--background)))",
                     color: "var(--tutorial-ink, hsl(var(--foreground)))",
-                    minHeight: "100vh",
+                    minHeight: "100dvh",
                 } as React.CSSProperties
             }
             className="aspirantbook-container selection:bg-[color:var(--tutorial-soft,#d3e3ff)]"
@@ -1183,6 +1212,8 @@ export function AspirantbookTutorialView({
                     border-color: var(--tutorial-green, #0e9f78);
                 }
             ` }} />
+
+            <PrintBrandOverlay title={meta.title || course.title} />
 
             {/* UNIFIED GLASSMORPHIC READER HEADER (56px) */}
             <header
@@ -1319,7 +1350,7 @@ export function AspirantbookTutorialView({
                     {/* Print / Save as PDF */}
                     <button
                         type="button"
-                        onClick={() => window.print()}
+                        onClick={handleTutorialPrint}
                         aria-label="Print this as PDF"
                         title="Print this as PDF"
                         data-testid="tutorial-print-button"
@@ -1424,15 +1455,15 @@ export function AspirantbookTutorialView({
             <div
                 className={
                     !(chapters.length > 0 || effectiveSections.length > 0) || isSidebarCollapsed || focusMode
-                        ? "grid grid-cols-1 min-h-[calc(100vh-116px)] min-w-0"
-                        : "grid grid-cols-1 lg:grid-cols-[280px_1fr] min-h-[calc(100vh-116px)] min-w-0"
+                        ? "grid grid-cols-1 min-h-[calc(100dvh-112px)] min-w-0"
+                        : "grid grid-cols-1 lg:grid-cols-[280px_1fr] min-h-[calc(100dvh-112px)] min-w-0"
                 }
             >
                 {/* LEFT SIDEBAR (desktop, collapsible / Focus Mode aware) */}
                 {(chapters.length > 0 || effectiveSections.length > 0) && !isSidebarCollapsed && !focusMode && (
                     <aside
                         data-testid="tutorial-outline-sidebar"
-                        className="tutorial-print-hide hidden lg:flex lg:flex-col p-3.5 bg-card border-r border-border lg:sticky lg:top-[116px] lg:h-[calc(100vh-116px)] overflow-hidden"
+                        className="tutorial-print-hide hidden lg:flex lg:flex-col p-3.5 bg-card border-r border-border lg:sticky lg:top-[116px] lg:h-[calc(100dvh-116px)] overflow-hidden"
                     >
                         <ChapterIndexContent
                             courseSlug={course.slug}
@@ -1466,12 +1497,12 @@ export function AspirantbookTutorialView({
                     </aside>
                 )}
 
-                {/* RIGHT MAIN CONTENT CANVAS */}
+                {/* RIGHT MAIN CONTENT CANVAS (edge-to-edge on mobile to match SolvedPaperClient) */}
                 <main
                     className={
                         isImportedHtmlLesson
                             ? "p-0 w-full max-w-full min-w-0 mx-auto"
-                            : "p-4 sm:p-6 lg:p-10 w-full max-w-full min-w-0 mx-auto"
+                            : "px-0 py-2 sm:p-6 lg:p-10 w-full max-w-full min-w-0 mx-auto"
                     }
                 >
                     {/* VIEW 1: COURSE OVERVIEW HERO & ROADMAP (Exact Image 1 layout) */}

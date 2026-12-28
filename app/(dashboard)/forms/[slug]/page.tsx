@@ -1,7 +1,10 @@
 "use client"
 
-import { useState, use, useRef } from "react"
+import { useState, use, useRef, useEffect } from "react"
 import Link from "next/link"
+import { useSession } from "next-auth/react"
+import { useMobileAuth } from "@/components/auth/MobileAuthContext"
+import { PrintBrandOverlay } from "@/components/pdf/PrintBrandOverlay"
 import {
   ArrowLeft,
   CheckCircle2,
@@ -23,6 +26,8 @@ export default function FormPage({ params }: { params: Promise<{ slug: string }>
   const resolvedParams = use(params)
   const slug = resolvedParams.slug
   const formDef = FORM_DEFINITIONS[slug]
+  const { status: sessionStatus } = useSession()
+  const { openMobileAuth } = useMobileAuth()
 
   const [formData, setFormData] = useState<Record<string, any>>({})
   const [file, setFile] = useState<File | null>(null)
@@ -33,6 +38,32 @@ export default function FormPage({ params }: { params: Promise<{ slug: string }>
   const [copiedId, setCopiedId] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (sessionStatus !== "authenticated" || typeof window === "undefined") return
+    const sp = new URLSearchParams(window.location.search)
+    if (sp.get("autoPrint") === "1") {
+      sp.delete("autoPrint")
+      const clean = `${window.location.pathname}${sp.toString() ? `?${sp.toString()}` : ""}`
+      window.history.replaceState({}, "", clean)
+      window.print()
+    }
+  }, [sessionStatus])
+
+  const handlePrintReceipt = () => {
+    if (sessionStatus !== "authenticated") {
+      const currentPath =
+        typeof window !== "undefined" ? window.location.pathname + window.location.search : `/forms/${slug}`
+      const sep = currentPath.includes("?") ? "&" : "?"
+      openMobileAuth({
+        actionType: "download",
+        callbackUrl: `${currentPath}${sep}autoPrint=1`,
+        onSuccess: () => window.print(),
+      })
+      return
+    }
+    window.print()
+  }
 
   if (!formDef) {
     return (
@@ -204,13 +235,14 @@ export default function FormPage({ params }: { params: Promise<{ slug: string }>
               Go to Learning Dashboard
             </Link>
             <button
-              onClick={() => window.print()}
-              className="px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1.5 transition-colors"
+              onClick={handlePrintReceipt}
+              className="print:hidden px-5 py-3 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Print Receipt</span>
             </button>
           </div>
+          <PrintBrandOverlay title={formDef.title} />
         </div>
       ) : (
         /* Form Card */

@@ -1,8 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
+import { useSession } from "next-auth/react"
 import { Printer, ArrowLeft, Check, FileText } from "lucide-react"
+import { useMobileAuth } from "@/components/auth/MobileAuthContext"
+import { PrintBrandOverlay } from "@/components/pdf/PrintBrandOverlay"
 
 const PRINT_QUESTIONS = [
     {
@@ -64,14 +67,40 @@ const PRINT_QUESTIONS = [
 export default function PrintPaperPage() {
     const params = useParams()
     const router = useRouter()
+    const { status } = useSession()
+    const { openMobileAuth } = useMobileAuth()
     const [includeAnswers, setIncludeAnswers] = useState(true)
 
+    // Auto-resume print dialog if returning from OAuth login with ?autoPrint=1
+    useEffect(() => {
+        if (status !== "authenticated" || typeof window === "undefined") return
+        const sp = new URLSearchParams(window.location.search)
+        if (sp.get("autoPrint") === "1") {
+            sp.delete("autoPrint")
+            const clean = `${window.location.pathname}${sp.toString() ? `?${sp.toString()}` : ""}`
+            window.history.replaceState({}, "", clean)
+            window.print()
+        }
+    }, [status])
+
     const handlePrint = () => {
+        if (status !== "authenticated") {
+            const currentPath =
+                typeof window !== "undefined" ? window.location.pathname + window.location.search : "/"
+            const sep = currentPath.includes("?") ? "&" : "?"
+            openMobileAuth({
+                actionType: "download",
+                callbackUrl: `${currentPath}${sep}autoPrint=1`,
+                onSuccess: () => window.print(),
+            })
+            return
+        }
         window.print()
     }
 
     return (
         <div className="min-h-screen bg-gray-100 text-gray-900 print:bg-white print:text-black">
+            <PrintBrandOverlay title="Question Paper" />
             {/* Screen Controls Header (Hidden in Print) */}
             <div className="print:hidden bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sticky top-0 z-30 shadow-xs">
                 <div className="flex items-center gap-3">

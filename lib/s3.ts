@@ -3,6 +3,8 @@ import {
     PutObjectCommand,
     DeleteObjectCommand,
     GetObjectCommand,
+    HeadObjectCommand,
+    ListObjectsV2Command,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { buildPublicUrl, getPublicBaseUrl, getPublicBucketName } from './storage/public-url'
@@ -275,6 +277,81 @@ export function extractS3Key(url: string): string | null {
     } catch {
         return null
     }
+}
+
+/**
+ * Check whether an object exists in the private bucket.
+ */
+export async function privateObjectExists(key: string): Promise<boolean> {
+    if (!isPrivateStorageConfigured()) return false
+    try {
+        const client = getS3Client()
+        await client.send(new HeadObjectCommand({ Bucket: getBucketName(), Key: key }))
+        return true
+    } catch (err: any) {
+        if (err?.name === 'NotFound' || err?.$metadata?.httpStatusCode === 404) {
+            return false
+        }
+        return false
+    }
+}
+
+/**
+ * Download an object from the private bucket into a Buffer.
+ */
+export async function getPrivateObjectBuffer(key: string): Promise<Buffer> {
+    const client = getS3Client()
+    const res = await client.send(new GetObjectCommand({ Bucket: getBucketName(), Key: key }))
+    if (!res.Body) {
+        throw new Error(`Empty response body for object: ${key}`)
+    }
+    const bytes = await res.Body.transformToByteArray()
+    return Buffer.from(bytes)
+}
+
+/**
+ * Upload a Buffer directly to the private bucket.
+ */
+export async function putPrivateObjectBuffer(
+    key: string,
+    body: Buffer | Uint8Array,
+    contentType = 'application/pdf'
+): Promise<void> {
+    const client = getS3Client()
+    await client.send(
+        new PutObjectCommand({
+            Bucket: getBucketName(),
+            Key: key,
+            Body: body,
+            ContentType: contentType,
+        })
+    )
+}
+
+/**
+ * List object keys in the private bucket under a prefix.
+ */
+export async function listPrivateObjectKeys(prefix: string): Promise<string[]> {
+    const client = getS3Client()
+    const bucket = getBucketName()
+    const keys: string[] = []
+    let continuationToken: string | undefined
+
+    do {
+        const res = await client.send(
+            new ListObjectsV2Command({
+                Bucket: bucket,
+                Prefix: prefix,
+                ContinuationToken: continuationToken,
+            })
+        )
+        for (const obj of res.Contents || []) {
+            if (obj.Key) keys.push(obj.Key)
+        }
+        continuationToken = res.IsTruncated ? res.NextContinuationToken : undefined
+    } while (continuationToken)
+
+    return keys
 }
 
 const s3ClientProxy = new Proxy({} as S3Client, {

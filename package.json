@@ -84,6 +84,7 @@
     "lucide-react": "^0.468.0",
     "next": "15.5.28",
     "next-auth": "5.0.0-beta.32",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.9.155",
     "razorpay": "^2.9.6",
     "react": "^19.0.0",

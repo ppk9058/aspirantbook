@@ -1458,18 +1458,19 @@ function RoseraHtmlBlock({
 }) {
     const internalRef = React.useRef<HTMLIFrameElement>(null)
     const iframeRef = iframeRefExternal ?? internalRef
-    const [iframeHeight, setIframeHeight] = React.useState<number>(550)
-    const looksFullscreenApp = React.useMemo(
-        () => /100d?vh|h-screen|min-h-screen/.test(content),
-        [content]
-    )
-    const [isFixedScrollMode, setIsFixedScrollMode] = React.useState<boolean>(false)
+    const [iframeHeight, setIframeHeight] = React.useState<number>(240)
+    // Fixed-scroll mode is disabled so tutorial content always flows with the
+    // outer page scroll with zero nested scrollbars on mobile, PWA, and desktop.
+    const isFixedScrollMode = false
 
     const rafIdRef = React.useRef<number | null>(null)
     const pendingHeightRef = React.useRef<number | null>(null)
-    const heightRef = React.useRef<number>(550)
+    const heightRef = React.useRef<number>(240)
     const smallUpdateTimestampsRef = React.useRef<number[]>([])
     const pausedUntilRef = React.useRef<number>(0)
+    const [heightFallbackActive, setHeightFallbackActive] = React.useState<boolean>(false)
+    const hasHeightMessageRef = React.useRef<boolean>(false)
+    const fallbackTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
     const resolvedThemeRef = React.useRef<"light" | "sepia" | "dark">(resolvedTheme)
     resolvedThemeRef.current = resolvedTheme
@@ -1583,6 +1584,9 @@ function RoseraHtmlBlock({
                     return
                 }
                 if (data.type === "height" && typeof data.height === "number" && !isFixedScrollMode) {
+                    hasHeightMessageRef.current = true
+                    if (fallbackTimerRef.current) clearTimeout(fallbackTimerRef.current)
+                    setHeightFallbackActive(false)
                     applyHeightUpdate(data.height)
                     return
                 }
@@ -1645,6 +1649,39 @@ function RoseraHtmlBlock({
         return () => window.removeEventListener("message", handleMessage)
     }, [isFullDocument, isFixedScrollMode, iframeRef, postHostMessages, applyHeightUpdate, onSections, onProgress, onIframeReady])
 
+    const scheduleHeightFallback = React.useCallback(() => {
+        if (fallbackTimerRef.current) clearTimeout(fallbackTimerRef.current)
+        fallbackTimerRef.current = setTimeout(() => {
+            if (hasHeightMessageRef.current) return
+            const iframe = iframeRef.current
+            if (!iframe) return
+            // Try same-origin measurement if available; otherwise expand and allow scrolling
+            try {
+                const docH =
+                    iframe.contentDocument?.documentElement?.scrollHeight ||
+                    iframe.contentDocument?.body?.scrollHeight ||
+                    0
+                if (docH > 100) {
+                    applyHeightUpdate(docH + 24)
+                    return
+                }
+            } catch {
+                // Opaque-origin sandboxed iframe: expected when srcDoc has no allow-same-origin
+            }
+            if (heightRef.current < 1200) {
+                heightRef.current = 1200
+                setIframeHeight(1200)
+            }
+            setHeightFallbackActive(true)
+        }, 1200)
+    }, [iframeRef, applyHeightUpdate])
+
+    React.useEffect(() => {
+        return () => {
+            if (fallbackTimerRef.current) clearTimeout(fallbackTimerRef.current)
+        }
+    }, [])
+
     if (!content) return null
 
     if (isFullDocument) {
@@ -1653,24 +1690,21 @@ function RoseraHtmlBlock({
                 className="relative w-full max-w-none bg-transparent my-0 p-0"
                 data-rosera-html-block
             >
-                {looksFullscreenApp && (
-                    <button
-                        type="button"
-                        onClick={() => setIsFixedScrollMode(!isFixedScrollMode)}
-                        className="tutorial-print-hide absolute top-2 right-2 z-10 px-2.5 min-h-[28px] rounded-full border border-border/70 bg-card/80 backdrop-blur-sm text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-card transition-colors cursor-pointer opacity-75 hover:opacity-100"
-                    >
-                        {isFixedScrollMode ? "Auto-expand" : "Fixed view"}
-                    </button>
-                )}
                 <iframe
                     ref={iframeRef}
                     srcDoc={safeSrcDoc}
                     title="Interactive tutorial content"
                     loading={lazy ? "lazy" : undefined}
-                    onLoad={postHostMessages}
-                    className={`block w-full max-w-full border-0 bg-transparent ${isFixedScrollMode ? "" : "overflow-hidden"}`}
+                    scrolling={heightFallbackActive ? "auto" : "no"}
+                    onLoad={() => {
+                        postHostMessages()
+                        scheduleHeightFallback()
+                    }}
+                    className={`block w-full max-w-full border-0 bg-transparent ${
+                        heightFallbackActive ? "overflow-auto" : "overflow-hidden"
+                    }`}
                     style={{
-                        height: isFixedScrollMode ? "max(600px, calc(100dvh - 100px))" : `${iframeHeight}px`,
+                        height: `${iframeHeight}px`,
                         minHeight: `${IFRAME_MIN_HEIGHT}px`,
                     }}
                     sandbox="allow-scripts allow-popups"

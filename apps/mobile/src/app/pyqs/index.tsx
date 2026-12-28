@@ -39,6 +39,53 @@ const EMPTY_PAPERS: PyqPaperDto[] = [];
 // Replaces the old `list` container `gap: 12` so item spacing is unchanged.
 const ItemGap = () => <View style={styles.separator} />;
 
+const SOLVED_MOBILE_ENTRIES = [
+  {
+    slug: "71st-bpsc-prelims-solved",
+    examKey: "bpsc",
+    examName: "BPSC",
+    year: 2025,
+    edition: "71",
+    title: "71st BPSC Prelims — Complete Solved Question Paper",
+    solutionsUrl: "/pyqs/71st-bpsc-prelims-solved",
+    answerKeyUrl: "/pyqs/71st-bpsc-prelims-solved#quick-revision-key",
+  },
+  {
+    slug: "70th-bpsc-prelims-solved",
+    examKey: "bpsc",
+    examName: "BPSC",
+    year: 2024,
+    edition: "70",
+    title: "70th BPSC Prelims — Complete Solved Question Paper",
+    solutionsUrl: "/pyqs/70th-bpsc-prelims-solved",
+    answerKeyUrl: "/pyqs/70th-bpsc-prelims-solved#quick-revision-key",
+  },
+];
+
+type MobileMergedPyqItem = {
+  key: string;
+  paper: PyqPaperDto | null;
+  solved: (typeof SOLVED_MOBILE_ENTRIES)[number] | null;
+  year: number;
+  examName: string;
+  title: string;
+};
+
+function matchSolvedMobileEntry(paper: PyqPaperDto) {
+  const norm = `${paper.examName} ${paper.title}`.toLowerCase();
+  const isBpsc = norm.includes("bpsc") || norm.includes("bihar");
+  if (!isBpsc) return null;
+  const ed = norm.match(/\b(6[0-9]|7[0-9]|8[0-9])(?:st|nd|rd|th)\b/)?.[1];
+  for (const entry of SOLVED_MOBILE_ENTRIES) {
+    if (ed) {
+      if (ed === entry.edition) return entry;
+      continue;
+    }
+    if (paper.year === entry.year) return entry;
+  }
+  return null;
+}
+
 export default function PyqsScreen() {
   const router = useRouter();
   const { colors, tokens } = useTheme();
@@ -77,62 +124,146 @@ export default function PyqsScreen() {
     papersQuery.refetch();
   };
 
-  const filteredPapers = useMemo(() => {
-    if (!searchQuery.trim()) return rawPapers;
-    const q = searchQuery.toLowerCase();
-    return rawPapers.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.examName.toLowerCase().includes(q) ||
-        String(p.year).includes(q)
-    );
-  }, [rawPapers, searchQuery]);
+  const mergedPapers = useMemo<MobileMergedPyqItem[]>(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = !q
+      ? rawPapers
+      : rawPapers.filter(
+          (p) =>
+            p.title.toLowerCase().includes(q) ||
+            p.examName.toLowerCase().includes(q) ||
+            String(p.year).includes(q)
+        );
 
-  const showList = !isLoading && !isError && filteredPapers.length > 0;
+    const matchedSlugs = new Set<string>();
+    const items: MobileMergedPyqItem[] = filtered.map((paper) => {
+      const solved = matchSolvedMobileEntry(paper);
+      if (solved) matchedSlugs.add(solved.slug);
+      return {
+        key: solved ? `merged-${solved.slug}-${paper.id}` : `paper-${paper.id}`,
+        paper,
+        solved,
+        year: paper.year,
+        examName: paper.examName,
+        title: paper.title,
+      };
+    });
 
-  const renderItem = ({ item: paper }: { item: PyqPaperDto }) => (
-    <Card style={styles.paperCard}>
-      <View style={styles.cardHeader}>
-        <Badge label={paper.examName} variant="primary" size="sm" />
-        <View style={styles.yearBadge}>
-          <Calendar size={12} color={colors.textMuted} />
-          <Text style={[styles.yearText, { color: colors.textMuted }]}>
-            Year {paper.year} {paper.shift ? `(${paper.shift})` : ""}
-          </Text>
+    const selectedExamName =
+      selectedExamId === "ALL"
+        ? "all"
+        : (exams.find((e) => e.id === selectedExamId)?.name || "").toLowerCase();
+
+    for (const entry of SOLVED_MOBILE_ENTRIES) {
+      if (matchedSlugs.has(entry.slug)) continue;
+      const matchesExam =
+        selectedExamId === "ALL" ||
+        selectedExamName.includes("bpsc") ||
+        selectedExamName.includes("bihar");
+      const matchesSearch =
+        !q ||
+        entry.title.toLowerCase().includes(q) ||
+        entry.examName.toLowerCase().includes(q) ||
+        String(entry.year).includes(q);
+      if (matchesExam && matchesSearch) {
+        items.push({
+          key: `solved-${entry.slug}`,
+          paper: null,
+          solved: entry,
+          year: entry.year,
+          examName: entry.examName,
+          title: entry.title,
+        });
+      }
+    }
+
+    return items.sort((a, b) => b.year - a.year);
+  }, [rawPapers, searchQuery, selectedExamId, exams]);
+
+  const showList = !isLoading && !isError && mergedPapers.length > 0;
+
+  const renderItem = ({ item }: { item: MobileMergedPyqItem }) => {
+    const { paper, solved, examName, year, title } = item;
+    return (
+      <Card style={styles.paperCard}>
+        <View style={styles.cardHeader}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Badge label={examName} variant="primary" size="sm" />
+            {solved ? <Badge label="Solved" variant="success" size="sm" /> : null}
+          </View>
+          <View style={styles.yearBadge}>
+            <Calendar size={12} color={colors.textMuted} />
+            <Text style={[styles.yearText, { color: colors.textMuted }]}>
+              Year {year} {paper?.shift ? `(${paper.shift})` : ""}
+            </Text>
+          </View>
         </View>
-      </View>
 
-      <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
-        {paper.title}
-      </Text>
+        <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>{title}</Text>
 
-      {paper.totalQuestions && (
-        <Text style={[styles.cardMeta, { color: colors.textSecondary }]}>
-          {pluralize(paper.totalQuestions, "Question")} • Official Paper
-        </Text>
-      )}
+        {paper?.totalQuestions ? (
+          <Text style={[styles.cardMeta, { color: colors.textSecondary }]}>
+            {pluralize(paper.totalQuestions, "Question")} • Official Paper
+          </Text>
+        ) : solved ? (
+          <Text style={[styles.cardMeta, { color: colors.textSecondary }]}>
+            150 Solved Questions • Official Answer Key
+          </Text>
+        ) : null}
 
-      <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
-        <Button
-          title="Read PDF"
-          variant="secondary"
-          size="sm"
-          onPress={() =>
-            router.push({
-              pathname: "/pyqs/pdf-view",
-              params: { paperId: paper.id, title: paper.title },
-            })
-          }
-        />
-        <Button
-          title="Attempt as CBT"
-          variant="primary"
-          size="sm"
-          onPress={() => router.push(`/tests/${paper.id}` as any)}
-        />
-      </View>
-    </Card>
-  );
+        <View style={[styles.cardFooter, { borderTopColor: colors.border, flexWrap: "wrap" }]}>
+          {solved ? (
+            <>
+              <Button
+                title="View Solutions"
+                variant="primary"
+                size="sm"
+                onPress={() => {
+                  const { openWebUrl } = require("../../lib/web-links");
+                  void openWebUrl(solved.solutionsUrl, "pyq_solutions");
+                }}
+              />
+              <Button
+                title="Quick Revision Key"
+                variant="secondary"
+                size="sm"
+                onPress={() => {
+                  const { openWebUrl } = require("../../lib/web-links");
+                  void openWebUrl(solved.answerKeyUrl, "pyq_answer_key");
+                }}
+              />
+            </>
+          ) : null}
+          {paper ? (
+            <>
+              <Button
+                title="View Question Paper"
+                variant="secondary"
+                size="sm"
+                onPress={() =>
+                  router.push({
+                    pathname: "/pyqs/pdf-view",
+                    params: { paperId: paper.id, title: paper.title },
+                  })
+                }
+              />
+              <Button
+                title="Download PDF"
+                variant="secondary"
+                size="sm"
+                onPress={() =>
+                  router.push({
+                    pathname: "/pyqs/pdf-view",
+                    params: { paperId: paper.id, title: paper.title },
+                  })
+                }
+              />
+            </>
+          ) : null}
+        </View>
+      </Card>
+    );
+  };
 
   return (
     <AppShell testID="pyqs-screen">
@@ -147,8 +278,8 @@ export default function PyqsScreen() {
             tintColor={colors.primary}
           />
         }
-        data={showList ? filteredPapers : EMPTY_PAPERS}
-        keyExtractor={(item) => item.id}
+        data={showList ? mergedPapers : ([] as MobileMergedPyqItem[])}
+        keyExtractor={(item) => item.key}
         renderItem={renderItem}
         ItemSeparatorComponent={ItemGap}
         ListHeaderComponent={
@@ -217,7 +348,7 @@ export default function PyqsScreen() {
                 message={papersQuery.error?.message || "Failed to load PYQ papers"}
                 onRetry={handleRefresh}
               />
-            ) : filteredPapers.length === 0 ? (
+            ) : mergedPapers.length === 0 ? (
               <EmptyState
                 title="No Papers Found"
                 description="There are currently no official papers matching your criteria."

@@ -37,13 +37,18 @@ import {
 } from "../../lib/pdf-manager";
 
 export default function PyqPdfViewScreen() {
-  const { paperId, title } = useLocalSearchParams<{ paperId: string; title?: string }>();
+  const { paperId, title, autoDownload } = useLocalSearchParams<{
+    paperId: string;
+    title?: string;
+    autoDownload?: string;
+  }>();
   const router = useRouter();
   const { colors, tokens } = useTheme();
   const { isAuthenticated } = useAuth();
   const [downloaded, setDownloaded] = useState(false);
   const [lastPage, setLastPage] = useState(1);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [autoDownloadHandled, setAutoDownloadHandled] = useState(false);
 
   const paperQuery = useQuery({
     queryKey: ["pyq-paper-detail", paperId],
@@ -65,6 +70,19 @@ export default function PyqPdfViewScreen() {
     }
   }, [paperId]);
 
+  const performOfflineDownload = () => {
+    setDownloaded(true);
+    setStatusMessage("Paper has been cached locally in your secure library.");
+  };
+
+  // Auto-resume download after returning from /(auth)/login with autoDownload=1
+  useEffect(() => {
+    if (autoDownload === "1" && isAuthenticated && paper && !autoDownloadHandled && !downloaded) {
+      setAutoDownloadHandled(true);
+      performOfflineDownload();
+    }
+  }, [autoDownload, isAuthenticated, paper, autoDownloadHandled, downloaded]);
+
   const handleOpenPdf = async () => {
     setStatusMessage(null);
     const target = paper?.fileUrl || `/pyqs/${paperId}`;
@@ -77,14 +95,21 @@ export default function PyqPdfViewScreen() {
   const handleDownloadOffline = async () => {
     setStatusMessage(null);
     if (!isAuthenticated) {
+      const returnPath = `/pyqs/pdf-view?paperId=${encodeURIComponent(paperId || "")}&autoDownload=1`;
       Alert.alert("Sign In Required", "Please sign in to save papers for offline reading.", [
         { text: "Cancel", style: "cancel" },
-        { text: "Sign In", onPress: () => router.push("/(auth)/login" as any) },
+        {
+          text: "Sign In",
+          onPress: () =>
+            router.push({
+              pathname: "/(auth)/login",
+              params: { redirect: returnPath },
+            } as any),
+        },
       ]);
       return;
     }
-    setDownloaded(true);
-    setStatusMessage("Paper has been cached locally in your secure library.");
+    performOfflineDownload();
   };
 
   if (isLoading) {

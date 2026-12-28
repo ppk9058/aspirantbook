@@ -23,6 +23,7 @@ import {
   shouldShowDownloadButton,
 } from "@/lib/pdf/pdf-viewer-state"
 import { buildPassLoginHref } from "@/lib/pyqs/pass-popup"
+import { useSession } from "next-auth/react"
 
 export interface PdfReaderFrameProps {
   src: string
@@ -48,6 +49,8 @@ export function PdfReaderFrame({
   testId = "pdf-reader-page",
 }: PdfReaderFrameProps) {
   const router = useRouter()
+  const { status: sessionStatus } = useSession()
+  const isAuthenticated = sessionStatus === "authenticated"
   const [probeStatus, setProbeStatus] = useState<PdfProbeStatus>("loading")
   const [retryCount, setRetryCount] = useState(0)
 
@@ -87,7 +90,7 @@ export function PdfReaderFrame({
   }
 
   const canDownload = shouldShowDownloadButton({
-    downloadAllowed: true,
+    downloadAllowed: isAuthenticated,
     downloadUrl,
     probeStatus,
   })
