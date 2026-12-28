@@ -74,6 +74,23 @@ export const SOLVED_PAPERS_REGISTRY: SolvedPaperEntry[] = [
     badgeLabel: "69th BPSC Prelims · Series A",
     isFree: true,
   },
+  {
+    slug: "68th-bpsc-prelims-solved",
+    examSlug: "bpsc",
+    examName: "BPSC",
+    year: 2023,
+    stage: "PRELIMS",
+    title: "68th BPSC Prelims — Complete Solved Question Paper",
+    shortTitle: "68th BPSC Prelims (Series B)",
+    description:
+      "All 150 questions complete (Series B · Q1–Q150): 5-option (A–E) interactive MCQs, conceptual foundations, tables, option-wise analysis, Bihar Special links, deleted-question alert (Q52), answer-key audits & probable questions.",
+    href: "/pyqs/68th-bpsc-prelims-solved",
+    answerKeyHref: "/pyqs/68th-bpsc-prelims-solved#quick-revision-key",
+    pdfDownloadUrl: "/api/pyqs/solved/68th-bpsc-prelims-solved/pdf?set=b",
+    questionCount: 150,
+    badgeLabel: "68th BPSC Prelims · Series B",
+    isFree: true,
+  },
 ]
 
 function normalizeToken(value?: string | null): string {

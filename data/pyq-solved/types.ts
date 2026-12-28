@@ -1,4 +1,4 @@
-export type OptionLetter = "A" | "B" | "C" | "D"
+export type OptionLetter = "A" | "B" | "C" | "D" | "E"
 
 export type CalloutType =
   | "IMPORTANT FOR BPSC"
