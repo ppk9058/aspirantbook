@@ -32,7 +32,11 @@ function buildVariants(): VariantSpec[] {
   const variants: VariantSpec[] = []
   for (const entry of SOLVED_PAPERS_REGISTRY) {
     const langs: ("en" | "hi")[] = ["en"]
-    const setCode = entry.slug.includes("71st") ? "h" : null
+    const setCode = entry.slug.includes("71st")
+      ? "h"
+      : entry.slug.includes("69th")
+        ? "a"
+        : null
     for (const lang of langs) {
       const setPart = setCode ? `.set-${setCode}` : ""
       const baseKey = `pyq-private/solved/${entry.slug}${setPart}.${lang}`

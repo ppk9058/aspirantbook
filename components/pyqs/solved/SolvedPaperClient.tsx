@@ -26,6 +26,8 @@ import {
   Sparkles,
   Ban,
   AlertTriangle,
+  Target,
+  GraduationCap,
 } from "lucide-react"
 
 interface SolvedPaperClientProps {
@@ -175,7 +177,57 @@ export function SolvedPaperClient({
     }
   }
 
-  const pdfDownloadUrl = `/api/pyqs/solved/${encodeURIComponent(meta.slug)}/pdf`
+  const paperKey = meta.slug.includes("69th")
+    ? "69th"
+    : meta.slug.includes("70th")
+      ? "70th"
+      : "71st"
+  const inlinePromos = useMemo(
+    () => [
+      {
+        key: "test-series",
+        href: "/test-series",
+        badge: "Test Series",
+        title: series ? series.title : "BPSC PYQ Series",
+        subtitle: series
+          ? `${series.totalTests} Total Tests · ${series.freeTests} Free Tests · For BPSC aspirants`
+          : "Full-length mock tests & CBT practice · For BPSC aspirants",
+        cta: "Start Now",
+        Icon: Zap,
+      },
+      {
+        key: "books",
+        href: "/books",
+        badge: "Books & Notes",
+        title: "AspirantBook Library",
+        subtitle: "Curated study books, Bihar Special notes & revision guides · aspirantbook.com/books",
+        cta: "Explore Books",
+        Icon: BookOpen,
+      },
+      {
+        key: "iet",
+        href: "/iet",
+        badge: "IET Practice",
+        title: "Intelligent Exam Trainer (IET)",
+        subtitle: "Adaptive quizzes, instant explanations & exam readiness tracking · aspirantbook.com/iet",
+        cta: "Try IET",
+        Icon: Target,
+      },
+      {
+        key: "tutorials",
+        href: "/tutorials",
+        badge: "Tutorials",
+        title: "Structured BPSC Tutorials",
+        subtitle: "Topic-wise lessons, flowcharts & quick revision chapters · aspirantbook.com/tutorials",
+        cta: "Start Learning",
+        Icon: GraduationCap,
+      },
+    ],
+    [series]
+  )
+
+  const setParam = paperKey === "69th" ? "?set=a" : paperKey === "71st" ? "?set=h" : ""
+  const pdfDownloadUrl = `/api/pyqs/solved/${encodeURIComponent(meta.slug)}/pdf${setParam}`
   const pdfFileName = `${meta.slug}.pdf`
 
   const handleDownloadPdf = () => {
@@ -628,17 +680,54 @@ export function SolvedPaperClient({
                 </div>
 
                 <div className="space-y-3 sm:space-y-6">
-                  {group.items.map((q) => (
-                    <SolvedQuestionCard
-                      key={q.number}
-                      question={q}
-                      forceExpanded={expandAll}
-                      selectedOption={answers[q.number]}
-                      onSelectOption={handleSelectOption}
-                      onResetOption={handleResetOption}
-                      analytics={analyticsBase}
-                    />
-                  ))}
+                  {group.items.map((q) => {
+                    const promo =
+                      q.number % 10 === 0
+                        ? inlinePromos[((q.number / 10) - 1) % inlinePromos.length]
+                        : null
+                    const PromoIcon = promo?.Icon
+                    return (
+                      <div key={q.number} className="space-y-3 sm:space-y-6">
+                        <SolvedQuestionCard
+                          question={q}
+                          forceExpanded={expandAll}
+                          selectedOption={answers[q.number]}
+                          onSelectOption={handleSelectOption}
+                          onResetOption={handleResetOption}
+                          analytics={analyticsBase}
+                        />
+                        {promo && PromoIcon && (
+                          <Link
+                            href={promo.href}
+                            data-testid={`solved-paper-promo-q${q.number}`}
+                            data-track="promo_banner_click"
+                            data-track-location={`after_q${q.number}`}
+                            data-track-item={promo.key}
+                            data-track-feature="pyqs"
+                            className="block rounded-none sm:rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 text-white px-4 py-5 sm:px-7 sm:py-6 shadow-sm sm:shadow-md hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring print:hidden"
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                              <div className="min-w-0 space-y-1.5">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                                  <PromoIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  {promo.badge}
+                                </span>
+                                <p className="text-lg sm:text-xl font-black tracking-tight leading-snug text-white">
+                                  {promo.title}
+                                </p>
+                                <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
+                                  {promo.subtitle}
+                                </p>
+                              </div>
+                              <span className="shrink-0 inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-white text-indigo-700 text-sm font-extrabold shadow-xs whitespace-nowrap">
+                                {promo.cta}
+                              </span>
+                            </div>
+                          </Link>
+                        )}
+                      </div>
+                    )
+                  })}
                 </div>
               </section>
             ))
@@ -789,7 +878,7 @@ export function SolvedPaperClient({
           )}
 
           <p className="hidden print-footer-note">
-            AspirantBook · {meta.title} · Set H · {meta.lastUpdated}
+            AspirantBook · {meta.title} · {paperKey === "69th" ? "Series A" : paperKey === "71st" ? "Set H" : `${meta.year}`} · {meta.lastUpdated}
           </p>
         </div>
 

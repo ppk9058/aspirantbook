@@ -57,6 +57,23 @@ export const SOLVED_PAPERS_REGISTRY: SolvedPaperEntry[] = [
     badgeLabel: "70th BPSC Prelims · Solved",
     isFree: true,
   },
+  {
+    slug: "69th-bpsc-prelims-solved",
+    examSlug: "bpsc",
+    examName: "BPSC",
+    year: 2023,
+    stage: "PRELIMS",
+    title: "69th BPSC Prelims — Complete Solved Question Paper",
+    shortTitle: "69th BPSC Prelims (Series A)",
+    description:
+      "All 150 questions (Series A · Q1–Q150): interactive MCQs, structured explanations, deleted-question alerts (Q33 & Q122), answer key table & downloadable PDF.",
+    href: "/pyqs/69th-bpsc-prelims-solved",
+    answerKeyHref: "/pyqs/69th-bpsc-prelims-solved#quick-revision-key",
+    pdfDownloadUrl: "/api/pyqs/solved/69th-bpsc-prelims-solved/pdf?set=a",
+    questionCount: 150,
+    badgeLabel: "69th BPSC Prelims · Series A",
+    isFree: true,
+  },
 ]
 
 function normalizeToken(value?: string | null): string {

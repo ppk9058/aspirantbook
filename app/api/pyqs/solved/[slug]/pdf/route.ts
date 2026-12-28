@@ -70,8 +70,14 @@ export async function GET(
 
     const lang = request.nextUrl.searchParams.get("lang") === "hi" ? "hi" : "en"
     const setCode = request.nextUrl.searchParams.get("set")
+    const defaultSet = entry.slug.includes("69th")
+      ? "a"
+      : entry.slug.includes("71st")
+        ? "h"
+        : null
     const candidateKeys = [
       buildSolvedPdfKey(entry.slug, lang, setCode),
+      ...(defaultSet && !setCode ? [buildSolvedPdfKey(entry.slug, lang, defaultSet)] : []),
       // Fallback to default English/base key if a specific set/lang variant isn't uploaded yet
       buildSolvedPdfKey(entry.slug, "en", null),
       `pyq-private/solved/${entry.slug}.stamped.pdf`,
