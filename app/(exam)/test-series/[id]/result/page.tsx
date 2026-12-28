@@ -431,6 +431,20 @@ function ResultContent() {
   }, [status, openMobileAuth])
 
   useEffect(() => {
+    if (status !== "authenticated" || typeof window === "undefined") return
+    const sp = new URLSearchParams(window.location.search)
+    if (sp.get("autoPrint") === "1") {
+      sp.delete("autoPrint")
+      const clean = `${window.location.pathname}${sp.toString() ? `?${sp.toString()}` : ""}`
+      window.history.replaceState({}, "", clean)
+      setActiveSection("questions")
+      setStatusFilter("all")
+      setAllExpanded(true)
+      setTimeout(() => window.print(), 150)
+    }
+  }, [status])
+
+  useEffect(() => {
     if (status === "loading") return
     if (!session?.user) {
       setLoading(false)
@@ -710,20 +724,6 @@ function ResultContent() {
       }, 50)
     }
   }
-
-  useEffect(() => {
-    if (status !== "authenticated" || typeof window === "undefined") return
-    const sp = new URLSearchParams(window.location.search)
-    if (sp.get("autoPrint") === "1") {
-      sp.delete("autoPrint")
-      const clean = `${window.location.pathname}${sp.toString() ? `?${sp.toString()}` : ""}`
-      window.history.replaceState({}, "", clean)
-      setActiveSection("questions")
-      setStatusFilter("all")
-      setAllExpanded(true)
-      setTimeout(() => window.print(), 150)
-    }
-  }, [status])
 
   const handleDownloadPdf = () => {
     if (status !== "authenticated") {
