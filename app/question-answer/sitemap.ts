@@ -2,8 +2,12 @@ import { MetadataRoute } from "next"
 import { prisma } from "@/lib/prisma"
 import { qaPath, examHubPath, yearHubPath } from "@/lib/modules/content-engine/paths"
 import { getBaseUrl } from "@/lib/seo/core"
+import { BPSC_70TH_QUESTIONS } from "@/data/pyq-solved/bpsc-70th"
+import { BPSC_71ST_QUESTIONS } from "@/data/pyq-solved/bpsc-71st"
 
 export const dynamic = "force-dynamic"
+
+const BPSC_QUESTIONS_PER_SET = 10
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const BASE_URL = getBaseUrl()
@@ -43,6 +47,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
   ]
+
+  // Curated BPSC Prelims practice sets (15 sets each for 71st and 70th)
+  const bpscSetGroups = [
+    { slug: "71st-bpsc-prelims", count: Math.ceil(BPSC_71ST_QUESTIONS.length / BPSC_QUESTIONS_PER_SET) },
+    { slug: "70th-bpsc-prelims", count: Math.ceil(BPSC_70TH_QUESTIONS.length / BPSC_QUESTIONS_PER_SET) },
+  ]
+  for (const group of bpscSetGroups) {
+    for (let i = 1; i <= group.count; i++) {
+      entries.push({
+        url: `${BASE_URL}/question-answer/${group.slug}/set-${i}`,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      })
+    }
+  }
 
   // Exam hubs
   exams.forEach((e) => {
