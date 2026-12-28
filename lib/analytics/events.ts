@@ -28,6 +28,8 @@ export const ALLOWED_EVENTS: Record<string, readonly string[]> = {
   checkout_started: ["location", "item_type"],
   payment_success: ["item_type"],
   payment_failed: ["reason"],
+  pyq_study_action: ["action", "feature", "paper", "surface", "detail"],
+  test_series_click: ["location", "feature"],
 } as const
 
 export type AnalyticsEventName = keyof typeof ALLOWED_EVENTS

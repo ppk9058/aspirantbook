@@ -9,6 +9,7 @@ import type {
   SolvedTable,
 } from "@/data/pyq-solved/types"
 import { SolvedPaperDiagram } from "./SolvedPaperDiagram"
+import { trackEvent } from "@/lib/analytics/events"
 import {
   CheckCircle2,
   XCircle,
@@ -30,6 +31,11 @@ interface SolvedQuestionCardProps {
   selectedOption?: OptionLetter
   onSelectOption: (questionNumber: number, letter: OptionLetter) => void
   onResetOption: (questionNumber: number) => void
+  analytics?: {
+    feature: string
+    paper: string
+    surface: string
+  }
 }
 
 function EditorialTable({ table }: { table: SolvedTable }) {
@@ -228,6 +234,7 @@ export function SolvedQuestionCard({
   selectedOption,
   onSelectOption,
   onResetOption,
+  analytics,
 }: SolvedQuestionCardProps) {
   const [localExpanded, setLocalExpanded] = useState(false)
   const [mcqChoice, setMcqChoice] = useState<OptionLetter | null>(null)
@@ -235,8 +242,29 @@ export function SolvedQuestionCard({
   const hasAttempted = Boolean(selectedOption)
   const isRevealed = forceExpanded || localExpanded || hasAttempted
 
+  const trackAction = (action: string, detail?: string) => {
+    if (!analytics) return
+    trackEvent("pyq_study_action", {
+      ...analytics,
+      action,
+      ...(detail ? { detail } : {}),
+    })
+  }
+
   const handleToggleSolution = () => {
-    setLocalExpanded((prev) => !prev)
+    const next = !localExpanded
+    setLocalExpanded(next)
+    trackAction("toggle_solution", next ? "open" : "close")
+  }
+
+  const handleSelectOption = (letter: OptionLetter) => {
+    onSelectOption(question.number, letter)
+    trackAction("select_option", `q_${question.number}`)
+  }
+
+  const handleResetOption = () => {
+    onResetOption(question.number)
+    trackAction("reset_option", `q_${question.number}`)
   }
 
   return (
@@ -368,7 +396,7 @@ export function SolvedQuestionCard({
               <button
                 key={opt.letter}
                 type="button"
-                onClick={() => onSelectOption(question.number, opt.letter)}
+                onClick={() => handleSelectOption(opt.letter)}
                 className={`w-full flex items-start justify-between gap-2.5 px-3.5 py-2.5 min-h-[44px] rounded-xl border text-left text-xs sm:text-[13.5px] leading-snug transition-all cursor-pointer print:border-slate-300 print:bg-white print:text-slate-900 print:min-h-0 ${btnClasses}`}
               >
                 <div className="flex items-start gap-2 min-w-0">
@@ -423,7 +451,7 @@ export function SolvedQuestionCard({
             {hasAttempted && (
               <button
                 type="button"
-                onClick={() => onResetOption(question.number)}
+                onClick={handleResetOption}
                 className="text-[11px] font-semibold text-slate-500 hover:text-foreground underline ml-1 cursor-pointer"
               >
                 Retry
@@ -577,7 +605,10 @@ export function SolvedQuestionCard({
                     <button
                       key={mo.letter}
                       type="button"
-                      onClick={() => setMcqChoice(mo.letter)}
+                      onClick={() => {
+                        setMcqChoice(mo.letter)
+                        trackAction("probable_mcq_select")
+                      }}
                       className={`flex items-start gap-2 rounded-lg border px-3 py-2 min-h-[38px] text-left text-xs leading-snug transition-colors cursor-pointer print:bg-white print:border-slate-300 ${cls}`}
                     >
                       <strong className="shrink-0">({mo.letter})</strong>

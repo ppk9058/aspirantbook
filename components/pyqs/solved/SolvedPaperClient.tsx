@@ -5,6 +5,7 @@ import Link from "next/link"
 import type { OptionLetter, SolvedPaperMeta, SolvedQuestion } from "@/data/pyq-solved/types"
 import type { SeriesPromo } from "@/lib/pyq/series-match"
 import { PassBanner } from "@/components/test-series/PassBanner"
+import { trackEvent } from "@/lib/analytics/events"
 import { SolvedQuestionCard } from "./SolvedQuestionCard"
 import {
   Printer,
@@ -45,6 +46,28 @@ export function SolvedPaperClient({
   const [answers, setAnswers] = useState<Record<number, OptionLetter>>({})
   const [jumpInput, setJumpInput] = useState("")
   const [copied, setCopied] = useState(false)
+  const [shareError, setShareError] = useState(false)
+
+  const is70thPaper = meta.slug.includes("70th")
+  const siblingPaperHref = is70thPaper
+    ? "/pyqs/71st-bpsc-prelims-solved"
+    : "/pyqs/70th-bpsc-prelims-solved"
+  const siblingPaperLabel = is70thPaper
+    ? "71st BPSC Solved Paper"
+    : "70th BPSC Solved Paper"
+  const practiceSetBase = is70thPaper ? "70th-bpsc-prelims" : "71st-bpsc-prelims"
+  const analyticsBase = {
+    feature: "pyqs",
+    paper: is70thPaper ? "70th" : "71st",
+    surface: "solved_paper",
+  }
+  const trackAction = (action: string, detail?: string) => {
+    trackEvent("pyq_study_action", {
+      ...analyticsBase,
+      action,
+      ...(detail ? { detail } : {}),
+    })
+  }
 
   const filteredQuestions = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -106,7 +129,9 @@ export function SolvedPaperClient({
   const handleJump = (e: React.FormEvent) => {
     e.preventDefault()
     const num = parseInt(jumpInput.trim(), 10)
-    if (!Number.isFinite(num)) return
+    const isValid = Number.isFinite(num)
+    trackAction("jump", isValid ? "valid" : "invalid")
+    if (!isValid) return
     setActiveSection("ALL")
     setSearch("")
     setTimeout(() => {
@@ -114,17 +139,39 @@ export function SolvedPaperClient({
     }, 60)
   }
 
+  const handleToggleMode = () => {
+    const next = !expandAll
+    setExpandAll(next)
+    trackAction("toggle_mode", next ? "solutions" : "self_test")
+  }
+
+  const handleSelectSection = (code: string) => {
+    setActiveSection(code)
+    trackAction("filter_section", code === "ALL" ? "all" : `section_${code}`.slice(0, 40))
+  }
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      trackAction("search", search.trim() ? "with_query" : "empty")
+    }
+  }
+
   const handleShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href)
       setCopied(true)
+      setShareError(false)
+      trackAction("share", "copied")
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      // Clipboard may be blocked in restricted contexts
+      setShareError(true)
+      trackAction("share", "failed")
+      setTimeout(() => setShareError(false), 2500)
     }
   }
 
   const handlePrint = () => {
+    trackAction("print")
     window.print()
   }
 
@@ -151,6 +198,14 @@ export function SolvedPaperClient({
             @page {
               size: A4 portrait;
               margin: 14mm 12mm 16mm 12mm;
+            }
+            @media screen {
+              /* Off-screen question cards skip layout/paint until scrolled near,
+                 while staying in the DOM for crawling, search and print. */
+              .solved-paper-root article {
+                content-visibility: auto;
+                contain-intrinsic-size: auto 520px;
+              }
             }
             @media print {
               body {
@@ -209,7 +264,54 @@ export function SolvedPaperClient({
           <span>Previous Year Papers</span>
         </Link>
         <span aria-hidden="true">/</span>
+        <Link href="/bpsc" className="hover:text-foreground font-medium">
+          BPSC Hub
+        </Link>
+        <span aria-hidden="true">/</span>
         <span className="text-foreground font-semibold truncate">{meta.shortTitle}</span>
+      </nav>
+
+      {/* Crawlable cross-links to BPSC hub, sibling paper and practice sets */}
+      <nav
+        aria-label="Related BPSC resources"
+        className="flex flex-wrap items-center gap-2 px-3.5 sm:px-0 print:hidden"
+      >
+        <Link
+          href="/bpsc"
+          data-track="nav_click"
+          data-track-item="bpsc_hub"
+          data-track-feature="pyqs"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          BPSC Preparation Hub
+        </Link>
+        <Link
+          href={siblingPaperHref}
+          data-track="nav_click"
+          data-track-item="sibling_paper"
+          data-track-feature="pyqs"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {siblingPaperLabel}
+        </Link>
+        <Link
+          href={`/question-answer/${practiceSetBase}/set-1`}
+          data-track="nav_click"
+          data-track-item="practice_set_1"
+          data-track-feature="pyqs"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Practice Set 1
+        </Link>
+        <Link
+          href="/question-answer/bpsc"
+          data-track="nav_click"
+          data-track-item="bpsc_qna"
+          data-track-feature="pyqs"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          BPSC Q&amp;A
+        </Link>
       </nav>
 
       {/* Editorial Hero Header (navy + teal + gold accent) */}
@@ -229,10 +331,11 @@ export function SolvedPaperClient({
             <button
               type="button"
               onClick={handleShare}
+              aria-label={shareError ? "Copy failed, try again" : copied ? "Link copied" : "Share this paper"}
               className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold transition-colors cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Share2 className="w-3.5 h-3.5" />}
-              <span>{copied ? "Copied!" : "Share"}</span>
+              <span>{shareError ? "Copy failed" : copied ? "Copied!" : "Share"}</span>
             </button>
             <button
               type="button"
@@ -297,6 +400,7 @@ export function SolvedPaperClient({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
             placeholder="Search question or topic..."
             aria-label="Search questions"
             className="w-full min-h-[40px] pl-9 pr-3 rounded-xl border border-input bg-card text-xs focus:outline-none focus:ring-2 focus:ring-ring"
@@ -336,6 +440,7 @@ export function SolvedPaperClient({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
               placeholder="Search question, topic, or Q#..."
               aria-label="Search questions"
               className="w-full min-h-[38px] pl-9 pr-3 rounded-xl border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
@@ -365,7 +470,7 @@ export function SolvedPaperClient({
           {/* Expand / Collapse all */}
           <button
             type="button"
-            onClick={() => setExpandAll((prev) => !prev)}
+            onClick={handleToggleMode}
             className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl border border-border bg-background hover:bg-muted text-xs font-bold text-foreground cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
@@ -383,7 +488,10 @@ export function SolvedPaperClient({
             {stats.attempted > 0 && (
               <button
                 type="button"
-                onClick={handleResetAll}
+                onClick={() => {
+                  handleResetAll()
+                  trackAction("reset_all")
+                }}
                 title="Reset all attempts"
                 aria-label="Reset all attempts"
                 className="text-emerald-700 dark:text-emerald-300 hover:opacity-75 cursor-pointer"
@@ -398,7 +506,7 @@ export function SolvedPaperClient({
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
           <button
             type="button"
-            onClick={() => setExpandAll((prev) => !prev)}
+            onClick={handleToggleMode}
             className="sm:hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-border bg-background text-[11px] font-bold text-foreground cursor-pointer"
           >
             <BookOpen className="w-3 h-3 text-[#0F766E]" aria-hidden="true" />
@@ -412,7 +520,7 @@ export function SolvedPaperClient({
 
           <button
             type="button"
-            onClick={() => setActiveSection("ALL")}
+            onClick={() => handleSelectSection("ALL")}
             className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-colors cursor-pointer border ${
               activeSection === "ALL"
                 ? "bg-[#0F2942] text-white border-transparent"
@@ -425,7 +533,7 @@ export function SolvedPaperClient({
             <button
               key={sec.code}
               type="button"
-              onClick={() => setActiveSection(sec.code)}
+              onClick={() => handleSelectSection(sec.code)}
               className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-colors cursor-pointer border ${
                 activeSection === sec.code
                   ? "bg-[#0F766E] text-white border-transparent"
@@ -437,6 +545,9 @@ export function SolvedPaperClient({
           ))}
           <a
             href="#quick-revision-key"
+            data-track="nav_click"
+            data-track-item="quick_revision_key"
+            data-track-feature="pyqs"
             className="shrink-0 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 hover:bg-amber-100"
           >
             Answer Key
@@ -474,6 +585,7 @@ export function SolvedPaperClient({
                 onClick={() => {
                   setSearch("")
                   setActiveSection("ALL")
+                  trackAction("reset_filters")
                 }}
                 className="text-xs font-bold text-primary hover:underline cursor-pointer"
               >
@@ -501,6 +613,7 @@ export function SolvedPaperClient({
                       selectedOption={answers[q.number]}
                       onSelectOption={handleSelectOption}
                       onResetOption={handleResetOption}
+                      analytics={analyticsBase}
                     />
                   ))}
                 </div>
@@ -512,6 +625,9 @@ export function SolvedPaperClient({
           {series && (
             <Link
               href={`/test-series/${series.slug}`}
+              data-track="test_series_click"
+              data-track-location="solved_paper_mid"
+              data-track-feature="pyqs"
               className="block rounded-none sm:rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-500 text-white px-4 py-5 sm:p-6 shadow-sm sm:shadow-md hover:shadow-lg transition-shadow print:hidden"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -662,6 +778,9 @@ export function SolvedPaperClient({
             {series && (
               <Link
                 href={`/test-series/${series.slug}`}
+                data-track="test_series_click"
+                data-track-location="solved_paper_sidebar"
+                data-track-feature="pyqs"
                 className="block rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-gradient-to-br from-indigo-600 to-teal-600 text-white p-4 space-y-2 shadow-sm hover:shadow-md transition-shadow"
               >
                 <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">

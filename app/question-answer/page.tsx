@@ -250,13 +250,25 @@ export default async function QuestionAnswerHomePage({
                   Practice in 15 Sets (10 Questions Each)
                 </h2>
               </div>
-              <Link
-                href="/pyqs/71st-bpsc-prelims-solved"
-                className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline whitespace-nowrap"
-              >
-                <span>Full 150-Q Paper</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/bpsc"
+                  data-track="nav_click"
+                  data-track-item="bpsc_hub"
+                  data-track-feature="qna"
+                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-bold text-foreground hover:text-primary hover:underline whitespace-nowrap"
+                >
+                  <span>BPSC Hub</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/pyqs/71st-bpsc-prelims-solved"
+                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-bold text-primary hover:underline whitespace-nowrap"
+                >
+                  <span>Full 150-Q Paper</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {Array.from({ length: 15 }, (_, idx) => {
@@ -291,13 +303,25 @@ export default async function QuestionAnswerHomePage({
                   Practice in 15 Sets (10 Questions Each)
                 </h2>
               </div>
-              <Link
-                href="/pyqs/70th-bpsc-prelims-solved"
-                className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap"
-              >
-                <span>Full Solved Paper</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/bpsc"
+                  data-track="nav_click"
+                  data-track-item="bpsc_hub"
+                  data-track-feature="qna"
+                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-bold text-foreground hover:text-teal-700 hover:underline whitespace-nowrap"
+                >
+                  <span>BPSC Hub</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/pyqs/70th-bpsc-prelims-solved"
+                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap"
+                >
+                  <span>Full Solved Paper</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {[

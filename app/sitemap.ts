@@ -4,6 +4,7 @@ import { getAllBooks } from "@/lib/books/bookService"
 import { getBaseUrl } from "@/lib/seo/core"
 import { isThinPyqPaper } from "@/lib/seo/adapters/pyq-paper"
 import { deriveLessonSlug } from "@/lib/tutorials/lesson-slug"
+import { CONTENT_DATES, sitemapLastMod } from "@/lib/seo/content-dates"
 
 export const revalidate = 3600 // 1 hour
 
@@ -25,109 +26,109 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const staticRoutes: MetadataRoute.Sitemap = [
         {
             url: `${baseUrl}/`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.home),
             changeFrequency: "daily",
             priority: 1.0,
         },
         {
             url: `${baseUrl}/about`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.about),
             changeFrequency: "monthly",
             priority: 0.7,
         },
         {
             url: `${baseUrl}/courses`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.courses),
             changeFrequency: "daily",
             priority: 0.9,
         },
         {
             url: `${baseUrl}/books`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.books),
             changeFrequency: "daily",
             priority: 0.9,
         },
         {
             url: `${baseUrl}/test-series`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.testSeries),
             changeFrequency: "daily",
             priority: 0.9,
         },
         {
             url: `${baseUrl}/tutorials`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.tutorials),
             changeFrequency: "daily",
             priority: 0.8,
         },
         {
             url: `${baseUrl}/current-affairs-quizzes`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.currentAffairsQuizzes),
             changeFrequency: "daily",
             priority: 0.8,
         },
         {
             url: `${baseUrl}/bpsc`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.bpscHub),
             changeFrequency: "daily",
             priority: 0.9,
         },
         {
             url: `${baseUrl}/pyqs`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.pyqs),
             changeFrequency: "daily",
             priority: 0.8,
         },
         {
             url: `${baseUrl}/pyqs/71st-bpsc-prelims-solved`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.pyq71stSolved),
             changeFrequency: "weekly",
             priority: 0.9,
         },
         {
             url: `${baseUrl}/pyqs/70th-bpsc-prelims-solved`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.pyq70thSolved),
             changeFrequency: "weekly",
             priority: 0.9,
         },
         {
             url: `${baseUrl}/practice`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.practice),
             changeFrequency: "weekly",
             priority: 0.7,
         },
         {
             url: `${baseUrl}/shipping`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.shipping),
             changeFrequency: "monthly",
             priority: 0.5,
         },
         {
             url: `${baseUrl}/terms`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.terms),
             changeFrequency: "monthly",
             priority: 0.5,
         },
         {
             url: `${baseUrl}/privacy`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.privacy),
             changeFrequency: "monthly",
             priority: 0.5,
         },
         {
             url: `${baseUrl}/refund`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.refund),
             changeFrequency: "monthly",
             priority: 0.5,
         },
         {
             url: `${baseUrl}/contact`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.contact),
             changeFrequency: "monthly",
             priority: 0.6,
         },
         {
             url: `${baseUrl}/pricing`,
-            lastModified: new Date(),
+            ...sitemapLastMod(CONTENT_DATES.pricing),
             changeFrequency: "weekly",
             priority: 0.7,
         },
@@ -154,7 +155,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 isArchived: false,
                 slug: { notIn: ["current-affairs-system-series", "pyq-system-series", "unassigned-tests-system-series"] },
             },
-            select: { slug: true },
+            select: { slug: true, updatedAt: true },
             take: 500,
         }),
         prisma.examTest.findMany({
@@ -217,7 +218,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .filter((c) => !!c.slug)
         .map((c) => ({
             url: `${baseUrl}/courses/${c.slug}`,
-            lastModified: c.updatedAt || new Date(),
+            ...sitemapLastMod(c.updatedAt),
             changeFrequency: "weekly",
             priority: 0.8,
         }))
@@ -226,7 +227,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .filter((b) => !!b.slug || !!b.id)
         .map((b) => ({
             url: `${baseUrl}/books/${b.slug || b.id}`,
-            lastModified: new Date(),
+            ...sitemapLastMod(b.updatedAt),
             changeFrequency: "weekly",
             priority: 0.8,
         }))
@@ -235,7 +236,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .filter((s) => !!s.slug)
         .map((s) => ({
             url: `${baseUrl}/test-series/${s.slug}`,
-            lastModified: new Date(),
+            ...sitemapLastMod(s.updatedAt),
             changeFrequency: "weekly",
             priority: 0.8,
         }))
@@ -244,7 +245,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const quizUrls: MetadataRoute.Sitemap = publishedQuizzes
         .map((q) => ({
             url: `${baseUrl}/current-affairs-quizzes/${getQuizSlug(q)}`,
-            lastModified: q.updatedAt || new Date(),
+            ...sitemapLastMod(q.updatedAt),
             changeFrequency: "daily",
             priority: 0.8,
         }))
@@ -256,7 +257,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         })
         .map((c) => ({
             url: `${baseUrl}/tutorials/${c.slug}`,
-            lastModified: c.updatedAt || new Date(),
+            ...sitemapLastMod(c.updatedAt),
             changeFrequency: "weekly" as const,
             priority: 0.7,
         }))
@@ -265,7 +266,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .filter((p) => !!p.slug)
         .map((p) => ({
             url: `${baseUrl}/pyqs/${p.slug}`,
-            lastModified: p.updatedAt || new Date(),
+            ...sitemapLastMod(p.updatedAt),
             changeFrequency: "weekly" as const,
             priority: 0.8,
         }))
@@ -274,7 +275,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .filter((p) => !isThinPyqPaper(p) && !!p.category?.slug && !!p.slug)
         .map((p) => ({
             url: `${baseUrl}/pyqs/${p.category.slug}/${p.slug}`,
-            lastModified: p.updatedAt || new Date(),
+            ...sitemapLastMod(p.updatedAt),
             changeFrequency: "weekly" as const,
             priority: 0.8,
         }))
@@ -288,7 +289,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 totalLessonsCount++
                 tutorialLessonUrls.push({
                     url: `${baseUrl}/tutorials/${c.slug}/${deriveLessonSlug(l)}`,
-                    lastModified: c.updatedAt || new Date(),
+                    ...sitemapLastMod(c.updatedAt),
                     changeFrequency: "weekly" as const,
                     priority: 0.7,
                 })

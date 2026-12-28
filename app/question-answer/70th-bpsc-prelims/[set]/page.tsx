@@ -4,12 +4,18 @@ import { BPSC_70TH_QUESTIONS } from "@/data/pyq-solved/bpsc-70th"
 import { Bpsc70thSetView } from "@/components/question-answer/Bpsc70thSetView"
 import { findRelevantSeries, type SeriesPromo } from "@/lib/pyq/series-match"
 import { parseBpscSetSlug } from "@/lib/modules/content-engine/paths"
-import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
+import {
+  SeoJsonLd,
+  buildBreadcrumbListJsonLd,
+  buildMetadata,
+  canonicalUrl,
+  getBaseUrl,
+} from "@/lib/seo"
 
 const QUESTIONS_PER_SET = 10
 const TOTAL_SETS = Math.ceil(BPSC_70TH_QUESTIONS.length / QUESTIONS_PER_SET)
 
-export const dynamic = "force-dynamic"
+export const revalidate = 3600
 
 export async function generateStaticParams() {
   return Array.from({ length: TOTAL_SETS }, (_, i) => ({
@@ -33,14 +39,19 @@ export async function generateMetadata({
   const { setNumber } = parsed
   const startQ = (setNumber - 1) * QUESTIONS_PER_SET + 1
   const endQ = Math.min(setNumber * QUESTIONS_PER_SET, BPSC_70TH_QUESTIONS.length)
-  const canonical = canonicalUrl(`/question-answer/70th-bpsc-prelims/set-${setNumber}`)
-
-  return {
+  return buildMetadata({
     title: `70th BPSC Prelims Q${startQ}–Q${endQ} (Set ${setNumber}) — Solved Questions & Answers`,
     description: `Practice 70th BPSC Prelims questions ${startQ} to ${endQ} with interactive MCQs, official answer key, structured explanations, tables, flowcharts, and factual corrections.`,
-    ...(canonical ? { alternates: { canonical } } : {}),
-    robots: "index, follow",
-  }
+    canonicalPath: `/question-answer/70th-bpsc-prelims/set-${setNumber}`,
+    isPublished: true,
+    isIndexable: true,
+    keywords: [
+      `70th BPSC Prelims set ${setNumber}`,
+      `70th BPSC Prelims Q${startQ}-${endQ}`,
+      "70th BPSC Prelims preliminary exam solved questions",
+      "BPSC prelims practice set",
+    ],
+  })
 }
 
 export default async function Bpsc70thQuestionSetPage({
