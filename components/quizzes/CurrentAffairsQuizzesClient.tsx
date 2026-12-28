@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
+import { downloadPdfWithErrorHandling } from "@/lib/pdf/download-resume"
 import {
   Sparkles,
   Search,
@@ -109,7 +110,7 @@ export default function CurrentAffairsQuizzesClient({
   userRole,
   userId,
 }: Props) {
-  const { data: session } = useSession()
+  const { data: session, status: sessionStatus } = useSession()
   const { selectedGoal, selectedGoals, selectedGoalIds } = useGoal()
   const { openMobileAuth } = useMobileAuth()
 
@@ -117,7 +118,9 @@ export default function CurrentAffairsQuizzesClient({
   const isTeacher = effectiveRole === "TEACHER"
   const isAdmin = effectiveRole === "ADMIN"
   const isTeacherOrAdmin = isTeacher || isAdmin
-  const isGuest = !session?.user && !userId
+  const isSessionLoading = sessionStatus === "loading" && !userId
+  const isGuest = !isSessionLoading && !session?.user && !userId
+  const [pdfDownloadError, setPdfDownloadError] = useState<string | null>(null)
 
   // PDFs state
   const [pdfs, setPdfs] = useState<CurrentAffairsPdfDoc[]>(initialPdfs)
@@ -208,24 +211,14 @@ export default function CurrentAffairsQuizzesClient({
 
   // PDF download handling with guest login popup (OTP + Google) & auto-resume
   const handlePdfDownload = (doc: CurrentAffairsPdfDoc, lang: "en" | "hi") => {
+    setPdfDownloadError(null)
+    // Wait while NextAuth resolves the session; never treat loading as guest.
+    if (isSessionLoading) return
+
     const downloadUrl = `/api/current-affairs/file/${doc.id}?lang=${lang}&download=1`
     const fileName = `${doc.title}_${lang.toUpperCase()}.pdf`
 
-    const startDownload = () => {
-      const link = document.createElement("a")
-      link.href = downloadUrl
-      link.setAttribute("download", fileName)
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-
-      // Optimistically update local download count
-      setPdfs((prev) =>
-        prev.map((p) => (p.id === doc.id ? { ...p, downloadCount: (p.downloadCount || 0) + 1 } : p))
-      )
-    }
-
-    if (isGuest) {
+    const openLogin = () => {
       const currentPath =
         typeof window !== "undefined"
           ? window.location.pathname + window.location.search
@@ -236,6 +229,27 @@ export default function CurrentAffairsQuizzesClient({
         callbackUrl,
         onSuccess: startDownload,
       })
+    }
+
+    const startDownload = () => {
+      void downloadPdfWithErrorHandling(downloadUrl, fileName).then((res) => {
+        if (!res.ok) {
+          if (res.reason === "auth_required") {
+            openLogin()
+            return
+          }
+          setPdfDownloadError(res.message)
+          return
+        }
+        // Optimistically update local download count only when download succeeded
+        setPdfs((prev) =>
+          prev.map((p) => (p.id === doc.id ? { ...p, downloadCount: (p.downloadCount || 0) + 1 } : p))
+        )
+      })
+    }
+
+    if (isGuest) {
+      openLogin()
       return
     }
 
@@ -611,6 +625,23 @@ export default function CurrentAffairsQuizzesClient({
         )}
 
         {/* PDF Cards Grid */}
+        {pdfDownloadError && (
+          <div
+            role="alert"
+            data-testid="ca-pdf-download-error"
+            className="mb-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium text-destructive"
+          >
+            <span>{pdfDownloadError}</span>
+            <button
+              type="button"
+              onClick={() => setPdfDownloadError(null)}
+              className="text-xs font-semibold underline shrink-0 cursor-pointer"
+              aria-label="Dismiss download error"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
         {filteredPdfs.length === 0 ? (
           pdfs.length === 0 || !hasPdfFilters ? (
             <EmptyState

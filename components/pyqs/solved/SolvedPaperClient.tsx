@@ -7,7 +7,7 @@ import type { OptionLetter, SolvedPaperMeta, SolvedQuestion } from "@/data/pyq-s
 import type { SeriesPromo } from "@/lib/pyq/series-match"
 import { PassBanner } from "@/components/test-series/PassBanner"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
-import { buildDownloadCallbackUrl, triggerBrowserPdfDownload } from "@/lib/pdf/download-resume"
+import { buildDownloadCallbackUrl, downloadPdfWithErrorHandling } from "@/lib/pdf/download-resume"
 import { trackEvent } from "@/lib/analytics/events"
 import { SolvedQuestionCard } from "./SolvedQuestionCard"
 import {
@@ -54,6 +54,8 @@ export function SolvedPaperClient({
   const [jumpInput, setJumpInput] = useState("")
   const [copied, setCopied] = useState(false)
   const [shareError, setShareError] = useState(false)
+  const [downloadBusy, setDownloadBusy] = useState(false)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
 
   const is70thPaper = meta.slug.includes("70th")
   const siblingPaperHref = is70thPaper
@@ -230,24 +232,44 @@ export function SolvedPaperClient({
   const pdfDownloadUrl = `/api/pyqs/solved/${encodeURIComponent(meta.slug)}/pdf${setParam}`
   const pdfFileName = `${meta.slug}.pdf`
 
+  const openLoginForDownload = () => {
+    const currentPath =
+      typeof window !== "undefined"
+        ? window.location.pathname + window.location.search
+        : `/pyqs/${meta.slug}`
+    openMobileAuth({
+      actionType: "download",
+      callbackUrl: buildDownloadCallbackUrl(currentPath, pdfDownloadUrl, `/pyqs/${meta.slug}`),
+      onSuccess: () => {
+        void startPdfDownload()
+      },
+    })
+  }
+
+  const startPdfDownload = async () => {
+    setDownloadBusy(true)
+    setDownloadError(null)
+    const res = await downloadPdfWithErrorHandling(pdfDownloadUrl, pdfFileName)
+    setDownloadBusy(false)
+    if (!res.ok) {
+      if (res.reason === "auth_required") {
+        openLoginForDownload()
+        return
+      }
+      setDownloadError(res.message)
+    }
+  }
+
   const handleDownloadPdf = () => {
+    setDownloadError(null)
+    // Wait while NextAuth resolves the session; never treat loading as guest.
+    if (sessionStatus === "loading") return
     trackAction("print")
-    const isAuthenticated = sessionStatus === "authenticated"
-    if (!isAuthenticated) {
-      const currentPath =
-        typeof window !== "undefined"
-          ? window.location.pathname + window.location.search
-          : `/pyqs/${meta.slug}`
-      openMobileAuth({
-        actionType: "download",
-        callbackUrl: buildDownloadCallbackUrl(currentPath, pdfDownloadUrl, `/pyqs/${meta.slug}`),
-        onSuccess: () => {
-          triggerBrowserPdfDownload(pdfDownloadUrl, pdfFileName)
-        },
-      })
+    if (sessionStatus !== "authenticated") {
+      openLoginForDownload()
       return
     }
-    triggerBrowserPdfDownload(pdfDownloadUrl, pdfFileName)
+    void startPdfDownload()
   }
 
   // Group filtered questions by section so section headers render cleanly
@@ -415,14 +437,38 @@ export function SolvedPaperClient({
             <button
               type="button"
               onClick={handleDownloadPdf}
+              disabled={sessionStatus === "loading" || downloadBusy}
               data-testid="solved-paper-print-btn"
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-white text-[#0F2942] hover:bg-slate-100 text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-white text-[#0F2942] hover:bg-slate-100 disabled:opacity-70 disabled:cursor-wait text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
-              <span>Download Solution PDF</span>
+              <span>
+                {sessionStatus === "loading"
+                  ? "Checking session..."
+                  : downloadBusy
+                    ? "Preparing PDF..."
+                    : "Download Solution PDF"}
+              </span>
             </button>
           </div>
         </div>
+        {downloadError && (
+          <div
+            role="alert"
+            data-testid="solved-paper-download-error"
+            className="rounded-xl bg-red-500/20 border border-red-200/40 px-3 py-2 text-xs sm:text-sm font-semibold text-white flex items-center justify-between gap-2 print:hidden"
+          >
+            <span>{downloadError}</span>
+            <button
+              type="button"
+              onClick={() => setDownloadError(null)}
+              className="text-xs underline shrink-0 cursor-pointer"
+              aria-label="Dismiss download error"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         <div className="space-y-2 max-w-4xl">
           <h1 className="text-xl sm:text-3xl font-black tracking-tight leading-tight">
