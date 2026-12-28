@@ -32,18 +32,23 @@ import {
 
 interface BookDetailsClientProps {
   initialBook?: Book | null
+  initialRelatedBooks?: Book[]
   slug: string
   hasActivePass?: boolean
 }
 
-function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDetailsClientProps) {
-  const [book, setBook] = useState<Book>(() => {
+function BookDetailsContent({
+  initialBook,
+  initialRelatedBooks,
+  slug,
+  hasActivePass = false,
+}: BookDetailsClientProps) {
+  const [book] = useState<Book>(() => {
     if (initialBook) return initialBook
     const local = BOOKS_DATA.find((b) => b.slug === slug || b.id === slug)
     return local || BOOKS_DATA[0]
   })
 
-  const [allBooks, setAllBooks] = useState<Book[]>(BOOKS_DATA)
   const [isReaderModalOpen, setIsReaderModalOpen] = useState(false)
   const [copiedShare, setCopiedShare] = useState(false)
 
@@ -55,26 +60,6 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
   const isOwned = isBookOwned(book.id) || Boolean(hasActivePass)
 
   const isItemInCart = items.some((i) => i.bookId === book.id)
-
-  useEffect(() => {
-    fetch(`/api/books/${slug}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.data) {
-          setBook(data.data)
-        }
-      })
-      .catch(() => {})
-
-    fetch("/api/books")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.data)) {
-          setAllBooks(data.data)
-        }
-      })
-      .catch(() => {})
-  }, [slug])
 
   // Images list for gallery (includes IET sample images fallback if applicable)
   const galleryImages = resolveBookGalleryImages(book)
@@ -121,10 +106,13 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
     }
   }
 
-  // Related books in the same category
-  const relatedBooks = allBooks
-    .filter((b) => b.id !== book.id && (b.category === book.category || b.subject === book.subject))
-    .slice(0, 4)
+  // Related books in the same category (server-provided when available)
+  const relatedBooks =
+    initialRelatedBooks && initialRelatedBooks.length > 0
+      ? initialRelatedBooks
+      : BOOKS_DATA.filter(
+          (b) => b.id !== book.id && (b.category === book.category || b.subject === book.subject)
+        ).slice(0, 4)
 
   return (
     <div className="min-h-screen bg-[#f1f2f4] dark:bg-slate-950 pb-24">
@@ -133,22 +121,22 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-6">
         {/* Breadcrumb Navigation & Share Button */}
-        <div className="flex items-center justify-between gap-3 text-xs text-gray-500 dark:text-gray-400 flex-wrap">
+        <div className="flex items-center justify-between gap-3 text-xs text-gray-600 dark:text-gray-400 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
             <Link href="/books" className="hover:text-black dark:hover:text-white font-semibold">
               Books
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+            <ChevronRight className="w-3.5 h-3.5 text-gray-500" />
             <Link href="/books" className="hover:text-black dark:hover:text-white">
               {book.category}
             </Link>
             {book.subcategory && (
               <>
-                <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+                <ChevronRight className="w-3.5 h-3.5 text-gray-500" />
                 <span className="hover:text-black dark:hover:text-white">{book.subcategory}</span>
               </>
             )}
-            <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+            <ChevronRight className="w-3.5 h-3.5 text-gray-500" />
             <span className="font-bold text-gray-900 dark:text-white truncate max-w-xs sm:max-w-md">
               {book.title}
             </span>
@@ -159,7 +147,7 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-300 font-bold text-xs transition-colors shadow-2xs"
           >
             {copiedShare ? (
-              <Check className="w-3.5 h-3.5 text-emerald-600" />
+              <Check className="w-3.5 h-3.5 text-emerald-700" />
             ) : (
               <Share2 className="w-3.5 h-3.5 text-gray-600 dark:text-gray-300" />
             )}
@@ -185,7 +173,7 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
             {isOwned && (
               <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 space-y-1.5">
                 <div className="flex items-center gap-2 font-black text-sm">
-                  <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                  <ShieldCheck className="w-5 h-5 text-emerald-700" />
                   <span>You already own this eBook</span>
                 </div>
                 <p className="text-xs text-emerald-700 dark:text-emerald-300">
@@ -212,7 +200,7 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
                 <span>By</span>
                 <span className="font-extrabold text-indigo-700 dark:text-indigo-400">{book.author}</span>
                 <span>&bull;</span>
-                <span className="text-gray-500">{book.publisher}</span>
+                <span className="text-gray-600 dark:text-gray-400">{book.publisher}</span>
               </div>
             </div>
 
@@ -225,18 +213,18 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
                       ₹{book.price.toLocaleString("en-IN")}
                     </span>
                     {(book.mrp || book.originalPrice || 0) > book.price && (
-                      <span className="text-base text-gray-400 line-through">
+                      <span className="text-base text-gray-600 dark:text-gray-400 line-through">
                         MRP ₹{(book.mrp || book.originalPrice || 0).toLocaleString("en-IN")}
                       </span>
                     )}
                     {book.discountPercent > 0 && (
-                      <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                      <span className="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
                         ({book.discountPercent}% OFF)
                       </span>
                     )}
                   </>
                 ) : (
-                  <span className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                  <span className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">
                     Included in AspirantBook Pass
                   </span>
                 )}
@@ -321,7 +309,7 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
                     data-track="book_action"
                     data-track-action="buy_now"
                     data-track-location="books_detail"
-                    className="min-h-11 py-3 px-4 rounded-xl bg-[#fb641b] hover:bg-[#e85813] text-white font-black text-sm transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-98"
+                    className="min-h-11 py-3 px-4 rounded-xl bg-[#c2410c] hover:bg-[#9a3412] text-white font-black text-sm transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-98"
                   >
                     <Zap className="w-4 h-4 fill-white" />
                     <span>Buy Now</span>
@@ -333,7 +321,7 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
                     data-track="book_action"
                     data-track-action="add_to_cart"
                     data-track-location="books_detail"
-                    className="min-h-11 py-3 px-4 rounded-xl border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-black text-sm transition-all flex items-center justify-center gap-2 shadow-sm active:scale-98"
+                    className="min-h-11 py-3 px-4 rounded-xl border-2 border-indigo-700 text-indigo-700 hover:bg-indigo-50 dark:border-indigo-400 dark:text-indigo-300 dark:hover:bg-indigo-950/40 font-black text-sm transition-all flex items-center justify-center gap-2 shadow-sm active:scale-98"
                   >
                     <ShoppingCart className="w-4 h-4" />
                     <span>{isItemInCart ? "In Cart (Add More)" : "Add to Cart"}</span>
@@ -487,16 +475,16 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
           <div className="pt-8 border-t border-gray-200 dark:border-slate-800 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-black text-gray-900 dark:text-white">
+                <h2 className="text-lg font-black text-gray-900 dark:text-white">
                   More from {book.category}
-                </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                </h2>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
                   Students who viewed this also explored these recommended eBooks
                 </p>
               </div>
               <Link
                 href="/books"
-                className="text-xs font-bold text-sky-600 hover:underline"
+                className="text-xs font-bold text-sky-700 dark:text-sky-400 hover:underline min-h-11 inline-flex items-center px-2"
               >
                 View all
               </Link>
@@ -518,7 +506,7 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
             <a
               href={`/api/books/${book.id}/download?download=true`}
               download
-              className="flex-1 py-3 px-3 rounded-xl border-2 border-emerald-600 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs flex items-center justify-center gap-1 active:scale-95"
+              className="flex-1 min-h-11 py-3 px-3 rounded-xl border-2 border-emerald-700 text-emerald-700 dark:text-emerald-300 font-extrabold text-xs flex items-center justify-center gap-1 active:scale-95"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download</span>
@@ -526,7 +514,7 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
 
             <Link
               href={`/books/read/${encodeURIComponent(book.id)}`}
-              className="flex-1 py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center gap-1 shadow-md active:scale-95"
+              className="flex-1 min-h-11 py-3 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs flex items-center justify-center gap-1 shadow-md active:scale-95"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>Read Online</span>
@@ -540,7 +528,7 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
               data-track="book_action"
               data-track-action="add_to_cart"
               data-track-location="books_detail_sticky"
-              className="flex-1 py-3 px-3 rounded-xl border-2 border-indigo-600 text-indigo-600 font-extrabold text-xs flex items-center justify-center gap-1 active:scale-95"
+              className="flex-1 min-h-11 py-3 px-3 rounded-xl border-2 border-indigo-700 text-indigo-700 dark:border-indigo-400 dark:text-indigo-300 font-extrabold text-xs flex items-center justify-center gap-1 active:scale-95"
             >
               <ShoppingCart className="w-3.5 h-3.5" />
               <span>{isItemInCart ? "In Cart" : "Add to Cart"}</span>
@@ -552,7 +540,7 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
               data-track="book_action"
               data-track-action="buy_now"
               data-track-location="books_detail_sticky"
-              className="flex-1 py-3 px-3 rounded-xl bg-[#fb641b] hover:bg-[#e85813] text-white font-extrabold text-xs flex items-center justify-center gap-1 shadow-md active:scale-95"
+              className="flex-1 min-h-11 py-3 px-3 rounded-xl bg-[#c2410c] hover:bg-[#9a3412] text-white font-extrabold text-xs flex items-center justify-center gap-1 shadow-md active:scale-95"
             >
               <Zap className="w-3.5 h-3.5 fill-white" />
               <span>Buy Now</span>
@@ -575,11 +563,21 @@ function BookDetailsContent({ initialBook, slug, hasActivePass = false }: BookDe
   )
 }
 
-export default function BookDetailsClient({ initialBook, slug, hasActivePass }: BookDetailsClientProps) {
+export default function BookDetailsClient({
+  initialBook,
+  initialRelatedBooks,
+  slug,
+  hasActivePass,
+}: BookDetailsClientProps) {
   return (
     <BookCartProvider>
       <WishlistProvider>
-        <BookDetailsContent initialBook={initialBook} slug={slug} hasActivePass={hasActivePass} />
+        <BookDetailsContent
+          initialBook={initialBook}
+          initialRelatedBooks={initialRelatedBooks}
+          slug={slug}
+          hasActivePass={hasActivePass}
+        />
       </WishlistProvider>
     </BookCartProvider>
   )

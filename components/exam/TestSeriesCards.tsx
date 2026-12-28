@@ -168,9 +168,9 @@ export function TestSeriesCard({
                 </div>
 
                 {/* Title */}
-                <h3 className="text-sm sm:text-[15px] font-bold text-gray-900 dark:text-white leading-snug line-clamp-2 min-h-[42px] group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors">
+                <h2 className="text-sm sm:text-[15px] font-bold text-gray-900 dark:text-white leading-snug line-clamp-2 min-h-[42px] group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors">
                     {item.title}
-                </h3>
+                </h2>
 
                 {/* Total Tests | Free Tests Row (gap 8 to 12px from title) */}
                 <div className="text-xs font-semibold text-gray-700 dark:text-gray-300 mt-2.5 flex items-center gap-1.5 flex-wrap">

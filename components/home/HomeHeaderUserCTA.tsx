@@ -59,7 +59,7 @@ export default function HomeHeaderUserCTA({ initialSession }: HomeHeaderUserCTAP
                     prefetch={true}
                     data-track="cta_click"
                     data-track-location="header"
-                    className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-green-600 px-3 text-xs font-extrabold whitespace-nowrap text-white shadow-lg shadow-green-600/25 transition-all duration-200 hover:bg-green-700 hover:shadow-xl active:scale-95 sm:px-5 sm:text-sm"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-green-700 px-3 text-xs font-extrabold whitespace-nowrap text-white shadow-lg shadow-green-700/25 transition-all duration-200 hover:bg-green-800 hover:shadow-xl active:scale-95 sm:px-5 sm:text-sm"
                 >
                     <span>Get Started</span>
                 </Link>

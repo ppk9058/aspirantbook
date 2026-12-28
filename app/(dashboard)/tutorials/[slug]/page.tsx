@@ -1,4 +1,4 @@
-import React from "react"
+import React, { cache } from "react"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { isCourseVisibleToUser } from "@/lib/courses/visibility"
@@ -12,20 +12,27 @@ export const dynamic = "force-dynamic"
 import { adaptTutorialDetailSeo, buildTutorialDetailJsonLd, buildArticleJsonLd, canonicalUrl, SeoJsonLd } from "@/lib/seo"
 import { cleanTutorialMetaDescription, extractModuleHeadings } from "@/lib/tutorials/extract-seo"
 
+const getRequestSession = cache(async () => auth())
+
+const getTutorialCourseMeta = cache(async (slug: string) =>
+    prisma.course.findFirst({
+        where: { OR: [{ slug }, { id: slug }] },
+        select: { id: true, slug: true, title: true, description: true, status: true, isPublished: true, createdById: true, updatedAt: true },
+    })
+)
+
 export async function generateMetadata({
     params,
 }: {
     params: Promise<{ slug: string }>
 }) {
     const { slug } = await params
-    const session = await auth()
+    const [session, course] = await Promise.all([
+        getRequestSession(),
+        getTutorialCourseMeta(slug),
+    ])
     const userRole = session?.user?.role
     const userId = session?.user?.id
-
-    const course = await prisma.course.findFirst({
-        where: { OR: [{ slug }, { id: slug }] },
-        select: { id: true, slug: true, title: true, description: true, status: true, isPublished: true, createdById: true, updatedAt: true },
-    })
 
     if (!course || !isCourseVisibleToUser(course, userRole, userId)) {
         notFound()
@@ -45,13 +52,15 @@ export default async function TutorialSlugPage({
     params: Promise<{ slug: string }>
 }) {
     const { slug } = await params
-    const session = await auth()
+    const [session, headersList] = await Promise.all([
+        getRequestSession(),
+        headers(),
+    ])
     const userRole = session?.user?.role
     const userId = session?.user?.id
-    const headersList = await headers()
-    const isBot = await isVerifiedSearchEngineCrawler(headersList)
-
-    const course = await prisma.course.findFirst({
+    const [isBot, course] = await Promise.all([
+        isVerifiedSearchEngineCrawler(headersList),
+        prisma.course.findFirst({
         where: { OR: [{ slug }, { id: slug }] },
         include: {
             chapters: {
@@ -82,7 +91,7 @@ export default async function TutorialSlugPage({
                 },
             },
         },
-    })
+    })])
 
     if (!course || !isCourseVisibleToUser(course, userRole, userId) || !isTutorialCatalogEntry(course)) {
         notFound()

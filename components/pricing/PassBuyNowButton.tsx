@@ -98,7 +98,7 @@ export default function PassBuyNowButton({
             <Link
                 href="/dashboard"
                 data-testid="pass-go-to-dashboard"
-                className="w-full min-h-[52px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[52px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-base flex items-center justify-center gap-2 transition-colors"
             >
                 <CheckCircle2 className="h-5 w-5" />
                 Go to Dashboard
@@ -110,12 +110,12 @@ export default function PassBuyNowButton({
     if (checkoutStatus === "failed" && errorMessage) {
         return (
             <div className="space-y-3">
-                <div className="text-sm text-red-600 dark:text-red-400 text-center p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                <div className="text-sm text-red-700 dark:text-red-400 text-center p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
                     {errorMessage}
                 </div>
                 <button
                     onClick={handlePurchase}
-                    className="w-full min-h-[52px] rounded-xl bg-green-600 hover:bg-green-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-green-600/30 transition-all duration-200 flex items-center justify-center gap-2"
+                    className="w-full min-h-[52px] rounded-xl bg-green-700 hover:bg-green-800 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-green-700/30 transition-all duration-200 flex items-center justify-center gap-2"
                 >
                     <Zap className="h-5 w-5 fill-current" />
                     <span>Try Again</span>
@@ -139,7 +139,7 @@ export default function PassBuyNowButton({
             data-testid="pass-buy-now-btn"
             data-track="buy_pass_click"
             data-track-location="pricing"
-            className="w-full min-h-[52px] rounded-xl bg-green-600 hover:bg-green-700 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-green-600/30 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full min-h-[52px] rounded-xl bg-green-700 hover:bg-green-800 active:scale-[0.98] text-white font-extrabold text-base shadow-lg shadow-green-700/30 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
         >
             {isProcessing ? (
                 <>

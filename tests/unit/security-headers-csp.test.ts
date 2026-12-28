@@ -201,4 +201,22 @@ describe("R12-C: Security headers and CSP", () => {
     assert.ok(frameSrc.includes("blob:"), "frame-src must include blob:");
     assert.ok(frameSrc.includes("data:"), "frame-src must include data:");
   });
+
+  it("C-R12-15: CSP allows Cloudflare Web Analytics beacons only", async () => {
+    delete require.cache[require.resolve(nextConfigPath)];
+    const config = require(nextConfigPath);
+    headers = await config.headers();
+    const mainRoute = headers.find((h: any) => h.source === "/:path*");
+    const csp = mainRoute.headers.find((h: any) => h.key === "Content-Security-Policy");
+    const scriptSrc = csp.value.match(/script-src\s+([^;]+)/)?.[1] || "";
+    const connectSrc = csp.value.match(/connect-src\s+([^;]+)/)?.[1] || "";
+    assert.ok(
+      scriptSrc.includes("https://static.cloudflareinsights.com"),
+      "script-src must include https://static.cloudflareinsights.com"
+    );
+    assert.ok(
+      connectSrc.includes("https://cloudflareinsights.com"),
+      "connect-src must include https://cloudflareinsights.com"
+    );
+  });
 });
