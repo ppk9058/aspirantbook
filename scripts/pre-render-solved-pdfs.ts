@@ -97,7 +97,11 @@ async function main() {
       const targetUrl = `${baseUrl}${v.href}`
       console.log(`\nRendering ${targetUrl} ...`)
       const page = await browser.newPage()
-      await page.goto(targetUrl, { waitUntil: "networkidle", timeout: 90000 })
+      await page.goto(targetUrl, { waitUntil: "load", timeout: 90000 })
+      await page.evaluate(async () => {
+        await document.fonts.ready
+      })
+      await page.waitForTimeout(1000)
       await page.emulateMedia({ media: "print" })
       const rawPdf = Buffer.from(
         await page.pdf({
