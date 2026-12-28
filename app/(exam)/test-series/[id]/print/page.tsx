@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { Printer, ArrowLeft, Check, FileText } from "lucide-react"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
+import { PrintBrandOverlay } from "@/components/pdf/PrintBrandOverlay"
 
 const PRINT_QUESTIONS = [
     {
@@ -99,6 +100,7 @@ export default function PrintPaperPage() {
 
     return (
         <div className="min-h-screen bg-gray-100 text-gray-900 print:bg-white print:text-black">
+            <PrintBrandOverlay title="Question Paper" />
             {/* Screen Controls Header (Hidden in Print) */}
             <div className="print:hidden bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sticky top-0 z-30 shadow-xs">
                 <div className="flex items-center gap-3">

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, Suspense } from "react"
 import { useSearchParams, useParams, useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
+import { PrintBrandOverlay } from "@/components/pdf/PrintBrandOverlay"
 import {
   Trophy,
   Download,
@@ -710,7 +711,37 @@ function ResultContent() {
     }
   }
 
+  useEffect(() => {
+    if (status !== "authenticated" || typeof window === "undefined") return
+    const sp = new URLSearchParams(window.location.search)
+    if (sp.get("autoPrint") === "1") {
+      sp.delete("autoPrint")
+      const clean = `${window.location.pathname}${sp.toString() ? `?${sp.toString()}` : ""}`
+      window.history.replaceState({}, "", clean)
+      setActiveSection("questions")
+      setStatusFilter("all")
+      setAllExpanded(true)
+      setTimeout(() => window.print(), 150)
+    }
+  }, [status])
+
   const handleDownloadPdf = () => {
+    if (status !== "authenticated") {
+      const currentPath =
+        typeof window !== "undefined" ? window.location.pathname + window.location.search : "/"
+      const sep = currentPath.includes("?") ? "&" : "?"
+      openMobileAuth({
+        actionType: "download",
+        callbackUrl: `${currentPath}${sep}autoPrint=1`,
+        onSuccess: () => {
+          setActiveSection("questions")
+          setStatusFilter("all")
+          setAllExpanded(true)
+          setTimeout(() => window.print(), 150)
+        },
+      })
+      return
+    }
     setActiveSection("questions")
     setStatusFilter("all")
     setAllExpanded(true)
@@ -1840,7 +1871,7 @@ function ResultContent() {
         </button>
 
         <button
-          onClick={() => window.print()}
+          onClick={handleDownloadPdf}
           style={{
             display: "flex",
             alignItems: "center",
@@ -1862,6 +1893,8 @@ function ResultContent() {
           Download PDF
         </button>
       </div>
+
+      <PrintBrandOverlay title="Test Result & Analytics" />
 
       {/* ══ SOLUTION MODAL ═══════════════════════════════════════ */}
       {showSolution && <SolutionModal q={showSolution} onClose={() => setShowSolution(null)} />}

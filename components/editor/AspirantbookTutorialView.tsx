@@ -22,6 +22,7 @@ import { useTheme, type Theme } from "@/components/providers/ThemeProvider"
 import { whatsappSupportHref } from "@/components/layout/WhatsAppButton"
 import { useSession } from "next-auth/react"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
+import { PrintBrandOverlay } from "@/components/pdf/PrintBrandOverlay"
 import { RoseraRenderer, isFullDocumentHtml, sanitizeSectionId, type TutorialSectionItem } from "./RoseraRenderer"
 import { inlineFmt } from "@/lib/rosera/inline"
 import { AuthwallGate } from "@/components/authwall/AuthwallGate"
@@ -1211,6 +1212,8 @@ export function AspirantbookTutorialView({
                     border-color: var(--tutorial-green, #0e9f78);
                 }
             ` }} />
+
+            <PrintBrandOverlay title={meta.title || course.title} />
 
             {/* UNIFIED GLASSMORPHIC READER HEADER (56px) */}
             <header
