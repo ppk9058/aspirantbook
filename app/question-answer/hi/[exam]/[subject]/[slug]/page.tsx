@@ -28,7 +28,7 @@ export async function generateMetadata({
   const q = await getPublicQuestionBySlug(slug)
 
   if (!q || !q.slug || !q.isPublished) {
-    return { title: "Question Not Found | AspirantBook" }
+    return { title: "Question Not Found" }
   }
 
   const hiTr =
@@ -38,7 +38,7 @@ export async function generateMetadata({
     // The English question exists but has no Hindi twin yet. Keep the page
     // useful (and out of the index) instead of rendering a 404.
     return {
-      title: "यह प्रश्न हिन्दी में उपलब्ध नहीं है | AspirantBook",
+      title: "यह प्रश्न हिन्दी में उपलब्ध नहीं है",
       robots: { index: false, follow: true },
     }
   }

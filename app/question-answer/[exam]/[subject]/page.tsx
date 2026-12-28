@@ -1,10 +1,20 @@
 import { prisma } from "@/lib/prisma"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import Link from "next/link"
-import { unslugify, slugify, qaPath, topicHubPath } from "@/lib/modules/content-engine/paths"
+import {
+  unslugify,
+  slugify,
+  examHubPath,
+  yearHubPath,
+  subjectHubPath,
+  qaPath,
+  topicHubPath,
+} from "@/lib/modules/content-engine/paths"
+import { resolveExamBySlug, resolveSubjectBySlug } from "@/lib/modules/content-engine/db-service"
 import { Badge } from "@/components/ui/badge"
 import { BookOpen, Layers } from "lucide-react"
 import { Metadata } from "next"
+import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
 
 export const dynamic = "force-static"
 export const revalidate = 3600
@@ -32,13 +42,33 @@ export async function generateMetadata({
   params: Promise<{ exam: string; subject: string }>
 }): Promise<Metadata> {
   const { exam: examSlug, subject: yearOrSubject } = await params
-  const examName = unslugify(examSlug)
+  const resolvedExam = await resolveExamBySlug(examSlug)
+  const examName = resolvedExam || unslugify(examSlug)
   const isYear = /^(19[89]\d|20[0-3]\d)$/.test(yearOrSubject)
-  const label = isYear ? yearOrSubject : unslugify(yearOrSubject)
+  const resolvedSubject =
+    !isYear && resolvedExam
+      ? await resolveSubjectBySlug(resolvedExam, yearOrSubject)
+      : null
+  const label = isYear ? yearOrSubject : resolvedSubject || unslugify(yearOrSubject)
+  const isValid = Boolean(resolvedExam && (isYear || resolvedSubject))
+  const canonicalPath = resolvedExam
+    ? isYear
+      ? yearHubPath("en", resolvedExam, yearOrSubject)
+      : subjectHubPath("en", resolvedExam, resolvedSubject || yearOrSubject)
+    : ""
+  const canonical = canonicalPath ? canonicalUrl(canonicalPath) : ""
 
   return {
-    title: `${examName} ${label} Questions | AspirantBook`,
+    title: `${examName} ${label} Questions`,
     description: `Practice ${examName} questions for ${label} with verified answer keys and complete explanations.`,
+    ...(isValid && canonical
+      ? {
+          alternates: { canonical },
+          robots: "index, follow",
+        }
+      : {
+          robots: { index: false, follow: true },
+        }),
   }
 }
 
@@ -48,16 +78,26 @@ export default async function ExamYearOrSubjectPage({
   params: Promise<{ exam: string; subject: string }>
 }) {
   const { exam: examSlug, subject: yearOrSubject } = await params
-  const examName = unslugify(examSlug)
+  const resolvedExam = await resolveExamBySlug(examSlug)
+  if (!resolvedExam) {
+    notFound()
+  }
+
+  const canonicalExamSlug = slugify(resolvedExam)
   const isYear = /^(19[89]\d|20[0-3]\d)$/.test(yearOrSubject)
+  const baseUrl = getBaseUrl()
 
   if (isYear) {
+    if (examSlug !== canonicalExamSlug) {
+      permanentRedirect(yearHubPath("en", resolvedExam, yearOrSubject))
+    }
+
     // Year Hub
     const questions = await prisma.contentEngineQuestion.findMany({
       where: {
         isPublished: true,
         slug: { not: null },
-        exam: { equals: examName, mode: "insensitive" },
+        exam: { equals: resolvedExam, mode: "insensitive" },
         year: yearOrSubject,
       },
       take: 50,
@@ -78,17 +118,27 @@ export default async function ExamYearOrSubjectPage({
       notFound()
     }
 
-    const realExamName = questions[0].exam || examName
+    const realExamName = questions[0].exam || resolvedExam
+    const yearPath = yearHubPath("en", realExamName, yearOrSubject)
+    const breadcrumbJsonLd = buildBreadcrumbListJsonLd([
+      { name: "Home", url: canonicalUrl("/question-answer", baseUrl) || "/question-answer" },
+      {
+        name: realExamName,
+        url: canonicalUrl(examHubPath("en", realExamName), baseUrl) || examHubPath("en", realExamName),
+      },
+      { name: yearOrSubject, url: canonicalUrl(yearPath, baseUrl) || yearPath },
+    ])
 
     return (
       <div className="container mx-auto px-4 py-10 max-w-5xl space-y-8">
+        <SeoJsonLd schemas={[breadcrumbJsonLd]} />
         <div className="space-y-2">
           <div className="text-xs text-muted-foreground">
             <Link href="/question-answer" className="hover:text-foreground">
               Home
             </Link>{" "}
             &gt;{" "}
-            <Link href={`/question-answer/${slugify(realExamName)}`} className="hover:text-foreground">
+            <Link href={examHubPath("en", realExamName)} className="hover:text-foreground">
               {realExamName}
             </Link>{" "}
             &gt; <span className="text-foreground">{yearOrSubject}</span>
@@ -131,14 +181,23 @@ export default async function ExamYearOrSubjectPage({
   }
 
   // Subject Hub
-  const subjectName = unslugify(yearOrSubject)
+  const resolvedSubject = await resolveSubjectBySlug(resolvedExam, yearOrSubject)
+  if (!resolvedSubject) {
+    notFound()
+  }
+
+  const canonicalSubSlug = slugify(resolvedSubject)
+  if (examSlug !== canonicalExamSlug || yearOrSubject !== canonicalSubSlug) {
+    permanentRedirect(subjectHubPath("en", resolvedExam, resolvedSubject))
+  }
+
   const [questions, topics] = await Promise.all([
     prisma.contentEngineQuestion.findMany({
       where: {
         isPublished: true,
         slug: { not: null },
-        exam: { equals: examName, mode: "insensitive" },
-        sub: { equals: subjectName, mode: "insensitive" },
+        exam: { equals: resolvedExam, mode: "insensitive" },
+        sub: { equals: resolvedSubject, mode: "insensitive" },
       },
       take: 50,
       orderBy: { publishedAt: "desc" },
@@ -157,8 +216,8 @@ export default async function ExamYearOrSubjectPage({
       by: ["top"],
       where: {
         isPublished: true,
-        exam: { equals: examName, mode: "insensitive" },
-        sub: { equals: subjectName, mode: "insensitive" },
+        exam: { equals: resolvedExam, mode: "insensitive" },
+        sub: { equals: resolvedSubject, mode: "insensitive" },
       },
       _count: { id: true },
     }),
@@ -168,11 +227,21 @@ export default async function ExamYearOrSubjectPage({
     notFound()
   }
 
-  const realExamName = questions[0]?.exam || examName
-  const realSubjectName = questions[0]?.sub || subjectName
+  const realExamName = questions[0]?.exam || resolvedExam
+  const realSubjectName = questions[0]?.sub || resolvedSubject
+  const subPath = subjectHubPath("en", realExamName, realSubjectName)
+  const breadcrumbJsonLd = buildBreadcrumbListJsonLd([
+    { name: "Home", url: canonicalUrl("/question-answer", baseUrl) || "/question-answer" },
+    {
+      name: realExamName,
+      url: canonicalUrl(examHubPath("en", realExamName), baseUrl) || examHubPath("en", realExamName),
+    },
+    { name: realSubjectName, url: canonicalUrl(subPath, baseUrl) || subPath },
+  ])
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-5xl space-y-8">
+      <SeoJsonLd schemas={[breadcrumbJsonLd]} />
       <div className="space-y-2">
         <div className="text-xs text-muted-foreground">
           <Link href="/question-answer" className="hover:text-foreground">

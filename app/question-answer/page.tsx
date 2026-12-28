@@ -76,7 +76,7 @@ export async function generateMetadata({
   const baseHi = BASE_URL ? `${BASE_URL}/question-answer/hi` : "/question-answer/hi"
 
   return {
-    title: "Competitive Exam Previous Year Questions (PYQs) | AspirantBook",
+    title: "Competitive Exam Previous Year Questions (PYQs)",
     description:
       "Explore authentic previous year questions, answer keys, and detailed solutions for UPSC CSE, BPSC, UPPCS, RAS, and SSC CGL.",
     alternates: {

@@ -10,7 +10,7 @@ import { parse, parseWithDiagnostics, ParsedQuestion } from "./parser"
 import { nz, classify, inferRuns } from "./classifier"
 import { DEFAULT_EXAM_LIST } from "./exam-detector"
 import { evaluateQualityGates, GateResult } from "./quality-gates"
-import { makeQuestionSlug, qaPath } from "./paths"
+import { makeQuestionSlug, matchValueBySlug, qaPath } from "./paths"
 import { T } from "./taxonomy"
 import { revalidateTag, revalidatePath, unstable_cache } from "next/cache"
 
@@ -880,4 +880,98 @@ export async function readPublishedQuestionsForExport(params: {
   }
 
   return rows
+}
+
+/**
+ * Resolves the canonical DB `exam` value (e.g. "RAS/RTS", "UDA/LDA", "UPRO/ARO",
+ * "UPRO/RRO") for a URL slug where slashes and punctuation were normalized to hyphens.
+ */
+export async function resolveExamBySlug(
+  examSlug: string,
+  opts?: { requireHindi?: boolean }
+): Promise<string | null> {
+  const rows = await prisma.contentEngineQuestion.groupBy({
+    by: ["exam"],
+    where: {
+      isPublished: true,
+      exam: { not: null },
+      ...(opts?.requireHindi ? { translations: { some: { lang: "hi" } } } : {}),
+    },
+  })
+  return matchValueBySlug(
+    rows.map((r) => r.exam),
+    examSlug
+  )
+}
+
+/**
+ * Resolves the canonical DB `sub` value for a URL slug within an already-resolved exam.
+ */
+export async function resolveSubjectBySlug(
+  examName: string,
+  subjectSlug: string,
+  opts?: { requireHindi?: boolean }
+): Promise<string | null> {
+  const rows = await prisma.contentEngineQuestion.groupBy({
+    by: ["sub"],
+    where: {
+      isPublished: true,
+      exam: { equals: examName, mode: "insensitive" },
+      sub: { not: null },
+      ...(opts?.requireHindi ? { translations: { some: { lang: "hi" } } } : {}),
+    },
+  })
+  return matchValueBySlug(
+    rows.map((r) => r.sub),
+    subjectSlug
+  )
+}
+
+/**
+ * Resolves the canonical DB `top` value for a URL slug within an already-resolved exam and subject.
+ */
+export async function resolveTopicBySlug(
+  examName: string,
+  subjectName: string,
+  topicSlug: string,
+  opts?: { requireHindi?: boolean }
+): Promise<string | null> {
+  const rows = await prisma.contentEngineQuestion.groupBy({
+    by: ["top"],
+    where: {
+      isPublished: true,
+      exam: { equals: examName, mode: "insensitive" },
+      sub: { equals: subjectName, mode: "insensitive" },
+      top: { not: null },
+      ...(opts?.requireHindi ? { translations: { some: { lang: "hi" } } } : {}),
+    },
+  })
+  return matchValueBySlug(
+    rows.map((r) => r.top),
+    topicSlug
+  )
+}
+
+/**
+ * Returns true when at least one published question matching the filter has a
+ * human-reviewed Hindi translation. Used to gate robots indexing on Hindi hubs.
+ */
+export async function hasReviewedHindiMatch(filter: {
+  exam: string
+  year?: string
+  sub?: string
+  top?: string
+}): Promise<boolean> {
+  const match = await prisma.contentEngineQuestion.findFirst({
+    where: {
+      isPublished: true,
+      exam: { equals: filter.exam, mode: "insensitive" },
+      ...(filter.year ? { year: filter.year } : {}),
+      ...(filter.sub ? { sub: { equals: filter.sub, mode: "insensitive" } } : {}),
+      ...(filter.top ? { top: { equals: filter.top, mode: "insensitive" } } : {}),
+      translations: { some: { lang: "hi", isReviewed: true } },
+    },
+    select: { id: true },
+  })
+  return Boolean(match)
 }

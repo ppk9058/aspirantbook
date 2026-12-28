@@ -1,10 +1,24 @@
 import { prisma } from "@/lib/prisma"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import Link from "next/link"
-import { unslugify, slugify, qaPath } from "@/lib/modules/content-engine/paths"
-import { getHindiSubject, getHindiTopic } from "@/lib/modules/content-engine/taxonomy"
+import {
+  unslugify,
+  slugify,
+  examHubPath,
+  subjectHubPath,
+  topicHubPath,
+  qaPath,
+} from "@/lib/modules/content-engine/paths"
+import {
+  hasReviewedHindiMatch,
+  resolveExamBySlug,
+  resolveSubjectBySlug,
+  resolveTopicBySlug,
+} from "@/lib/modules/content-engine/db-service"
+import { getHindiSubject } from "@/lib/modules/content-engine/taxonomy"
 import { Badge } from "@/components/ui/badge"
 import { Metadata } from "next"
+import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
 
 export const dynamic = "force-static"
 export const revalidate = 3600
@@ -19,12 +33,33 @@ export async function generateMetadata({
   params: Promise<{ exam: string; subject: string; topic: string }>
 }): Promise<Metadata> {
   const { exam: examSlug, subject: subSlug, topic: topSlug } = await params
-  const exam = unslugify(examSlug)
-  const topic = unslugify(topSlug)
+  const resolvedExam = await resolveExamBySlug(examSlug, { requireHindi: true })
+  const resolvedSubject = resolvedExam
+    ? await resolveSubjectBySlug(resolvedExam, subSlug, { requireHindi: true })
+    : null
+  const resolvedTopic =
+    resolvedExam && resolvedSubject
+      ? await resolveTopicBySlug(resolvedExam, resolvedSubject, topSlug, { requireHindi: true })
+      : null
+  const exam = resolvedExam || unslugify(examSlug)
+  const topic = resolvedTopic || unslugify(topSlug)
+  const isValid = Boolean(resolvedExam && resolvedSubject && resolvedTopic)
+  const isReviewed = isValid
+    ? await hasReviewedHindiMatch({
+        exam: resolvedExam!,
+        sub: resolvedSubject!,
+        top: resolvedTopic!,
+      })
+    : false
+  const canonical = isValid
+    ? canonicalUrl(topicHubPath("hi", resolvedExam!, resolvedSubject!, resolvedTopic!))
+    : ""
 
   return {
-    title: `${topic} प्रश्नोत्तरी — ${exam} | AspirantBook`,
+    title: `${topic} प्रश्नोत्तरी — ${exam}`,
     description: `${exam} परीक्षा के ${topic} विषय पर आधारित बहुविकल्पीय प्रश्न और हिन्दी समाधान।`,
+    ...(isValid && canonical ? { alternates: { canonical } } : {}),
+    robots: isReviewed ? "index, follow" : "noindex, follow",
   }
 }
 
@@ -34,17 +69,35 @@ export default async function HindiTopicHubPage({
   params: Promise<{ exam: string; subject: string; topic: string }>
 }) {
   const { exam: examSlug, subject: subSlug, topic: topSlug } = await params
-  const exam = unslugify(examSlug)
-  const subject = unslugify(subSlug)
-  const topic = unslugify(topSlug)
+  const resolvedExam = await resolveExamBySlug(examSlug, { requireHindi: true })
+  const resolvedSubject = resolvedExam
+    ? await resolveSubjectBySlug(resolvedExam, subSlug, { requireHindi: true })
+    : null
+  const resolvedTopic =
+    resolvedExam && resolvedSubject
+      ? await resolveTopicBySlug(resolvedExam, resolvedSubject, topSlug, { requireHindi: true })
+      : null
+
+  if (!resolvedExam || !resolvedSubject || !resolvedTopic) {
+    notFound()
+  }
+
+  const canonicalPath = topicHubPath("hi", resolvedExam, resolvedSubject, resolvedTopic)
+  if (
+    examSlug !== slugify(resolvedExam) ||
+    subSlug !== slugify(resolvedSubject) ||
+    topSlug !== slugify(resolvedTopic)
+  ) {
+    permanentRedirect(canonicalPath)
+  }
 
   const questions = await prisma.contentEngineQuestion.findMany({
     where: {
       isPublished: true,
       slug: { not: null },
-      exam: { equals: exam, mode: "insensitive" },
-      sub: { equals: subject, mode: "insensitive" },
-      top: { equals: topic, mode: "insensitive" },
+      exam: { equals: resolvedExam, mode: "insensitive" },
+      sub: { equals: resolvedSubject, mode: "insensitive" },
+      top: { equals: resolvedTopic, mode: "insensitive" },
       translations: { some: { lang: "hi" } },
     },
     take: 50,
@@ -69,12 +122,33 @@ export default async function HindiTopicHubPage({
     notFound()
   }
 
-  const realExam = questions[0].exam || exam
-  const realSubject = questions[0].sub || subject
-  const realTopic = questions[0].top || topic
+  const realExam = questions[0].exam || resolvedExam
+  const realSubject = questions[0].sub || resolvedSubject
+  const realTopic = questions[0].top || resolvedTopic
+  const baseUrl = getBaseUrl()
+  const breadcrumbJsonLd = buildBreadcrumbListJsonLd([
+    { name: "मुख्य पृष्ठ", url: canonicalUrl("/question-answer/hi", baseUrl) || "/question-answer/hi" },
+    {
+      name: realExam,
+      url: canonicalUrl(examHubPath("hi", realExam), baseUrl) || examHubPath("hi", realExam),
+    },
+    {
+      name: getHindiSubject(realSubject),
+      url:
+        canonicalUrl(subjectHubPath("hi", realExam, realSubject), baseUrl) ||
+        subjectHubPath("hi", realExam, realSubject),
+    },
+    {
+      name: realTopic,
+      url:
+        canonicalUrl(topicHubPath("hi", realExam, realSubject, realTopic), baseUrl) ||
+        topicHubPath("hi", realExam, realSubject, realTopic),
+    },
+  ])
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-5xl space-y-8">
+      <SeoJsonLd schemas={[breadcrumbJsonLd]} />
       <div className="space-y-2">
         <div className="text-xs text-muted-foreground">
           <Link href="/question-answer/hi" className="hover:text-foreground">

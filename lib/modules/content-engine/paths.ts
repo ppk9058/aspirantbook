@@ -24,6 +24,47 @@ export function unslugify(slug: string): string {
 }
 
 /**
+ * Resolves a canonical DB label (e.g. "RAS/RTS", "UDA/LDA", "UPRO/ARO", "UPRO/RRO")
+ * from a URL slug by comparing slugify(candidate) === slugify(slug).
+ * Returns null if no candidate matches.
+ */
+export function matchValueBySlug(
+  candidates: Iterable<string | null | undefined>,
+  slug: string
+): string | null {
+  const target = slugify(slug)
+  if (!target) return null
+  for (const candidate of candidates) {
+    if (candidate && slugify(candidate) === target) {
+      return candidate
+    }
+  }
+  return null
+}
+
+/**
+ * Parses a BPSC practice-set route segment such as "set-1" or "set-01".
+ * Returns isCanonical=false when the segment has leading zeros or non-lowercase casing
+ * so callers can 308-redirect to the canonical "/set-{setNumber}" URL.
+ */
+export function parseBpscSetSlug(
+  raw: string,
+  totalSets: number
+): { setNumber: number; isCanonical: boolean } | null {
+  const trimmed = raw.trim()
+  const m = /^set-(\d+)$/i.exec(trimmed)
+  if (!m) return null
+  const setNumber = Number(m[1])
+  if (!Number.isInteger(setNumber) || setNumber < 1 || setNumber > totalSets) {
+    return null
+  }
+  return {
+    setNumber,
+    isCanonical: trimmed === `set-${setNumber}` && raw === trimmed,
+  }
+}
+
+/**
  * Builds the canonical question URL path.
  *
  * Pattern:

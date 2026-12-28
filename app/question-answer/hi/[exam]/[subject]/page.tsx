@@ -1,10 +1,23 @@
 import { prisma } from "@/lib/prisma"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import Link from "next/link"
-import { unslugify, slugify, qaPath } from "@/lib/modules/content-engine/paths"
+import {
+  unslugify,
+  slugify,
+  examHubPath,
+  yearHubPath,
+  subjectHubPath,
+  qaPath,
+} from "@/lib/modules/content-engine/paths"
+import {
+  hasReviewedHindiMatch,
+  resolveExamBySlug,
+  resolveSubjectBySlug,
+} from "@/lib/modules/content-engine/db-service"
 import { getHindiSubject } from "@/lib/modules/content-engine/taxonomy"
 import { Badge } from "@/components/ui/badge"
 import { Metadata } from "next"
+import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
 
 export const dynamic = "force-static"
 export const revalidate = 3600
@@ -37,13 +50,33 @@ export async function generateMetadata({
   params: Promise<{ exam: string; subject: string }>
 }): Promise<Metadata> {
   const { exam: examSlug, subject: yearOrSubject } = await params
-  const examName = unslugify(examSlug)
+  const resolvedExam = await resolveExamBySlug(examSlug, { requireHindi: true })
+  const examName = resolvedExam || unslugify(examSlug)
   const isYear = /^(19[89]\d|20[0-3]\d)$/.test(yearOrSubject)
-  const label = isYear ? yearOrSubject : unslugify(yearOrSubject)
+  const resolvedSubject =
+    !isYear && resolvedExam
+      ? await resolveSubjectBySlug(resolvedExam, yearOrSubject, { requireHindi: true })
+      : null
+  const label = isYear ? yearOrSubject : resolvedSubject || unslugify(yearOrSubject)
+  const isValid = Boolean(resolvedExam && (isYear || resolvedSubject))
+  const isReviewed = isValid
+    ? await hasReviewedHindiMatch({
+        exam: resolvedExam!,
+        ...(isYear ? { year: yearOrSubject } : { sub: resolvedSubject! }),
+      })
+    : false
+  const canonicalPath = isValid
+    ? isYear
+      ? yearHubPath("hi", resolvedExam!, yearOrSubject)
+      : subjectHubPath("hi", resolvedExam!, resolvedSubject!)
+    : ""
+  const canonical = canonicalPath ? canonicalUrl(canonicalPath) : ""
 
   return {
-    title: `${examName} ${label} प्रश्नोत्तर (हिन्दी) | AspirantBook`,
+    title: `${examName} ${label} प्रश्नोत्तर (हिन्दी)`,
     description: `${examName} परीक्षा के ${label} विषय पर आधारित पिछले वर्षों के प्रश्न और हिन्दी समाधान।`,
+    ...(isValid && canonical ? { alternates: { canonical } } : {}),
+    robots: isReviewed ? "index, follow" : "noindex, follow",
   }
 }
 
@@ -53,20 +86,41 @@ export default async function HindiExamYearOrSubjectPage({
   params: Promise<{ exam: string; subject: string }>
 }) {
   const { exam: examSlug, subject: yearOrSubject } = await params
-  const examName = unslugify(examSlug)
+  const resolvedExam = await resolveExamBySlug(examSlug, { requireHindi: true })
+  if (!resolvedExam) {
+    notFound()
+  }
+
   const isYear = /^(19[89]\d|20[0-3]\d)$/.test(yearOrSubject)
+  const resolvedSubject = isYear
+    ? null
+    : await resolveSubjectBySlug(resolvedExam, yearOrSubject, { requireHindi: true })
+
+  if (!isYear && !resolvedSubject) {
+    notFound()
+  }
+
+  const canonicalPath = isYear
+    ? yearHubPath("hi", resolvedExam, yearOrSubject)
+    : subjectHubPath("hi", resolvedExam, resolvedSubject!)
+  if (
+    examSlug !== slugify(resolvedExam) ||
+    (!isYear && yearOrSubject !== slugify(resolvedSubject!))
+  ) {
+    permanentRedirect(canonicalPath)
+  }
 
   const whereClause: any = {
     isPublished: true,
     slug: { not: null },
-    exam: { equals: examName, mode: "insensitive" },
+    exam: { equals: resolvedExam, mode: "insensitive" },
     translations: { some: { lang: "hi" } },
   }
 
   if (isYear) {
     whereClause.year = yearOrSubject
   } else {
-    whereClause.sub = { equals: unslugify(yearOrSubject), mode: "insensitive" }
+    whereClause.sub = { equals: resolvedSubject!, mode: "insensitive" }
   }
 
   const questions = await prisma.contentEngineQuestion.findMany({
@@ -93,18 +147,31 @@ export default async function HindiExamYearOrSubjectPage({
     notFound()
   }
 
-  const realExamName = questions[0].exam || examName
+  const realExamName = questions[0].exam || resolvedExam
   const titleLabel = isYear ? `${yearOrSubject}` : getHindiSubject(questions[0].sub || "Uncategorized")
+  const baseUrl = getBaseUrl()
+  const finalPath = isYear
+    ? yearHubPath("hi", realExamName, yearOrSubject)
+    : subjectHubPath("hi", realExamName, questions[0].sub || resolvedSubject!)
+  const breadcrumbJsonLd = buildBreadcrumbListJsonLd([
+    { name: "मुख्य पृष्ठ", url: canonicalUrl("/question-answer/hi", baseUrl) || "/question-answer/hi" },
+    {
+      name: realExamName,
+      url: canonicalUrl(examHubPath("hi", realExamName), baseUrl) || examHubPath("hi", realExamName),
+    },
+    { name: titleLabel, url: canonicalUrl(finalPath, baseUrl) || finalPath },
+  ])
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-5xl space-y-8">
+      <SeoJsonLd schemas={[breadcrumbJsonLd]} />
       <div className="space-y-2">
         <div className="text-xs text-muted-foreground">
           <Link href="/question-answer/hi" className="hover:text-foreground">
             मुख्य पृष्ठ
           </Link>{" "}
           &gt;{" "}
-          <Link href={`/question-answer/hi/${slugify(realExamName)}`} className="hover:text-foreground">
+          <Link href={examHubPath("hi", realExamName)} className="hover:text-foreground">
             {realExamName}
           </Link>{" "}
           &gt; <span className="text-foreground">{titleLabel}</span>

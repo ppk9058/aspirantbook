@@ -1,12 +1,14 @@
 import { prisma } from "@/lib/prisma"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import Link from "next/link"
-import { unslugify, slugify, yearHubPath, qaPath } from "@/lib/modules/content-engine/paths"
+import { unslugify, slugify, examHubPath, yearHubPath, qaPath } from "@/lib/modules/content-engine/paths"
+import { hasReviewedHindiMatch, resolveExamBySlug } from "@/lib/modules/content-engine/db-service"
 import { getHindiSubject } from "@/lib/modules/content-engine/taxonomy"
 import { Badge } from "@/components/ui/badge"
-import { Calendar, Layers, BookOpen } from "lucide-react"
+import { Calendar, BookOpen } from "lucide-react"
 import { Metadata } from "next"
 import LanguageToggle from "@/components/question-answer/LanguageToggle"
+import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
 
 export const dynamic = "force-static"
 export const revalidate = 3600
@@ -33,10 +35,16 @@ export async function generateMetadata({
   params: Promise<{ exam: string }>
 }): Promise<Metadata> {
   const { exam: examSlug } = await params
-  const examName = unslugify(examSlug)
+  const resolvedExam = await resolveExamBySlug(examSlug, { requireHindi: true })
+  const examName = resolvedExam || unslugify(examSlug)
+  const isReviewed = resolvedExam ? await hasReviewedHindiMatch({ exam: resolvedExam }) : false
+  const canonical = resolvedExam ? canonicalUrl(examHubPath("hi", resolvedExam)) : ""
+
   return {
-    title: `${examName} पिछले वर्षों के प्रश्नोत्तर (हिन्दी) | AspirantBook`,
+    title: `${examName} पिछले वर्षों के प्रश्नोत्तर (हिन्दी)`,
     description: `${examName} परीक्षा के प्रामाणिक पिछले वर्षों के प्रश्नोत्तर और विस्तृत हिन्दी व्याख्या।`,
+    ...(resolvedExam && canonical ? { alternates: { canonical } } : {}),
+    robots: isReviewed ? "index, follow" : "noindex, follow",
   }
 }
 
@@ -46,14 +54,21 @@ export default async function HindiExamHubPage({
   params: Promise<{ exam: string }>
 }) {
   const { exam: examSlug } = await params
-  const examName = unslugify(examSlug)
+  const resolvedExam = await resolveExamBySlug(examSlug, { requireHindi: true })
+  if (!resolvedExam) {
+    notFound()
+  }
+
+  if (examSlug !== slugify(resolvedExam)) {
+    permanentRedirect(examHubPath("hi", resolvedExam))
+  }
 
   const [questions, years] = await Promise.all([
     prisma.contentEngineQuestion.findMany({
       where: {
         isPublished: true,
         slug: { not: null },
-        exam: { equals: examName, mode: "insensitive" },
+        exam: { equals: resolvedExam, mode: "insensitive" },
         translations: { some: { lang: "hi" } },
       },
       take: 20,
@@ -78,7 +93,7 @@ export default async function HindiExamHubPage({
       where: {
         isPublished: true,
         year: { not: null },
-        exam: { equals: examName, mode: "insensitive" },
+        exam: { equals: resolvedExam, mode: "insensitive" },
         translations: { some: { lang: "hi" } },
       },
       _count: { id: true },
@@ -90,10 +105,19 @@ export default async function HindiExamHubPage({
     notFound()
   }
 
-  const realExamName = questions[0]?.exam || examName
+  const realExamName = questions[0]?.exam || resolvedExam
+  const baseUrl = getBaseUrl()
+  const breadcrumbJsonLd = buildBreadcrumbListJsonLd([
+    { name: "मुख्य पृष्ठ", url: canonicalUrl("/question-answer/hi", baseUrl) || "/question-answer/hi" },
+    {
+      name: realExamName,
+      url: canonicalUrl(examHubPath("hi", realExamName), baseUrl) || examHubPath("hi", realExamName),
+    },
+  ])
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-5xl space-y-10">
+      <SeoJsonLd schemas={[breadcrumbJsonLd]} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-2">
           <div className="text-xs text-muted-foreground">
