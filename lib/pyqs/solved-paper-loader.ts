@@ -104,6 +104,14 @@ function setMemoryCache(
  */
 async function loadLocalFallback(slug: string): Promise<SolvedPaperPayload | null> {
   switch (slug) {
+    case "66th-bpsc-prelims-solved": {
+      const m = await import("@/data/pyq-solved/bpsc-66th")
+      return {
+        meta: m.BPSC_66TH_META,
+        questions: m.BPSC_66TH_QUESTIONS,
+        sections: m.BPSC_66TH_SECTIONS,
+      }
+    }
     case "67th-bpsc-prelims-solved": {
       const m = await import("@/data/pyq-solved/bpsc-67th")
       return {

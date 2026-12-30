@@ -99,7 +99,7 @@ test("listPublishedSolvedPapers rethrows runtime DB errors and never leaks DRAFT
       throw Object.assign(new Error("missing table"), { code: "P2021" })
     }
     const p2021List = await listPublishedSolvedPapers()
-    assert.equal(p2021List.length, 5)
+    assert.equal(p2021List.length, 6)
     assert.ok(p2021List.every((p) => p.fromFallback))
 
     // Table has rows, but all are DRAFT/ARCHIVED -> return [] (never fall back to registry!)
@@ -111,7 +111,7 @@ test("listPublishedSolvedPapers rethrows runtime DB errors and never leaks DRAFT
     // Brand-new empty table (0 total rows) -> fallback allowed
     ;(prisma.solvedPaper as any).count = async () => 0
     const emptyTable = await listPublishedSolvedPapers()
-    assert.equal(emptyTable.length, 5)
+    assert.equal(emptyTable.length, 6)
   } finally {
     restoreEnvAndPrisma()
   }

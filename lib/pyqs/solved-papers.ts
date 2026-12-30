@@ -20,6 +20,7 @@ export interface SolvedPaperEntry {
   questionCount: number
   badgeLabel: string
   isFree: boolean
+  answerKeyStatus?: "FINAL" | "PROVISIONAL" | "UNOFFICIAL" | "PENDING"
 }
 
 export const SOLVED_PAPERS_REGISTRY: SolvedPaperEntry[] = [
@@ -107,6 +108,24 @@ export const SOLVED_PAPERS_REGISTRY: SolvedPaperEntry[] = [
     questionCount: 150,
     badgeLabel: "67th BPSC Prelims · Solved",
     isFree: true,
+  },
+  {
+    slug: "66th-bpsc-prelims-solved",
+    examSlug: "bpsc",
+    examName: "BPSC",
+    year: 2020,
+    stage: "PRELIMS",
+    title: "66th BPSC Prelims — Complete Solved Question Paper (150 Questions)",
+    shortTitle: "66th BPSC Prelims (Series A)",
+    description:
+      "All 150 questions complete (Series A · Q1–Q150): 5-option (A–E) interactive MCQs, expanded explanations, structured comparison tables, Unicode math solutions, disputed-answer notes & downloadable PDF.",
+    href: "/pyqs/66th-bpsc-prelims-solved",
+    answerKeyHref: "/pyqs/66th-bpsc-prelims-solved#quick-revision-key",
+    pdfDownloadUrl: "/api/pyqs/solved/66th-bpsc-prelims-solved/pdf?set=a",
+    questionCount: 150,
+    badgeLabel: "66th BPSC Prelims · Series A",
+    isFree: true,
+    answerKeyStatus: "UNOFFICIAL",
   },
 ]
 

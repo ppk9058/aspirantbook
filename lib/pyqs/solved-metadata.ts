@@ -34,7 +34,7 @@ function entryToFallbackRecord(entry: SolvedPaperEntry): SolvedPaperMetaRecord {
     languages: ["en"],
     questionCount: entry.questionCount,
     sourceType: "OFFICIAL",
-    answerKeyStatus: entry.slug.startsWith("69th") ? "FINAL" : "PROVISIONAL",
+    answerKeyStatus: entry.answerKeyStatus ?? (entry.slug.startsWith("69th") ? "FINAL" : "PROVISIONAL"),
     r2Key: null,
     r2KeyHi: null,
     r2PdfKey: null,
