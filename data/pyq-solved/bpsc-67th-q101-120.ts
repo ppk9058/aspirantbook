@@ -3,56 +3,199 @@ import type { SolvedQuestion } from "./types"
 export const BPSC_67TH_Q101_120: SolvedQuestion[] = [
   {
     "number": 101,
-    "title": "Which Union Territory formed after the division of Jammu and Kashmir does not have a legislature?",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "title": "Which among the following is the main constituent of biogas?",
+    "section": "Questions 101–120 · Science, Polity & History",
     "sectionCode": "F",
-    "questionText": "Which Union Territory formed after the division of Jammu and Kashmir does not have a legislature?",
-    "options": [],
-    "correctAnswer": "C",
-    "correctAnswerDisplay": "(C) Ladakh",
+    "questionText": "Which among the following is the main constituent of biogas?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Propane"
+      },
+      {
+        "letter": "B",
+        "text": "Butane"
+      },
+      {
+        "letter": "C",
+        "text": "Ethane"
+      },
+      {
+        "letter": "D",
+        "text": "Methane"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Methane",
     "conceptSections": [
       {
-        "heading": "Key facts",
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Formation: Biogas is produced by anaerobic digestion of organic matter such as cattle dung, sewage and biodegradable waste.",
+          "Composition",
+          "Applications: Cooking, heating, electricity generation and upgraded biomethane as vehicle fuel."
+        ],
         "bullets": [
-          "The Jammu and Kashmir Reorganisation Act, 2019 reorganised the former State of Jammu and Kashmir into two Union Territories.",
-          "Effective date: 31 October 2019.",
-          "Union Territory of Jammu and Kashmir: has a legislature.",
-          "Union Territory of Ladakh: does not have a legislature.",
-          "Ladakh comprises the districts of Leh and Kargil in the reorganisation framework."
+          "Methane: principal combustible component.",
+          "Carbon dioxide: major non-combustible component.",
+          "Small quantities: hydrogen sulphide, water vapour, hydrogen and nitrogen."
         ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "D",
+        "verdict": "correct",
+        "text": "Correct answer: (D) Methane."
+      }
+    ],
+    "quickRevTopic": "Which among the following is the main constituent of biogas?"
+  },
+  {
+    "number": 102,
+    "title": "Which among the following would cause the bright red colour due to…",
+    "section": "Questions 101–120 · Science, Polity & History",
+    "sectionCode": "F",
+    "questionText": "Which among the following would cause the bright red colour due to bursting of crackers?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Sodium"
       },
       {
-        "heading": "Constitutional linkage",
-        "bullets": [
-          "Article 3: Parliament may form new states and alter areas, boundaries or names of existing states.",
-          "Article 239: Administration of Union Territories.",
-          "Article 239A: Special provision for creation of a legislature or Council of Ministers for certain Union Territories (historically associated with specified UTs; the J&K reorganisation law provides its legislature)."
-        ]
+        "letter": "B",
+        "text": "Sulphur"
       },
       {
-        "heading": "Compare",
+        "letter": "C",
+        "text": "Magnesium"
+      },
+      {
+        "letter": "D",
+        "text": "Strontium"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Strontium",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Flame-test principle: Excited electrons emit characteristic wavelengths of light as they return to lower energy levels.",
+          "Exam trap: Magnesium burns with an intense white light; it is not the standard source of red fireworks."
+        ],
         "tables": [
           {
             "headers": [
-              "Feature",
-              "Jammu and Kashmir UT",
-              "Ladakh UT"
+              "Element / compound",
+              "Typical colour"
             ],
             "rows": [
               [
-                "Legislature",
-                "Yes",
-                "No"
+                "Strontium salts",
+                "Red"
               ],
               [
-                "Reorganisation effective",
-                "31 October 2019",
-                "31 October 2019"
+                "Sodium salts",
+                "Yellow"
               ],
               [
-                "Status",
-                "UT with legislature",
-                "UT without legislature"
+                "Barium salts",
+                "Green"
+              ],
+              [
+                "Copper compounds",
+                "Blue/blue-green"
+              ],
+              [
+                "Calcium salts",
+                "Orange"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "D",
+        "verdict": "correct",
+        "text": "Correct answer: (D) Strontium."
+      }
+    ],
+    "quickRevTopic": "Which among the following would cause the bright red colour due to…"
+  },
+  {
+    "number": 103,
+    "title": "What are salt-loving plants called?",
+    "section": "Questions 101–120 · Science, Polity & History",
+    "sectionCode": "F",
+    "questionText": "What are salt-loving plants called?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Mesophytes"
+      },
+      {
+        "letter": "B",
+        "text": "Glyophytes"
+      },
+      {
+        "letter": "C",
+        "text": "Halophytes"
+      },
+      {
+        "letter": "D",
+        "text": "Xerophytes"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) Halophytes",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Halophytes are plants adapted to saline environments, such as salt marshes, coastal mudflats and mangrove ecosystems.",
+          "Adaptations: Salt exclusion, salt secretion, succulence and osmotic adjustment help halophytes survive high salinity."
+        ],
+        "tables": [
+          {
+            "headers": [
+              "Type",
+              "Habitat"
+            ],
+            "rows": [
+              [
+                "Hydrophytes",
+                "Aquatic / water-rich"
+              ],
+              [
+                "Xerophytes",
+                "Dry habitats"
+              ],
+              [
+                "Mesophytes",
+                "Moderate water conditions"
+              ],
+              [
+                "Halophytes",
+                "Saline habitats"
+              ],
+              [
+                "Glycophytes",
+                "Plants generally intolerant of high salinity"
               ]
             ]
           }
@@ -63,176 +206,54 @@ export const BPSC_67TH_Q101_120: SolvedQuestion[] = [
       {
         "letter": "C",
         "verdict": "correct",
-        "text": "Supplied key: (C) Ladakh. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (C) Halophytes."
       }
     ],
-    "quickRevTopic": "Which Union Territory formed after the division of Jammu and Kashmir does not have a legislature?",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Do not treat Jammu and Kashmir as a state after 31 October 2019. The reorganisation created two Union Territories, not two states."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 102,
-    "title": "Indian footballer who won the AIFF Men’s Player of the Year Award for 2021",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
-    "sectionCode": "F",
-    "questionText": "Indian footballer who won the AIFF Men’s Player of the Year Award for 2021",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Sandesh Jhingan",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Sandesh Jhingan was named the AIFF Men’s Player of the Year for 2021.",
-          "He is an Indian football defender, primarily known as a centre-back.",
-          "Governing body: All India Football Federation (AIFF).",
-          "AIFF was founded in 1937.",
-          "Headquarters: New Delhi.",
-          "India’s national football team is nicknamed the Blue Tigers."
-        ]
-      },
-      {
-        "heading": "BPSC angle",
-        "paragraphs": [
-          "Sports award questions commonly test the combination:"
-        ],
-        "bullets": [
-          "award name;",
-          "recipient;",
-          "year;",
-          "sport and governing body."
-        ]
-      },
-      {
-        "heading": "Do not confuse",
-        "paragraphs": [
-          "This question asks for the men’s award for 2021. The correct name among the options is Sandesh Jhingan."
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "B",
-        "verdict": "correct",
-        "text": "Supplied key: (B) Sandesh Jhingan. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Indian footballer who won the AIFF Men’s Player of the Year Award for 2021"
-  },
-  {
-    "number": 103,
-    "title": "Date on which PM-KISAN was started",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
-    "sectionCode": "F",
-    "questionText": "Date on which PM-KISAN was started",
-    "options": [],
-    "correctAnswer": "E",
-    "correctAnswerDisplay": "(E) None of the above/More than one of the above",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Scheme: Pradhan Mantri Kisan Samman Nidhi (PM-KISAN).",
-          "Announced in the Interim Union Budget: 1 February 2019.",
-          "Made effective retrospectively from: 1 December 2018.",
-          "Formally launched by Prime Minister Narendra Modi at Gorakhpur, Uttar Pradesh, on 24 February 2019.",
-          "Benefit: ₹6,000 per eligible farmer family per year, paid in three instalments of ₹2,000 each.",
-          "It is a Central Sector Scheme (fully funded by the Union Government)."
-        ]
-      },
-      {
-        "heading": "Timeline distinction",
-        "tables": [
-          {
-            "headers": [
-              "Date",
-              "What happened"
-            ],
-            "rows": [
-              [
-                "1 Dec 2018",
-                "Scheme effective date"
-              ],
-              [
-                "1 Feb 2019",
-                "Announced in Interim Budget"
-              ],
-              [
-                "24 Feb 2019",
-                "Formal launch and first instalment transfer"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "E",
-        "verdict": "correct",
-        "text": "Supplied key: (E) None of the above/More than one of the above. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Date on which PM-KISAN was started",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The options do not include the effective date (1 December 2018), announcement date (1 February 2019) or formal launch date (24 February 2019). Hence None of the above."
-        ]
-      }
-    ]
+    "quickRevTopic": "What are salt-loving plants called?"
   },
   {
     "number": 104,
-    "title": "India’s gold medal event at the Tokyo Olympics held in 2021",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "title": "Fungi are plants that lack",
+    "section": "Questions 101–120 · Science, Polity & History",
     "sectionCode": "F",
-    "questionText": "India’s gold medal event at the Tokyo Olympics held in 2021",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Javelin Throw",
-    "conceptSections": [
+    "questionText": "Fungi are plants that lack",
+    "options": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "Athlete: Neeraj Chopra.",
-          "Event: Men’s javelin throw.",
-          "Games: Tokyo 2020 Olympics, held in 2021 because of the COVID-19 pandemic.",
-          "Neeraj Chopra won gold on 7 August 2021.",
-          "His winning throw: 87.58 metres.",
-          "It was India’s first-ever Olympic gold medal in athletics.",
-          "He became the second individual Olympic gold medallist from India after Abhinav Bindra, who won 10 m air rifle gold at Beijing 2008."
-        ]
+        "letter": "A",
+        "text": "carbon dioxide"
       },
       {
-        "heading": "Compare India’s individual Olympic gold medallists",
-        "tables": [
-          {
-            "headers": [
-              "Athlete",
-              "Sport/event",
-              "Olympics"
-            ],
-            "rows": [
-              [
-                "Abhinav Bindra",
-                "10 m air rifle shooting",
-                "Beijing 2008"
-              ],
-              [
-                "Neeraj Chopra",
-                "Men’s javelin throw",
-                "Tokyo 2020 (held 2021)"
-              ]
-            ]
-          }
+        "letter": "B",
+        "text": "chlorophyll"
+      },
+      {
+        "letter": "C",
+        "text": "sunlight"
+      },
+      {
+        "letter": "D",
+        "text": "oxygen"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) chlorophyll",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Key characteristics",
+          "Exam trap: Fungi are not “plants that lack chlorophyll”; that is a simplified older description. Modern biology treats fungi as a separate kingdom."
+        ],
+        "bullets": [
+          "Lack chlorophyll and do not photosynthesise.",
+          "Obtain nutrients by absorption.",
+          "Cell walls generally contain chitin.",
+          "May be unicellular (yeast) or multicellular (moulds, mushrooms).",
+          "Examples: Yeast, Rhizopus (bread mould), Penicillium and mushrooms."
         ]
       }
     ],
@@ -240,136 +261,63 @@ export const BPSC_67TH_Q101_120: SolvedQuestion[] = [
       {
         "letter": "B",
         "verdict": "correct",
-        "text": "Supplied key: (B) Javelin Throw. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (B) chlorophyll."
       }
     ],
-    "quickRevTopic": "India’s gold medal event at the Tokyo Olympics held in 2021",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The official event name is Tokyo 2020, even though the Games took place in 2021."
-        ]
-      }
-    ]
+    "quickRevTopic": "Fungi are plants that lack"
   },
   {
     "number": 105,
-    "title": "India’s medal tally at the Tokyo Paralympics 2021",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "title": "Pollination is best defined as",
+    "section": "Questions 101–120 · Science, Polity & History",
     "sectionCode": "F",
-    "questionText": "India’s medal tally at the Tokyo Paralympics 2021",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) 19",
+    "questionText": "Pollination is best defined as",
+    "options": [
+      {
+        "letter": "A",
+        "text": "germination of pollen grains"
+      },
+      {
+        "letter": "B",
+        "text": "growth of pollen tube in ovule"
+      },
+      {
+        "letter": "C",
+        "text": "visiting flowers by insects"
+      },
+      {
+        "letter": "D",
+        "text": "transfer of pollen grain from anther to stigma"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) transfer of pollen grain from anther to stigma",
     "conceptSections": [
       {
-        "heading": "Key facts",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "India won 19 medals:"
+          "Pollination is the transfer of pollen grains from the anther (male reproductive part) to the stigma (part of the female reproductive organ).",
+          "Do not confuse pollination (pollen transfer), pollen germination (growth on stigma), and fertilisation (fusion of gametes)."
         ],
         "bullets": [
-          "Gold: 5",
-          "Silver: 8",
-          "Bronze: 6",
-          "Final position in medal table: 24th."
-        ]
-      },
-      {
-        "heading": "Medal breakdown",
-        "tables": [
-          {
-            "headers": [
-              "Medal",
-              "Number"
-            ],
-            "rows": [
-              [
-                "Gold",
-                "5"
-              ],
-              [
-                "Silver",
-                "8"
-              ],
-              [
-                "Bronze",
-                "6"
-              ],
-              [
-                "Total",
-                "19"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Important Indian medal winners",
-        "tables": [
-          {
-            "headers": [
-              "Athlete",
-              "Sport/event",
-              "Medal"
-            ],
-            "rows": [
-              [
-                "Avani Lekhara",
-                "Shooting, 10 m air rifle standing",
-                "Gold"
-              ],
-              [
-                "Sumit Antil",
-                "Javelin throw",
-                "Gold"
-              ],
-              [
-                "Devendra Jhajharia",
-                "Javelin throw",
-                "Silver"
-              ],
-              [
-                "Mariyappan Thangavelu",
-                "High jump",
-                "Silver"
-              ],
-              [
-                "Bhavina Patel",
-                "Table tennis",
-                "Silver"
-              ],
-              [
-                "Pramod Bhagat",
-                "Badminton",
-                "Gold"
-              ],
-              [
-                "Krishna Nagar",
-                "Badminton",
-                "Gold"
-              ]
-            ]
-          }
+          "Self-pollination: Pollen reaches the stigma of the same flower or another flower on the same plant.",
+          "Cross-pollination: Pollen is transferred to a flower on another plant of the same species.",
+          "Agents: Wind, water, insects, birds and other animals."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "A",
+        "letter": "D",
         "verdict": "correct",
-        "text": "Supplied key: (A) 19. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (D) transfer of pollen grain from anther to stigma."
       }
     ],
-    "quickRevTopic": "India’s medal tally at the Tokyo Paralympics 2021",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Do not confuse the Tokyo Olympics tally with the Tokyo Paralympics tally. The Paralympics total was 19."
-        ]
-      }
-    ]
+    "quickRevTopic": "Pollination is best defined as"
   },
   {
     "number": 106,

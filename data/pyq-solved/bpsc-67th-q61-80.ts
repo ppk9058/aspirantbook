@@ -3,256 +3,182 @@ import type { SolvedQuestion } from "./types"
 export const BPSC_67TH_Q61_80: SolvedQuestion[] = [
   {
     "number": 61,
-    "title": "Location of the pituitary gland",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Choose the option which is not part of the Saat Nischay-2 Scheme of Bihar.",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Location of the pituitary gland",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) Brain",
+    "questionText": "Choose the option which is not part of the Saat Nischay-2 Scheme of Bihar.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Strong woman, capable woman"
+      },
+      {
+        "letter": "B",
+        "text": "Irrigation water to every field"
+      },
+      {
+        "letter": "C",
+        "text": "Airways to everyone"
+      },
+      {
+        "letter": "D",
+        "text": "Yuva Shakti—Progress of Bihar"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) Airways to everyone",
     "conceptSections": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "Location: Base of the brain, below the hypothalamus.",
-          "Bony seat: Sella turcica, a depression in the sphenoid bone.",
-          "Connection: Infundibulum (pituitary stalk) connects it to the hypothalamus.",
-          "Other name: Hypophysis.",
-          "Functional label: Often called the “master gland”, because several hormones regulate other endocrine glands.",
-          "Size: Pea-sized; not literally the smallest endocrine gland in every anatomical classification.",
-          "Two main parts:",
-          "Anterior pituitary (adenohypophysis).",
-          "Posterior pituitary (neurohypophysis)."
-        ]
-      },
-      {
-        "heading": "Hormones to remember",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Important distinction: ADH and oxytocin are synthesised in the hypothalamus and stored/released by the posterior pituitary."
-        ],
-        "tables": [
-          {
-            "headers": [
-              "Hormone",
-              "Main function / target"
-            ],
-            "rows": [
-              [
-                "Growth hormone (GH)",
-                "Body growth; bones and tissues"
-              ],
-              [
-                "TSH",
-                "Stimulates thyroid gland"
-              ],
-              [
-                "ACTH",
-                "Stimulates adrenal cortex"
-              ],
-              [
-                "FSH and LH",
-                "Reproductive functions; gonads"
-              ],
-              [
-                "Prolactin",
-                "Milk production"
-              ],
-              [
-                "ADH (vasopressin)",
-                "Water reabsorption by kidneys; released from posterior pituitary"
-              ],
-              [
-                "Oxytocin",
-                "Uterine contractions and milk ejection; released from posterior pituitary"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Connected facts",
-        "paragraphs": [
-          "Exam trap: “Master gland” does not mean the pituitary works independently; the hypothalamus controls much of its activity."
+          "Concept and background",
+          "Bihar's Saat Nischay-2 (Seven Resolves–2) was a state development programme announced for the 2020–25 period. It built on the earlier Saat Nischay programme and focused on human development, infrastructure, livelihoods and public services.",
+          "Why C is correct",
+          "Seven resolves: recall framework",
+          "The seven themes included youth skill/employment, women’s empowerment, irrigation, cleanliness and prosperity in villages, urban development, connectivity, and improved health facilities. Exact official Hindi titles are useful for BPSC matching questions.",
+          "Exam trap: Saat Nischay-2 is a Bihar state programme; do not mix its components with Union Government schemes such as PMGSY, Jal Jeevan Mission or UDAN."
         ],
         "bullets": [
-          "Hypothalamus links the nervous system and endocrine system.",
-          "Thyroid gland lies in the neck, in front of the trachea.",
-          "Adrenal glands sit on top of the kidneys.",
-          "Pancreas has both endocrine and exocrine functions.",
-          "Pineal gland secretes melatonin and is associated with the sleep–wake cycle."
+          "“Strong woman, capable woman” corresponds to Sashakt Mahila, Saksham Mahila.",
+          "“Irrigation water to every field” corresponds to Har Khet Tak Sinchai Ka Pani.",
+          "“Yuva Shakti—Progress of Bihar” corresponds to Yuva Shakti, Bihar Ki Pragati.",
+          "“Airways to everyone” is not one of the seven resolves. It should not be confused with road connectivity or accessible transport initiatives."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "D",
+        "letter": "C",
         "verdict": "correct",
-        "text": "Supplied key: (D) Brain. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (C) Airways to everyone."
       }
     ],
-    "quickRevTopic": "Location of the pituitary gland"
+    "quickRevTopic": "Choose the option which is not part of the Saat Nischay-2 Scheme of Bihar."
   },
   {
     "number": 62,
-    "title": "Imaging the foetus in the womb",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Choose the correct order of the Bihar State districts in descending order…",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Imaging the foetus in the womb",
-    "options": [],
-    "correctAnswer": "C",
-    "correctAnswerDisplay": "(C) Ultrasonic waves",
+    "questionText": "Choose the correct order of the Bihar State districts in descending order of per capita income.",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Sheohar > Araria > East Champaran > Kishanganj > Nawada"
+      },
+      {
+        "letter": "B",
+        "text": "East Champaran > Sheohar > Araria > Kishanganj > Nawada"
+      },
+      {
+        "letter": "C",
+        "text": "Araria > Nawada > East Champaran > Sheohar > Kishanganj"
+      },
+      {
+        "letter": "D",
+        "text": "Nawada > Kishanganj > East Champaran > Champaran > Araria > Sheohar"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "E",
+    "correctAnswerDisplay": "(E) None of the above/More than one of the above",
     "conceptSections": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "Technique: Ultrasonography / ultrasound imaging.",
-          "Wave type: High-frequency sound waves; not electromagnetic radiation.",
-          "Typical diagnostic range: MHz-range frequencies; obstetric imaging commonly uses a few MHz, depending on probe and depth.",
-          "Principle: Echoes reflected from tissue boundaries are processed to form an image.",
-          "Uses: Foetal growth, position, heartbeat, placental location and some structural assessment.",
-          "Safety distinction: Ultrasound does not use ionising radiation like X-rays.",
-          "Doppler ultrasound: Assesses blood flow, including flow in selected maternal and foetal vessels."
-        ]
-      },
-      {
-        "heading": "Why other options are wrong",
-        "tables": [
-          {
-            "headers": [
-              "Option",
-              "Fact"
-            ],
-            "rows": [
-              [
-                "X-rays",
-                "Ionising radiation; not the routine method for foetal growth monitoring"
-              ],
-              [
-                "Microwaves",
-                "Electromagnetic waves; not used for routine foetal imaging"
-              ],
-              [
-                "Ultrasonic waves",
-                "Correct; reflected sound echoes create images"
-              ],
-              [
-                "Ultraviolet rays",
-                "Electromagnetic radiation; not used for foetal imaging"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Other medical imaging facts",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Exam trap: Ultrasound is a sound wave, so it requires a medium; it cannot travel through vacuum."
+          "How to approach",
+          "Per-capita district income is not a timeless geographical fact. It depends on:",
+          "Important distinction",
+          "Exam handling",
+          "The question's options are rankings, not isolated facts. A ranking must be tied to a specific year and data series. Do not memorise a district order without recording its source year. The scan does not print the reference year alongside the question, so the key should be checked against the BPSC source/official Bihar Economic Survey table before treating a particular sequence as definitive."
         ],
-        "tables": [
-          {
-            "headers": [
-              "Technology",
-              "Principle / common use"
-            ],
-            "rows": [
-              [
-                "X-ray",
-                "Ionising electromagnetic radiation; bones and chest imaging"
-              ],
-              [
-                "CT scan",
-                "Multiple X-ray measurements create cross-sectional images"
-              ],
-              [
-                "MRI",
-                "Strong magnetic field and radiofrequency pulses"
-              ],
-              [
-                "Ultrasound",
-                "High-frequency sound waves"
-              ],
-              [
-                "PET",
-                "Uses radioactive tracer to study metabolic activity"
-              ]
-            ]
-          }
+        "bullets": [
+          "the financial year;",
+          "whether the measure is per-capita district domestic product at current or constant prices;",
+          "the statistical publication and revision vintage.",
+          "District domestic product (DDP): estimated economic output attributable to a district.",
+          "Per-capita DDP: DDP divided by the district population estimate.",
+          "A district with a large total economy need not have high per-capita income if its population is also large."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "C",
-        "verdict": "correct",
-        "text": "Supplied key: (C) Ultrasonic waves. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "letter": "E",
+        "verdict": "caution",
+        "text": "Verify the district per-capita income ranking against the reference year used by the official paper."
       }
     ],
-    "quickRevTopic": "Imaging the foetus in the womb"
+    "quickRevTopic": "Choose the correct order of the Bihar State districts in descending order…",
+    "hasCaution": true,
+    "quickRevNote": "*",
+    "cautionNote": "Verify the district per-capita income ranking against the reference year used by the official paper.",
+    "callouts": [
+      {
+        "type": "FACT-CHECK / KEY QUALIFICATION",
+        "text": "Verify the district per-capita income ranking against the reference year used by the official paper."
+      }
+    ]
   },
   {
     "number": 63,
-    "title": "Universal acceptor blood group",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Which statement is not true about the poverty estimates based on the 68th…",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Universal acceptor blood group",
-    "options": [],
+    "questionText": "Which statement is not true about the poverty estimates based on the 68th Round of NSSO?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "The poverty line defined at ₹33.33 per capita per day for urban areas."
+      },
+      {
+        "letter": "B",
+        "text": "The 21.9 per cent population of India was living below the poverty line."
+      },
+      {
+        "letter": "C",
+        "text": "The ₹33.35 per cent population of India was living below the poverty line."
+      },
+      {
+        "letter": "D",
+        "text": "The poverty line defined at ₹27.20 per capita per day for rural areas."
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above."
+      }
+    ],
     "correctAnswer": "C",
-    "correctAnswerDisplay": "(C) AB",
+    "correctAnswerDisplay": "(C) The ₹33.35 per cent population of India was living below the poverty line.",
     "conceptSections": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "In the ABO system alone, group AB is called the universal recipient/acceptor for red blood cells because its plasma normally lacks anti-A and anti-B antibodies.",
-          "For red-cell transfusion considering both ABO and Rh, AB positive (AB+) is commonly called the universal recipient.",
-          "AB plasma compatibility is different: AB plasma has neither anti-A nor anti-B and is broadly compatible with ABO red cells in plasma transfusion contexts.",
-          "Actual transfusion requires blood grouping, antibody screening and crossmatching."
-        ]
-      },
-      {
-        "heading": "ABO table",
-        "tables": [
-          {
-            "headers": [
-              "Group",
-              "RBC antigens",
-              "Plasma antibodies"
-            ],
-            "rows": [
-              [
-                "A",
-                "A",
-                "Anti-B"
-              ],
-              [
-                "B",
-                "B",
-                "Anti-A"
-              ],
-              [
-                "AB",
-                "A and B",
-                "Neither anti-A nor anti-B"
-              ],
-              [
-                "O",
-                "Neither A nor B",
-                "Anti-A and Anti-B"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Rh facts",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Exam trap: If a question says only “ABO blood group”, answer AB. If it includes the Rh system for red-cell transfusion, the universal recipient is AB+."
+          "Concept: poverty line",
+          "A poverty line is a threshold level of consumption expenditure used to classify people as poor under a specified methodology. It is not the same as the minimum wage or a universal daily cash income.",
+          "68th Round / Tendulkar-method facts",
+          "For the 2011–12 poverty estimates commonly associated with the Tendulkar methodology:",
+          "Why the units matter",
+          "The values ₹27.20 and ₹33.33 are daily equivalents of monthly per-capita consumption expenditure thresholds. They are not the poverty ratios.",
+          "Exam trap",
+          "Do not confuse:",
+          "Qualification: Option C is visibly malformed in the scan (“The ₹33.35 per cent population…”). The intended statement cannot be safely reconstructed word-for-word. The answer should be checked against the official question/key before final publication."
         ],
         "bullets": [
-          "Rh-positive: D antigen present on red cells.",
-          "Rh-negative: D antigen absent.",
-          "Rh-negative recipients may form anti-D antibodies after exposure to Rh-positive red cells.",
-          "O negative: Commonly used as emergency universal red-cell donor type, subject to clinical protocols.",
-          "AB positive: Commonly described as universal red-cell recipient."
+          "Rural poverty line: approximately ₹816 per person per month (about ₹27.20 per day).",
+          "Urban poverty line: approximately ₹1,000 per person per month (about ₹33.33 per day).",
+          "All-India poverty ratio: 21.9%.",
+          "poverty line (rupees per person per day/month);",
+          "poverty ratio (percentage of population below the line);",
+          "NSSO survey round (data collection);",
+          "Planning Commission poverty estimates (official estimate based on a methodology)."
         ]
       }
     ],
@@ -260,81 +186,92 @@ export const BPSC_67TH_Q61_80: SolvedQuestion[] = [
       {
         "letter": "C",
         "verdict": "caution",
-        "text": "Supplied key: (C) AB. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Option (C) is visibly malformed in the scan ('The ₹33.35 per cent population…'); verify against the official question/key."
       }
     ],
-    "quickRevTopic": "Universal acceptor blood group",
+    "quickRevTopic": "Which statement is not true about the poverty estimates based on the 68th…",
     "hasCaution": true,
-    "quickRevNote": "*"
+    "quickRevNote": "*",
+    "cautionNote": "Option (C) is visibly malformed in the scan ('The ₹33.35 per cent population…'); verify against the official question/key.",
+    "callouts": [
+      {
+        "type": "FACT-CHECK / KEY QUALIFICATION",
+        "text": "Option (C) is visibly malformed in the scan ('The ₹33.35 per cent population…'); verify against the official question/key."
+      }
+    ]
   },
   {
     "number": 64,
-    "title": "Pneumonia affects which organ?",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Which of the following partly defines the micro-enterprise in India?",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Pneumonia affects which organ?",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) Lungs",
-    "conceptSections": [
+    "questionText": "Which of the following partly defines the micro-enterprise in India?",
+    "options": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "Affected organ: Lungs; infection particularly affects alveoli and surrounding lung tissue.",
-          "Common bacterial cause: Streptococcus pneumoniae (pneumococcus).",
-          "Other causes: Viruses, other bacteria and fungi.",
-          "Common symptoms: Cough, fever, breathlessness, chest pain and fatigue.",
-          "Alveoli: Tiny air sacs where oxygen and carbon dioxide exchange occurs.",
-          "Complication: Alveoli may fill with fluid or pus, reducing effective gas exchange.",
-          "Transmission: Depends on the organism; respiratory droplets and close contact are common routes for many causes."
-        ]
+        "letter": "A",
+        "text": "Annual turnover not more than ₹15 crore"
       },
       {
-        "heading": "Important pathogen facts",
+        "letter": "B",
+        "text": "Investment in Plant and Machinery not more than ₹1.5 crore"
+      },
+      {
+        "letter": "C",
+        "text": "Annual turnover of more than ₹5 crore"
+      },
+      {
+        "letter": "D",
+        "text": "Investment in Plant and Machinery or equipment not more than ₹1 crore"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Investment in Plant and Machinery or equipment not more than ₹1 crore",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "What is an MSME?",
+          "A Micro, Small and Medium Enterprise is classified under the MSME framework using investment and turnover criteria. The revised composite criteria took effect from 1 July 2020.",
+          "Why D is the best answer",
+          "The option gives the micro-enterprise investment ceiling of ₹1 crore. The complete definition is composite: both investment and turnover limits apply.",
+          "Why the other options are wrong",
+          "Exam trap: Older MSME definitions used different investment limits and manufacturing/service distinctions. Always identify the year of the question."
+        ],
+        "bullets": [
+          "A: ₹15 crore is not the micro-enterprise turnover ceiling.",
+          "B: ₹1.5 crore is not the micro-enterprise investment ceiling.",
+          "C: Turnover above ₹5 crore exceeds the micro ceiling.",
+          "D: Correct investment component, although the full classification also includes turnover."
+        ],
         "tables": [
           {
             "headers": [
-              "Disease",
-              "Common causative organism"
+              "Category",
+              "Investment limit",
+              "Annual turnover limit"
             ],
             "rows": [
               [
-                "Pneumonia",
-                "Streptococcus pneumoniae is a major bacterial cause"
+                "Micro",
+                "Not more than ₹1 crore",
+                "Not more than ₹5 crore"
               ],
               [
-                "Tuberculosis",
-                "Mycobacterium tuberculosis"
+                "Small",
+                "Not more than ₹10 crore",
+                "Not more than ₹50 crore"
               ],
               [
-                "Cholera",
-                "Vibrio cholerae"
-              ],
-              [
-                "Typhoid",
-                "Salmonella enterica serovar Typhi"
-              ],
-              [
-                "Diphtheria",
-                "Corynebacterium diphtheriae"
-              ],
-              [
-                "Whooping cough",
-                "Bordetella pertussis"
+                "Medium",
+                "Not more than ₹50 crore",
+                "Not more than ₹250 crore"
               ]
             ]
           }
-        ]
-      },
-      {
-        "heading": "Prevention facts",
-        "paragraphs": [
-          "Exam trap: Pneumonia is a lung infection; tuberculosis is also commonly pulmonary but is a different disease caused by a different bacterium."
-        ],
-        "bullets": [
-          "Pneumococcal vaccines help prevent disease caused by pneumococcal bacteria.",
-          "Influenza and other recommended vaccines can reduce some viral pneumonia risks.",
-          "Antibiotics treat bacterial pneumonia, not viral infections themselves."
         ]
       }
     ],
@@ -342,144 +279,128 @@ export const BPSC_67TH_Q61_80: SolvedQuestion[] = [
       {
         "letter": "D",
         "verdict": "correct",
-        "text": "Supplied key: (D) Lungs. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (D) Investment in Plant and Machinery or equipment not more than ₹1 crore."
       }
     ],
-    "quickRevTopic": "Pneumonia affects which organ?"
+    "quickRevTopic": "Which of the following partly defines the micro-enterprise in India?"
   },
   {
     "number": 65,
-    "title": "Mirror producing an enlarged image",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Which of the following is incorrect regarding the Pradhan Mantri Krishi…",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Mirror producing an enlarged image",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Concave mirror",
+    "questionText": "Which of the following is incorrect regarding the Pradhan Mantri Krishi Sinchai Yojana?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Construction of well"
+      },
+      {
+        "letter": "B",
+        "text": "Enhancement of recharging of aquifers"
+      },
+      {
+        "letter": "C",
+        "text": "Construction of rain harvesting structures"
+      },
+      {
+        "letter": "D",
+        "text": "Repair and renovate water bodies"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "E",
+    "correctAnswerDisplay": "(E) None of the above/More than one of the above",
     "conceptSections": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "Concave mirror: Reflecting surface curves inward.",
-          "Can form enlarged images depending on object position.",
-          "Object between pole (P) and focus (F): virtual, erect and enlarged image.",
-          "Object between F and centre of curvature (C): real, inverted and enlarged image.",
-          "Object at C: real, inverted and same size.",
-          "Object beyond C: real, inverted and diminished.",
-          "Plane mirror: Virtual, erect, same-size image.",
-          "Convex mirror: Virtual, erect and diminished image; wide field of view."
-        ]
-      },
-      {
-        "heading": "Uses of mirrors",
-        "tables": [
-          {
-            "headers": [
-              "Mirror",
-              "Common use"
-            ],
-            "rows": [
-              [
-                "Concave",
-                "Shaving/makeup mirror; dentist's mirror; reflecting telescope; vehicle headlights"
-              ],
-              [
-                "Convex",
-                "Rear-view mirrors; security mirrors in shops"
-              ],
-              [
-                "Plane",
-                "Dressing mirror; periscope arrangements"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Important terms",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Qualification: A concave mirror does not always give an enlarged image. Enlargement depends on the object's position."
+          "Objective",
+          "Pradhan Mantri Krishi Sinchayee Yojana (PMKSY) was launched in 2015 to improve irrigation access, water-use efficiency and on-farm water management. Its guiding ideas are commonly expressed as “Har Khet Ko Pani” and “Per Drop More Crop.”",
+          "Main intervention areas",
+          "Why this question needs care",
+          "A well, aquifer recharge structure or rainwater-harvesting structure may be supported under particular components or convergent watershed/water-conservation programmes. The scan's wording alone does not establish that every item is a standalone PMKSY component. Retain the paper's option E as a provisional key only after matching the official answer key."
         ],
         "bullets": [
-          "Pole (P): Centre of reflecting surface.",
-          "Principal focus (F): Point where parallel rays converge or appear to diverge after reflection.",
-          "Centre of curvature (C): Centre of the sphere of which the mirror is a part.",
-          "Focal length: Distance between P and F.",
-          "For a spherical mirror: \\(R=2f\\), where R is radius of curvature."
+          "Expansion and improvement of irrigation coverage.",
+          "Water-use efficiency, including micro-irrigation.",
+          "On-farm water management.",
+          "Watershed development and rainwater conservation.",
+          "Repair, restoration and renovation of traditional water bodies under relevant components/programmes."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "A",
+        "letter": "E",
         "verdict": "caution",
-        "text": "Supplied key: (A) Concave mirror. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Verify the exact PMKSY component wording against the official scheme description before asserting all items are standalone components."
       }
     ],
-    "quickRevTopic": "Mirror producing an enlarged image",
+    "quickRevTopic": "Which of the following is incorrect regarding the Pradhan Mantri Krishi…",
     "hasCaution": true,
-    "quickRevNote": "*"
+    "quickRevNote": "*",
+    "cautionNote": "Verify the exact PMKSY component wording against the official scheme description before asserting all items are standalone components.",
+    "callouts": [
+      {
+        "type": "FACT-CHECK / KEY QUALIFICATION",
+        "text": "Verify the exact PMKSY component wording against the official scheme description before asserting all items are standalone components."
+      }
+    ]
   },
   {
     "number": 66,
-    "title": "Why does a fan cool us?",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Who successfully led the Bardoli Satyagraha?",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Why does a fan cool us?",
-    "options": [],
+    "questionText": "Who successfully led the Bardoli Satyagraha?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Motilal Nehru"
+      },
+      {
+        "letter": "B",
+        "text": "B. K. Kripalani"
+      },
+      {
+        "letter": "C",
+        "text": "Jawaharlal Nehru"
+      },
+      {
+        "letter": "D",
+        "text": "Vallabhbhai Patel"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
     "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) Our perspiration evaporates rapidly",
+    "correctAnswerDisplay": "(D) Vallabhbhai Patel",
     "conceptSections": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "A fan mainly moves air; it does not normally lower the room's air temperature.",
-          "Moving air removes the humid boundary layer close to the skin.",
-          "Faster evaporation of sweat increases heat loss from the body.",
-          "Evaporation requires latent heat, which is taken from the skin/body.",
-          "Cooling is more effective when sweat can evaporate.",
-          "In very humid conditions, sweat evaporates less readily, so fan cooling may be less effective."
-        ]
-      },
-      {
-        "heading": "Connected physics",
-        "tables": [
-          {
-            "headers": [
-              "Term",
-              "Meaning"
-            ],
-            "rows": [
-              [
-                "Evaporation",
-                "Liquid changes into vapour from its surface"
-              ],
-              [
-                "Latent heat of vaporisation",
-                "Heat needed to convert liquid into vapour without temperature change"
-              ],
-              [
-                "Humidity",
-                "Amount of water vapour in air"
-              ],
-              [
-                "Convection",
-                "Heat transfer through movement of a fluid such as air"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Everyday applications",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Exam trap: A fan does not “supply cold air”; it improves evaporative heat loss."
+          "Background",
+          "The Bardoli Satyagraha took place in 1928 in Bardoli taluka of Gujarat. Peasants protested against an increase in land revenue assessment.",
+          "Why Patel became central",
+          "Vallabhbhai Patel organised the peasants, coordinated non-payment of the enhanced assessment and maintained discipline in the movement. The success of the struggle led women participants to confer on him the title “Sardar.”",
+          "Important sequence",
+          "Option elimination",
+          "BPSC link: Match movement–year–leader–cause: Kheda (1918), Bardoli (1928), Champaran (1917)."
         ],
         "bullets": [
-          "Sweating cools the human body.",
-          "Earthen pots cool water through evaporation.",
-          "Desert coolers work better in dry air than in humid air.",
-          "Wet clothes dry faster in moving air."
+          "1918: Kheda Satyagraha — Gandhi and local leadership, including Patel.",
+          "1928: Bardoli Satyagraha — Patel’s major peasant-movement leadership.",
+          "1930: Civil Disobedience Movement — Salt March and wider resistance.",
+          "Motilal Nehru: prominent Congress leader, but not Bardoli’s leader.",
+          "B. K. Kripalani: Congress leader and later president, not the answer.",
+          "Jawaharlal Nehru: national movement leader, not the organiser asked here.",
+          "Vallabhbhai Patel: correct."
         ]
       }
     ],
@@ -487,41 +408,61 @@ export const BPSC_67TH_Q61_80: SolvedQuestion[] = [
       {
         "letter": "D",
         "verdict": "correct",
-        "text": "Supplied key: (D) Our perspiration evaporates rapidly. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (D) Vallabhbhai Patel."
       }
     ],
-    "quickRevTopic": "Why does a fan cool us?"
+    "quickRevTopic": "Who successfully led the Bardoli Satyagraha?"
   },
   {
     "number": 67,
-    "title": "Twinkling of stars",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Who among the following was not a member of the Cabinet Mission sent to…",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Twinkling of stars",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Refraction of light",
-    "conceptSections": [
+    "questionText": "Who among the following was not a member of the Cabinet Mission sent to India in 1946 AD?",
+    "options": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "Phenomenon: Atmospheric refraction.",
-          "Starlight passes through atmospheric layers with varying temperature and density.",
-          "Refractive index changes along the path of light.",
-          "The apparent position and brightness fluctuate.",
-          "Stars appear to twinkle because they are effectively point sources.",
-          "Planets generally twinkle less because they appear as small discs rather than point sources."
-        ]
+        "letter": "A",
+        "text": "Ramsay MacDonald"
       },
       {
-        "heading": "Scattering vs refraction",
+        "letter": "B",
+        "text": "A. V. Alexander"
+      },
+      {
+        "letter": "C",
+        "text": "Lord Pethick-Lawrence"
+      },
+      {
+        "letter": "D",
+        "text": "Sir Stafford Cripps"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "A",
+    "correctAnswerDisplay": "(A) Ramsay MacDonald",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Exam trap: Twinkling is not primarily due to reflection or interference; the expected answer is atmospheric refraction."
+          "Cabinet Mission",
+          "The British Cabinet Mission arrived in India in March 1946 to discuss the transfer of power and constitutional arrangements.",
+          "Three members",
+          "Why Ramsay MacDonald is incorrect",
+          "Ramsay MacDonald was a former British Prime Minister, not a member of the 1946 Cabinet Mission.",
+          "What did the Mission propose?",
+          "Exam trap: Do not confuse the Cabinet Mission (1946) with the Cripps Mission (1942)."
         ],
         "bullets": [
-          "Refraction: Change in direction of light when its speed changes between media or through varying refractive index.",
-          "Scattering: Redirection of light by particles or molecules.",
-          "Reflection: Light returns from a surface."
+          "Lord Pethick-Lawrence — Secretary of State for India.",
+          "Sir Stafford Cripps — President of the Board of Trade.",
+          "A. V. Alexander — First Lord of the Admiralty.",
+          "A Union of India dealing with defence, foreign affairs and communications.",
+          "Provincial groupings.",
+          "A Constituent Assembly to frame the Constitution.",
+          "An interim government as part of the transition."
         ]
       }
     ],
@@ -529,121 +470,85 @@ export const BPSC_67TH_Q61_80: SolvedQuestion[] = [
       {
         "letter": "A",
         "verdict": "correct",
-        "text": "Supplied key: (A) Refraction of light. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (A) Ramsay MacDonald."
       }
     ],
-    "quickRevTopic": "Twinkling of stars",
-    "relatedFactsSections": [
-      {
-        "heading": "Related astronomy facts",
-        "tables": [
-          {
-            "headers": [
-              "Phenomenon",
-              "Scientific explanation"
-            ],
-            "rows": [
-              [
-                "Twinkling of stars",
-                "Atmospheric refraction"
-              ],
-              [
-                "Advance sunrise",
-                "Atmospheric refraction"
-              ],
-              [
-                "Delayed sunset",
-                "Atmospheric refraction"
-              ],
-              [
-                "Apparent flattening of the Sun near horizon",
-                "Atmospheric refraction"
-              ],
-              [
-                "Blue colour of the sky",
-                "Scattering of shorter wavelengths"
-              ],
-              [
-                "Red appearance at sunrise/sunset",
-                "Greater scattering of shorter wavelengths along a longer atmospheric path"
-              ]
-            ]
-          }
-        ]
-      }
-    ]
+    "quickRevTopic": "Who among the following was not a member of the Cabinet Mission sent to…"
   },
   {
     "number": 68,
-    "title": "Principle of the hydrogen bomb",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "In which year was the Gandhi–Irwin Pact took place?",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Principle of the hydrogen bomb",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Uncontrolled fusion reaction",
-    "conceptSections": [
+    "questionText": "In which year was the Gandhi–Irwin Pact took place?",
+    "options": [
       {
-        "heading": "High-level scientific facts",
-        "bullets": [
-          "A hydrogen bomb is a thermonuclear weapon.",
-          "Its principal energy-release process involves nuclear fusion of light nuclei.",
-          "Deuterium and tritium are hydrogen isotopes commonly discussed in explanations of fusion.",
-          "The process is uncontrolled and releases an enormous amount of energy.",
-          "Fission and fusion are different nuclear processes."
-        ]
+        "letter": "A",
+        "text": "1930 AD"
       },
       {
-        "heading": "Nuclear reaction distinction",
+        "letter": "B",
+        "text": "1931 AD"
+      },
+      {
+        "letter": "C",
+        "text": "1932 AD"
+      },
+      {
+        "letter": "D",
+        "text": "1929 AD"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) 1931 AD",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Background",
+          "The Civil Disobedience Movement began in 1930. Gandhi’s Salt March from Sabarmati to Dandi challenged the British salt law and became a major symbol of mass resistance.",
+          "Gandhi–Irwin Pact",
+          "The pact was signed on 5 March 1931 between Mahatma Gandhi and Lord Irwin, the Viceroy of India.",
+          "Main provisions / understandings",
+          "What it did not mean",
+          "The pact did not grant complete independence or accept the Congress demand for Purna Swaraj."
+        ],
+        "bullets": [
+          "Congress agreed to suspend the Civil Disobedience Movement.",
+          "Gandhi agreed to participate in the Second Round Table Conference.",
+          "The government agreed to release political prisoners not convicted of violence, subject to conditions.",
+          "Peaceful picketing was to be permitted.",
+          "Confiscated property not yet sold was to be considered for return."
+        ],
         "tables": [
           {
             "headers": [
-              "Process",
-              "What happens",
-              "Example / association"
+              "Year",
+              "Event"
             ],
             "rows": [
               [
-                "Nuclear fission",
-                "A heavy nucleus splits into lighter nuclei",
-                "Uranium-235; nuclear reactors"
+                "1929",
+                "Lahore Congress; Purna Swaraj resolution"
               ],
               [
-                "Nuclear fusion",
-                "Light nuclei combine to form a heavier nucleus",
-                "Deuterium–tritium fusion; stars"
+                "1930",
+                "Salt March; Civil Disobedience Movement"
               ],
               [
-                "Controlled fission",
-                "Sustained reaction regulated in a reactor",
-                "Nuclear power generation"
+                "1931",
+                "Gandhi–Irwin Pact; Second Round Table Conference"
               ],
               [
-                "Uncontrolled fusion",
-                "Rapid thermonuclear energy release",
-                "Hydrogen bomb"
+                "1932",
+                "Civil Disobedience resumed after the conference failed"
               ]
             ]
           }
-        ]
-      },
-      {
-        "heading": "Isotope facts",
-        "bullets": [
-          "Protium: Hydrogen-1; one proton, no neutron.",
-          "Deuterium: Hydrogen-2; one proton, one neutron.",
-          "Tritium: Hydrogen-3; one proton, two neutrons; radioactive."
-        ]
-      },
-      {
-        "heading": "Important history",
-        "paragraphs": [
-          "Exam boundary: Remember the principle and historical facts; detailed weapon-design mechanisms are neither needed for this syllabus question nor included here."
-        ],
-        "bullets": [
-          "First full-scale thermonuclear test: Ivy Mike, conducted by the United States in 1952 at Enewetak Atoll, Marshall Islands.",
-          "The Soviet Union tested a major thermonuclear device in 1953.",
-          "The distinction between fission and fusion is a common General Science examination area."
         ]
       }
     ],
@@ -651,70 +556,80 @@ export const BPSC_67TH_Q61_80: SolvedQuestion[] = [
       {
         "letter": "B",
         "verdict": "correct",
-        "text": "Supplied key: (B) Uncontrolled fusion reaction. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (B) 1931 AD."
       }
     ],
-    "quickRevTopic": "Principle of the hydrogen bomb"
+    "quickRevTopic": "In which year was the Gandhi–Irwin Pact took place?"
   },
   {
     "number": 69,
-    "title": "Why does food cook faster in a pressure cooker?",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "In which session Indian National Congress passed Complete Independence…",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Why does food cook faster in a pressure cooker?",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Water boils at a higher temperature due to high pressure",
-    "conceptSections": [
+    "questionText": "In which session Indian National Congress passed Complete Independence Resolution?",
+    "options": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "Normal atmospheric pressure: approximately 1 atmosphere.",
-          "Pure water boils at 100°C at 1 atm.",
-          "Increasing pressure raises water's boiling point.",
-          "Steam and hot water inside a pressure cooker reach temperatures above 100°C.",
-          "Food cooks faster because the cooking temperature is higher.",
-          "The pressure regulator/valve controls excess pressure."
-        ]
+        "letter": "A",
+        "text": "1924 AD Belgaum"
       },
       {
-        "heading": "Pressure and boiling point",
+        "letter": "B",
+        "text": "1929 AD Lahore"
+      },
+      {
+        "letter": "C",
+        "text": "1931 AD Karachi"
+      },
+      {
+        "letter": "D",
+        "text": "1920 AD Nagpur"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) 1929 AD Lahore",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Historical context",
+          "The Congress gradually moved from constitutional reforms and dominion-status demands towards complete independence.",
+          "Lahore Session, December 1929"
+        ],
+        "bullets": [
+          "President: Jawaharlal Nehru.",
+          "Congress adopted the goal of Purna Swaraj (complete independence).",
+          "26 January 1930 was observed as Independence Day.",
+          "The resolution helped set the political context for the Civil Disobedience Movement."
+        ],
         "tables": [
           {
             "headers": [
-              "Condition",
-              "Effect"
+              "Session",
+              "Key association"
             ],
             "rows": [
               [
-                "Higher external pressure",
-                "Higher boiling point"
+                "Belgaum, 1924",
+                "Gandhi presided"
               ],
               [
-                "Lower external pressure",
-                "Lower boiling point"
+                "Lahore, 1929",
+                "Purna Swaraj resolution"
               ],
               [
-                "High-altitude cooking",
-                "Water boils below 100°C; cooking can take longer"
+                "Karachi, 1931",
+                "Fundamental Rights and National Economic Programme resolutions"
               ],
               [
-                "Pressure cooker",
-                "Higher pressure; higher boiling temperature"
+                "Nagpur, 1920",
+                "Reorganisation of Congress on linguistic provincial basis; Non-Cooperation support"
               ]
             ]
           }
-        ]
-      },
-      {
-        "heading": "Connected facts",
-        "paragraphs": [
-          "Exam trap: Pressure cooker does not make water boil at a lower temperature. It raises the boiling point."
-        ],
-        "bullets": [
-          "At high altitudes, atmospheric pressure is lower.",
-          "Water boils at a lower temperature on mountains than at sea level.",
-          "A pressure cooker reduces cooking time, especially for pulses and other foods that need prolonged heating."
         ]
       }
     ],
@@ -722,611 +637,526 @@ export const BPSC_67TH_Q61_80: SolvedQuestion[] = [
       {
         "letter": "B",
         "verdict": "correct",
-        "text": "Supplied key: (B) Water boils at a higher temperature due to high pressure. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (B) 1929 AD Lahore."
       }
     ],
-    "quickRevTopic": "Why does food cook faster in a pressure cooker?"
+    "quickRevTopic": "In which session Indian National Congress passed Complete Independence…"
   },
   {
     "number": 70,
-    "title": "Refrigerator left open in a room",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Subhas Chandra Bose renamed Nicobar Island as",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Refrigerator left open in a room",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Increase",
+    "questionText": "Subhas Chandra Bose renamed Nicobar Island as",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Shaheed Island"
+      },
+      {
+        "letter": "B",
+        "text": "Balidan Island"
+      },
+      {
+        "letter": "C",
+        "text": "Nayak Island"
+      },
+      {
+        "letter": "D",
+        "text": "Swarajya Island"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Swarajya Island",
     "conceptSections": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "A refrigerator is a heat pump.",
-          "It extracts heat from its interior and releases heat through the condenser to the surrounding room.",
-          "The compressor consumes electrical energy.",
-          "Heat released into the room equals heat removed from the refrigerator interior plus the electrical work supplied to the system.",
-          "With the refrigerator door open, the cooling extracted from the room air is returned to the same room along with extra compressor work.",
-          "Therefore, the room's net heat content increases."
-        ]
-      },
-      {
-        "heading": "Energy balance",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "\\[ Q_H=Q_L+W \\]",
-          "Where:"
+          "Background",
+          "Subhas Chandra Bose visited the Andaman and Nicobar Islands in December 1943, when the islands were under Japanese occupation and the Azad Hind Government asserted symbolic authority.",
+          "Renaming",
+          "Exam trap",
+          "The question asks specifically for Nicobar. The correct historical name associated with Nicobar is Swaraj, which is option (D), not Shaheed.",
+          "Corrected answer: (D) Swarajya Island (the historically used form is “Swaraj Dweep” / “Swaraj”)."
         ],
         "bullets": [
-          "\\(Q_H\\) = heat rejected to the room.",
-          "\\(Q_L\\) = heat absorbed from the refrigerator's cold side.",
-          "\\(W\\) = work supplied to the compressor."
-        ]
-      },
-      {
-        "heading": "Connected appliances",
-        "paragraphs": [
-          "Exam trap: An open refrigerator cannot cool the room. It warms the room overall."
-        ],
-        "tables": [
-          {
-            "headers": [
-              "Appliance",
-              "Basic principle"
-            ],
-            "rows": [
-              [
-                "Refrigerator",
-                "Transfers heat from cold interior to warmer room"
-              ],
-              [
-                "Air conditioner",
-                "Transfers indoor heat to outside"
-              ],
-              [
-                "Heat pump",
-                "Moves heat from one place to another"
-              ],
-              [
-                "Electric heater",
-                "Converts electrical energy into heat"
-              ]
-            ]
-          }
+          "Andaman was renamed Shaheed.",
+          "Nicobar was renamed Swaraj.",
+          "The names symbolised sacrifice and self-rule in the Indian independence struggle."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "B",
-        "verdict": "correct",
-        "text": "Supplied key: (B) Increase. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "letter": "D",
+        "verdict": "caution",
+        "text": "Corrected answer: (D) Swarajya Island (Andaman = Shaheed; Nicobar = Swaraj)."
       }
     ],
-    "quickRevTopic": "Refrigerator left open in a room"
+    "quickRevTopic": "Subhas Chandra Bose renamed Nicobar Island as",
+    "hasCaution": true,
+    "quickRevNote": "*",
+    "cautionNote": "Corrected answer: (D) Swarajya Island (Andaman = Shaheed; Nicobar = Swaraj).",
+    "callouts": [
+      {
+        "type": "FACT-CHECK / KEY QUALIFICATION",
+        "text": "Corrected answer: (D) Swarajya Island (Andaman = Shaheed; Nicobar = Swaraj)."
+      }
+    ]
   },
   {
     "number": 71,
-    "title": "Floating ice melting in a full beaker",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "In which state is ‘Chauri Chaura’, where in February 1922 a police station…",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Floating ice melting in a full beaker",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) Water level will not change",
+    "questionText": "In which state is ‘Chauri Chaura’, where in February 1922 a police station was set on fire?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Madhya Pradesh"
+      },
+      {
+        "letter": "B",
+        "text": "Bihar"
+      },
+      {
+        "letter": "C",
+        "text": "Uttar Pradesh"
+      },
+      {
+        "letter": "D",
+        "text": "Rajasthan"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) Uttar Pradesh",
     "conceptSections": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "A floating object displaces a volume of liquid whose weight equals the object's weight.",
-          "This is Archimedes' principle.",
-          "Floating ice displaces water equal in weight to the ice.",
-          "After melting, the ice becomes water of the same mass.",
-          "The meltwater occupies exactly the volume previously displaced.",
-          "Therefore, for pure floating ice in pure water, the water level remains unchanged."
-        ]
-      },
-      {
-        "heading": "Principle and formula",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "\\[ \\text{Weight of floating object} = \\text{Weight of displaced liquid} \\]"
-        ]
-      },
-      {
-        "heading": "Connected facts",
-        "paragraphs": [
-          "Exam trap: Do not confuse floating sea ice with glaciers/ice sheets resting on land."
+          "Event",
+          "The Chauri Chaura incident occurred on 4 February 1922 in the Gorakhpur district of the United Provinces (present-day Uttar Pradesh). A crowd set fire to a police station, leading to the deaths of policemen.",
+          "Consequence",
+          "Mahatma Gandhi withdrew the Non-Cooperation Movement, believing that the movement had turned violent and that the country was not yet prepared for disciplined non-violent struggle.",
+          "Related facts"
         ],
         "bullets": [
-          "Ice is less dense than liquid water, so it floats.",
-          "Maximum density of pure water is near 4°C.",
-          "Water expands on freezing under ordinary pressure.",
-          "Melting floating sea ice does not directly raise sea level by the simple displacement argument; melting land ice does add water to oceans."
+          "Non-Cooperation Movement: 1920–22.",
+          "Chauri Chaura: 4 February 1922.",
+          "Gandhi was arrested in March 1922.",
+          "The incident is a key example of the tension between mass mobilisation and non-violence."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "D",
+        "letter": "C",
         "verdict": "correct",
-        "text": "Supplied key: (D) Water level will not change. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (C) Uttar Pradesh."
       }
     ],
-    "quickRevTopic": "Floating ice melting in a full beaker"
+    "quickRevTopic": "In which state is ‘Chauri Chaura’, where in February 1922 a police station…"
   },
   {
     "number": 72,
-    "title": "Incorrectly matched electrical instrument",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "In which place Khudiram Bose tried to kill Kingsford?",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Incorrectly matched electrical instrument",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) Galvanometer — Electric resistance",
+    "questionText": "In which place Khudiram Bose tried to kill Kingsford?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Darbhanga"
+      },
+      {
+        "letter": "B",
+        "text": "Muzaffarpur"
+      },
+      {
+        "letter": "C",
+        "text": "Gaya"
+      },
+      {
+        "letter": "D",
+        "text": "Patna"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) Muzaffarpur",
     "conceptSections": [
       {
-        "heading": "Instrument and quantity table",
-        "tables": [
-          {
-            "headers": [
-              "Instrument",
-              "Measures / detects"
-            ],
-            "rows": [
-              [
-                "Voltmeter",
-                "Potential difference (voltage)"
-              ],
-              [
-                "Ammeter",
-                "Electric current"
-              ],
-              [
-                "Potentiometer",
-                "Compares/measures EMF and potential difference accurately"
-              ],
-              [
-                "Galvanometer",
-                "Detects or measures small electric current"
-              ],
-              [
-                "Ohmmeter",
-                "Electrical resistance"
-              ],
-              [
-                "Multimeter",
-                "Voltage, current and resistance (depending on mode)"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Important instrument facts",
-        "bullets": [
-          "Voltmeter: Connected in parallel; ideally has very high resistance.",
-          "Ammeter: Connected in series; ideally has very low resistance.",
-          "Galvanometer: Sensitive instrument for detecting small current and its direction.",
-          "Potentiometer: Uses a null-balance method; can compare EMFs without drawing current from the source at balance.",
-          "Ohmmeter: Used to measure resistance."
-        ]
-      },
-      {
-        "heading": "Option check",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Exam trap: A galvanometer can be converted into an ammeter or voltmeter with suitable resistors, but it is not itself an instrument for measuring resistance."
+          "Background",
+          "Khudiram Bose and Prafulla Chaki were associated with revolutionary nationalist activity in Bengal. They targeted British magistrate Douglas Kingsford, who had earned notoriety for harsh sentences against nationalists.",
+          "Event",
+          "The attempt took place at Muzaffarpur, Bihar, in April 1908. The bomb was thrown at a carriage believed to be carrying Kingsford; the occupants were not Kingsford but two British women, who were killed.",
+          "Consequences",
+          "Exam trap: The target was Kingsford; the attack occurred at Muzaffarpur."
         ],
         "bullets": [
-          "A: Voltmeter — potential difference: correctly matched.",
-          "B: Ammeter — current: correctly matched.",
-          "C: Potentiometer — EMF: correctly matched in the intended school-level sense.",
-          "D: Galvanometer — resistance: incorrectly matched."
+          "Prafulla Chaki died by suicide after being pursued.",
+          "Khudiram Bose was arrested, tried and executed on 11 August 1908.",
+          "The incident became a major episode in the revolutionary phase of the freedom struggle."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "D",
+        "letter": "B",
         "verdict": "correct",
-        "text": "Supplied key: (D) Galvanometer — Electric resistance. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (B) Muzaffarpur."
       }
     ],
-    "quickRevTopic": "Incorrectly matched electrical instrument"
+    "quickRevTopic": "In which place Khudiram Bose tried to kill Kingsford?"
   },
   {
     "number": 73,
-    "title": "Falling bodies in vacuum",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "During which Movement ‘Azad Dasta’ was active in Bihar?",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Falling bodies in vacuum",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) All three reach together",
+    "questionText": "During which Movement ‘Azad Dasta’ was active in Bihar?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Non-Cooperation Movement"
+      },
+      {
+        "letter": "B",
+        "text": "Civil Disobedience Movement"
+      },
+      {
+        "letter": "C",
+        "text": "Quit India Movement"
+      },
+      {
+        "letter": "D",
+        "text": "Champaran Satyagraha"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) Quit India Movement",
     "conceptSections": [
       {
-        "heading": "High-value facts",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "\\[ g\\approx9.8\\ \\text{m/s}^2 \\]"
+          "Meaning and context",
+          "Azad Dasta was an underground revolutionary group active in Bihar during the Quit India Movement (1942). It was associated with resistance to British authority after the arrest of major Congress leaders.",
+          "Bihar connection",
+          "Jayaprakash Narayan and other socialist revolutionaries played important roles in underground resistance. JP’s escape from Hazaribagh jail in November 1942 became a major episode in this phase.",
+          "Why the other movements do not fit"
         ],
         "bullets": [
-          "In vacuum, there is no air resistance.",
-          "Near Earth's surface, all freely falling objects have approximately the same gravitational acceleration, regardless of mass.",
-          "Standard approximate value:",
-          "A feather falls slowly in ordinary air because air resistance is large relative to its weight.",
-          "In vacuum, feather, rubber ball and wooden ball fall together if released simultaneously from the same height with the same initial velocity."
-        ]
-      },
-      {
-        "heading": "Galileo and Newton",
-        "bullets": [
-          "Galileo's falling-body experiments challenged the idea that heavier objects necessarily fall faster.",
-          "Newton's laws describe the motion; gravitational acceleration near Earth's surface is approximately mass-independent for ideal free fall."
-        ]
-      },
-      {
-        "heading": "Air vs vacuum",
-        "paragraphs": [
-          "Exam trap: Mass does not determine free-fall acceleration in the ideal vacuum model."
-        ],
-        "tables": [
-          {
-            "headers": [
-              "Environment",
-              "Feather vs ball"
-            ],
-            "rows": [
-              [
-                "Ordinary air",
-                "Feather falls more slowly due to drag"
-              ],
-              [
-                "Vacuum",
-                "Same acceleration; reach together when released together"
-              ]
-            ]
-          }
+          "Non-Cooperation: 1920–22.",
+          "Civil Disobedience: began in 1930.",
+          "Champaran Satyagraha: 1917.",
+          "Quit India: launched on 8 August 1942; underground activity followed."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "D",
+        "letter": "C",
         "verdict": "correct",
-        "text": "Supplied key: (D) All three reach together. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (C) Quit India Movement."
       }
     ],
-    "quickRevTopic": "Falling bodies in vacuum"
+    "quickRevTopic": "During which Movement ‘Azad Dasta’ was active in Bihar?"
   },
   {
     "number": 74,
-    "title": "Colours in a soap film",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Who was allotted the Portfolio of the Labour Department in the Interim…",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Colours in a soap film",
-    "options": [],
+    "questionText": "Who was allotted the Portfolio of the Labour Department in the Interim Government’s Cabinet of 1946 AD?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Dr. Rajendra Prasad"
+      },
+      {
+        "letter": "B",
+        "text": "Dr. Anugrah Narayan Singh"
+      },
+      {
+        "letter": "C",
+        "text": "Syed Ali Zaheer"
+      },
+      {
+        "letter": "D",
+        "text": "Jagjivan Ram"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
     "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) Interference of light",
+    "correctAnswerDisplay": "(D) Jagjivan Ram",
     "conceptSections": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "Phenomenon: Thin-film interference.",
-          "Light reflects from the front and rear surfaces of the thin soap film.",
-          "The reflected waves superpose.",
-          "Some wavelengths undergo constructive interference; others undergo destructive interference.",
-          "Film thickness and viewing angle affect the colours.",
-          "Different parts of a soap film have different thicknesses, so colours vary across the surface."
-        ]
-      },
-      {
-        "heading": "Connected examples",
-        "tables": [
-          {
-            "headers": [
-              "Example",
-              "Principle"
-            ],
-            "rows": [
-              [
-                "Soap-film colours",
-                "Thin-film interference"
-              ],
-              [
-                "Oil film on water",
-                "Thin-film interference"
-              ],
-              [
-                "Anti-reflection coating",
-                "Destructive interference"
-              ],
-              [
-                "Newton's rings",
-                "Interference in a thin air film"
-              ],
-              [
-                "Rainbow",
-                "Refraction, dispersion and internal reflection in water droplets"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Key distinction",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Exam trap: Soap-film colours are not mainly caused by dispersion; the expected answer is interference."
+          "Interim Government",
+          "The Interim Government was formed on 2 September 1946 under the framework of the Cabinet Mission Plan. It functioned as a transitional executive before independence.",
+          "Related portfolio facts",
+          "Verification flag: Historical portfolio lists commonly identify Jagjivan Ram as Labour Member. Since option (D) is Jagjivan Ram, the correct answer is (D), not C."
         ],
         "bullets": [
-          "Interference: Superposition of coherent waves.",
-          "Diffraction: Bending/spreading of waves around obstacles or through apertures.",
-          "Polarisation: Restriction/orientation of transverse-wave vibrations.",
-          "Refraction: Change in direction due to change in wave speed."
+          "Jawaharlal Nehru: Vice-President of the Executive Council (effectively head of government).",
+          "Liaquat Ali Khan: Finance.",
+          "Dr Rajendra Prasad: Food and Agriculture.",
+          "Jagjivan Ram: Labour in the Interim Government."
         ]
       }
     ],
     "optionAnalysis": [
       {
         "letter": "D",
-        "verdict": "correct",
-        "text": "Supplied key: (D) Interference of light. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "verdict": "caution",
+        "text": "Corrected answer: (D) Jagjivan Ram held the Labour portfolio in the Interim Government."
       }
     ],
-    "quickRevTopic": "Colours in a soap film"
+    "quickRevTopic": "Who was allotted the Portfolio of the Labour Department in the Interim…",
+    "hasCaution": true,
+    "quickRevNote": "*",
+    "cautionNote": "Corrected answer: (D) Jagjivan Ram held the Labour portfolio in the Interim Government.",
+    "callouts": [
+      {
+        "type": "FACT-CHECK / KEY QUALIFICATION",
+        "text": "Corrected answer: (D) Jagjivan Ram held the Labour portfolio in the Interim Government."
+      }
+    ]
   },
   {
     "number": 75,
-    "title": "Mass number of a nucleus",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "In 1942 AD, on the occasion of which festival Jayaprakash Narayan escaped…",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Mass number of a nucleus",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Sum of protons and neutrons",
+    "questionText": "In 1942 AD, on the occasion of which festival Jayaprakash Narayan escaped from Hazaribagh jail?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Holi"
+      },
+      {
+        "letter": "B",
+        "text": "Dussehra"
+      },
+      {
+        "letter": "C",
+        "text": "Deepawali"
+      },
+      {
+        "letter": "D",
+        "text": "Baisakhi"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) Deepawali",
     "conceptSections": [
       {
-        "heading": "High-value facts",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "\\[ A=Z+N \\]"
+          "Event",
+          "Jayaprakash Narayan escaped from Hazaribagh Central Jail on 9 November 1942, during the Quit India Movement.",
+          "Significance",
+          "Recall chain: Quit India Movement → 1942 → Hazaribagh Jail → JP’s escape → underground resistance in Bihar."
         ],
         "bullets": [
-          "Mass number (A): Total number of nucleons.",
-          "Atomic number (Z): Number of protons.",
-          "Neutron number (N): Number of neutrons."
-        ]
-      },
-      {
-        "heading": "Example: Sodium-23",
-        "bullets": [
-          "Atomic number = 11.",
-          "Protons = 11.",
-          "Mass number = 23.",
-          "Neutrons = 23 − 11 = 12."
-        ]
-      },
-      {
-        "heading": "Notation",
-        "paragraphs": [
-          "\\[ {}^{23}_{11}\\mathrm{Na} \\]"
-        ],
-        "bullets": [
-          "Upper number 23 = mass number.",
-          "Lower number 11 = atomic number."
-        ]
-      },
-      {
-        "heading": "Important distinctions",
-        "paragraphs": [
-          "Exam trap: Mass number is a count, not the exact measured mass of the atom."
-        ],
-        "tables": [
-          {
-            "headers": [
-              "Term",
-              "Meaning"
-            ],
-            "rows": [
-              [
-                "Atomic number",
-                "Proton count"
-              ],
-              [
-                "Mass number",
-                "Proton + neutron count"
-              ],
-              [
-                "Atomic mass",
-                "Measured/weighted mass; may be expressed in unified atomic mass units"
-              ],
-              [
-                "Isotopes",
-                "Same atomic number, different mass number"
-              ],
-              [
-                "Isobars",
-                "Same mass number, different atomic numbers"
-              ],
-              [
-                "Isotones",
-                "Same neutron number, different atomic numbers"
-              ]
-            ]
-          }
+          "JP was imprisoned for his role in the freedom movement.",
+          "His escape enabled him to participate in underground resistance.",
+          "He later became an important socialist leader and a central figure in the 1970s movement for democratic change."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "A",
+        "letter": "C",
         "verdict": "correct",
-        "text": "Supplied key: (A) Sum of protons and neutrons. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (C) Deepawali."
       }
     ],
-    "quickRevTopic": "Mass number of a nucleus"
+    "quickRevTopic": "In 1942 AD, on the occasion of which festival Jayaprakash Narayan escaped…"
   },
   {
     "number": 76,
-    "title": "Main ingredient of cement",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Dr Rajendra Prasad was elected the Chairman of the Constituent Assembly in",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Main ingredient of cement",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Limestone",
+    "questionText": "Dr Rajendra Prasad was elected the Chairman of the Constituent Assembly in",
+    "options": [
+      {
+        "letter": "A",
+        "text": "October 1946 AD"
+      },
+      {
+        "letter": "B",
+        "text": "November 1946 AD"
+      },
+      {
+        "letter": "C",
+        "text": "December 1946 AD"
+      },
+      {
+        "letter": "D",
+        "text": "September 1946 AD"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) December 1946 AD",
     "conceptSections": [
       {
-        "heading": "High-value facts",
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Constituent Assembly",
+          "The Constituent Assembly held its first meeting on 9 December 1946. Dr Sachchidananda Sinha served as the temporary chairman.",
+          "Election of permanent President",
+          "Dr Rajendra Prasad was elected permanent President of the Constituent Assembly on 11 December 1946.",
+          "Important distinction",
+          "Exam trap: Do not confuse the first meeting (9 December) with the election of Rajendra Prasad (11 December)."
+        ],
         "bullets": [
-          "Limestone is the principal raw material used in ordinary Portland cement manufacture.",
-          "Main chemical source: calcium carbonate (\\(CaCO_3\\)).",
-          "Clay/shale supplies silica, alumina and iron-bearing compounds.",
-          "The raw mix is heated in a kiln to form clinker.",
-          "A small quantity of gypsum is added during grinding to regulate setting time.",
-          "Cement is not simply ground limestone; it is a manufactured mixture of clinker phases and gypsum."
-        ]
-      },
-      {
-        "heading": "Important cement compounds",
-        "tables": [
-          {
-            "headers": [
-              "Compound / shorthand",
-              "Name",
-              "Broad role"
-            ],
-            "rows": [
-              [
-                "\\(C_3S\\)",
-                "Tricalcium silicate",
-                "Early strength development"
-              ],
-              [
-                "\\(C_2S\\)",
-                "Dicalcium silicate",
-                "Later strength development"
-              ],
-              [
-                "\\(C_3A\\)",
-                "Tricalcium aluminate",
-                "Influences early reaction and setting"
-              ],
-              [
-                "\\(C_4AF\\)",
-                "Tetracalcium aluminoferrite",
-                "Contributes to clinker composition"
-              ],
-              [
-                "Gypsum",
-                "Calcium sulphate dihydrate",
-                "Controls setting"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Manufacturing sequence",
-        "numbered": [
-          "Limestone and clay/shale are quarried.",
-          "Raw materials are crushed and proportioned.",
-          "Raw meal is heated in a rotary kiln.",
-          "Clinker is formed.",
-          "Clinker is cooled and ground with gypsum."
+          "Temporary chairman: Dr Sachchidananda Sinha.",
+          "Permanent President: Dr Rajendra Prasad.",
+          "Constitutional Adviser: B. N. Rau.",
+          "Drafting Committee Chairman: Dr B. R. Ambedkar (appointed 29 August 1947)."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "A",
-        "verdict": "caution",
-        "text": "Supplied key: (A) Limestone. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "letter": "C",
+        "verdict": "correct",
+        "text": "Correct answer: (C) December 1946 AD."
       }
     ],
-    "quickRevTopic": "Main ingredient of cement",
-    "hasCaution": true,
-    "quickRevNote": "*",
-    "relatedFactsSections": [
-      {
-        "heading": "Qualification",
-        "paragraphs": [
-          "For this MCQ, limestone is the expected answer because it is the main raw material/source of lime. If a question asks for the main constituent of finished cement, the answer should be framed in terms of clinker compounds rather than limestone alone.",
-          "Exam trap: Gypsum regulates setting; it is not the principal raw material."
-        ]
-      }
-    ]
+    "quickRevTopic": "Dr Rajendra Prasad was elected the Chairman of the Constituent Assembly in"
   },
   {
     "number": 77,
-    "title": "What differs in isotopes?",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Who is known as ‘Frontier Gandhi’?",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "What differs in isotopes?",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Mass number",
+    "questionText": "Who is known as ‘Frontier Gandhi’?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Shaukat Ali"
+      },
+      {
+        "letter": "B",
+        "text": "Abul Kalam Azad"
+      },
+      {
+        "letter": "C",
+        "text": "Abdul Gaffar Khan"
+      },
+      {
+        "letter": "D",
+        "text": "M. A. Jinnah"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) Abdul Gaffar Khan",
     "conceptSections": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "Isotopes belong to the same element.",
-          "Same number of protons → same atomic number.",
-          "Different number of neutrons → different mass number.",
-          "Neutral isotopes of the same element have the same electron count.",
-          "Chemical properties are generally similar because electronic configuration is the same, though isotope effects can occur."
-        ]
-      },
-      {
-        "heading": "Examples",
-        "tables": [
-          {
-            "headers": [
-              "Isotope",
-              "Protons",
-              "Neutrons",
-              "Mass number"
-            ],
-            "rows": [
-              [
-                "Hydrogen-1 (protium)",
-                "1",
-                "0",
-                "1"
-              ],
-              [
-                "Hydrogen-2 (deuterium)",
-                "1",
-                "1",
-                "2"
-              ],
-              [
-                "Hydrogen-3 (tritium)",
-                "1",
-                "2",
-                "3"
-              ],
-              [
-                "Carbon-12",
-                "6",
-                "6",
-                "12"
-              ],
-              [
-                "Carbon-14",
-                "6",
-                "8",
-                "14"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Uses",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Exam trap: Isotopes differ in neutron number; the MCQ answer is mass number."
+          "Identity",
+          "Khan Abdul Ghaffar Khan (also called Bacha Khan) was a Pashtun political and spiritual leader who advocated non-violent resistance to British rule.",
+          "Contributions",
+          "Why “Frontier Gandhi”? His commitment to non-violent resistance and close association with Gandhi earned him the title."
         ],
         "bullets": [
-          "Carbon-14: dating once-living materials.",
-          "Cobalt-60: radiotherapy and sterilisation.",
-          "Iodine-131: thyroid diagnosis/treatment.",
-          "Uranium-235: nuclear fuel.",
-          "Deuterium: scientific and nuclear applications."
+          "Founded the Khudai Khidmatgar movement, whose members were known as “Red Shirts”.",
+          "Worked closely with the Indian National Congress.",
+          "Advocated non-violence and social reform in the North-West Frontier region."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "C",
+        "verdict": "correct",
+        "text": "Correct answer: (C) Abdul Gaffar Khan."
+      }
+    ],
+    "quickRevTopic": "Who is known as ‘Frontier Gandhi’?"
+  },
+  {
+    "number": 78,
+    "title": "Where was Rani Jhansi Ki Rani Lakshmibai died?",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
+    "sectionCode": "D",
+    "questionText": "Where was Rani Jhansi Ki Rani Lakshmibai died?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Kanpur"
+      },
+      {
+        "letter": "B",
+        "text": "Gwalior"
+      },
+      {
+        "letter": "C",
+        "text": "Jhansi"
+      },
+      {
+        "letter": "D",
+        "text": "Lucknow"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) Gwalior",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Historical account",
+          "Rani Lakshmibai died fighting British forces near Gwalior on 18 June 1858, during the Revolt of 1857.",
+          "Related facts",
+          "Exam trap: She defended Jhansi, but died near Gwalior."
+        ],
+        "bullets": [
+          "Born: 1828, Varanasi (commonly accepted date: 19 November).",
+          "Married to Maharaja Gangadhar Rao of Jhansi.",
+          "Adopted son: Damodar Rao.",
+          "Doctrine of Lapse was applied by the British to annex Jhansi.",
+          "She became one of the most prominent leaders of the 1857 revolt."
         ]
       }
     ],
@@ -1334,81 +1164,57 @@ export const BPSC_67TH_Q61_80: SolvedQuestion[] = [
       {
         "letter": "B",
         "verdict": "correct",
-        "text": "Supplied key: (B) Mass number. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (B) Gwalior."
       }
     ],
-    "quickRevTopic": "What differs in isotopes?"
+    "quickRevTopic": "Where was Rani Jhansi Ki Rani Lakshmibai died?"
   },
   {
-    "number": 78,
-    "title": "Solid, liquid and gas together",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "number": 79,
+    "title": "Who has said about Bengal Partition, “The partition announcement felt like…",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Solid, liquid and gas together",
-    "options": [],
+    "questionText": "Who has said about Bengal Partition, “The partition announcement felt like a bomb shell”?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Gopal Krishna Gokhale"
+      },
+      {
+        "letter": "B",
+        "text": "Bipin Chandra Pal"
+      },
+      {
+        "letter": "C",
+        "text": "Chittaranjan Das"
+      },
+      {
+        "letter": "D",
+        "text": "Surendra Nath Banerjee"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
     "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) Triple point",
+    "correctAnswerDisplay": "(D) Surendra Nath Banerjee",
     "conceptSections": [
       {
-        "heading": "High-value facts",
-        "bullets": [
-          "Triple point: Specific temperature and pressure at which solid, liquid and gas phases coexist in equilibrium.",
-          "It is a point on a substance's phase diagram.",
-          "It is not just a temperature; both temperature and pressure are specified.",
-          "For pure water, the triple-point temperature is approximately 0.01°C.",
-          "The corresponding pressure is approximately 611 Pa."
-        ]
-      },
-      {
-        "heading": "Phase-change vocabulary",
-        "tables": [
-          {
-            "headers": [
-              "Term",
-              "Meaning"
-            ],
-            "rows": [
-              [
-                "Melting point",
-                "Solid changes to liquid at specified pressure"
-              ],
-              [
-                "Freezing point",
-                "Liquid changes to solid"
-              ],
-              [
-                "Boiling point",
-                "Liquid's vapour pressure equals external pressure"
-              ],
-              [
-                "Sublimation",
-                "Solid changes directly to gas"
-              ],
-              [
-                "Deposition",
-                "Gas changes directly to solid"
-              ],
-              [
-                "Triple point",
-                "Solid, liquid and gas coexist in equilibrium"
-              ],
-              [
-                "Critical point",
-                "Liquid and gas phases become indistinguishable beyond the critical conditions"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Water facts",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Exam trap: Triple point requires a particular pressure as well as a particular temperature."
+          "Background",
+          "The Partition of Bengal was announced by Lord Curzon in 1905 and came into effect on 16 October 1905. The move triggered widespread protest and the Swadeshi and Boycott movements.",
+          "Surendranath Banerjee was a prominent nationalist leader and one of the leading voices opposing the partition. The quoted reaction is associated with him.",
+          "Consequences of partition",
+          "Exam trap: The partition was implemented in 1905 and annulled in 1911; do not confuse the two dates."
         ],
         "bullets": [
-          "At 1 atmosphere, pure water freezes/melts near 0°C and boils near 100°C.",
-          "At the triple point, the three phases coexist.",
-          "Water's phase behaviour is represented by a pressure–temperature phase diagram."
+          "Swadeshi movement.",
+          "Boycott of foreign goods.",
+          "National education initiatives.",
+          "Growth of mass political mobilisation.",
+          "Partition annulled in 1911."
         ]
       }
     ],
@@ -1416,171 +1222,56 @@ export const BPSC_67TH_Q61_80: SolvedQuestion[] = [
       {
         "letter": "D",
         "verdict": "correct",
-        "text": "Supplied key: (D) Triple point. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (D) Surendra Nath Banerjee."
       }
     ],
-    "quickRevTopic": "Solid, liquid and gas together"
-  },
-  {
-    "number": 79,
-    "title": "Important ore of aluminium",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
-    "sectionCode": "D",
-    "questionText": "Important ore of aluminium",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Bauxite",
-    "conceptSections": [
-      {
-        "heading": "High-value facts",
-        "bullets": [
-          "Principal ore: Bauxite.",
-          "Main aluminium-bearing minerals: Gibbsite, boehmite and diaspore.",
-          "Extraction route: Bayer process produces alumina; Hall–Héroult process extracts aluminium by electrolysis of alumina dissolved in molten cryolite.",
-          "Cryolite: Lowers the operating temperature and improves electrical conductivity of the electrolyte."
-        ]
-      },
-      {
-        "heading": "Ore matching table",
-        "tables": [
-          {
-            "headers": [
-              "Metal",
-              "Important ore",
-              "Chemical formula / key fact"
-            ],
-            "rows": [
-              [
-                "Aluminium",
-                "Bauxite",
-                "Hydrated aluminium oxides"
-              ],
-              [
-                "Zinc",
-                "Calamine (historical/common name)",
-                "Often associated with zinc carbonate, \\(ZnCO_3\\)"
-              ],
-              [
-                "Lead",
-                "Galena",
-                "\\(PbS\\)"
-              ],
-              [
-                "Iron",
-                "Hematite",
-                "\\(Fe_2O_3\\)"
-              ],
-              [
-                "Iron",
-                "Magnetite",
-                "\\(Fe_3O_4\\)"
-              ],
-              [
-                "Copper",
-                "Copper pyrites / chalcopyrite",
-                "\\(CuFeS_2\\)"
-              ],
-              [
-                "Mercury",
-                "Cinnabar",
-                "\\(HgS\\)"
-              ],
-              [
-                "Tin",
-                "Cassiterite",
-                "\\(SnO_2\\)"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Indian geography facts",
-        "paragraphs": [
-          "Exam trap: Bauxite is the ore; alumina (\\(Al_2O_3\\)) is the purified oxide from which aluminium is extracted."
-        ],
-        "bullets": [
-          "Odisha is a major bauxite-producing state.",
-          "Other important bauxite-bearing regions include Chhattisgarh, Gujarat, Maharashtra and Jharkhand.",
-          "Bauxite deposits are commonly associated with lateritic plateaus and hill regions."
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "A",
-        "verdict": "correct",
-        "text": "Supplied key: (A) Bauxite. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Important ore of aluminium"
+    "quickRevTopic": "Who has said about Bengal Partition, “The partition announcement felt like…"
   },
   {
     "number": 80,
-    "title": "Solution with pH greater than 7",
-    "section": "Questions 61–80 · General Science (Fact-Focused Notes)",
+    "title": "Sardar Udham Singh killed whom?",
+    "section": "Questions 61–80 · Bihar Economy, Modern History & Freedom Movement (Series D)",
     "sectionCode": "D",
-    "questionText": "Solution with pH greater than 7",
-    "options": [],
+    "questionText": "Sardar Udham Singh killed whom?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Curzon Wyllie"
+      },
+      {
+        "letter": "B",
+        "text": "Michael O’Dwyer"
+      },
+      {
+        "letter": "C",
+        "text": "Saunders"
+      },
+      {
+        "letter": "D",
+        "text": "General Dyer"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
     "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Basic solution",
+    "correctAnswerDisplay": "(B) Michael O’Dwyer",
     "conceptSections": [
       {
-        "heading": "High-value facts",
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Background",
+          "Udham Singh was motivated by the Jallianwala Bagh massacre of 13 April 1919 and the colonial repression in Punjab.",
+          "Assassination",
+          "He shot former Punjab Lieutenant-Governor Michael O’Dwyer in London on 13 March 1940. O’Dwyer had defended the actions taken in Punjab in 1919.",
+          "Do not confuse"
+        ],
         "bullets": [
-          "pH indicates hydrogen-ion activity; in school-level questions it is used to classify aqueous solutions as acidic, neutral or basic.",
-          "At 25°C:",
-          "pH below 7: acidic.",
-          "pH equal to 7: neutral.",
-          "pH above 7: basic/alkaline.",
-          "The pH scale is logarithmic.",
-          "A change of one pH unit represents a tenfold change in hydrogen-ion activity."
-        ]
-      },
-      {
-        "heading": "Examples",
-        "tables": [
-          {
-            "headers": [
-              "Substance / solution",
-              "Approximate pH character"
-            ],
-            "rows": [
-              [
-                "Lemon juice",
-                "Acidic"
-              ],
-              [
-                "Vinegar",
-                "Acidic"
-              ],
-              [
-                "Pure water at 25°C",
-                "Neutral, pH 7"
-              ],
-              [
-                "Baking soda solution",
-                "Mildly basic"
-              ],
-              [
-                "Soap solution",
-                "Basic"
-              ],
-              [
-                "Sodium hydroxide solution",
-                "Strongly basic"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "Important chemistry facts",
-        "bullets": [
-          "Acidic solutions have higher hydrogen-ion activity than basic solutions.",
-          "Bases accept protons in the Brønsted–Lowry definition.",
-          "Alkalis are bases that dissolve in water.",
-          "Neutralisation: acid + base → salt + water (for a typical aqueous neutralisation reaction)."
+          "Michael O’Dwyer: Lieutenant-Governor of Punjab at the time of the massacre.",
+          "General Reginald Dyer: military officer who ordered troops to fire at Jallianwala Bagh.",
+          "Curzon Wyllie: assassinated by Madan Lal Dhingra in 1909.",
+          "Saunders: killed by Bhagat Singh, Rajguru and associates in 1928."
         ]
       }
     ],
@@ -1588,18 +1279,9 @@ export const BPSC_67TH_Q61_80: SolvedQuestion[] = [
       {
         "letter": "B",
         "verdict": "correct",
-        "text": "Supplied key: (B) Basic solution. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (B) Michael O’Dwyer."
       }
     ],
-    "quickRevTopic": "Solution with pH greater than 7",
-    "relatedFactsSections": [
-      {
-        "heading": "Qualification",
-        "paragraphs": [
-          "Neutral pH is temperature-dependent. The familiar value of 7 applies to pure water at approximately 25°C; neutral water at other temperatures need not have pH exactly 7.",
-          "Exam trap: A buffer solution is not automatically basic. A buffer may be acidic, neutral or basic depending on its composition."
-        ]
-      }
-    ]
+    "quickRevTopic": "Sardar Udham Singh killed whom?"
   }
 ]

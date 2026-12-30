@@ -3,609 +3,103 @@ import type { SolvedQuestion } from "./types"
 export const BPSC_67TH_Q81_100: SolvedQuestion[] = [
   {
     "number": 81,
-    "title": "India’s two-year term as a non-permanent member of the UN Security Council",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
+    "title": "A clock is set right at 6 a.m. It gains 10 minutes in 24 hours. What will…",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
     "sectionCode": "E",
-    "questionText": "India’s two-year term as a non-permanent member of the UN Security Council",
-    "options": [],
-    "correctAnswer": "C",
-    "correctAnswerDisplay": "(C) 1 January 2021",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "India’s term: 1 January 2021–31 December 2022.",
-          "India was elected by the UN General Assembly in June 2020.",
-          "This was India’s eighth term as a non-permanent member.",
-          "A non-permanent member serves for two years; the term begins on 1 January.",
-          "The Security Council has 15 members:",
-          "5 permanent members: China, France, Russia, United Kingdom and United States.",
-          "10 non-permanent members, elected by the General Assembly.",
-          "The five permanent members have veto power on substantive matters; elected members do not."
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "C",
-        "verdict": "correct",
-        "text": "Supplied key: (C) 1 January 2021. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "India’s two-year term as a non-permanent member of the UN Security Council",
-    "relatedFactsSections": [
-      {
-        "heading": "Related facts",
-        "bullets": [
-          "India’s earlier elected terms: 1950–51, 1967–68, 1972–73, 1977–78, 1984–85, 1991–92 and 2011–12.",
-          "India’s 2021 UNSC presidency: August 2021.",
-          "India’s 2022 UNSC presidency: December 2022."
-        ]
-      },
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Do not confuse:"
-        ],
-        "bullets": [
-          "Membership term begins: 1 January 2021.",
-          "India chaired/presided over the Council: August 2021 (and again December 2022)."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 82,
-    "title": "Country that exported Sputnik V COVID-19 vaccine to India",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Country that exported Sputnik V COVID-19 vaccine to India",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Russia",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Sputnik V was developed by Russia’s Gamaleya National Research Centre of Epidemiology and Microbiology.",
-          "It is an adenovirus-vector vaccine.",
-          "The vaccine uses two different human adenovirus vectors:",
-          "First dose: rAd26",
-          "Second dose: rAd5",
-          "The name Sputnik V refers to Sputnik 1, the first artificial Earth satellite, launched by the Soviet Union in 1957.",
-          "In India, Dr Reddy’s Laboratories partnered in the vaccine’s Indian development/clinical-trial and distribution pathway."
-        ]
-      },
-      {
-        "heading": "Compare the major COVID-19 vaccines used in India",
-        "tables": [
-          {
-            "headers": [
-              "Vaccine",
-              "Developer / manufacturer associated with India",
-              "Platform"
-            ],
-            "rows": [
-              [
-                "Covishield",
-                "Serum Institute of India; Oxford–AstraZeneca vaccine",
-                "Non-replicating viral vector"
-              ],
-              [
-                "Covaxin",
-                "Bharat Biotech, with ICMR–NIV collaboration",
-                "Whole-virion inactivated"
-              ],
-              [
-                "Sputnik V",
-                "Gamaleya Centre, Russia",
-                "Adenovirus vector"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "B",
-        "verdict": "correct",
-        "text": "Supplied key: (B) Russia. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Country that exported Sputnik V COVID-19 vaccine to India",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Sputnik V is Russian, whereas Covishield was manufactured in India by the Serum Institute of India under licence/technology arrangement with AstraZeneca."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 83,
-    "title": "Joe Biden assumed office as which US President?",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Joe Biden assumed office as which US President?",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) 46th President of the United States",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Joe Biden was sworn in on 20 January 2021.",
-          "He became the 46th President of the United States.",
-          "Vice-President: Kamala Harris, the first woman, first Black person and first person of South Asian descent to hold the US vice-presidency.",
-          "Biden defeated incumbent President Donald Trump in the 2020 US presidential election.",
-          "US presidential term: four years.",
-          "The US Constitution’s 22nd Amendment limits a person to being elected President twice."
-        ]
-      },
-      {
-        "heading": "Quick chronology",
-        "tables": [
-          {
-            "headers": [
-              "President",
-              "Number",
-              "Term began"
-            ],
-            "rows": [
-              [
-                "Donald Trump",
-                "45th",
-                "20 January 2017"
-              ],
-              [
-                "Joe Biden",
-                "46th",
-                "20 January 2021"
-              ],
-              [
-                "Donald Trump",
-                "47th",
-                "20 January 2025"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "optionAnalysis": [
+    "questionText": "A clock is set right at 6 a.m. It gains 10 minutes in 24 hours. What will be the time shown by the clock when the correct time is 11 a.m. on the next day?",
+    "options": [
       {
         "letter": "A",
-        "verdict": "correct",
-        "text": "Supplied key: (A) 46th President of the United States. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "48 minutes past 10"
+      },
+      {
+        "letter": "B",
+        "text": "50 minutes past 10"
+      },
+      {
+        "letter": "C",
+        "text": "54 minutes past 10"
+      },
+      {
+        "letter": "D",
+        "text": "10 a.m."
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
       }
     ],
-    "quickRevTopic": "Joe Biden assumed office as which US President?",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The question is historically anchored to 2021. Biden was the 46th, not the 47th, President when he took office."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 84,
-    "title": "Foreign Chief Guest at India’s 2021 Republic Day parade",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Foreign Chief Guest at India’s 2021 Republic Day parade",
-    "options": [],
     "correctAnswer": "E",
     "correctAnswerDisplay": "(E) None of the above/More than one of the above",
     "conceptSections": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "No foreign head of state or head of government was invited as chief guest for the 2021 Republic Day celebrations because of the COVID-19 situation.",
-          "UK Prime Minister Boris Johnson had accepted the invitation but cancelled the visit amid the pandemic situation in the UK.",
-          "The 2021 parade was the first Republic Day parade without a foreign chief guest since 1966.",
-          "Republic Day is celebrated on 26 January because the Constitution of India came into effect on 26 January 1950."
-        ]
-      },
-      {
-        "heading": "Exam distinction",
-        "bullets": [
-          "Invited but did not attend: Boris Johnson.",
-          "Actual foreign chief guest in 2021: None."
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Method",
+          "The clock gains 10 minutes in 24 real hours. Therefore, in 24 hours it shows 24 hours 10 minutes.",
+          "From 6 a.m. on one day to 11 a.m. the next day is 29 real hours.",
+          "Clock gain in 29 hours: 10 × (29 / 24) = 12.0833 minutes.",
+          "Correct time 11:00 a.m. plus 12 minutes 5 seconds = approximately 11:12 a.m., which is not among the listed options.",
+          "Correction: Mark (E) as the mathematically consistent choice."
         ]
       }
     ],
     "optionAnalysis": [
       {
         "letter": "E",
-        "verdict": "correct",
-        "text": "Supplied key: (E) None of the above/More than one of the above. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "verdict": "caution",
+        "text": "Arithmetic from the printed wording gives ~11:12 a.m., not matching options A–D; (E) is mathematically consistent."
       }
     ],
-    "quickRevTopic": "Foreign Chief Guest at India’s 2021 Republic Day parade",
-    "relatedFactsSections": [
+    "quickRevTopic": "A clock is set right at 6 a.m. It gains 10 minutes in 24 hours. What will…",
+    "hasCaution": true,
+    "quickRevNote": "*",
+    "cautionNote": "Arithmetic from the printed wording gives ~11:12 a.m., not matching options A–D; (E) is mathematically consistent.",
+    "callouts": [
       {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Do not mark Boris Johnson merely because he had originally accepted the invitation. The question asks who was the chief guest at the parade."
-        ]
+        "type": "FACT-CHECK / KEY QUALIFICATION",
+        "text": "Arithmetic from the printed wording gives ~11:12 a.m., not matching options A–D; (E) is mathematically consistent."
       }
     ]
   },
   {
-    "number": 85,
-    "title": "India’s Permanent Representative to the UN",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
+    "number": 82,
+    "title": "At what time between 5 and 6 will the two hands of a watch coincide?",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
     "sectionCode": "E",
-    "questionText": "India’s Permanent Representative to the UN",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) T. S. Tirumurti",
-    "conceptSections": [
-      {
-        "heading": "Key Facts & Explanation",
-        "paragraphs": [
-          "(answer for the period asked in the 67th BPSC paper)"
-        ]
-      },
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "T. S. Tirumurti took charge as India’s Ambassador and Permanent Representative to the United Nations on 19 May 2020.",
-          "He succeeded Syed Akbaruddin.",
-          "Permanent Representative (PR): a country’s senior diplomatic representative to a permanent international organisation such as the UN.",
-          "India’s Permanent Mission to the UN is located in New York, USA."
-        ]
-      },
-      {
-        "heading": "Important distinction",
-        "paragraphs": [
-          "This is a time-sensitive office-holder question. The supplied answer identifies the office-holder in the period relevant to the 2021 examination. Do not treat it as a current office-holder answer without checking the latest appointment."
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "B",
-        "verdict": "correct",
-        "text": "Supplied key: (B) T. S. Tirumurti. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "India’s Permanent Representative to the UN",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Tarun Bajaj and Ajay Seth are associated with India’s economic/finance administration, not this UN diplomatic post. Harsh Vardhan Shringla served as Foreign Secretary during the relevant period."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 86,
-    "title": "Bihar district where women outnumbered men in Census 2011",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Bihar district where women outnumbered men in Census 2011",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Gopalganj",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Gopalganj sex ratio, Census 2011: 1,021 females per 1,000 males.",
-          "It was the only Bihar district with a sex ratio above 1,000 in the 2011 district figures cited in the question.",
-          "Bihar’s overall sex ratio, Census 2011: 918.",
-          "Sex ratio in India, Census 2011: 943."
-        ]
-      },
-      {
-        "heading": "Meaning",
-        "paragraphs": [
-          "\\[ \\text{Sex Ratio}=\\frac{\\text{Number of females}}{\\text{Number of males}}\\times 1000 \\]"
-        ]
-      },
-      {
-        "heading": "Compare",
-        "tables": [
-          {
-            "headers": [
-              "Area",
-              "Sex ratio (females per 1,000 males), Census 2011"
-            ],
-            "rows": [
-              [
-                "India",
-                "943"
-              ],
-              [
-                "Bihar",
-                "918"
-              ],
-              [
-                "Gopalganj",
-                "1,021"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "optionAnalysis": [
+    "questionText": "At what time between 5 and 6 will the two hands of a watch coincide?",
+    "options": [
       {
         "letter": "A",
-        "verdict": "correct",
-        "text": "Supplied key: (A) Gopalganj. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Bihar district where women outnumbered men in Census 2011",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "bullets": [
-          "A sex ratio of 1,021 means 1,021 females per 1,000 males—not 1,021 males per 1,000 females.",
-          "Do not confuse sex ratio with child sex ratio (0–6 years), which is a separate Census indicator."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 87,
-    "title": "First sitting of the Bihar Legislative Council",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "First sitting of the Bihar Legislative Council",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) 1913",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Bihar and Orissa became a separate province from Bengal on 22 March 1912.",
-          "The Bihar and Orissa Legislative Council was constituted under the colonial constitutional framework.",
-          "Its first sitting was held on 20 January 1913 at Patna College, Bankipore.",
-          "Bihar became a separate state after the separation of Orissa in 1936.",
-          "The Bihar Legislative Council is the upper house of the state legislature; the Bihar Legislative Assembly is the lower house."
-        ]
+        "text": "27 minutes past 5"
       },
-      {
-        "heading": "Constitutional facts",
-        "bullets": [
-          "State Legislative Council: Article 169 — creation or abolition.",
-          "Composition: Article 171.",
-          "Legislative Council is a continuing chamber; it is not dissolved.",
-          "Approximately one-third of its members retire every two years."
-        ]
-      }
-    ],
-    "optionAnalysis": [
       {
         "letter": "B",
-        "verdict": "correct",
-        "text": "Supplied key: (B) 1913. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "First sitting of the Bihar Legislative Council",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The Council’s institutional origin is associated with 1912, but the question asks the year of its first sitting, which was 1913."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 88,
-    "title": "Rashmi Kumari from Bihar",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Rashmi Kumari from Bihar",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) International carrom champion",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Rashmi Kumari is an international carrom player from Patna, Bihar.",
-          "She won the World Carrom Championship in 2012, held in Colombo, Sri Lanka.",
-          "Carrom is a precision indoor board game in which players use a striker to pocket carrom men."
-        ]
+        "text": "27 3/11 minutes past 5"
       },
       {
-        "heading": "Exam linkage",
-        "paragraphs": [
-          "BPSC frequently uses sportsperson questions to test:"
-        ],
-        "bullets": [
-          "Sport and player matching.",
-          "State/district association.",
-          "Championship name, year and venue."
-        ]
+        "letter": "C",
+        "text": "28 minutes past 5"
       },
-      {
-        "heading": "Do not confuse",
-        "paragraphs": [
-          "Rashmi Kumari in this question is associated with carrom, not cricket, football or chess."
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "B",
-        "verdict": "correct",
-        "text": "Supplied key: (B) International carrom champion. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Rashmi Kumari from Bihar"
-  },
-  {
-    "number": 89,
-    "title": "Digital India Award 2020 given to Bihar",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Digital India Award 2020 given to Bihar",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) Services to people stranded outside Bihar during COVID-19 lockdown",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Bihar’s Chief Minister’s Secretariat, National Informatics Centre (NIC) and Disaster Management Department were jointly recognised.",
-          "Award category: Pandemic Category.",
-          "The initiative supported people from Bihar stranded outside the state during the COVID-19 lockdown.",
-          "Digital India Awards recognise digital initiatives that improve public service delivery, transparency and citizen access."
-        ]
-      },
-      {
-        "heading": "Institutions to remember",
-        "tables": [
-          {
-            "headers": [
-              "Institution",
-              "Role"
-            ],
-            "rows": [
-              [
-                "Chief Minister’s Secretariat, Bihar",
-                "State-level coordination"
-              ],
-              [
-                "NIC",
-                "Government IT and e-governance support"
-              ],
-              [
-                "Disaster Management Department, Bihar",
-                "Disaster-response coordination"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "BPSC angle",
-        "paragraphs": [
-          "Connect this question with:"
-        ],
-        "bullets": [
-          "e-governance;",
-          "digital public service delivery;",
-          "disaster management;",
-          "migrant-worker support during the COVID-19 lockdown."
-        ]
-      }
-    ],
-    "optionAnalysis": [
       {
         "letter": "D",
-        "verdict": "correct",
-        "text": "Supplied key: (D) Services to people stranded outside Bihar during COVID-19 lockdown. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Digital India Award 2020 given to Bihar"
-  },
-  {
-    "number": 90,
-    "title": "Seats reserved for SC candidates in Bihar Legislative Assembly",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Seats reserved for SC candidates in Bihar Legislative Assembly",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) 38",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Total seats in Bihar Legislative Assembly: 243.",
-          "SC-reserved seats: 38.",
-          "ST-reserved seats: 2.",
-          "Reservation of seats for Scheduled Castes and Scheduled Tribes in the House of the People and State Legislative Assemblies is provided under Article 332.",
-          "The number of reserved constituencies is linked to the population proportions of SCs and STs in the state."
-        ]
+        "text": "26 minutes past 5"
       },
       {
-        "heading": "Quick calculation",
-        "bullets": [
-          "SC-reserved: 38 out of 243.",
-          "ST-reserved: 2 out of 243.",
-          "Total SC/ST-reserved seats: 40."
-        ]
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
       }
     ],
-    "optionAnalysis": [
-      {
-        "letter": "A",
-        "verdict": "correct",
-        "text": "Supplied key: (A) 38. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Seats reserved for SC candidates in Bihar Legislative Assembly",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Do not confuse:"
-        ],
-        "bullets": [
-          "38 = SC-reserved seats.",
-          "2 = ST-reserved seats.",
-          "40 = combined SC + ST reserved seats."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 91,
-    "title": "Bihar’s 50% reservation for women in Panchayati Raj institutions",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Bihar’s 50% reservation for women in Panchayati Raj institutions",
-    "options": [],
     "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) 2006",
+    "correctAnswerDisplay": "(B) 27 3/11 minutes past 5",
     "conceptSections": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "Bihar introduced 50% reservation for women in Panchayati Raj institutions in 2006.",
-          "Bihar was the first Indian state to provide this 50% reservation in its Panchayati Raj institutions.",
-          "Constitutional foundation: 73rd Constitutional Amendment Act, 1992.",
-          "The amendment came into force on 24 April 1993.",
-          "Article 243D provides reservation of seats for SCs, STs and women in Panchayats.",
-          "At least one-third of seats and chairperson positions are constitutionally reserved for women; states may provide a higher share."
-        ]
-      },
-      {
-        "heading": "Panchayati Raj structure",
-        "tables": [
-          {
-            "headers": [
-              "Level",
-              "Institution"
-            ],
-            "rows": [
-              [
-                "Village",
-                "Gram Panchayat"
-              ],
-              [
-                "Intermediate/block",
-                "Panchayat Samiti"
-              ],
-              [
-                "District",
-                "Zila Parishad"
-              ]
-            ]
-          }
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Formula",
+          "At 5:00, the hour hand is 5 × 30 = 150° ahead of the 12. The minute hand gains on the hour hand at 6 − 0.5 = 5.5° per minute.",
+          "Time to coincide: 150 / 5.5 = 300/11 = 27 3/11 minutes past 5.",
+          "General formula: Between h and h+1, the hands coincide after 60h/11 minutes past h."
         ]
       }
     ],
@@ -613,414 +107,53 @@ export const BPSC_67TH_Q81_100: SolvedQuestion[] = [
       {
         "letter": "B",
         "verdict": "correct",
-        "text": "Supplied key: (B) 2006. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (B) 27 3/11 minutes past 5."
       }
     ],
-    "quickRevTopic": "Bihar’s 50% reservation for women in Panchayati Raj institutions",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The Constitution’s minimum women’s reservation is one-third. Bihar’s policy provides 50%."
-        ]
-      }
-    ]
+    "quickRevTopic": "At what time between 5 and 6 will the two hands of a watch coincide?"
   },
   {
-    "number": 92,
-    "title": "Year Bihar was divided to create Jharkhand",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
+    "number": 83,
+    "title": "Anil and Suman together can do a work in 12 days, while Anil alone can do…",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
     "sectionCode": "E",
-    "questionText": "Year Bihar was divided to create Jharkhand",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) 2000",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Jharkhand was created on 15 November 2000.",
-          "It was carved out of Bihar under the Bihar Reorganisation Act, 2000.",
-          "15 November is the birth anniversary of Birsa Munda.",
-          "Capital of Jharkhand: Ranchi.",
-          "High Court: Jharkhand High Court, Ranchi.",
-          "The state became India’s 28th state at its formation in 2000."
-        ]
-      }
-    ],
-    "optionAnalysis": [
+    "questionText": "Anil and Suman together can do a work in 12 days, while Anil alone can do it in 20 days. If Suman alone has to do this work, she will take",
+    "options": [
       {
         "letter": "A",
-        "verdict": "correct",
-        "text": "Supplied key: (A) 2000. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Year Bihar was divided to create Jharkhand",
-    "relatedFactsSections": [
-      {
-        "heading": "Bihar after reorganisation",
-        "bullets": [
-          "Bihar retained Patna as its capital.",
-          "Jharkhand received much of the mineral-rich southern region of the former Bihar."
-        ]
+        "text": "28 days"
       },
       {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Remember the paired dates:"
-        ],
-        "bullets": [
-          "Bihar and Orissa separated from Bengal: 1912.",
-          "Jharkhand separated from Bihar: 15 November 2000."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 93,
-    "title": "New ministry proposed in Bihar Budget 2021–22",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "New ministry proposed in Bihar Budget 2021–22",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) Skill and entrepreneurship development",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "The proposed ministry focused on skill development and entrepreneurship.",
-          "Its policy focus included Industrial Training Institutes (ITIs) and polytechnic institutions.",
-          "ITIs primarily provide vocational and technical training.",
-          "Polytechnics generally provide diploma-level technical education."
-        ]
+        "letter": "B",
+        "text": "29 days"
       },
       {
-        "heading": "BPSC angle",
-        "paragraphs": [
-          "Distinguish skill development (training and employability) from entrepreneurship development (enterprise creation, business support and self-employment)."
-        ]
-      }
-    ],
-    "optionAnalysis": [
+        "letter": "C",
+        "text": "30 days"
+      },
       {
         "letter": "D",
-        "verdict": "correct",
-        "text": "Supplied key: (D) Skill and entrepreneurship development. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "New ministry proposed in Bihar Budget 2021–22",
-    "relatedFactsSections": [
-      {
-        "heading": "Related national initiatives",
-        "tables": [
-          {
-            "headers": [
-              "Initiative",
-              "Main purpose"
-            ],
-            "rows": [
-              [
-                "Skill India Mission",
-                "Expand skill training and employability"
-              ],
-              [
-                "Pradhan Mantri Kaushal Vikas Yojana (PMKVY)",
-                "Short-term skill training and certification"
-              ],
-              [
-                "National Apprenticeship Promotion Scheme",
-                "Promote apprenticeship training"
-              ],
-              [
-                "Startup India",
-                "Encourage entrepreneurship and startup ecosystem"
-              ]
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "number": 94,
-    "title": "Departments under Bihar’s Human Development Sub-Mission",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Departments under Bihar’s Human Development Sub-Mission",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) 7",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "paragraphs": [
-          "The Manav Vikas Mission’s Human Development Sub-Mission covered seven departments in the supplied explanation:"
-        ],
-        "numbered": [
-          "Health.",
-          "Education.",
-          "Social Welfare.",
-          "SC/ST Welfare.",
-          "Backward and Extremely Backward Classes Welfare.",
-          "Minorities Welfare.",
-          "Disaster Management."
-        ]
+        "text": "27 days"
       },
       {
-        "heading": "Exam-ready grouping",
-        "tables": [
-          {
-            "headers": [
-              "Area",
-              "Department"
-            ],
-            "rows": [
-              [
-                "Health and learning",
-                "Health; Education"
-              ],
-              [
-                "Social protection",
-                "Social Welfare"
-              ],
-              [
-                "Inclusion and equity",
-                "SC/ST Welfare; Backward and Extremely Backward Classes Welfare; Minorities Welfare"
-              ],
-              [
-                "Risk and vulnerability",
-                "Disaster Management"
-              ]
-            ]
-          }
-        ]
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
       }
     ],
-    "optionAnalysis": [
-      {
-        "letter": "B",
-        "verdict": "correct",
-        "text": "Supplied key: (B) 7. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Departments under Bihar’s Human Development Sub-Mission",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The answer is the number of departments (7), not the number of schemes or beneficiaries. For an exact department-name question, use the official mission document applicable to the year in question."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 95,
-    "title": "Launch district of Garib Kalyan Rojgar Abhiyaan",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Launch district of Garib Kalyan Rojgar Abhiyaan",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) Khagaria",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Launch date: 20 June 2020.",
-          "Launched by Prime Minister Narendra Modi.",
-          "Launch location: Telihar village, Beldaur block, Khagaria district, Bihar.",
-          "Objective: provide livelihood opportunities to returning migrant workers and other rural citizens affected by the COVID-19 pandemic.",
-          "The campaign covered 116 districts across six states.",
-          "It was designed as a time-bound rural public-works and livelihood intervention."
-        ]
-      },
-      {
-        "heading": "Six states covered",
-        "bullets": [
-          "Bihar",
-          "Uttar Pradesh",
-          "Madhya Pradesh",
-          "Rajasthan",
-          "Odisha",
-          "Jharkhand"
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "D",
-        "verdict": "correct",
-        "text": "Supplied key: (D) Khagaria. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Launch district of Garib Kalyan Rojgar Abhiyaan",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The launch was from Telihar village in Khagaria, not from Patna or the state capital."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 96,
-    "title": "Manufacturer of Covishield",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Manufacturer of Covishield",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Serum Institute of India",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Covishield is the Indian-manufactured version of the Oxford–AstraZeneca COVID-19 vaccine.",
-          "Manufacturer in India: Serum Institute of India (SII).",
-          "SII headquarters: Pune, Maharashtra.",
-          "Vaccine platform: non-replicating viral vector, using a chimpanzee adenovirus vector.",
-          "The vaccine was developed by the University of Oxford and AstraZeneca; SII manufactured it in India under an arrangement with AstraZeneca."
-        ]
-      },
-      {
-        "heading": "Compare",
-        "tables": [
-          {
-            "headers": [
-              "Vaccine",
-              "Indian manufacturer / developer"
-            ],
-            "rows": [
-              [
-                "Covishield",
-                "Serum Institute of India"
-              ],
-              [
-                "Covaxin",
-                "Bharat Biotech"
-              ],
-              [
-                "ZyCoV-D",
-                "Zydus Lifesciences (formerly Zydus Cadila)"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "A",
-        "verdict": "correct",
-        "text": "Supplied key: (A) Serum Institute of India. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Manufacturer of Covishield",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "bullets": [
-          "Covishield → Serum Institute of India.",
-          "Covaxin → Bharat Biotech.",
-          "Do not identify SII as the original developer of the Oxford–AstraZeneca vaccine; it was the Indian manufacturer."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 97,
-    "title": "Length of Atal Tunnel, Rohtang",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Length of Atal Tunnel, Rohtang",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) 9.02 km",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Length: 9.02 km.",
-          "Location: Himachal Pradesh, under the Rohtang Pass area in the Pir Panjal range.",
-          "Altitude: approximately 3,000 metres above mean sea level.",
-          "It connects the Manali side with the Lahaul region and improves all-weather road connectivity.",
-          "Inaugurated by Prime Minister Narendra Modi on 3 October 2020.",
-          "Named after former Prime Minister Atal Bihari Vajpayee."
-        ]
-      },
-      {
-        "heading": "Strategic importance",
-        "bullets": [
-          "Reduces dependence on the seasonal Rohtang Pass route.",
-          "Improves access to Lahaul-Spiti and supports movement of civilians, supplies and defence logistics."
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "B",
-        "verdict": "correct",
-        "text": "Supplied key: (B) 9.02 km. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Length of Atal Tunnel, Rohtang",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The length is 9.02 km, not 8.02 km or 10.02 km. Be cautious with the phrase “longest highway tunnel”: records can change and may depend on altitude/category."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 98,
-    "title": "Year Railway Budget merged with the General Budget",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Year Railway Budget merged with the General Budget",
-    "options": [],
     "correctAnswer": "C",
-    "correctAnswerDisplay": "(C) 2017",
+    "correctAnswerDisplay": "(C) 30 days",
     "conceptSections": [
       {
-        "heading": "Key facts",
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Work-rate method",
+          "Take total work as the LCM of 12 and 20 = 60 units.",
+          "Suman's time: 60 / 2 = 30 days."
+        ],
         "bullets": [
-          "The decision to merge the Railway Budget with the General Budget was approved in September 2016.",
-          "The first combined Union Budget was presented on 1 February 2017 by Finance Minister Arun Jaitley.",
-          "The separate Railway Budget had been presented since 1924.",
-          "The separate budget tradition followed the recommendations of the Acworth Committee (1921)."
-        ]
-      },
-      {
-        "heading": "Timeline",
-        "tables": [
-          {
-            "headers": [
-              "Year",
-              "Event"
-            ],
-            "rows": [
-              [
-                "1921",
-                "Acworth Committee recommended financial separation of railway finances"
-              ],
-              [
-                "1924",
-                "Separate Railway Budget tradition began"
-              ],
-              [
-                "2016",
-                "Government approved merger"
-              ],
-              [
-                "2017",
-                "First combined Union Budget presented"
-              ]
-            ]
-          }
+          "Anil + Suman rate = 60/12 = 5 units/day.",
+          "Anil rate = 60/20 = 3 units/day.",
+          "Suman rate = 5 − 3 = 2 units/day."
         ]
       }
     ],
@@ -1028,111 +161,52 @@ export const BPSC_67TH_Q81_100: SolvedQuestion[] = [
       {
         "letter": "C",
         "verdict": "correct",
-        "text": "Supplied key: (C) 2017. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (C) 30 days."
       }
     ],
-    "quickRevTopic": "Year Railway Budget merged with the General Budget",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Question asks the year the merger took effect in the budget presentation: 2017. The government’s approval came in 2016."
-        ]
-      }
-    ]
+    "quickRevTopic": "Anil and Suman together can do a work in 12 days, while Anil alone can do…"
   },
   {
-    "number": 99,
-    "title": "Purpose of the Citizenship Amendment Act, 2019",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
+    "number": 84,
+    "title": "In a class of 55 students, 34 like to play Cricket and 26 like to play…",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
     "sectionCode": "E",
-    "questionText": "Purpose of the Citizenship Amendment Act, 2019",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) To grant citizenship to specified persecuted minority groups from Afghanistan, Bangladesh and Pakistan",
-    "conceptSections": [
+    "questionText": "In a class of 55 students, 34 like to play Cricket and 26 like to play Badminton. Also, each student likes to play at least one of the two games. How many students like to play both Cricket and Badminton?",
+    "options": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "The Citizenship (Amendment) Act, 2019 (CAA) amended the Citizenship Act, 1955.",
-          "It covers six religious communities:",
-          "The countries specified are:",
-          "Afghanistan",
-          "Bangladesh",
-          "Pakistan",
-          "The relevant migrants must have entered India on or before 31 December 2014 and meet the Act’s conditions.",
-          "The Act provides a reduced naturalisation residence requirement for the specified groups, from 11 years to 5 years under the amended provision.",
-          "The Act does not itself provide a general process to identify all Indian citizens; that is a different issue from citizenship by naturalisation/registration."
-        ],
-        "numbered": [
-          "Hindu",
-          "Sikh",
-          "Buddhist",
-          "Jain",
-          "Parsi",
-          "Christian"
-        ]
+        "letter": "A",
+        "text": "4"
       },
       {
-        "heading": "Constitutional and legal linkage",
-        "bullets": [
-          "Citizenship is dealt with in Articles 5–11 of the Constitution.",
-          "Article 11 empowers Parliament to regulate citizenship by law.",
-          "The parent legislation is the Citizenship Act, 1955."
-        ]
-      }
-    ],
-    "optionAnalysis": [
+        "letter": "B",
+        "text": "5"
+      },
+      {
+        "letter": "C",
+        "text": "6"
+      },
       {
         "letter": "D",
-        "verdict": "correct",
-        "text": "Supplied key: (D) To grant citizenship to specified persecuted minority groups from Afghanistan, Bangladesh and Pakistan. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "3"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
       }
     ],
-    "quickRevTopic": "Purpose of the Citizenship Amendment Act, 2019",
-    "relatedFactsSections": [
-      {
-        "heading": "Important qualification",
-        "paragraphs": [
-          "The law’s stated eligibility is defined by religion, country of origin and cut-off date. Avoid reducing the provision to the vague phrase “all persecuted minorities”; the statutory categories and conditions are specific."
-        ]
-      },
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "CAA is not the same thing as the National Register of Citizens (NRC). The CAA amends citizenship eligibility rules for specified groups; an NRC is a citizenship register."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 100,
-    "title": "Central Vista Project",
-    "section": "Questions 81–100 · Current Affairs & Bihar (Fact-Focused Notes)",
-    "sectionCode": "E",
-    "questionText": "Central Vista Project",
-    "options": [],
     "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Construction of a new Parliament, the Prime Minister and Vice-President’s residences, and a common Central Secretariat",
+    "correctAnswerDisplay": "(B) 5",
     "conceptSections": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "Central Vista is the central administrative and ceremonial axis of New Delhi, extending from Rashtrapati Bhavan towards India Gate.",
-          "The redevelopment project includes:",
-          "New Parliament building.",
-          "Common Central Secretariat buildings.",
-          "New residences for the Prime Minister and Vice-President.",
-          "Redevelopment of the Central Vista avenue and associated public spaces.",
-          "The project was initiated in 2019.",
-          "The new Parliament building was inaugurated on 28 May 2023.",
-          "The old Parliament building was designed by Edwin Lutyens and Herbert Baker and opened in 1927."
-        ]
-      },
-      {
-        "heading": "Location sequence",
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Rashtrapati Bhavan → Kartavya Path (formerly Rajpath) → India Gate"
+          "Set formula",
+          "n(C ∪ B) = n(C) + n(B) − n(C ∩ B)",
+          "Concept: When every student belongs to at least one set, the union equals the total class size."
+        ],
+        "bullets": [
+          "Total = 55, Cricket = 34, Badminton = 26.",
+          "55 = 34 + 26 − x ⇒ x = 5."
         ]
       }
     ],
@@ -1140,17 +214,895 @@ export const BPSC_67TH_Q81_100: SolvedQuestion[] = [
       {
         "letter": "B",
         "verdict": "correct",
-        "text": "Supplied key: (B) Construction of a new Parliament, the Prime Minister and Vice-President’s residences, and a common Central Secretariat. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (B) 5."
       }
     ],
-    "quickRevTopic": "Central Vista Project",
-    "relatedFactsSections": [
+    "quickRevTopic": "In a class of 55 students, 34 like to play Cricket and 26 like to play…"
+  },
+  {
+    "number": 85,
+    "title": "What are the two natural numbers whose product is 2400 and the sum of…",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "What are the two natural numbers whose product is 2400 and the sum of whose squares is 5200?",
+    "options": [
       {
-        "heading": "BPSC trap",
+        "letter": "A",
+        "text": "80, 30"
+      },
+      {
+        "letter": "B",
+        "text": "75, 32"
+      },
+      {
+        "letter": "C",
+        "text": "60, 40"
+      },
+      {
+        "letter": "D",
+        "text": "120, 20"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) 60, 40",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Central Vista is not an IT park, a commercial district or a housing scheme for all Union Ministers. It is a redevelopment of the central government’s administrative and ceremonial precinct."
+          "Verification",
+          "Both conditions are satisfied. For paired numerical conditions, test options directly before forming simultaneous equations."
+        ],
+        "bullets": [
+          "60 × 40 = 2400.",
+          "60² + 40² = 3600 + 1600 = 5200."
         ]
       }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "C",
+        "verdict": "correct",
+        "text": "Correct answer: (C) 60, 40."
+      }
+    ],
+    "quickRevTopic": "What are the two natural numbers whose product is 2400 and the sum of…"
+  },
+  {
+    "number": 86,
+    "title": "How many numbers between 100 and 500 are divisible by 4, 5 and 6?",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "How many numbers between 100 and 500 are divisible by 4, 5 and 6?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "6"
+      },
+      {
+        "letter": "B",
+        "text": "7"
+      },
+      {
+        "letter": "C",
+        "text": "8"
+      },
+      {
+        "letter": "D",
+        "text": "5"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) 7",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "LCM method",
+          "A number divisible by 4, 5 and 6 must be divisible by LCM(4, 5, 6) = 60.",
+          "Multiples of 60 strictly between 100 and 500: 120, 180, 240, 300, 360, 420, 480.",
+          "There are 7 numbers."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "B",
+        "verdict": "correct",
+        "text": "Correct answer: (B) 7."
+      }
+    ],
+    "quickRevTopic": "How many numbers between 100 and 500 are divisible by 4, 5 and 6?"
+  },
+  {
+    "number": 87,
+    "title": "In a mixture of 70 kg, the ratio of sand and cement is 1:4. How much sand…",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "In a mixture of 70 kg, the ratio of sand and cement is 1:4. How much sand should be added to the mixture so that the ratio of sand and cement is 6:1?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "28 kg"
+      },
+      {
+        "letter": "B",
+        "text": "30 kg"
+      },
+      {
+        "letter": "C",
+        "text": "32 kg"
+      },
+      {
+        "letter": "D",
+        "text": "24 kg"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "E",
+    "correctAnswerDisplay": "(E) None of the above/More than one of the above",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Calculation",
+          "Initial total = 70 kg; ratio sand : cement = 1 : 4.",
+          "Let x kg sand be added: (14 + x) / 56 = 6 ⇒ 14 + x = 336 ⇒ x = 322 kg.",
+          "No listed numerical option matches. Thus (E) is the correct mathematical choice."
+        ],
+        "bullets": [
+          "Sand = 70/5 = 14 kg.",
+          "Cement = 56 kg."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "E",
+        "verdict": "caution",
+        "text": "Stated ratio change requires 322 kg additional sand, not matching numerical options; (E) is mathematically consistent."
+      }
+    ],
+    "quickRevTopic": "In a mixture of 70 kg, the ratio of sand and cement is 1:4. How much sand…",
+    "hasCaution": true,
+    "quickRevNote": "*",
+    "cautionNote": "Stated ratio change requires 322 kg additional sand, not matching numerical options; (E) is mathematically consistent.",
+    "callouts": [
+      {
+        "type": "FACT-CHECK / KEY QUALIFICATION",
+        "text": "Stated ratio change requires 322 kg additional sand, not matching numerical options; (E) is mathematically consistent."
+      }
+    ]
+  },
+  {
+    "number": 88,
+    "title": "Shashi loses 25% by selling oranges at the rate of ₹150 per dozen. At what…",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "Shashi loses 25% by selling oranges at the rate of ₹150 per dozen. At what rate should she sell them to get a profit of 20%?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "₹230 per dozen"
+      },
+      {
+        "letter": "B",
+        "text": "₹240 per dozen"
+      },
+      {
+        "letter": "C",
+        "text": "₹250 per dozen"
+      },
+      {
+        "letter": "D",
+        "text": "₹220 per dozen"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) ₹240 per dozen",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Calculation",
+          "Selling price ₹150 represents 75% of cost price: CP = 150 / 0.75 = ₹200.",
+          "For 20% profit: SP = 200 × 1.20 = ₹240."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "B",
+        "verdict": "correct",
+        "text": "Correct answer: (B) ₹240 per dozen."
+      }
+    ],
+    "quickRevTopic": "Shashi loses 25% by selling oranges at the rate of ₹150 per dozen. At what…"
+  },
+  {
+    "number": 89,
+    "title": "The lengths of the diagonals of a rhombus are 10 cm and 24 cm. Its…",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "The lengths of the diagonals of a rhombus are 10 cm and 24 cm. Its perimeter is",
+    "options": [
+      {
+        "letter": "A",
+        "text": "52 cm"
+      },
+      {
+        "letter": "B",
+        "text": "56 cm"
+      },
+      {
+        "letter": "C",
+        "text": "60 cm"
+      },
+      {
+        "letter": "D",
+        "text": "48 cm"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "A",
+    "correctAnswerDisplay": "(A) 52 cm",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Geometry",
+          "Diagonals of a rhombus bisect each other at right angles. Half-diagonals = 5 cm and 12 cm.",
+          "Each side is the hypotenuse: s = √(5² + 12²) = √169 = 13 cm.",
+          "Perimeter = 4 × 13 = 52 cm."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "A",
+        "verdict": "correct",
+        "text": "Correct answer: (A) 52 cm."
+      }
+    ],
+    "quickRevTopic": "The lengths of the diagonals of a rhombus are 10 cm and 24 cm. Its…"
+  },
+  {
+    "number": 90,
+    "title": "A train of length 140 m is running at 60 km/hr and a dog is running in the…",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "A train of length 140 m is running at 60 km/hr and a dog is running in the same direction parallel to the train at a speed of 18 km/hr. The train will cross the dog in",
+    "options": [
+      {
+        "letter": "A",
+        "text": "11 seconds"
+      },
+      {
+        "letter": "B",
+        "text": "12 seconds"
+      },
+      {
+        "letter": "C",
+        "text": "12 1/2 seconds"
+      },
+      {
+        "letter": "D",
+        "text": "10 seconds"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) 12 seconds",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Relative speed",
+          "Same direction: 60 − 18 = 42 km/h = 42 × (5/18) = 35/3 m/s.",
+          "Time: t = 140 / (35/3) = 12 seconds.",
+          "Correction: The calculation gives 12 seconds, so the correct option is (B), not C."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "B",
+        "verdict": "caution",
+        "text": "Relative-speed calculation gives 12 seconds; corrected to (B)."
+      }
+    ],
+    "quickRevTopic": "A train of length 140 m is running at 60 km/hr and a dog is running in the…",
+    "hasCaution": true,
+    "quickRevNote": "*",
+    "cautionNote": "Relative-speed calculation gives 12 seconds; corrected to (B).",
+    "callouts": [
+      {
+        "type": "FACT-CHECK / KEY QUALIFICATION",
+        "text": "Relative-speed calculation gives 12 seconds; corrected to (B)."
+      }
+    ]
+  },
+  {
+    "number": 91,
+    "title": "What type of lens is used in a magnifying glass?",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "What type of lens is used in a magnifying glass?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Plano-concave lens"
+      },
+      {
+        "letter": "B",
+        "text": "Convex lens"
+      },
+      {
+        "letter": "C",
+        "text": "Convex mirror"
+      },
+      {
+        "letter": "D",
+        "text": "Concave lens"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) Convex lens",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Principle",
+          "A magnifying glass is a converging (convex) lens. When the object is placed between the optical centre and the principal focus, it forms a virtual, erect and magnified image.",
+          "Exam trap: A magnifying glass uses a convex lens, not a convex mirror."
+        ],
+        "tables": [
+          {
+            "headers": [
+              "Lens",
+              "Basic behaviour"
+            ],
+            "rows": [
+              [
+                "Convex",
+                "Converges parallel rays; can form real or virtual images"
+              ],
+              [
+                "Concave",
+                "Diverges parallel rays; forms virtual, erect, diminished image for a real object"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "B",
+        "verdict": "correct",
+        "text": "Correct answer: (B) Convex lens."
+      }
+    ],
+    "quickRevTopic": "What type of lens is used in a magnifying glass?"
+  },
+  {
+    "number": 92,
+    "title": "The paramagnetic theory of magnetism applies to",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "The paramagnetic theory of magnetism applies to",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Mercury"
+      },
+      {
+        "letter": "B",
+        "text": "Iron"
+      },
+      {
+        "letter": "C",
+        "text": "Platinum"
+      },
+      {
+        "letter": "D",
+        "text": "Nickel"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) Platinum",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Magnetic classification",
+          "Platinum is paramagnetic; iron and nickel are ferromagnetic under ordinary conditions."
+        ],
+        "bullets": [
+          "Paramagnetic: Weakly attracted by a magnetic field; examples include aluminium, platinum and oxygen.",
+          "Diamagnetic: Weakly repelled; examples include bismuth, copper and water.",
+          "Ferromagnetic: Strongly attracted and can retain magnetisation; examples include iron, cobalt and nickel."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "C",
+        "verdict": "correct",
+        "text": "Correct answer: (C) Platinum."
+      }
+    ],
+    "quickRevTopic": "The paramagnetic theory of magnetism applies to"
+  },
+  {
+    "number": 93,
+    "title": "The nucleus of an atom consists of",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "The nucleus of an atom consists of",
+    "options": [
+      {
+        "letter": "A",
+        "text": "electrons and protons"
+      },
+      {
+        "letter": "B",
+        "text": "protons and neutrons"
+      },
+      {
+        "letter": "C",
+        "text": "electrons only"
+      },
+      {
+        "letter": "D",
+        "text": "electrons and neutrons"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) protons and neutrons",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Atomic structure"
+        ],
+        "bullets": [
+          "Nucleus: protons + neutrons (except ordinary hydrogen-1, whose nucleus is a single proton).",
+          "Electrons: occupy orbitals/shells around the nucleus.",
+          "Proton: positive charge; Neutron: neutral; Electron: negative charge.",
+          "Atomic number Z = protons; Mass number A = protons + neutrons; Neutrons = A − Z."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "B",
+        "verdict": "correct",
+        "text": "Correct answer: (B) protons and neutrons."
+      }
+    ],
+    "quickRevTopic": "The nucleus of an atom consists of"
+  },
+  {
+    "number": 94,
+    "title": "The metallurgical process in which a metal is obtained in a fused state is…",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "The metallurgical process in which a metal is obtained in a fused state is called",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Roasting"
+      },
+      {
+        "letter": "B",
+        "text": "Calcination"
+      },
+      {
+        "letter": "C",
+        "text": "Froth flotation"
+      },
+      {
+        "letter": "D",
+        "text": "Smelting"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Smelting",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Metallurgy sequence",
+          "Roasting and calcination prepare ores chemically; smelting produces metal in a fused/molten state."
+        ],
+        "bullets": [
+          "Concentration/beneficiation: Remove gangue from ore.",
+          "Roasting: Heat sulphide ore in excess air.",
+          "Calcination: Heat carbonate or hydrated ore in limited/no air.",
+          "Smelting: Heat ore with a reducing agent/flux to obtain molten metal or a molten product.",
+          "Refining: Purify the crude metal."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "D",
+        "verdict": "correct",
+        "text": "Correct answer: (D) Smelting."
+      }
+    ],
+    "quickRevTopic": "The metallurgical process in which a metal is obtained in a fused state is…"
+  },
+  {
+    "number": 95,
+    "title": "Which among the following are constituents of brass?",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "Which among the following are constituents of brass?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Iron and zinc"
+      },
+      {
+        "letter": "B",
+        "text": "Copper and nickel"
+      },
+      {
+        "letter": "C",
+        "text": "Iron and copper"
+      },
+      {
+        "letter": "D",
+        "text": "Zinc and copper"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Zinc and copper",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Brass is primarily an alloy of copper and zinc. Its properties vary with zinc proportion."
+        ],
+        "tables": [
+          {
+            "headers": [
+              "Alloy",
+              "Main constituents"
+            ],
+            "rows": [
+              [
+                "Brass",
+                "Copper + zinc"
+              ],
+              [
+                "Bronze",
+                "Copper + tin"
+              ],
+              [
+                "German silver / nickel silver",
+                "Copper + nickel + zinc"
+              ],
+              [
+                "Stainless steel",
+                "Iron + chromium (often nickel and other elements)"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "D",
+        "verdict": "correct",
+        "text": "Correct answer: (D) Zinc and copper."
+      }
+    ],
+    "quickRevTopic": "Which among the following are constituents of brass?"
+  },
+  {
+    "number": 96,
+    "title": "Which among the following is known as quicklime?",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "Which among the following is known as quicklime?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "CaCO₃"
+      },
+      {
+        "letter": "B",
+        "text": "Ca(OH)₂"
+      },
+      {
+        "letter": "C",
+        "text": "CaCl₂"
+      },
+      {
+        "letter": "D",
+        "text": "CaO"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) CaO",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Calcium compounds",
+          "Exothermic reaction: CaO + H₂O → Ca(OH)₂ + heat."
+        ],
+        "bullets": [
+          "Quicklime: calcium oxide, CaO.",
+          "Slaked lime: calcium hydroxide, Ca(OH)₂.",
+          "Limestone/chalk: calcium carbonate, CaCO₃."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "D",
+        "verdict": "correct",
+        "text": "Correct answer: (D) CaO."
+      }
+    ],
+    "quickRevTopic": "Which among the following is known as quicklime?"
+  },
+  {
+    "number": 97,
+    "title": "What happens to the weight of iron, when it rusts?",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "What happens to the weight of iron, when it rusts?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Decreases then increases"
+      },
+      {
+        "letter": "B",
+        "text": "Increases then decreases"
+      },
+      {
+        "letter": "C",
+        "text": "Remains same"
+      },
+      {
+        "letter": "D",
+        "text": "Increases for long time"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Increases for long time",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Why mass increases",
+          "Rusting is oxidation. Iron combines with oxygen (and water) from the environment to form hydrated iron oxides (Fe₂O₃·xH₂O). Oxygen is added to the iron, so the mass of the rusted material generally increases.",
+          "Prevention: Painting, oiling/greasing, galvanisation, alloying and cathodic protection reduce corrosion."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "D",
+        "verdict": "correct",
+        "text": "Correct answer: (D) Increases for long time."
+      }
+    ],
+    "quickRevTopic": "What happens to the weight of iron, when it rusts?"
+  },
+  {
+    "number": 98,
+    "title": "Which among the following is also known as white metal?",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "Which among the following is also known as white metal?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Rhodium"
+      },
+      {
+        "letter": "B",
+        "text": "Platinum"
+      },
+      {
+        "letter": "C",
+        "text": "Palladium"
+      },
+      {
+        "letter": "D",
+        "text": "Nickel"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) Platinum",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Platinum is a silvery-white precious metal, often described as a white metal. It is dense, corrosion-resistant and chemically stable.",
+          "Qualification: “White metal” can be used loosely in metallurgy and jewellery contexts for several white-coloured alloys/metals. In this single-answer general-science question, platinum is the expected answer."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "B",
+        "verdict": "correct",
+        "text": "Correct answer: (B) Platinum."
+      }
+    ],
+    "quickRevTopic": "Which among the following is also known as white metal?"
+  },
+  {
+    "number": 99,
+    "title": "Question 99",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "Consider the following statements with respect to noble metals: Which of the above statements is/are correct?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "2 only"
+      },
+      {
+        "letter": "B",
+        "text": "Both 1 and 2"
+      },
+      {
+        "letter": "C",
+        "text": "Brass is also noble metal"
+      },
+      {
+        "letter": "D",
+        "text": "1 only"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) 1 only",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Noble metals are metals that resist oxidation and corrosion. Examples include gold, platinum, palladium and rhodium.",
+          "Exam trap: “Native metal” describes occurrence in an uncombined state; “noble metal” describes chemical resistance to oxidation/corrosion."
+        ],
+        "bullets": [
+          "Statement 1: Some noble metals occur in native (uncombined) form because of low chemical reactivity (broad school-level generalisation).",
+          "Statement 2: Uranium and lead are not noble metals."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "D",
+        "verdict": "correct",
+        "text": "Correct answer: (D) 1 only."
+      }
+    ],
+    "quickRevTopic": "Question 99",
+    "statements": [
+      "1. Noble metals are found in pure form in nature.",
+      "2. Uranium and lead are examples of noble metals."
+    ]
+  },
+  {
+    "number": 100,
+    "title": "Question 100",
+    "section": "Questions 81–100 · Mental Ability, Physics & Chemistry (Series D)",
+    "sectionCode": "E",
+    "questionText": "Consider the following statements: Which of the above statements is/are correct?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "1 only"
+      },
+      {
+        "letter": "B",
+        "text": "2 only"
+      },
+      {
+        "letter": "C",
+        "text": "Both 1 and 2"
+      },
+      {
+        "letter": "D",
+        "text": "Salt and methyl alcohol are same in behaviour"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) Both 1 and 2",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Colligative properties: The boiling point and freezing point of a solvent change when a solute is added.",
+          "Important distinction: The simple colligative formula for non-volatile solutes should not be applied uncritically to volatile solutes such as methanol."
+        ],
+        "bullets": [
+          "Statement 1: Dissolving a non-volatile solute such as salt raises boiling point (elevation) and lowers freezing point (depression).",
+          "Statement 2: Methanol is volatile and has a much lower boiling point than water; a water–methanol mixture can boil lower than pure water."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "C",
+        "verdict": "correct",
+        "text": "Correct answer: (C) Both 1 and 2."
+      }
+    ],
+    "quickRevTopic": "Question 100",
+    "statements": [
+      "1. Addition of salt to pure water increases the boiling point of water and decreases the freezing point of water.",
+      "2. When methyl alcohol is added to water, boiling point of water decreases."
     ]
   }
 ]
