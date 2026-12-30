@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getCurrentUserContext } from "@/lib/auth/rbac"
+import { buildDocumentFromTabularRows, parseCsvRows } from "@/lib/pyqs/solved-csv"
 import { isSolvedPaperTableMissingError } from "@/lib/pyqs/solved-metadata"
 import { parseSolvedPaperMarkdown, type MarkdownMetaOverrides } from "@/lib/pyqs/solved-markdown"
 import { publishSolvedPaper } from "@/lib/pyqs/solved-publish"
@@ -22,14 +23,56 @@ function parseOptionalNumber(val: FormDataEntryValue | null): number | undefined
   return Number.isFinite(n) ? n : undefined
 }
 
+function parseOptionalString(val: FormDataEntryValue | null): string | undefined {
+  return typeof val === "string" && val.trim() ? val.trim() : undefined
+}
+
+function readMetaOverridesFromForm(formData: FormData): MarkdownMetaOverrides {
+  const sourceTypeRaw = parseOptionalString(formData.get("sourceType"))?.toUpperCase()
+  const keyStatusRaw = parseOptionalString(formData.get("answerKeyStatus"))?.toUpperCase()
+  return {
+    slug: parseOptionalString(formData.get("slug")),
+    exam: parseOptionalString(formData.get("exam")),
+    stage: parseOptionalString(formData.get("stage")),
+    title: parseOptionalString(formData.get("title")),
+    shortTitle: parseOptionalString(formData.get("shortTitle")),
+    shift: parseOptionalString(formData.get("shift")),
+    year: parseOptionalNumber(formData.get("year")),
+    contentVersion: parseOptionalNumber(formData.get("contentVersion")),
+    sourceType: sourceTypeRaw === "MEMORY_BASED" ? "MEMORY_BASED" : sourceTypeRaw === "OFFICIAL" ? "OFFICIAL" : undefined,
+    answerKeyStatus:
+      keyStatusRaw === "FINAL" || keyStatusRaw === "PROVISIONAL" || keyStatusRaw === "UNOFFICIAL" || keyStatusRaw === "PENDING"
+        ? keyStatusRaw
+        : undefined,
+  }
+}
+
+function applyOverridesToJsonDoc(doc: any, overrides: MarkdownMetaOverrides) {
+  if (!doc || typeof doc !== "object") return doc
+  const meta = { ...(doc.meta || {}) }
+  if (overrides.slug) meta.slug = overrides.slug.toLowerCase()
+  if (overrides.exam) meta.exam = overrides.exam.toLowerCase()
+  if (overrides.stage) meta.stage = overrides.stage.toUpperCase()
+  if (overrides.year) meta.year = overrides.year
+  if (overrides.shift) meta.shift = overrides.shift
+  if (overrides.title) meta.title = { ...(meta.title || {}), en: overrides.title }
+  if (overrides.shortTitle) meta.shortTitle = { ...(meta.shortTitle || {}), en: overrides.shortTitle }
+  if (overrides.sourceType) meta.sourceType = overrides.sourceType
+  if (overrides.answerKeyStatus) meta.answerKeyStatus = overrides.answerKeyStatus
+  if (overrides.contentVersion) meta.contentVersion = overrides.contentVersion
+  return { ...doc, meta }
+}
+
 function buildPreviewPayload(doc: SolvedPaperDocument, validation: ReturnType<typeof validateSolvedPaperDocument>) {
-  const sampleQuestions = doc.questions.slice(0, 3).map((q) => ({
+  const sampleQuestions = (doc.questions || []).slice(0, 3).map((q) => ({
     number: q.number,
     title: q.title?.en || `Question ${q.number}`,
     question: q.question?.en || "",
     options: (q.options || []).map((o) => ({ letter: o.letter, text: o.text?.en || "" })),
     correctAnswers: q.correctAnswers || [],
     isDeleted: Boolean(q.isDeleted),
+    hasImage: Boolean(q.images?.length || q.explanation?.some((b) => b.images?.length)),
+    hasFormula: Boolean(q.explanation?.some((b) => b.formula)),
     explanationPreview:
       q.explanation?.[0]?.paragraphs?.[0]?.en?.slice(0, 220) ||
       q.explanation?.[0]?.bullets?.[0]?.en?.slice(0, 220) ||
@@ -42,12 +85,14 @@ function buildPreviewPayload(doc: SolvedPaperDocument, validation: ReturnType<ty
       exam: doc.meta?.exam || "",
       stage: doc.meta?.stage || "",
       year: doc.meta?.year || 0,
+      shift: doc.meta?.shift || "",
       title: doc.meta?.title?.en || "",
       shortTitle: doc.meta?.shortTitle?.en || "",
       subtitle: doc.meta?.subtitle?.en || "",
       sourceType: doc.meta?.sourceType || "OFFICIAL",
       answerKeyStatus: doc.meta?.answerKeyStatus || "PROVISIONAL",
       contentVersion: doc.meta?.contentVersion || 1,
+      sectionsCount: Array.isArray(doc.sections) ? doc.sections.length : 0,
     },
     validation: {
       valid: validation.valid,
@@ -109,7 +154,10 @@ export async function POST(req: Request) {
       if (actionRaw === "draft" || actionRaw === "publish") action = actionRaw
 
       if (!file) {
-        return NextResponse.json({ error: "Please attach a .json or .md solved paper file." }, { status: 400 })
+        return NextResponse.json(
+          { error: "Please attach a .md, .json, or .csv solved paper file." },
+          { status: 400 }
+        )
       }
       if (file.size > MAX_SOLVED_FILE_BYTES) {
         return NextResponse.json({ error: "File exceeds maximum allowed size (20 MB)." }, { status: 413 })
@@ -118,10 +166,11 @@ export async function POST(req: Request) {
       fileName = file.name
       const lower = file.name.toLowerCase()
       const text = await file.text()
+      const overrides = readMetaOverridesFromForm(formData)
 
       if (lower.endsWith(".json")) {
         try {
-          rawDoc = JSON.parse(text)
+          rawDoc = applyOverridesToJsonDoc(JSON.parse(text), overrides)
         } catch (parseErr) {
           return NextResponse.json(
             { error: `Invalid JSON: ${parseErr instanceof Error ? parseErr.message : String(parseErr)}` },
@@ -129,19 +178,28 @@ export async function POST(req: Request) {
           )
         }
       } else if (lower.endsWith(".md") || lower.endsWith(".markdown")) {
-        const overrides: MarkdownMetaOverrides = {
-          slug: typeof formData.get("slug") === "string" ? String(formData.get("slug")) : undefined,
-          exam: typeof formData.get("exam") === "string" ? String(formData.get("exam")) : undefined,
-          stage: typeof formData.get("stage") === "string" ? String(formData.get("stage")) : undefined,
-          title: typeof formData.get("title") === "string" ? String(formData.get("title")) : undefined,
-          shortTitle: typeof formData.get("shortTitle") === "string" ? String(formData.get("shortTitle")) : undefined,
-          year: parseOptionalNumber(formData.get("year")),
-          contentVersion: parseOptionalNumber(formData.get("contentVersion")),
-        }
         rawDoc = parseSolvedPaperMarkdown(text, overrides)
+      } else if (lower.endsWith(".csv")) {
+        const rows = parseCsvRows(text)
+        const title = overrides.title || file.name.replace(/\.csv$/i, "").replace(/[-_]+/g, " ").trim()
+        const slug =
+          overrides.slug ||
+          title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+        rawDoc = buildDocumentFromTabularRows(rows, {
+          slug: slug || `solved-paper-${overrides.year || new Date().getFullYear()}`,
+          exam: overrides.exam || "bpsc",
+          stage: overrides.stage || "PRELIMS",
+          year: overrides.year || new Date().getFullYear(),
+          title: title || "Untitled Solved Paper",
+          shortTitle: overrides.shortTitle,
+          shift: overrides.shift,
+          version: overrides.contentVersion || 1,
+          sourceType: overrides.sourceType || "OFFICIAL",
+          answerKeyStatus: overrides.answerKeyStatus || "PROVISIONAL",
+        })
       } else {
         return NextResponse.json(
-          { error: "Unsupported file type. Upload a .json or .md solved paper file." },
+          { error: "Unsupported file type. Upload a .md, .json, or Excel .csv solved paper file." },
           { status: 400 }
         )
       }
@@ -152,6 +210,21 @@ export async function POST(req: Request) {
       if (typeof body?.markdown === "string") {
         rawDoc = parseSolvedPaperMarkdown(body.markdown, body.meta || {})
         fileName = "paper.md"
+      } else if (typeof body?.csv === "string") {
+        const meta = body.meta || {}
+        rawDoc = buildDocumentFromTabularRows(parseCsvRows(body.csv), {
+          slug: meta.slug || "solved-paper",
+          exam: meta.exam || "bpsc",
+          stage: meta.stage || "PRELIMS",
+          year: Number(meta.year) || new Date().getFullYear(),
+          title: meta.title || "Untitled Solved Paper",
+          shortTitle: meta.shortTitle,
+          shift: meta.shift,
+          version: Number(meta.contentVersion) || 1,
+          sourceType: meta.sourceType === "MEMORY_BASED" ? "MEMORY_BASED" : "OFFICIAL",
+          answerKeyStatus: meta.answerKeyStatus || "PROVISIONAL",
+        })
+        fileName = "paper.csv"
       } else {
         rawDoc = body?.document ?? body
       }
@@ -193,7 +266,6 @@ export async function POST(req: Request) {
       confirm: async () => true,
     })
 
-    // Ensure brand-new paper is promoted to PUBLISHED when admin explicitly chose "Publish".
     let finalRecord = result.record
     if (publishNow && finalRecord && finalRecord.status !== "PUBLISHED") {
       finalRecord = await db.update(finalRecord.slug, { status: "PUBLISHED" })
