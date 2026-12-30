@@ -398,9 +398,10 @@ function legacyPayloadToSingleLang(payload: SolvedPaperPayload): SingleLangSolve
 
 /**
  * Load a single-language solved paper for unified ISR rendering.
- * - Uses versioned R2 key (`r2Key` or `r2KeyHi`) when configured.
- * - NEVER caches errors, nulls, or empty question arrays.
- * - Falls back to local legacy .ts payload ONLY for `lang === "en"` and never for `hi`.
+ * - If a DB row specifies an `r2Key` (or `r2KeyHi` for Hindi), NEVER falls back to local .ts,
+ *   including during `next build`. Any R2 read, parse, empty-payload, or missing-storage error
+ *   is logged, NOT cached, and rethrown so Next.js returns 5xx (or preserves last good ISR page).
+ * - Uses local legacy .ts payload ONLY when `targetKey` is null (pre-migration fallback) and `lang === "en"`.
  */
 export async function loadSolvedPaperForRender(args: {
   slug: string
@@ -416,23 +417,32 @@ export async function loadSolvedPaperForRender(args: {
     return cached.paper
   }
 
-  if (targetKey && isPrivateStorageConfigured()) {
+  if (targetKey) {
+    if (!isPrivateStorageConfigured()) {
+      throw new Error(
+        `[solved-paper-loader] Private R2/S3 storage is not configured; cannot load "${targetKey}" (refusing local fallback).`
+      )
+    }
     try {
       const buf = await getPrivateObjectBuffer(targetKey)
       const isGzip = buf.length >= 2 && buf[0] === 0x1f && buf[1] === 0x8b
       const jsonStr = (isGzip ? gunzipSync(buf) : buf).toString("utf-8")
       const parsed = JSON.parse(jsonStr) as SingleLangSolvedPaper
-      if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
-        if (unifiedCache.size >= MAX_CACHE_ENTRIES) {
-          const oldest = unifiedCache.keys().next().value
-          if (oldest) unifiedCache.delete(oldest)
-        }
-        unifiedCache.set(cacheKey, { paper: parsed, expiresAt: Date.now() + CACHE_TTL_MS })
-        return parsed
+      if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+        throw new Error(`Empty or invalid solved paper payload in R2 key "${targetKey}"`)
       }
-      console.warn(`[solved-paper-loader] Empty or invalid payload in R2 key ${targetKey}; refusing to cache.`)
+      if (unifiedCache.size >= MAX_CACHE_ENTRIES) {
+        const oldest = unifiedCache.keys().next().value
+        if (oldest) unifiedCache.delete(oldest)
+      }
+      unifiedCache.set(cacheKey, { paper: parsed, expiresAt: Date.now() + CACHE_TTL_MS })
+      return parsed
     } catch (err: any) {
-      console.warn(`[solved-paper-loader] Failed to read R2 key ${targetKey}; refusing to cache error:`, err?.message || err)
+      console.error(
+        `[solved-paper-loader] Failed to read/parse R2 key "${targetKey}" for "${args.slug}" (not caching, refusing local fallback):`,
+        err?.message || err
+      )
+      throw err instanceof Error ? err : new Error(String(err))
     }
   }
 
@@ -444,4 +454,9 @@ export async function loadSolvedPaperForRender(args: {
   }
 
   return null
+}
+
+/** Clear the unified single-language in-memory cache (used by tests/revalidation). */
+export function clearUnifiedSolvedPaperCache(): void {
+  unifiedCache.clear()
 }

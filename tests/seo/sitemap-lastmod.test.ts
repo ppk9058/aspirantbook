@@ -62,6 +62,8 @@ describe("sitemap lastmod uses verified/real dates (never request time)", () => 
       test: prisma.examTest.findMany,
       pyqCat: prisma.pyqCategory.findMany,
       pyqPaper: prisma.pyqPaper.findMany,
+      solvedFindMany: prisma.solvedPaper.findMany,
+      solvedCount: prisma.solvedPaper.count,
     }
 
     try {
@@ -119,6 +121,8 @@ describe("sitemap lastmod uses verified/real dates (never request time)", () => 
           category: { slug: "cat-1" },
         },
       ]
+      ;(prisma.solvedPaper.findMany as any) = async () => []
+      ;(prisma.solvedPaper.count as any) = async () => 0
 
       const entries = await sitemap()
       const byPath = new Map(entries.map((e) => [new URL(e.url).pathname, e]))
@@ -146,6 +150,8 @@ describe("sitemap lastmod uses verified/real dates (never request time)", () => 
       prisma.examTest.findMany = orig.test
       prisma.pyqCategory.findMany = orig.pyqCat
       prisma.pyqPaper.findMany = orig.pyqPaper
+      prisma.solvedPaper.findMany = orig.solvedFindMany
+      prisma.solvedPaper.count = orig.solvedCount
     }
   })
 
@@ -217,7 +223,9 @@ describe("sitemap lastmod uses verified/real dates (never request time)", () => 
 describe("BPSC solved pages expose complete social metadata", () => {
   it("emits page-specific OG/Twitter metadata and canonical for solved papers and practice sets", async () => {
     const savedSiteUrl = process.env.NEXT_PUBLIC_SITE_URL
+    const origFindUnique = prisma.solvedPaper.findUnique
     process.env.NEXT_PUBLIC_SITE_URL = BASE
+    ;(prisma.solvedPaper as any).findUnique = async () => null
     try {
       const pages = [
         await generateSolvedMetadata({ params: Promise.resolve({ examId: "70th-bpsc-prelims-solved" }) }),
@@ -235,6 +243,7 @@ describe("BPSC solved pages expose complete social metadata", () => {
       assert.equal(m70.openGraph?.title, "70th BPSC Prelims Solved Question Paper (Interactive + PDF)")
       assert.equal(m70.openGraph?.url, `${BASE}/pyqs/70th-bpsc-prelims-solved`)
     } finally {
+      prisma.solvedPaper.findUnique = origFindUnique
       if (savedSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL
       else process.env.NEXT_PUBLIC_SITE_URL = savedSiteUrl
     }
