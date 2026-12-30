@@ -10,6 +10,7 @@ import {
   Sparkles,
   Target,
 } from "lucide-react"
+import { isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
 import {
   BPSC_67TH_META,
   BPSC_67TH_QUESTIONS,
@@ -109,7 +110,10 @@ async function loadRecommendedBpscSeries(): Promise<SeriesPromo | null> {
 export default async function BpscHubPage() {
   const baseUrl = getBaseUrl()
   const pageUrl = canonicalUrl("/bpsc", baseUrl) || "/bpsc"
-  const recommendedSeries = await loadRecommendedBpscSeries()
+  const [recommendedSeries, publishedSolvedPapers] = await Promise.all([
+    loadRecommendedBpscSeries(),
+    listPublishedSolvedPapers("bpsc"),
+  ])
 
   const collectionSchema: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -122,31 +126,11 @@ export default async function BpscHubPage() {
       name: "Bihar Public Service Commission (BPSC) Exam",
     },
     hasPart: [
-      {
+      ...publishedSolvedPapers.map((sp) => ({
         "@type": "LearningResource",
-        name: BPSC_71ST_META.title,
-        url: canonicalUrl("/pyqs/71st-bpsc-prelims-solved", baseUrl) || "/pyqs/71st-bpsc-prelims-solved",
-      },
-      {
-        "@type": "LearningResource",
-        name: BPSC_70TH_META.title,
-        url: canonicalUrl("/pyqs/70th-bpsc-prelims-solved", baseUrl) || "/pyqs/70th-bpsc-prelims-solved",
-      },
-      {
-        "@type": "LearningResource",
-        name: BPSC_69TH_META.title,
-        url: canonicalUrl("/pyqs/69th-bpsc-prelims-solved", baseUrl) || "/pyqs/69th-bpsc-prelims-solved",
-      },
-      {
-        "@type": "LearningResource",
-        name: BPSC_68TH_META.title,
-        url: canonicalUrl("/pyqs/68th-bpsc-prelims-solved", baseUrl) || "/pyqs/68th-bpsc-prelims-solved",
-      },
-      {
-        "@type": "LearningResource",
-        name: BPSC_67TH_META.title,
-        url: canonicalUrl("/pyqs/67th-bpsc-prelims-solved", baseUrl) || "/pyqs/67th-bpsc-prelims-solved",
-      },
+        name: sp.title,
+        url: canonicalUrl(`/pyqs/${sp.slug}`, baseUrl) || `/pyqs/${sp.slug}`,
+      })),
       {
         "@type": "CollectionPage",
         name: "BPSC Previous Year Question Papers (PYQs)",
@@ -192,125 +176,32 @@ export default async function BpscHubPage() {
         aria-label="Core BPSC study resources"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
       >
-        <Link
-          href="/pyqs/71st-bpsc-prelims-solved"
-          className="group flex min-h-[44px] flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
+        {publishedSolvedPapers.map((sp, idx) => (
+          <Link
+            key={sp.slug}
+            href={`/pyqs/${sp.slug}`}
+            className="group flex min-h-[44px] flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${idx % 2 === 0 ? "bg-primary/10 text-primary" : "bg-accent text-accent-foreground"}`}>
+                <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${idx % 2 === 0 ? "bg-primary/10 text-primary" : "bg-accent text-accent-foreground"}`}>
+                {sp.questionCount} Qs{isPaperHindiEnabled(sp) ? " · EN/HI" : ""}
+              </span>
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-foreground">{sp.shortTitle}</h2>
+              <p className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                {sp.description || `${sp.title} with interactive MCQs and detailed explanations.`}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+              <span>Open full paper</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
-            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-              {BPSC_71ST_QUESTIONS.length} Qs
-            </span>
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-foreground">71st BPSC Prelims Solved</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Set H with official final answer key, diagrams &amp; print-ready layout.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-            <span>Open full paper</span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-          </span>
-        </Link>
-
-        <Link
-          href="/pyqs/70th-bpsc-prelims-solved"
-          className="group flex min-h-[44px] flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-              <Sparkles className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
-              {BPSC_70TH_QUESTIONS.length} Qs
-            </span>
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-foreground">70th BPSC Prelims Solved</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Complete analysis with factual corrections, flowcharts &amp; Bihar Special notes.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-            <span>Open full paper</span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-          </span>
-        </Link>
-
-        <Link
-          href="/pyqs/69th-bpsc-prelims-solved"
-          className="group flex min-h-[44px] flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <BookOpen className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-              {BPSC_69TH_QUESTIONS.length} Qs
-            </span>
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-foreground">69th BPSC Prelims Solved</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Series A complete scrolling paper with interactive MCQs &amp; answer key notes.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-            <span>Open full paper</span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-          </span>
-        </Link>
-
-        <Link
-          href="/pyqs/68th-bpsc-prelims-solved"
-          className="group flex min-h-[44px] flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-              <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
-              {BPSC_68TH_QUESTIONS.length} Qs
-            </span>
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-foreground">68th BPSC Prelims Solved</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Series B (Q1–Q150) with 5-option MCQs, expanded tables &amp; Bihar notes.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-            <span>Open full paper</span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-          </span>
-        </Link>
-
-        <Link
-          href="/pyqs/67th-bpsc-prelims-solved"
-          className="group flex min-h-[44px] flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <BookOpen className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-              {BPSC_67TH_QUESTIONS.length} Qs
-            </span>
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-foreground">67th BPSC Prelims Solved</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              All 150 questions with interactive MCQs, expanded solutions &amp; key qualifications.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-            <span>Open full paper</span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-          </span>
-        </Link>
+          </Link>
+        ))}
 
         <Link
           href="/question-answer/bpsc"

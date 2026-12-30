@@ -15,8 +15,7 @@ import {
 } from "@/lib/modules/content-engine/db-service"
 import robots from "@/app/robots"
 import qaSitemap from "@/app/question-answer/sitemap"
-import { generateMetadata as generate70thSolvedMetadata } from "@/app/(dashboard)/pyqs/70th-bpsc-prelims-solved/page"
-import { generateMetadata as generate71stSolvedMetadata } from "@/app/(dashboard)/pyqs/71st-bpsc-prelims-solved/page"
+import { generateMetadata as generateSolvedMetadata } from "@/app/(dashboard)/pyqs/[examId]/page"
 import { generateMetadata as generate70thSetMetadata } from "@/app/question-answer/70th-bpsc-prelims/[set]/page"
 import { generateMetadata as generate71stSetMetadata } from "@/app/question-answer/71st-bpsc-prelims/[set]/page"
 
@@ -120,14 +119,16 @@ describe("BPSC practice-set canonical slug validation", () => {
 
   it("emits self-referencing canonicals, index/follow robots, and clean titles without duplicate AspirantBook suffix", async () => {
     const savedSiteUrl = process.env.NEXT_PUBLIC_SITE_URL
+    const origFindUnique = prisma.solvedPaper.findUnique
     process.env.NEXT_PUBLIC_SITE_URL = "https://aspirantbook.com"
+    ;(prisma.solvedPaper as any).findUnique = async () => null
     try {
-      const m70Solved = await generate70thSolvedMetadata()
+      const m70Solved = await generateSolvedMetadata({ params: Promise.resolve({ examId: "70th-bpsc-prelims-solved" }) })
       assert.equal(m70Solved.alternates?.canonical, "https://aspirantbook.com/pyqs/70th-bpsc-prelims-solved")
       assert.equal(m70Solved.robots, "index, follow")
       assert.equal(String(m70Solved.title).includes("AspirantBook"), false)
 
-      const m71Solved = await generate71stSolvedMetadata()
+      const m71Solved = await generateSolvedMetadata({ params: Promise.resolve({ examId: "71st-bpsc-prelims-solved" }) })
       assert.equal(m71Solved.alternates?.canonical, "https://aspirantbook.com/pyqs/71st-bpsc-prelims-solved")
       assert.equal(m71Solved.robots, "index, follow")
       assert.equal(String(m71Solved.title).includes("AspirantBook"), false)
@@ -149,6 +150,7 @@ describe("BPSC practice-set canonical slug validation", () => {
       const mInvalid = await generate71stSetMetadata({ params: Promise.resolve({ set: "set-16" }) })
       assert.deepEqual(mInvalid.robots, { index: false, follow: true })
     } finally {
+      prisma.solvedPaper.findUnique = origFindUnique
       if (savedSiteUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL
       else process.env.NEXT_PUBLIC_SITE_URL = savedSiteUrl
     }
@@ -182,11 +184,24 @@ describe("Robots and sitemaps coverage", () => {
     }
   })
 
-  it("includes both BPSC solved-paper routes and /bpsc exactly once in app/sitemap.ts", () => {
+  it("includes both BPSC solved-paper routes and /bpsc exactly once in app/sitemap.ts", async () => {
     const sitemapSrc = fs.readFileSync(path.join(ROOT, "app/sitemap.ts"), "utf-8")
-    for (const route of ["/bpsc", "/pyqs/71st-bpsc-prelims-solved", "/pyqs/70th-bpsc-prelims-solved"]) {
-      const matches = sitemapSrc.split(`\${baseUrl}${route}\``).length - 1
-      assert.equal(matches, 1, `${route} must appear exactly once in app/sitemap.ts`)
+    assert.equal(sitemapSrc.split("${baseUrl}/bpsc`").length - 1, 1, "/bpsc must appear exactly once in app/sitemap.ts")
+    assert.match(sitemapSrc, /listPublishedSolvedPapers/, "app/sitemap.ts must load solved papers dynamically")
+    const origFindMany = prisma.solvedPaper.findMany
+    const origCount = prisma.solvedPaper.count
+    try {
+      ;(prisma.solvedPaper as any).findMany = async () => []
+      ;(prisma.solvedPaper as any).count = async () => 0
+      const { listPublishedSolvedPapers } = await import("@/lib/pyqs/solved-metadata")
+      const solved = await listPublishedSolvedPapers()
+      for (const route of ["71st-bpsc-prelims-solved", "70th-bpsc-prelims-solved"]) {
+        const count = solved.filter((p) => p.slug === route).length
+        assert.equal(count, 1, `${route} must appear exactly once in solved sitemap entries`)
+      }
+    } finally {
+      prisma.solvedPaper.findMany = origFindMany
+      prisma.solvedPaper.count = origCount
     }
   })
 
@@ -238,8 +253,8 @@ describe("Robots and sitemaps coverage", () => {
       "app/question-answer/hi/page.tsx",
       "app/question-answer/[exam]/[subject]/[slug]/page.tsx",
       "app/question-answer/hi/[exam]/[subject]/[slug]/page.tsx",
-      "app/(dashboard)/pyqs/70th-bpsc-prelims-solved/page.tsx",
-      "app/(dashboard)/pyqs/71st-bpsc-prelims-solved/page.tsx",
+      "app/(dashboard)/pyqs/[examId]/page.tsx",
+      "app/(dashboard)/pyqs/[examId]/hi/page.tsx",
     ]
     for (const rel of files) {
       const src = fs.readFileSync(path.join(ROOT, rel), "utf-8")

@@ -1,7 +1,18 @@
+import { notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
-import { SeoJsonLd } from "@/lib/seo"
+import {
+  SeoJsonLd,
+  buildBreadcrumbListJsonLd,
+  buildLearningResourceJsonLd,
+  canonicalUrl,
+  getBaseUrl,
+} from "@/lib/seo"
 import { ensureDefaultPyqData, getAllPapers } from "@/lib/pyqs-service"
 import { PyqStudentListingClient } from "@/components/pyqs/PyqStudentListingClient"
+import { SolvedPaperCompact } from "@/components/pyqs/solved/SolvedPaperCompact"
+import { findSolvedPaperMeta, isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
+import { loadSolvedPaperForRender } from "@/lib/pyqs/solved-paper-loader"
+import { SOLVED_PAPERS_REGISTRY } from "@/lib/pyqs/solved-papers"
 import Link from "next/link"
 import { ArrowLeft, BookOpen, AlertCircle, Sparkles, Layers } from "lucide-react"
 import { auth } from "@/auth"
@@ -10,7 +21,23 @@ import { hasActivePass, isPaperPaid } from "@/lib/pyqs/pyq-access"
 import { Metadata } from "next"
 import { adaptPyqCategorySeo } from "@/lib/seo/adapters/pyqs"
 
-export const revalidate = 60
+export const revalidate = 3600
+export const dynamicParams = true
+
+function solvedPageOgTitle(slug: string, title: string): string {
+  if (slug === "70th-bpsc-prelims-solved") {
+    return "70th BPSC Prelims Solved Question Paper (Interactive + PDF)"
+  }
+  if (slug === "71st-bpsc-prelims-solved") {
+    return "71st BPSC Prelims Solved Question Paper (Interactive + PDF)"
+  }
+  return title
+}
+
+export async function generateStaticParams() {
+  const papers = await listPublishedSolvedPapers()
+  return papers.map((p) => ({ examId: p.slug }))
+}
 
 export async function generateMetadata({
   params,
@@ -18,6 +45,49 @@ export async function generateMetadata({
   params: Promise<{ examId: string }>
 }): Promise<Metadata> {
   const { examId } = await params
+  const solvedMeta = await findSolvedPaperMeta(examId)
+  if (solvedMeta) {
+    if (solvedMeta.status !== "PUBLISHED") {
+      return { title: "Paper Not Found", robots: { index: false, follow: false } }
+    }
+    const baseUrl = getBaseUrl()
+    const enUrl = canonicalUrl(`/pyqs/${solvedMeta.slug}`, baseUrl) || `/pyqs/${solvedMeta.slug}`
+    const hiEnabled = isPaperHindiEnabled(solvedMeta)
+    const ogTitle = solvedPageOgTitle(solvedMeta.slug, solvedMeta.title)
+    const desc = solvedMeta.description || `${solvedMeta.title} with answers and detailed explanations.`
+    const ogImage = `${baseUrl || "https://aspirantbook.com"}/api/og?title=${encodeURIComponent(solvedMeta.shortTitle)}`
+    return {
+      title: ogTitle,
+      description: desc,
+      robots: "index, follow",
+      alternates: {
+        canonical: enUrl,
+        ...(hiEnabled
+          ? {
+              languages: {
+                en: enUrl,
+                hi: canonicalUrl(`/pyqs/${solvedMeta.slug}/hi`, baseUrl) || `/pyqs/${solvedMeta.slug}/hi`,
+                "x-default": enUrl,
+              },
+            }
+          : {}),
+      },
+      openGraph: {
+        title: ogTitle,
+        description: desc,
+        url: enUrl,
+        type: "article",
+        images: [{ url: ogImage, width: 1200, height: 630, alt: ogTitle }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: ogTitle,
+        description: desc,
+        images: [ogImage],
+      },
+    }
+  }
+
   const category = await prisma.pyqCategory.findFirst({
     where: {
       OR: [
@@ -31,7 +101,7 @@ export async function generateMetadata({
 
   if (!category) {
     return {
-      title: "Exam Category Not Found | AspirantBook",
+      title: "Exam Category Not Found",
     }
   }
 
@@ -43,8 +113,51 @@ export default async function ExamCategoryDetailPage({
 }: {
   params: Promise<{ examId: string }>
 }) {
-  await ensureDefaultPyqData()
   const { examId } = await params
+
+  // 1. Unified ISR route for solved PYQ papers (no auth(), cookies(), or headers()).
+  const solvedMeta = await findSolvedPaperMeta(examId)
+  if (solvedMeta) {
+    if (solvedMeta.status !== "PUBLISHED") {
+      notFound()
+    }
+    const paper = await loadSolvedPaperForRender({
+      slug: solvedMeta.slug,
+      lang: "en",
+      r2Key: solvedMeta.r2Key,
+      r2KeyHi: solvedMeta.r2KeyHi,
+    })
+    if (!paper || paper.questions.length === 0) {
+      throw new Error(`Solved paper payload unavailable for "${solvedMeta.slug}" (refusing to cache empty page).`)
+    }
+    const regEntry = SOLVED_PAPERS_REGISTRY.find((e) => e.slug === solvedMeta.slug)
+    const baseUrl = getBaseUrl()
+    const enUrl = canonicalUrl(`/pyqs/${solvedMeta.slug}`, baseUrl) || `/pyqs/${solvedMeta.slug}`
+    const breadcrumbJsonLd = buildBreadcrumbListJsonLd([
+      { name: "Home", url: canonicalUrl("/", baseUrl) || "/" },
+      { name: "PYQs", url: canonicalUrl("/pyqs", baseUrl) || "/pyqs" },
+      { name: solvedMeta.shortTitle, url: enUrl },
+    ])
+    const learningResourceJsonLd = buildLearningResourceJsonLd({
+      name: solvedMeta.title,
+      description: solvedMeta.description || `${solvedMeta.title} with answers and detailed explanations.`,
+      url: enUrl,
+      isAccessibleForFree: true,
+    })
+    return (
+      <>
+        <SeoJsonLd schemas={[breadcrumbJsonLd, learningResourceJsonLd]} />
+        <SolvedPaperCompact
+          paper={paper}
+          hindiAvailable={isPaperHindiEnabled(solvedMeta)}
+          pdfDownloadUrl={regEntry?.pdfDownloadUrl || `/api/pyqs/solved/${solvedMeta.slug}/pdf`}
+        />
+      </>
+    )
+  }
+
+  // 2. Otherwise fall through to exam category listing (existing URLs unchanged).
+  await ensureDefaultPyqData()
 
   // Find category by slug or id
   const category = await prisma.pyqCategory.findFirst({
@@ -64,26 +177,7 @@ export default async function ExamCategoryDetailPage({
   })
 
   if (!category) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <div className="bg-card border border-border text-card-foreground rounded-3xl p-8 max-w-lg mx-auto shadow-sm">
-          <div className="p-3.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-2xl w-14 h-14 mx-auto mb-4 flex items-center justify-center">
-            <AlertCircle className="w-7 h-7" />
-          </div>
-          <h2 className="text-xl font-bold text-foreground mb-2">Exam Category Not Found</h2>
-          <p className="text-sm text-muted-foreground mb-6 max-w-sm mx-auto leading-relaxed">
-            We couldn't find the requested examination category. It may have been archived or moved.
-          </p>
-          <Link
-            href="/pyqs"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors shadow-xs"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to All Previous Year Papers
-          </Link>
-        </div>
-      </div>
-    )
+    notFound()
   }
 
   // Fetch real published papers for this category
