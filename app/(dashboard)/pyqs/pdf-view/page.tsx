@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { Suspense, useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname, useSearchParams, useRouter } from "next/navigation"
 import { ArrowLeft, AlertCircle, Lock, Crown, ArrowRight, Loader2 } from "lucide-react"
@@ -12,7 +12,7 @@ import { usePyqPassUnlock } from "@/lib/pyqs/usePyqPassUnlock"
 import { usePassStatus } from "@/lib/auth/usePassStatus"
 import PassPurchaseModal from "@/components/pass/PassPurchaseModal"
 
-export default function PYQPDFViewerPage() {
+function PYQPDFViewerContent() {
   const searchParams = useSearchParams()
   const pathname = usePathname()
   const router = useRouter()
@@ -300,5 +300,19 @@ export default function PYQPDFViewerPage() {
       />
       <AuthwallUnlockToast />
     </>
+  )
+}
+
+export default function PYQPDFViewerPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[60dvh] flex items-center justify-center">
+          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" aria-label="Loading PDF viewer" />
+        </div>
+      }
+    >
+      <PYQPDFViewerContent />
+    </Suspense>
   )
 }

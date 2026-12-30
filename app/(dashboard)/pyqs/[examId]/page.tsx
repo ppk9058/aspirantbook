@@ -177,26 +177,7 @@ export default async function ExamCategoryDetailPage({
   })
 
   if (!category) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <div className="bg-card border border-border text-card-foreground rounded-3xl p-8 max-w-lg mx-auto shadow-sm">
-          <div className="p-3.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-2xl w-14 h-14 mx-auto mb-4 flex items-center justify-center">
-            <AlertCircle className="w-7 h-7" />
-          </div>
-          <h2 className="text-xl font-bold text-foreground mb-2">Exam Category Not Found</h2>
-          <p className="text-sm text-muted-foreground mb-6 max-w-sm mx-auto leading-relaxed">
-            We couldn't find the requested examination category. It may have been archived or moved.
-          </p>
-          <Link
-            href="/pyqs"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors shadow-xs"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to All Previous Year Papers
-          </Link>
-        </div>
-      </div>
-    )
+    notFound()
   }
 
   // Fetch real published papers for this category
