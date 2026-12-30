@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../components/pyqs/solved/solved-paper.css";
 
 @plugin "tailwindcss-animate";
 

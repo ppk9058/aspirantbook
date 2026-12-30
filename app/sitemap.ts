@@ -5,6 +5,7 @@ import { getBaseUrl } from "@/lib/seo/core"
 import { isThinPyqPaper } from "@/lib/seo/adapters/pyq-paper"
 import { deriveLessonSlug } from "@/lib/tutorials/lesson-slug"
 import { CONTENT_DATES, sitemapLastMod } from "@/lib/seo/content-dates"
+import { isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
 
 export const revalidate = 3600 // 1 hour
 
@@ -78,36 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: "daily",
             priority: 0.8,
         },
-        {
-            url: `${baseUrl}/pyqs/71st-bpsc-prelims-solved`,
-            ...sitemapLastMod(CONTENT_DATES.pyq71stSolved),
-            changeFrequency: "weekly",
-            priority: 0.9,
-        },
-        {
-            url: `${baseUrl}/pyqs/70th-bpsc-prelims-solved`,
-            ...sitemapLastMod(CONTENT_DATES.pyq70thSolved),
-            changeFrequency: "weekly",
-            priority: 0.9,
-        },
-        {
-            url: `${baseUrl}/pyqs/69th-bpsc-prelims-solved`,
-            lastModified: new Date(),
-            changeFrequency: "weekly",
-            priority: 0.9,
-        },
-        {
-            url: `${baseUrl}/pyqs/68th-bpsc-prelims-solved`,
-            lastModified: new Date(),
-            changeFrequency: "weekly",
-            priority: 0.9,
-        },
-        {
-            url: `${baseUrl}/pyqs/67th-bpsc-prelims-solved`,
-            lastModified: new Date(),
-            changeFrequency: "weekly",
-            priority: 0.9,
-        },
+        // Solved PYQ papers are loaded dynamically from the metadata table below.
         {
             url: `${baseUrl}/practice`,
             ...sitemapLastMod(CONTENT_DATES.practice),
@@ -316,8 +288,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     warnIfCapReached("tutorialLessons", totalLessonsCount, 500)
 
+    const solvedPapers = await listPublishedSolvedPapers()
+    const solvedPaperUrls: MetadataRoute.Sitemap = []
+    for (const sp of solvedPapers) {
+        const fallbackDate =
+            sp.slug === "70th-bpsc-prelims-solved"
+                ? CONTENT_DATES.pyq70thSolved
+                : sp.slug === "71st-bpsc-prelims-solved"
+                  ? CONTENT_DATES.pyq71stSolved
+                  : undefined
+        const lastMod = sp.updatedAt.getTime() > 0 ? sitemapLastMod(sp.updatedAt) : sitemapLastMod(fallbackDate)
+        solvedPaperUrls.push({
+            url: `${baseUrl}/pyqs/${sp.slug}`,
+            ...lastMod,
+            changeFrequency: "weekly" as const,
+            priority: 0.9,
+        })
+        if (isPaperHindiEnabled(sp)) {
+            solvedPaperUrls.push({
+                url: `${baseUrl}/pyqs/${sp.slug}/hi`,
+                ...lastMod,
+                changeFrequency: "weekly" as const,
+                priority: 0.85,
+            })
+        }
+    }
+
     return [
         ...staticRoutes,
+        ...solvedPaperUrls,
         ...courseUrls,
         ...bookUrls,
         ...seriesUrls,

@@ -5,8 +5,7 @@ import path from "node:path"
 
 import { prisma } from "@/lib/prisma"
 import { CONTENT_DATES, sitemapLastMod, toSitemapDate } from "@/lib/seo/content-dates"
-import { generateMetadata as generate70thSolvedMetadata } from "@/app/(dashboard)/pyqs/70th-bpsc-prelims-solved/page"
-import { generateMetadata as generate71stSolvedMetadata } from "@/app/(dashboard)/pyqs/71st-bpsc-prelims-solved/page"
+import { generateMetadata as generateSolvedMetadata } from "@/app/(dashboard)/pyqs/[examId]/page"
 import { generateMetadata as generate70thSetMetadata } from "@/app/question-answer/70th-bpsc-prelims/[set]/page"
 import { generateMetadata as generate71stSetMetadata } from "@/app/question-answer/71st-bpsc-prelims/[set]/page"
 
@@ -221,8 +220,8 @@ describe("BPSC solved pages expose complete social metadata", () => {
     process.env.NEXT_PUBLIC_SITE_URL = BASE
     try {
       const pages = [
-        await generate70thSolvedMetadata(),
-        await generate71stSolvedMetadata(),
+        await generateSolvedMetadata({ params: Promise.resolve({ examId: "70th-bpsc-prelims-solved" }) }),
+        await generateSolvedMetadata({ params: Promise.resolve({ examId: "71st-bpsc-prelims-solved" }) }),
         await generate70thSetMetadata({ params: Promise.resolve({ set: "set-1" }) }),
         await generate71stSetMetadata({ params: Promise.resolve({ set: "set-15" }) }),
       ]
@@ -242,10 +241,7 @@ describe("BPSC solved pages expose complete social metadata", () => {
   })
 
   it("emits LearningResource JSON-LD on both solved-paper routes", () => {
-    for (const rel of [
-      "app/(dashboard)/pyqs/70th-bpsc-prelims-solved/page.tsx",
-      "app/(dashboard)/pyqs/71st-bpsc-prelims-solved/page.tsx",
-    ]) {
+    for (const rel of ["app/(dashboard)/pyqs/[examId]/page.tsx"]) {
       const src = read(rel)
       assert.match(src, /buildLearningResourceJsonLd/)
       assert.match(src, /LearningResource|buildLearningResourceJsonLd/)

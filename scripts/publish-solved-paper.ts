@@ -127,7 +127,21 @@ async function main() {
   const rawJson = await fs.readFile(args.input, "utf-8")
   const document = JSON.parse(rawJson)
 
-  const db = createRealDbClient()
+  const db: SolvedPaperDbClient =
+    !args.apply && !process.env.DATABASE_URL
+      ? {
+          dbHost: "NOT_CONFIGURED (dry-run, DB not queried)",
+          async findBySlug() {
+            return null
+          },
+          async create() {
+            throw new Error("create must never run during dry-run")
+          },
+          async update() {
+            throw new Error("update must never run during dry-run")
+          },
+        }
+      : createRealDbClient()
   const r2: SolvedR2Client = args.apply
     ? createRealR2Client()
     : {
