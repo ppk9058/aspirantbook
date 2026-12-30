@@ -189,13 +189,15 @@ export function SolvedPaperClient({
     }
   }
 
-  const paperKey = meta.slug.includes("68th")
-    ? "68th"
-    : meta.slug.includes("69th")
-      ? "69th"
-      : meta.slug.includes("70th")
-        ? "70th"
-        : "71st"
+  const paperKey = meta.slug.includes("67th")
+    ? "67th"
+    : meta.slug.includes("68th")
+      ? "68th"
+      : meta.slug.includes("69th")
+        ? "69th"
+        : meta.slug.includes("70th")
+          ? "70th"
+          : "71st"
   const inlinePromos = useMemo(() => {
     const ietPromo = {
       key: "iet",
@@ -945,7 +947,15 @@ export function SolvedPaperClient({
           )}
 
           <p className="hidden print-footer-note">
-            AspirantBook · {meta.title} · {paperKey === "69th" ? "Series A" : paperKey === "71st" ? "Set H" : `${meta.year}`} · {meta.lastUpdated}
+            AspirantBook · {meta.title} ·{" "}
+            {paperKey === "68th"
+              ? "Series B"
+              : paperKey === "69th"
+                ? "Series A"
+                : paperKey === "71st"
+                  ? "Set H"
+                  : `${meta.year}`}{" "}
+            · {meta.lastUpdated}
           </p>
         </div>
 

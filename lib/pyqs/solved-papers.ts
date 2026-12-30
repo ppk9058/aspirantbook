@@ -91,6 +91,23 @@ export const SOLVED_PAPERS_REGISTRY: SolvedPaperEntry[] = [
     badgeLabel: "68th BPSC Prelims · Series B",
     isFree: true,
   },
+  {
+    slug: "67th-bpsc-prelims-solved",
+    examSlug: "bpsc",
+    examName: "BPSC",
+    year: 2022,
+    stage: "PRELIMS",
+    title: "67th BPSC Prelims — Complete Solved Question Paper (150 Questions)",
+    shortTitle: "67th BPSC Prelims",
+    description:
+      "All 150 questions complete with interactive MCQs (Q61–Q150 Series D), expanded explanations, comparison tables, key qualifications, answer key & PDF support.",
+    href: "/pyqs/67th-bpsc-prelims-solved",
+    answerKeyHref: "/pyqs/67th-bpsc-prelims-solved#quick-revision-key",
+    pdfDownloadUrl: "/api/pyqs/solved/67th-bpsc-prelims-solved/pdf",
+    questionCount: 150,
+    badgeLabel: "67th BPSC Prelims · Solved",
+    isFree: true,
+  },
 ]
 
 function normalizeToken(value?: string | null): string {
