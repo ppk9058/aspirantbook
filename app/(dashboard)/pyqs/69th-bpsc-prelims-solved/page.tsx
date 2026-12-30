@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
-import {
-  BPSC_69TH_META,
-  BPSC_69TH_QUESTIONS,
-  BPSC_69TH_SECTIONS,
-} from "@/data/pyq-solved/bpsc-69th"
-import { SolvedPaperClient } from "@/components/pyqs/solved/SolvedPaperClient"
+import { notFound } from "next/navigation"
+import { SolvedPaperServer } from "@/components/pyqs/solved/SolvedPaperServer"
+import { loadSolvedPaperPayload } from "@/lib/pyqs/solved-paper-loader"
 import { findRelevantSeries, type SeriesPromo } from "@/lib/pyq/series-match"
 import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 3600
 
-const CANONICAL_PATH = "/pyqs/69th-bpsc-prelims-solved"
+const SLUG = "69th-bpsc-prelims-solved"
+const CANONICAL_PATH = `/pyqs/${SLUG}`
 
 export async function generateMetadata(): Promise<Metadata> {
   const canonical = canonicalUrl(CANONICAL_PATH)
@@ -24,6 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Bpsc69thSolvedPage() {
+  const payload = await loadSolvedPaperPayload(SLUG)
+  if (!payload) notFound()
+
   let series: SeriesPromo | null = null
   try {
     series = await findRelevantSeries("69th BPSC Prelims")
@@ -46,10 +47,11 @@ export default async function Bpsc69thSolvedPage() {
   return (
     <>
       <SeoJsonLd schemas={[breadcrumbJsonLd]} />
-      <SolvedPaperClient
-        meta={BPSC_69TH_META}
-        questions={BPSC_69TH_QUESTIONS}
-        sections={BPSC_69TH_SECTIONS}
+      <SolvedPaperServer
+        meta={payload.meta}
+        questions={payload.questions}
+        sections={payload.sections}
+        highPriorityRevision={payload.highPriorityRevision}
         series={series}
       />
     </>

@@ -1,11 +1,7 @@
 import type { Metadata } from "next"
-import {
-  BPSC_71ST_META,
-  BPSC_71ST_QUESTIONS,
-  BPSC_71ST_SECTIONS,
-  BPSC_71ST_HIGH_PRIORITY_REVISION,
-} from "@/data/pyq-solved/bpsc-71st"
-import { SolvedPaperClient } from "@/components/pyqs/solved/SolvedPaperClient"
+import { notFound } from "next/navigation"
+import { SolvedPaperServer } from "@/components/pyqs/solved/SolvedPaperServer"
+import { loadSolvedPaperPayload } from "@/lib/pyqs/solved-paper-loader"
 import { findRelevantSeries, type SeriesPromo } from "@/lib/pyq/series-match"
 import {
   SeoJsonLd,
@@ -16,13 +12,10 @@ import {
   getBaseUrl,
 } from "@/lib/seo"
 
-// Public solved-paper content is static; cache the rendered page with ISR so
-// crawlers and students get a cached response instead of re-rendering ~150
-// question cards on every request. The DB lookup for the promo card is
-// best-effort and falls back to null.
 export const revalidate = 3600
 
-const CANONICAL_PATH = "/pyqs/71st-bpsc-prelims-solved"
+const SLUG = "71st-bpsc-prelims-solved"
+const CANONICAL_PATH = `/pyqs/${SLUG}`
 
 const PAGE_TITLE = "71st BPSC Prelims Solved Question Paper (150 Questions, Interactive + PDF)"
 const PAGE_DESCRIPTION =
@@ -41,6 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Bpsc71stSolvedPage() {
+  const payload = await loadSolvedPaperPayload(SLUG)
+  if (!payload) notFound()
+
   let series: SeriesPromo | null = null
   try {
     series = await findRelevantSeries("71st BPSC Prelims")
@@ -52,7 +48,7 @@ export default async function Bpsc71stSolvedPage() {
   const baseUrl = getBaseUrl()
   const pageUrl = canonicalUrl(CANONICAL_PATH, baseUrl) || CANONICAL_PATH
   const learningResourceJsonLd = buildLearningResourceJsonLd({
-    name: BPSC_71ST_META.title,
+    name: payload.meta.title,
     description: PAGE_DESCRIPTION,
     url: pageUrl,
     inLanguage: "en",
@@ -74,11 +70,11 @@ export default async function Bpsc71stSolvedPage() {
   return (
     <>
       <SeoJsonLd schemas={[breadcrumbJsonLd, learningResourceJsonLd]} />
-      <SolvedPaperClient
-        meta={BPSC_71ST_META}
-        questions={BPSC_71ST_QUESTIONS}
-        sections={BPSC_71ST_SECTIONS}
-        highPriorityRevision={BPSC_71ST_HIGH_PRIORITY_REVISION}
+      <SolvedPaperServer
+        meta={payload.meta}
+        questions={payload.questions}
+        sections={payload.sections}
+        highPriorityRevision={payload.highPriorityRevision}
         series={series}
       />
     </>

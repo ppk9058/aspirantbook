@@ -1372,6 +1372,54 @@ model PyqUnlock {
   @@index([userId])
 }
 
+enum SolvedPaperSourceType {
+  OFFICIAL
+  MEMORY_BASED
+}
+
+enum SolvedAnswerKeyStatus {
+  FINAL
+  PROVISIONAL
+  UNOFFICIAL
+  PENDING
+}
+
+enum SolvedPaperStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// Lean metadata index for R2-backed solved PYQ papers (BPSC, UPSC, SSC, Railway, Bank).
+/// Question payloads live exclusively in Cloudflare R2 as versioned gzipped JSON per language.
+model SolvedPaper {
+  id              String                @id @default(cuid())
+  slug            String                @unique
+  exam            String
+  stage           String
+  year            Int
+  examDate        DateTime?
+  shift           String?
+  setCode         String?
+  title           String
+  shortTitle      String
+  description     String?
+  languages       String[]              @default(["en"])
+  questionCount   Int
+  sourceType      SolvedPaperSourceType @default(OFFICIAL)
+  answerKeyStatus SolvedAnswerKeyStatus @default(PROVISIONAL)
+  r2Key           String
+  r2KeyHi         String?
+  r2PdfKey        String?
+  contentVersion  Int                   @default(1)
+  status          SolvedPaperStatus     @default(DRAFT)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@index([exam, status, year])
+  @@index([status, updatedAt])
+}
+
 model RateLimit {
   id          String   @id @default(cuid())
   key         String

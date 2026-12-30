@@ -1,11 +1,7 @@
 import type { Metadata } from "next"
-import {
-  BPSC_68TH_META,
-  BPSC_68TH_QUESTIONS,
-  BPSC_68TH_SECTIONS,
-  BPSC_68TH_HIGH_PRIORITY_REVISION,
-} from "@/data/pyq-solved/bpsc-68th"
-import { SolvedPaperClient } from "@/components/pyqs/solved/SolvedPaperClient"
+import { notFound } from "next/navigation"
+import { SolvedPaperServer } from "@/components/pyqs/solved/SolvedPaperServer"
+import { loadSolvedPaperPayload } from "@/lib/pyqs/solved-paper-loader"
 import { findRelevantSeries, type SeriesPromo } from "@/lib/pyq/series-match"
 import {
   SeoJsonLd,
@@ -18,7 +14,8 @@ import {
 
 export const revalidate = 3600
 
-const CANONICAL_PATH = "/pyqs/68th-bpsc-prelims-solved"
+const SLUG = "68th-bpsc-prelims-solved"
+const CANONICAL_PATH = `/pyqs/${SLUG}`
 
 const PAGE_TITLE = "68th BPSC Prelims Solved Question Paper (Series B, Interactive + PDF)"
 const PAGE_DESCRIPTION =
@@ -43,6 +40,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Bpsc68thSolvedPage() {
+  const payload = await loadSolvedPaperPayload(SLUG)
+  if (!payload) notFound()
+
   let series: SeriesPromo | null = null
   try {
     series = await findRelevantSeries("68th BPSC Prelims")
@@ -54,7 +54,7 @@ export default async function Bpsc68thSolvedPage() {
   const baseUrl = getBaseUrl()
   const pageUrl = canonicalUrl(CANONICAL_PATH, baseUrl) || CANONICAL_PATH
   const learningResourceJsonLd = buildLearningResourceJsonLd({
-    name: BPSC_68TH_META.title,
+    name: payload.meta.title,
     description: PAGE_DESCRIPTION,
     url: pageUrl,
     inLanguage: "en",
@@ -76,11 +76,11 @@ export default async function Bpsc68thSolvedPage() {
   return (
     <>
       <SeoJsonLd schemas={[breadcrumbJsonLd, learningResourceJsonLd]} />
-      <SolvedPaperClient
-        meta={BPSC_68TH_META}
-        questions={BPSC_68TH_QUESTIONS}
-        sections={BPSC_68TH_SECTIONS}
-        highPriorityRevision={BPSC_68TH_HIGH_PRIORITY_REVISION}
+      <SolvedPaperServer
+        meta={payload.meta}
+        questions={payload.questions}
+        sections={payload.sections}
+        highPriorityRevision={payload.highPriorityRevision}
         series={series}
       />
     </>
