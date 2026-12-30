@@ -117,6 +117,7 @@ const nextConfig = {
             'https://www.clarity.ms',
             'https://*.clarity.ms',
             'https://c.bing.com',
+            'https://cloudflareinsights.com',
             'wss:',
         ];
 
@@ -147,7 +148,7 @@ const nextConfig = {
 
         const csp = [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://api.razorpay.com https://challenges.cloudflare.com https://www.youtube.com https://s.ytimg.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://api.razorpay.com https://challenges.cloudflare.com https://www.youtube.com https://s.ytimg.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' data: https://fonts.gstatic.com",
             "img-src 'self' data: blob: https://*.razorpay.com https: http:",

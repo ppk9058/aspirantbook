@@ -1458,14 +1458,14 @@ function RoseraHtmlBlock({
 }) {
     const internalRef = React.useRef<HTMLIFrameElement>(null)
     const iframeRef = iframeRefExternal ?? internalRef
-    const [iframeHeight, setIframeHeight] = React.useState<number>(240)
+    const [iframeHeight, setIframeHeight] = React.useState<number>(1000)
     // Fixed-scroll mode is disabled so tutorial content always flows with the
     // outer page scroll with zero nested scrollbars on mobile, PWA, and desktop.
     const isFixedScrollMode = false
 
     const rafIdRef = React.useRef<number | null>(null)
     const pendingHeightRef = React.useRef<number | null>(null)
-    const heightRef = React.useRef<number>(240)
+    const heightRef = React.useRef<number>(1000)
     const smallUpdateTimestampsRef = React.useRef<number[]>([])
     const pausedUntilRef = React.useRef<number>(0)
     const [heightFallbackActive, setHeightFallbackActive] = React.useState<boolean>(false)

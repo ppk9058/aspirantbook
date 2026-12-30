@@ -44,7 +44,7 @@ export default function PyqPdfViewScreen() {
   }>();
   const router = useRouter();
   const { colors, tokens } = useTheme();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const [downloaded, setDownloaded] = useState(false);
   const [lastPage, setLastPage] = useState(1);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -94,6 +94,11 @@ export default function PyqPdfViewScreen() {
 
   const handleDownloadOffline = async () => {
     setStatusMessage(null);
+    // Do not show the Sign In alert while auth state is still restoring.
+    if (isAuthLoading) {
+      setStatusMessage("Checking your session, please try again in a moment.");
+      return;
+    }
     if (!isAuthenticated) {
       const returnPath = `/pyqs/pdf-view?paperId=${encodeURIComponent(paperId || "")}&autoDownload=1`;
       Alert.alert("Sign In Required", "Please sign in to save papers for offline reading.", [
@@ -112,7 +117,7 @@ export default function PyqPdfViewScreen() {
     performOfflineDownload();
   };
 
-  if (isLoading) {
+  if (isLoading || isAuthLoading) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={[styles.header, { borderBottomColor: colors.border }]}>
@@ -149,7 +154,7 @@ export default function PyqPdfViewScreen() {
   }
 
   // Authwall Gated State for unauthenticated guests
-  if (paper.isLockedForGuest && !isAuthenticated) {
+  if (paper.isLockedForGuest && !isAuthenticated && !isAuthLoading) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={[styles.header, { borderBottomColor: colors.border }]}>

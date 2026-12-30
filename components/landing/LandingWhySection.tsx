@@ -34,7 +34,7 @@ export default function LandingWhySection() {
                 href="/login"
                 data-track="cta_click"
                 data-track-location="landing_why"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#10B981] hover:bg-[#059669] px-8 py-3.5 text-sm sm:text-base font-extrabold text-white shadow-md shadow-emerald-500/20 transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#047857] hover:bg-[#065f46] px-8 py-3.5 text-sm sm:text-base font-extrabold text-white shadow-md shadow-emerald-900/20 transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
               >
                 <span>Get Started For Free</span>
               </Link>

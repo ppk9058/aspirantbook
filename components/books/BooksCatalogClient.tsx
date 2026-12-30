@@ -11,9 +11,20 @@ import { BOOKS_DATA } from "@/lib/books/data"
 import { Book } from "@/lib/books/types"
 import { BookOpen, Zap } from "lucide-react"
 
-function BooksCatalogContent() {
+interface BooksCatalogClientProps {
+  initialBooks?: Book[]
+  initialError?: string | null
+}
+
+function BooksCatalogContent({
+  initialBooks,
+  initialError = null,
+}: BooksCatalogClientProps) {
   const [isHydrated, setIsHydrated] = useState(false)
-  const [allBooks, setAllBooks] = useState<Book[]>(BOOKS_DATA)
+  const [allBooks, setAllBooks] = useState<Book[]>(() =>
+    initialBooks && initialBooks.length > 0 ? initialBooks : initialError ? [] : BOOKS_DATA
+  )
+  const [errorMessage, setErrorMessage] = useState<string | null>(initialError)
   const [searchQuery, setSearchQuery] = useState("")
   const [sortBy, setSortBy] = useState<string>("featured")
 
@@ -21,16 +32,24 @@ function BooksCatalogContent() {
     setIsHydrated(true)
   }, [])
 
-  useEffect(() => {
-    fetch("/api/books")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
-          setAllBooks(data.data)
-        }
-      })
-      .catch(() => {})
-  }, [])
+  const handleRetryLoad = async () => {
+    setErrorMessage(null)
+    try {
+      const res = await fetch("/api/books")
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`)
+      }
+      const data = await res.json()
+      if (data.success && Array.isArray(data.data)) {
+        setAllBooks(data.data)
+      } else {
+        throw new Error("Unexpected response format")
+      }
+    } catch (err) {
+      console.error("[books] retry fetch failed:", err)
+      setErrorMessage("Unable to load eBooks right now. Please refresh or try again.")
+    }
+  }
 
   // Filter books by search only — the exam/category chip row was removed from
   // the storefront, so search and sort are the only controls.
@@ -101,19 +120,36 @@ function BooksCatalogContent() {
           </div>
         </div>
 
+        {/* Error Banner */}
+        {errorMessage && (
+          <div
+            role="alert"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 p-4 text-sm text-red-800 dark:text-red-200"
+          >
+            <span>{errorMessage}</span>
+            <button
+              type="button"
+              onClick={handleRetryLoad}
+              className="self-start sm:self-auto min-h-11 rounded-xl bg-red-700 hover:bg-red-800 px-4 py-2 text-xs font-bold text-white transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         {/* ======================================================== */}
         {/* BOOKS LISTING GRID: auto-fill minmax(240px, 1fr)         */}
         {/* ======================================================== */}
         {sortedBooks.length > 0 ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4 sm:gap-6">
-            {sortedBooks.map((book) => (
-              <BookCard key={book.id} book={book} />
+            {sortedBooks.map((book, idx) => (
+              <BookCard key={book.id} book={book} priority={idx < 2} headingLevel="h2" />
             ))}
           </div>
         ) : (
           <div className="p-12 text-center bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-2xl space-y-3">
             <BookOpen className="w-12 h-12 text-slate-400 dark:text-slate-500 mx-auto" />
-            <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">No eBooks found</h3>
+            <h2 className="text-base font-bold text-gray-800 dark:text-gray-200">No eBooks found</h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Try a different search term.
             </p>
@@ -153,11 +189,14 @@ function BooksCatalogContent() {
   )
 }
 
-export default function BooksCatalogClient() {
+export default function BooksCatalogClient({
+  initialBooks,
+  initialError = null,
+}: BooksCatalogClientProps = {}) {
   return (
     <BookCartProvider>
       <WishlistProvider>
-        <BooksCatalogContent />
+        <BooksCatalogContent initialBooks={initialBooks} initialError={initialError} />
       </WishlistProvider>
     </BookCartProvider>
   )

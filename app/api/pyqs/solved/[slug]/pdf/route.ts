@@ -72,18 +72,19 @@ export async function GET(
     const setCode = request.nextUrl.searchParams.get("set")
     const defaultSet = entry.slug.includes("69th")
       ? "a"
-      : entry.slug.includes("68th")
-        ? "b"
-        : entry.slug.includes("71st")
-          ? "h"
-          : null
-    const candidateKeys = [
-      buildSolvedPdfKey(entry.slug, lang, setCode),
-      ...(defaultSet && !setCode ? [buildSolvedPdfKey(entry.slug, lang, defaultSet)] : []),
-      // Fallback to default English/base key if a specific set/lang variant isn't uploaded yet
-      buildSolvedPdfKey(entry.slug, "en", null),
-      `pyq-private/solved/${entry.slug}.stamped.pdf`,
-    ]
+      : entry.slug.includes("71st")
+        ? "h"
+        : null
+    const candidateKeys = Array.from(
+      new Set([
+        buildSolvedPdfKey(entry.slug, lang, setCode),
+        ...(defaultSet ? [buildSolvedPdfKey(entry.slug, lang, defaultSet)] : []),
+        ...(defaultSet ? [buildSolvedPdfKey(entry.slug, "en", defaultSet)] : []),
+        // Fallback to default English/base key if a specific set/lang variant isn't uploaded yet
+        buildSolvedPdfKey(entry.slug, "en", null),
+        `pyq-private/solved/${entry.slug}.stamped.pdf`,
+      ])
+    )
 
     let foundKey: string | null = null
     for (const key of candidateKeys) {

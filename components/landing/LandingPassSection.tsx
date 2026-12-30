@@ -103,11 +103,11 @@ export default function LandingPassSection() {
 
               {/* Brand Wordmark + PASS Ticket Badge */}
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-3xl sm:text-4xl font-black text-[#ff0031] tracking-tight">
+                <span className="text-3xl sm:text-4xl font-black text-[#c8102e] dark:text-[#ff6b81] tracking-tight">
                   AspirantBook
                 </span>
 
-                <span className="relative inline-flex items-center justify-center bg-[#23B6F0] text-white text-xs font-black px-3.5 py-1 uppercase tracking-wider rounded-sm shadow-sm select-none">
+                <span className="relative inline-flex items-center justify-center bg-[#0369a1] text-white text-xs font-black px-3.5 py-1 uppercase tracking-wider rounded-sm shadow-sm select-none">
                   {/* Scalloped ticket notches on left and right */}
                   <span className="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white dark:bg-gray-950" />
                   <span className="absolute -right-1 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white dark:bg-gray-950" />
@@ -130,7 +130,7 @@ export default function LandingPassSection() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {/* Item 1: Yellow */}
                 <div className="bg-[#FEF7E6] dark:bg-amber-950/30 border border-amber-100/80 dark:border-amber-800/30 p-3.5 rounded-2xl flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-amber-100/80 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-amber-100/80 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                     <Trophy className="w-5 h-5 stroke-[2]" />
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white leading-snug">
@@ -140,7 +140,7 @@ export default function LandingPassSection() {
 
                 {/* Item 2: Lavender */}
                 <div className="bg-[#F0EDFD] dark:bg-indigo-950/30 border border-indigo-100/80 dark:border-indigo-800/30 p-3.5 rounded-2xl flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-100/80 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-100/80 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-400 flex items-center justify-center shrink-0">
                     <ClipboardList className="w-5 h-5 stroke-[2]" />
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white leading-snug">
@@ -150,7 +150,7 @@ export default function LandingPassSection() {
 
                 {/* Item 3: Peach */}
                 <div className="bg-[#FFF1EB] dark:bg-orange-950/30 border border-orange-100/80 dark:border-orange-800/30 p-3.5 rounded-2xl flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-orange-100/80 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-orange-100/80 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400 flex items-center justify-center shrink-0">
                     <BarChart3 className="w-5 h-5 stroke-[2]" />
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white leading-snug">
@@ -160,7 +160,7 @@ export default function LandingPassSection() {
 
                 {/* Item 4: Mint */}
                 <div className="bg-[#E8FAF0] dark:bg-emerald-950/30 border border-emerald-100/80 dark:border-emerald-800/30 p-3.5 rounded-2xl flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <Languages className="w-5 h-5 stroke-[2]" />
                   </div>
                   <span className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white leading-snug">
@@ -173,7 +173,7 @@ export default function LandingPassSection() {
             {/* Sky-Blue Action CTA */}
             <div className="pt-2">
               <PassPurchaseButton
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00BAF2] hover:bg-[#00a3d4] px-8 py-3.5 text-sm sm:text-base font-extrabold text-white shadow-md shadow-sky-500/20 transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 cursor-pointer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0369a1] hover:bg-[#075985] px-8 py-3.5 text-sm sm:text-base font-extrabold text-white shadow-md shadow-sky-900/20 transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 cursor-pointer"
                 label="Explore AspirantBook Pass"
                 activeLabel="Pass Active • Go to Dashboard"
               />

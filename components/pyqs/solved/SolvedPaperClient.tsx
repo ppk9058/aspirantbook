@@ -7,7 +7,7 @@ import type { OptionLetter, SolvedPaperMeta, SolvedQuestion } from "@/data/pyq-s
 import type { SeriesPromo } from "@/lib/pyq/series-match"
 import { PassBanner } from "@/components/test-series/PassBanner"
 import { useMobileAuth } from "@/components/auth/MobileAuthContext"
-import { buildDownloadCallbackUrl, triggerBrowserPdfDownload } from "@/lib/pdf/download-resume"
+import { buildDownloadCallbackUrl, downloadPdfWithErrorHandling } from "@/lib/pdf/download-resume"
 import { trackEvent } from "@/lib/analytics/events"
 import { SolvedQuestionCard } from "./SolvedQuestionCard"
 import {
@@ -54,18 +54,30 @@ export function SolvedPaperClient({
   const [jumpInput, setJumpInput] = useState("")
   const [copied, setCopied] = useState(false)
   const [shareError, setShareError] = useState(false)
+  const [downloadBusy, setDownloadBusy] = useState(false)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
 
+  const is68thPaper = meta.slug.includes("68th")
+  const is69thPaper = meta.slug.includes("69th")
   const is70thPaper = meta.slug.includes("70th")
-  const siblingPaperHref = is70thPaper
-    ? "/pyqs/71st-bpsc-prelims-solved"
-    : "/pyqs/70th-bpsc-prelims-solved"
-  const siblingPaperLabel = is70thPaper
-    ? "71st BPSC Solved Paper"
-    : "70th BPSC Solved Paper"
+  const siblingPaperHref = is68thPaper
+    ? "/pyqs/69th-bpsc-prelims-solved"
+    : is69thPaper
+      ? "/pyqs/70th-bpsc-prelims-solved"
+      : is70thPaper
+        ? "/pyqs/71st-bpsc-prelims-solved"
+        : "/pyqs/70th-bpsc-prelims-solved"
+  const siblingPaperLabel = is68thPaper
+    ? "69th BPSC Solved Paper"
+    : is69thPaper
+      ? "70th BPSC Solved Paper"
+      : is70thPaper
+        ? "71st BPSC Solved Paper"
+        : "70th BPSC Solved Paper"
   const practiceSetBase = is70thPaper ? "70th-bpsc-prelims" : "71st-bpsc-prelims"
   const analyticsBase = {
     feature: "pyqs",
-    paper: is70thPaper ? "70th" : "71st",
+    paper: is68thPaper ? "68th" : is69thPaper ? "69th" : is70thPaper ? "70th" : "71st",
     surface: "solved_paper",
   }
   const trackAction = (action: string, detail?: string) => {
@@ -186,49 +198,51 @@ export function SolvedPaperClient({
         : meta.slug.includes("70th")
           ? "70th"
           : "71st"
-  const inlinePromos = useMemo(
-    () => [
-      {
-        key: "test-series",
-        href: "/test-series",
-        badge: "Test Series",
-        title: series ? series.title : "BPSC PYQ Series",
-        subtitle: series
-          ? `${series.totalTests} Total Tests · ${series.freeTests} Free Tests · For BPSC aspirants`
-          : "Full-length mock tests & CBT practice · For BPSC aspirants",
-        cta: "Start Now",
-        Icon: Zap,
-      },
-      {
-        key: "books",
-        href: "/books",
-        badge: "Books & Notes",
-        title: "AspirantBook Library",
-        subtitle: "Curated study books, Bihar Special notes & revision guides · aspirantbook.com/books",
-        cta: "Explore Books",
-        Icon: BookOpen,
-      },
-      {
-        key: "iet",
-        href: "/iet",
-        badge: "IET Practice",
-        title: "Intelligent Exam Trainer (IET)",
-        subtitle: "Adaptive quizzes, instant explanations & exam readiness tracking · aspirantbook.com/iet",
-        cta: "Try IET",
-        Icon: Target,
-      },
-      {
-        key: "tutorials",
-        href: "/tutorials",
-        badge: "Tutorials",
-        title: "Structured BPSC Tutorials",
-        subtitle: "Topic-wise lessons, flowcharts & quick revision chapters · aspirantbook.com/tutorials",
-        cta: "Start Learning",
-        Icon: GraduationCap,
-      },
-    ],
-    [series]
-  )
+  const inlinePromos = useMemo(() => {
+    const ietPromo = {
+      key: "iet",
+      href: "/iet",
+      badge: "IET Practice · aspirantbook.com/iet",
+      title: "First Ever Elimination Technique Engine (IET)",
+      subtitle: "Adaptive elimination drills, instant explanations & exam readiness · aspirantbook.com/iet",
+      cta: "Try IET",
+      Icon: Target,
+    }
+    const testSeriesPromo = {
+      key: "test-series",
+      href: "/test-series",
+      badge: "Test Series · aspirantbook.com/test-series",
+      title: series ? series.title : "BPSC PYQ Test Series",
+      subtitle: series
+        ? `${series.totalTests} Total Tests · ${series.freeTests} Free Tests · aspirantbook.com/test-series`
+        : "Full-length mock tests & CBT practice for BPSC aspirants · aspirantbook.com/test-series",
+      cta: "Start Now",
+      Icon: Zap,
+    }
+    const booksPromo = {
+      key: "books",
+      href: "/books",
+      badge: "Books & Notes · aspirantbook.com/books",
+      title: "Books for BPSC Preparation",
+      subtitle: "Curated study books, Bihar Special notes & revision guides · aspirantbook.com/books",
+      cta: "Explore Books",
+      Icon: BookOpen,
+    }
+    const tutorialsPromo = {
+      key: "tutorials",
+      href: "/tutorials",
+      badge: "Tutorials · aspirantbook.com/tutorials",
+      title: "Structured BPSC Tutorials",
+      subtitle: "Topic-wise lessons, flowcharts & quick revision chapters · aspirantbook.com/tutorials",
+      cta: "Start Learning",
+      Icon: GraduationCap,
+    }
+    if (paperKey === "68th") {
+      // Strictly alternating after every 10 questions: IET -> Test Series -> Books
+      return [ietPromo, testSeriesPromo, booksPromo]
+    }
+    return [testSeriesPromo, booksPromo, ietPromo, tutorialsPromo]
+  }, [series, paperKey])
 
   const setParam =
     paperKey === "68th"
@@ -241,24 +255,44 @@ export function SolvedPaperClient({
   const pdfDownloadUrl = `/api/pyqs/solved/${encodeURIComponent(meta.slug)}/pdf${setParam}`
   const pdfFileName = `${meta.slug}.pdf`
 
+  const openLoginForDownload = () => {
+    const currentPath =
+      typeof window !== "undefined"
+        ? window.location.pathname + window.location.search
+        : `/pyqs/${meta.slug}`
+    openMobileAuth({
+      actionType: "download",
+      callbackUrl: buildDownloadCallbackUrl(currentPath, pdfDownloadUrl, `/pyqs/${meta.slug}`),
+      onSuccess: () => {
+        void startPdfDownload()
+      },
+    })
+  }
+
+  const startPdfDownload = async () => {
+    setDownloadBusy(true)
+    setDownloadError(null)
+    const res = await downloadPdfWithErrorHandling(pdfDownloadUrl, pdfFileName)
+    setDownloadBusy(false)
+    if (!res.ok) {
+      if (res.reason === "auth_required") {
+        openLoginForDownload()
+        return
+      }
+      setDownloadError(res.message)
+    }
+  }
+
   const handleDownloadPdf = () => {
+    setDownloadError(null)
+    // Wait while NextAuth resolves the session; never treat loading as guest.
+    if (sessionStatus === "loading") return
     trackAction("print")
-    const isAuthenticated = sessionStatus === "authenticated"
-    if (!isAuthenticated) {
-      const currentPath =
-        typeof window !== "undefined"
-          ? window.location.pathname + window.location.search
-          : `/pyqs/${meta.slug}`
-      openMobileAuth({
-        actionType: "download",
-        callbackUrl: buildDownloadCallbackUrl(currentPath, pdfDownloadUrl, `/pyqs/${meta.slug}`),
-        onSuccess: () => {
-          triggerBrowserPdfDownload(pdfDownloadUrl, pdfFileName)
-        },
-      })
+    if (sessionStatus !== "authenticated") {
+      openLoginForDownload()
       return
     }
-    triggerBrowserPdfDownload(pdfDownloadUrl, pdfFileName)
+    void startPdfDownload()
   }
 
   // Group filtered questions by section so section headers render cleanly
@@ -426,14 +460,38 @@ export function SolvedPaperClient({
             <button
               type="button"
               onClick={handleDownloadPdf}
+              disabled={sessionStatus === "loading" || downloadBusy}
               data-testid="solved-paper-print-btn"
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-white text-[#0F2942] hover:bg-slate-100 text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-xl bg-white text-[#0F2942] hover:bg-slate-100 disabled:opacity-70 disabled:cursor-wait text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
-              <span>Download Solution PDF</span>
+              <span>
+                {sessionStatus === "loading"
+                  ? "Checking session..."
+                  : downloadBusy
+                    ? "Preparing PDF..."
+                    : "Download Solution PDF"}
+              </span>
             </button>
           </div>
         </div>
+        {downloadError && (
+          <div
+            role="alert"
+            data-testid="solved-paper-download-error"
+            className="rounded-xl bg-red-500/20 border border-red-200/40 px-3 py-2 text-xs sm:text-sm font-semibold text-white flex items-center justify-between gap-2 print:hidden"
+          >
+            <span>{downloadError}</span>
+            <button
+              type="button"
+              onClick={() => setDownloadError(null)}
+              className="text-xs underline shrink-0 cursor-pointer"
+              aria-label="Dismiss download error"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         <div className="space-y-2 max-w-4xl">
           <h1 className="text-xl sm:text-3xl font-black tracking-tight leading-tight">

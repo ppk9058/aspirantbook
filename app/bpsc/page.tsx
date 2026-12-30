@@ -279,11 +279,11 @@ export default async function BpscHubPage() {
           <div>
             <h2 className="text-sm font-bold text-foreground">68th BPSC Prelims Solved</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Series B Phase 1 (Q1–Q25) with 5-option MCQs, expanded tables &amp; Bihar notes.
+              Series B (Q1–Q150) with 5-option MCQs, expanded tables &amp; Bihar notes.
             </p>
           </div>
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-            <span>Open Phase 1</span>
+            <span>Open full paper</span>
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
         </Link>

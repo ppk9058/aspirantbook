@@ -31,7 +31,6 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { SHOW_PREMIUM_PLAN } from "@/lib/config/premium"
-import PassPurchaseModal from "@/components/pass/PassPurchaseModal"
 import { PassHeroBanner } from "@/components/pass/PassHeroBanner"
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal"
 import { usePassStatus } from "@/lib/auth/usePassStatus"
@@ -45,6 +44,10 @@ import {
 export type { TestSeriesItem }
 
 const CreateSeriesModal = dynamic(() => import("@/components/exam/CreateSeriesModal"), {
+    ssr: false,
+})
+
+const PassPurchaseModal = dynamic(() => import("@/components/pass/PassPurchaseModal"), {
     ssr: false,
 })
 

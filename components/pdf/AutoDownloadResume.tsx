@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useSession } from "next-auth/react"
 import { usePathname, useSearchParams, useRouter } from "next/navigation"
 import {
   PDF_DOWNLOAD_HANDLED_KEY,
   consumeDownloadParam,
-  triggerBrowserPdfDownload,
+  downloadPdfWithErrorHandling,
 } from "@/lib/pdf/download-resume"
 
 /**
@@ -20,6 +20,7 @@ export function AutoDownloadResume() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const handledRef = useRef<string | null>(null)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
 
   useEffect(() => {
     if (status !== "authenticated") return
@@ -43,8 +44,30 @@ export function AutoDownloadResume() {
     }
 
     router.replace(cleanPath, { scroll: false })
-    triggerBrowserPdfDownload(downloadUrl)
+    void downloadPdfWithErrorHandling(downloadUrl).then((res) => {
+      if (!res.ok) {
+        setDownloadError(res.message)
+      }
+    })
   }, [status, pathname, searchParams, router])
 
-  return null
+  if (!downloadError) return null
+
+  return (
+    <div
+      role="alert"
+      data-testid="auto-download-error"
+      className="fixed bottom-20 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 rounded-xl border border-destructive/30 bg-card text-card-foreground shadow-lg px-4 py-3 flex items-start justify-between gap-3"
+    >
+      <p className="text-xs sm:text-sm font-medium text-destructive">{downloadError}</p>
+      <button
+        type="button"
+        onClick={() => setDownloadError(null)}
+        className="text-xs font-semibold text-muted-foreground hover:text-foreground shrink-0 min-h-[28px] px-1.5 cursor-pointer"
+        aria-label="Dismiss download error"
+      >
+        Dismiss
+      </button>
+    </div>
+  )
 }

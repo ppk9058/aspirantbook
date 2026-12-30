@@ -293,15 +293,15 @@ describe("mobile landing nav — Change 4: Login is now a solid green Get Starte
     assert.doesNotMatch(cta, />Login</)
     assert.doesNotMatch(cta, /\/Register/)
     // Solid green, matching the landing page's existing primary CTA.
-    assert.match(cta, /bg-green-600/)
-    assert.match(cta, /hover:bg-green-700/)
+    assert.match(cta, /bg-green-700/)
+    assert.match(cta, /hover:bg-green-800/)
     assert.match(cta, /\btext-white\b/)
     assert.doesNotMatch(cta, /border-2 border-\[#F26522\]/)
   })
 
   it("the hero CTA still uses the same green, so a single pair of identical buttons is not created", () => {
     const page = readRepoFile("app/page.tsx")
-    assert.match(page, /bg-green-600 hover:bg-green-700/)
+    assert.match(page, /bg-green-700 hover:bg-green-800/)
     // The hero primary action has its own label; the header is the only "Get Started".
     assert.match(page, /<span>Get Started for Free<\/span>/)
     assert.equal((page.match(/Get Started(?! for Free)/g) ?? []).length, 0)

@@ -21,9 +21,9 @@ export default function Footer() {
 
           {/* Academic Modules */}
           <div className="space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-200">
+            <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-200">
               Learning
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
               <li>
                 <Link href="/courses" className="hover:text-slate-950 dark:hover:text-white transition-colors">
@@ -75,9 +75,9 @@ export default function Footer() {
 
           {/* Legal & Governance */}
           <div className="space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-200">
+            <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-200">
               Legal &amp; Compliance
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
               <li>
                 <Link href="/about" className="hover:text-slate-950 dark:hover:text-white transition-colors flex items-center gap-1.5">
@@ -126,22 +126,22 @@ export default function Footer() {
 
           {/* Student Support */}
           <div className="space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-200">
+            <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-slate-200">
               Support
-            </h4>
+            </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Have questions regarding exams or your account? Reach out via our contact page.
             </p>
             <div className="pt-1 flex flex-col gap-1.5">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline"
+                className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-sky-700 dark:text-sky-400 hover:underline"
               >
                 Contact Support Desk &rarr;
               </Link>
               <Link
                 href="/settings"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:underline"
+                className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:underline"
               >
                 Manage Account &amp; Privacy in Settings &rarr;
               </Link>
@@ -149,17 +149,17 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-8 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <div className="pt-8 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-600 dark:text-slate-400 gap-4">
           <p>&copy; {currentYear} AspirantBook. All rights reserved.</p>
-          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-2">
-            <Link href="/about" className="hover:underline">About us</Link>
-            <Link href="/pricing" className="hover:underline">Pricing</Link>
-            <Link href="/privacy" className="hover:underline">Privacy</Link>
-            <Link href="/terms" className="hover:underline">Terms</Link>
-            <Link href="/refund" className="hover:underline">Refunds</Link>
-            <Link href="/shipping" className="hover:underline">Shipping &amp; Delivery</Link>
-            <Link href="/contact" className="hover:underline">Contact</Link>
-            <Link href="/data-deletion" className="hover:underline">Data Deletion</Link>
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1">
+            <Link href="/about" className="min-h-11 inline-flex items-center hover:underline">About us</Link>
+            <Link href="/pricing" className="min-h-11 inline-flex items-center hover:underline">Pricing</Link>
+            <Link href="/privacy" className="min-h-11 inline-flex items-center hover:underline">Privacy</Link>
+            <Link href="/terms" className="min-h-11 inline-flex items-center hover:underline">Terms</Link>
+            <Link href="/refund" className="min-h-11 inline-flex items-center hover:underline">Refunds</Link>
+            <Link href="/shipping" className="min-h-11 inline-flex items-center hover:underline">Shipping &amp; Delivery</Link>
+            <Link href="/contact" className="min-h-11 inline-flex items-center hover:underline">Contact</Link>
+            <Link href="/data-deletion" className="min-h-11 inline-flex items-center hover:underline">Data Deletion</Link>
           </div>
         </div>
       </div>

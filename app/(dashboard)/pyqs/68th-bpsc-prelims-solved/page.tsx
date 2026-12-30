@@ -3,24 +3,43 @@ import {
   BPSC_68TH_META,
   BPSC_68TH_QUESTIONS,
   BPSC_68TH_SECTIONS,
+  BPSC_68TH_HIGH_PRIORITY_REVISION,
 } from "@/data/pyq-solved/bpsc-68th"
 import { SolvedPaperClient } from "@/components/pyqs/solved/SolvedPaperClient"
 import { findRelevantSeries, type SeriesPromo } from "@/lib/pyq/series-match"
-import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
+import {
+  SeoJsonLd,
+  buildBreadcrumbListJsonLd,
+  buildLearningResourceJsonLd,
+  buildMetadata,
+  canonicalUrl,
+  getBaseUrl,
+} from "@/lib/seo"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 3600
 
 const CANONICAL_PATH = "/pyqs/68th-bpsc-prelims-solved"
 
+const PAGE_TITLE = "68th BPSC Prelims Solved Question Paper (Series B, Interactive + PDF)"
+const PAGE_DESCRIPTION =
+  "68th BPSC Prelims (Series B) solved question paper with 5-option (A–E) interactive MCQs, structured conceptual explanations, tables, option-wise analysis, Bihar Special links, answer-key audits, and probable questions."
+const PAGE_KEYWORDS = [
+  "68th BPSC Prelims solved paper",
+  "68th BPSC question paper",
+  "BPSC Prelims 2023 Series B solved",
+  "BPSC PYQ solved",
+  "Bihar BPSC prelims answer key",
+]
+
 export async function generateMetadata(): Promise<Metadata> {
-  const canonical = canonicalUrl(CANONICAL_PATH)
-  return {
-    title: "68th BPSC Prelims Solved Question Paper (Series B, Phase 1: Q1–Q25, Interactive + PDF)",
-    description:
-      "68th BPSC Prelims (Series B) expanded solved paper with 5-option (A–E) interactive MCQs, conceptual foundations, comparison tables, option-wise analysis, Bihar Special notes, probable MCQs, and watermarked PDF support.",
-    ...(canonical ? { alternates: { canonical } } : {}),
-    robots: "index, follow",
-  }
+  return buildMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    canonicalPath: CANONICAL_PATH,
+    isPublished: true,
+    isIndexable: true,
+    keywords: PAGE_KEYWORDS,
+  })
 }
 
 export default async function Bpsc68thSolvedPage() {
@@ -33,6 +52,17 @@ export default async function Bpsc68thSolvedPage() {
   }
 
   const baseUrl = getBaseUrl()
+  const pageUrl = canonicalUrl(CANONICAL_PATH, baseUrl) || CANONICAL_PATH
+  const learningResourceJsonLd = buildLearningResourceJsonLd({
+    name: BPSC_68TH_META.title,
+    description: PAGE_DESCRIPTION,
+    url: pageUrl,
+    inLanguage: "en",
+    learningResourceType: "Solved Question Paper",
+    educationalLevel: "Competitive Exam",
+    about: "BPSC Prelims",
+    providerUrl: baseUrl || undefined,
+  })
   const breadcrumbJsonLd = buildBreadcrumbListJsonLd([
     { name: "Home", url: canonicalUrl("/", baseUrl) || "/" },
     { name: "PYQs", url: canonicalUrl("/pyqs", baseUrl) || "/pyqs" },
@@ -45,11 +75,12 @@ export default async function Bpsc68thSolvedPage() {
 
   return (
     <>
-      <SeoJsonLd schemas={[breadcrumbJsonLd]} />
+      <SeoJsonLd schemas={[breadcrumbJsonLd, learningResourceJsonLd]} />
       <SolvedPaperClient
         meta={BPSC_68TH_META}
         questions={BPSC_68TH_QUESTIONS}
         sections={BPSC_68TH_SECTIONS}
+        highPriorityRevision={BPSC_68TH_HIGH_PRIORITY_REVISION}
         series={series}
       />
     </>
