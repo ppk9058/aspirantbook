@@ -72,9 +72,11 @@ export async function GET(
     const setCode = request.nextUrl.searchParams.get("set")
     const defaultSet = entry.slug.includes("69th")
       ? "a"
-      : entry.slug.includes("71st")
-        ? "h"
-        : null
+      : entry.slug.includes("68th")
+        ? "b"
+        : entry.slug.includes("71st")
+          ? "h"
+          : null
     const candidateKeys = [
       buildSolvedPdfKey(entry.slug, lang, setCode),
       ...(defaultSet && !setCode ? [buildSolvedPdfKey(entry.slug, lang, defaultSet)] : []),

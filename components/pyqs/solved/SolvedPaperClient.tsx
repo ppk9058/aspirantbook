@@ -177,11 +177,15 @@ export function SolvedPaperClient({
     }
   }
 
-  const paperKey = meta.slug.includes("69th")
-    ? "69th"
-    : meta.slug.includes("70th")
-      ? "70th"
-      : "71st"
+  const paperKey = meta.slug.includes("67th")
+    ? "67th"
+    : meta.slug.includes("68th")
+      ? "68th"
+      : meta.slug.includes("69th")
+        ? "69th"
+        : meta.slug.includes("70th")
+          ? "70th"
+          : "71st"
   const inlinePromos = useMemo(
     () => [
       {
@@ -226,7 +230,14 @@ export function SolvedPaperClient({
     [series]
   )
 
-  const setParam = paperKey === "69th" ? "?set=a" : paperKey === "71st" ? "?set=h" : ""
+  const setParam =
+    paperKey === "68th"
+      ? "?set=b"
+      : paperKey === "69th"
+        ? "?set=a"
+        : paperKey === "71st"
+          ? "?set=h"
+          : ""
   const pdfDownloadUrl = `/api/pyqs/solved/${encodeURIComponent(meta.slug)}/pdf${setParam}`
   const pdfFileName = `${meta.slug}.pdf`
 
@@ -878,7 +889,15 @@ export function SolvedPaperClient({
           )}
 
           <p className="hidden print-footer-note">
-            AspirantBook · {meta.title} · {paperKey === "69th" ? "Series A" : paperKey === "71st" ? "Set H" : `${meta.year}`} · {meta.lastUpdated}
+            AspirantBook · {meta.title} ·{" "}
+            {paperKey === "68th"
+              ? "Series B"
+              : paperKey === "69th"
+                ? "Series A"
+                : paperKey === "71st"
+                  ? "Set H"
+                  : `${meta.year}`}{" "}
+            · {meta.lastUpdated}
           </p>
         </div>
 

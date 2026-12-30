@@ -36,7 +36,9 @@ function buildVariants(): VariantSpec[] {
       ? "h"
       : entry.slug.includes("69th")
         ? "a"
-        : null
+        : entry.slug.includes("68th")
+          ? "b"
+          : null
     for (const lang of langs) {
       const setPart = setCode ? `.set-${setCode}` : ""
       const baseKey = `pyq-private/solved/${entry.slug}${setPart}.${lang}`

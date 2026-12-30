@@ -11,6 +11,14 @@ import {
   Target,
 } from "lucide-react"
 import {
+  BPSC_67TH_META,
+  BPSC_67TH_QUESTIONS,
+} from "@/data/pyq-solved/bpsc-67th"
+import {
+  BPSC_68TH_META,
+  BPSC_68TH_QUESTIONS,
+} from "@/data/pyq-solved/bpsc-68th"
+import {
   BPSC_69TH_META,
   BPSC_69TH_QUESTIONS,
 } from "@/data/pyq-solved/bpsc-69th"
@@ -130,6 +138,16 @@ export default async function BpscHubPage() {
         url: canonicalUrl("/pyqs/69th-bpsc-prelims-solved", baseUrl) || "/pyqs/69th-bpsc-prelims-solved",
       },
       {
+        "@type": "LearningResource",
+        name: BPSC_68TH_META.title,
+        url: canonicalUrl("/pyqs/68th-bpsc-prelims-solved", baseUrl) || "/pyqs/68th-bpsc-prelims-solved",
+      },
+      {
+        "@type": "LearningResource",
+        name: BPSC_67TH_META.title,
+        url: canonicalUrl("/pyqs/67th-bpsc-prelims-solved", baseUrl) || "/pyqs/67th-bpsc-prelims-solved",
+      },
+      {
         "@type": "CollectionPage",
         name: "BPSC Previous Year Question Papers (PYQs)",
         url: canonicalUrl("/pyqs/bpsc", baseUrl) || "/pyqs/bpsc",
@@ -238,6 +256,54 @@ export default async function BpscHubPage() {
             <h2 className="text-sm font-bold text-foreground">69th BPSC Prelims Solved</h2>
             <p className="mt-1 text-xs text-muted-foreground">
               Series A complete scrolling paper with interactive MCQs &amp; answer key notes.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+            <span>Open full paper</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </span>
+        </Link>
+
+        <Link
+          href="/pyqs/68th-bpsc-prelims-solved"
+          className="group flex min-h-[44px] flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+              <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
+              {BPSC_68TH_QUESTIONS.length} Qs
+            </span>
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-foreground">68th BPSC Prelims Solved</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Series B Phase 1 (Q1–Q25) with 5-option MCQs, expanded tables &amp; Bihar notes.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+            <span>Open Phase 1</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </span>
+        </Link>
+
+        <Link
+          href="/pyqs/67th-bpsc-prelims-solved"
+          className="group flex min-h-[44px] flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <BookOpen className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+              {BPSC_67TH_QUESTIONS.length} Qs
+            </span>
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-foreground">67th BPSC Prelims Solved</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              All 150 questions: Q1–Q60 expanded 5-option MCQs &amp; Q61–Q150 fact-focused notes.
             </p>
           </div>
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">

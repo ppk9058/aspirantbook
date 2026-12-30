@@ -74,6 +74,40 @@ export const SOLVED_PAPERS_REGISTRY: SolvedPaperEntry[] = [
     badgeLabel: "69th BPSC Prelims · Series A",
     isFree: true,
   },
+  {
+    slug: "68th-bpsc-prelims-solved",
+    examSlug: "bpsc",
+    examName: "BPSC",
+    year: 2023,
+    stage: "PRELIMS",
+    title: "68th BPSC Prelims — Complete Solved Question Paper (Phase 1: Q1–Q25)",
+    shortTitle: "68th BPSC Prelims (Series B)",
+    description:
+      "Phase 1 loaded (Series B · 5-option A–E · Q1–Q25): expanded conceptual foundations, comparison tables, option-wise analysis, Bihar Special notes, probable MCQs & PDF support.",
+    href: "/pyqs/68th-bpsc-prelims-solved",
+    answerKeyHref: "/pyqs/68th-bpsc-prelims-solved#quick-revision-key",
+    pdfDownloadUrl: "/api/pyqs/solved/68th-bpsc-prelims-solved/pdf?set=b",
+    questionCount: 25,
+    badgeLabel: "68th BPSC Prelims · Series B",
+    isFree: true,
+  },
+  {
+    slug: "67th-bpsc-prelims-solved",
+    examSlug: "bpsc",
+    examName: "BPSC",
+    year: 2022,
+    stage: "PRELIMS",
+    title: "67th BPSC Prelims — Complete Solved Question Paper (150 Questions)",
+    shortTitle: "67th BPSC Prelims",
+    description:
+      "All 150 questions complete (Q1–Q60 interactive 5-option MCQs + Q61–Q150 fact-focused notes): tables, qualifications, answer key & PDF support.",
+    href: "/pyqs/67th-bpsc-prelims-solved",
+    answerKeyHref: "/pyqs/67th-bpsc-prelims-solved#quick-revision-key",
+    pdfDownloadUrl: "/api/pyqs/solved/67th-bpsc-prelims-solved/pdf",
+    questionCount: 150,
+    badgeLabel: "67th BPSC Prelims · Solved",
+    isFree: true,
+  },
 ]
 
 function normalizeToken(value?: string | null): string {
