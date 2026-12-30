@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "67th BPSC Prelims Solved Question Paper (150 Questions, Interactive + PDF)",
     description:
-      "Complete 150-question 67th BPSC Prelims solved paper: Q1–Q60 expanded solutions with A–E interactive MCQs and Q61–Q150 fact-focused notes, tables, answer-key qualifications, and watermarked PDF support.",
+      "Complete 150-question 67th BPSC Prelims solved paper with interactive MCQs, expanded solutions (Q61–Q150 Series D), tables, answer-key qualifications, and watermarked PDF support.",
     ...(canonical ? { alternates: { canonical } } : {}),
     robots: "index, follow",
   }

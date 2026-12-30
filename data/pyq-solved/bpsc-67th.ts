@@ -12,7 +12,7 @@ export const BPSC_67TH_META: SolvedPaperMeta = {
   title: "67th BPSC Prelims — Complete Solved Question Paper (150 Questions)",
   shortTitle: "67th BPSC Prelims Solved",
   subtitle:
-    "Complete interactive scrolling study handbook (Q1–Q150): Q1–Q60 expanded solutions with 5-option (A–E) MCQs, plus Q61–Q150 fact-focused notes with structured comparison tables, exam traps, answer-key qualifications, rotating AspirantBook links, and watermarked PDF support.",
+    "Complete interactive scrolling study handbook (Q1–Q150): all 150 questions with interactive MCQs, expanded solutions, structured comparison tables, option-wise analysis, answer-key qualifications, rotating AspirantBook links, and watermarked PDF support.",
   examName: "BPSC",
   year: 2022,
   stage: "PRELIMS",
@@ -23,8 +23,8 @@ export const BPSC_67TH_META: SolvedPaperMeta = {
     "* Q3: Wording and option (E) are ambiguous; verify against the official BPSC final key.",
     "* Q38, Q53, Q54, Q57: Supplied answer retained; review the qualification note inside each question.",
     "* Q60: Supplied markdown contains 4 options (A–D); supplied key gives (A) Rh factor.",
-    "* Q61–Q150 are supplied as fact-focused study notes (distractor option texts were not included in those source batches).",
-    "Source base: Supplied 67th BPSC Prelims batches (Q1–Q150). No booklet series is assumed.",
+    "* Q61–Q150 are transcribed from 67th BPSC Booklet Series D; QC corrections applied on Q70 (D), Q74 (D), Q81 (E), Q87 (E), Q90 (B), Q120 (D), Q147 (C), Q149 (D).",
+    "* Verify scan-flagged items (Q62, Q63, Q65, Q132, Q133, Q136, Q140, Q141) against official sources.",
   ],
 }
 

@@ -100,7 +100,7 @@ export const SOLVED_PAPERS_REGISTRY: SolvedPaperEntry[] = [
     title: "67th BPSC Prelims — Complete Solved Question Paper (150 Questions)",
     shortTitle: "67th BPSC Prelims",
     description:
-      "All 150 questions complete (Q1–Q60 interactive 5-option MCQs + Q61–Q150 fact-focused notes): tables, qualifications, answer key & PDF support.",
+      "All 150 questions complete with interactive MCQs (Q61–Q150 Series D), expanded explanations, comparison tables, key qualifications, answer key & PDF support.",
     href: "/pyqs/67th-bpsc-prelims-solved",
     answerKeyHref: "/pyqs/67th-bpsc-prelims-solved#quick-revision-key",
     pdfDownloadUrl: "/api/pyqs/solved/67th-bpsc-prelims-solved/pdf",

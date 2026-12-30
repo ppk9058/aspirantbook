@@ -303,7 +303,7 @@ export default async function BpscHubPage() {
           <div>
             <h2 className="text-sm font-bold text-foreground">67th BPSC Prelims Solved</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              All 150 questions: Q1–Q60 expanded 5-option MCQs &amp; Q61–Q150 fact-focused notes.
+              All 150 questions with interactive MCQs, expanded solutions &amp; key qualifications.
             </p>
           </div>
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">

@@ -321,79 +321,52 @@ export const BPSC_67TH_Q101_120: SolvedQuestion[] = [
   },
   {
     "number": 106,
-    "title": "Date India took over the Chairmanship/Presidency of the UN Security Council",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "title": "Plants receive their nutrients mainly from",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
     "sectionCode": "F",
-    "questionText": "Date India took over the Chairmanship/Presidency of the UN Security Council",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) 1 August 2021",
-    "conceptSections": [
+    "questionText": "Plants receive their nutrients mainly from",
+    "options": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "India assumed the rotating presidency of the UN Security Council on 1 August 2021.",
-          "The presidency rotates monthly among the Council’s 15 members.",
-          "India’s first presidency during its 2021–22 elected membership was in August 2021; it presided again in December 2022.",
-          "India’s two-year non-permanent membership began on 1 January 2021."
-        ]
+        "letter": "A",
+        "text": "atmosphere"
       },
       {
-        "heading": "Two different dates",
-        "tables": [
-          {
-            "headers": [
-              "Event",
-              "Date"
-            ],
-            "rows": [
-              [
-                "India began its two-year UNSC membership",
-                "1 January 2021"
-              ],
-              [
-                "India assumed UNSC presidency",
-                "1 August 2021"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "optionAnalysis": [
+        "letter": "B",
+        "text": "light"
+      },
+      {
+        "letter": "C",
+        "text": "soil"
+      },
       {
         "letter": "D",
-        "verdict": "correct",
-        "text": "Supplied key: (D) 1 August 2021. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "chlorophyll"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
       }
     ],
-    "quickRevTopic": "Date India took over the Chairmanship/Presidency of the UN Security Council",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Membership lasts two years; the presidency lasts one month. Do not interchange Q81 and Q106."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 107,
-    "title": "Last American soldier to leave Kabul during the 2021 US evacuation from Afghanistan",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
-    "sectionCode": "F",
-    "questionText": "Last American soldier to leave Kabul during the 2021 US evacuation from Afghanistan",
-    "options": [],
     "correctAnswer": "C",
-    "correctAnswerDisplay": "(C) Major General Chris Donahue",
+    "correctAnswerDisplay": "(C) soil",
     "conceptSections": [
       {
-        "heading": "Key facts",
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "What does a plant need?",
+          "Plants require:",
+          "Why soil is the expected answer",
+          "Roots absorb mineral ions such as nitrogen, phosphorus, potassium, magnesium and iron from the soil solution. Water is also commonly absorbed from soil.",
+          "Important distinction",
+          "Exam trap: Do not say plants get all their food from soil. Plants manufacture carbohydrates through photosynthesis; soil supplies water and mineral nutrients."
+        ],
         "bullets": [
-          "Major General Chris Donahue was the last US service member to board the final military evacuation flight from Kabul.",
-          "The US military withdrawal was completed on 30 August 2021 (local time in Afghanistan).",
-          "The final phase of evacuation took place from Hamid Karzai International Airport, Kabul.",
-          "The withdrawal ended the US military presence in Afghanistan after nearly 20 years of war that began in 2001."
+          "carbon dioxide from the atmosphere;",
+          "water and mineral nutrients, usually absorbed from soil through roots;",
+          "light energy for photosynthesis.",
+          "Food manufacture: Photosynthesis uses carbon dioxide and water, with light energy.",
+          "Mineral nutrition: Mineral elements are absorbed mainly through roots.",
+          "Chlorophyll: Pigment that captures light; it is not a nutrient source."
         ]
       }
     ],
@@ -401,199 +374,81 @@ export const BPSC_67TH_Q101_120: SolvedQuestion[] = [
       {
         "letter": "C",
         "verdict": "correct",
-        "text": "Supplied key: (C) Major General Chris Donahue. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (C) soil."
       }
     ],
-    "quickRevTopic": "Last American soldier to leave Kabul during the 2021 US evacuation from Afghanistan",
-    "relatedFactsSections": [
-      {
-        "heading": "Related chronology",
-        "tables": [
-          {
-            "headers": [
-              "Year",
-              "Event"
-            ],
-            "rows": [
-              [
-                "2001",
-                "US-led intervention in Afghanistan began after 9/11"
-              ],
-              [
-                "2020",
-                "US–Taliban agreement signed in Doha"
-              ],
-              [
-                "2021",
-                "US military withdrawal completed"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The correct person is Major General Chris Donahue, not General Frank McKenzie. McKenzie was the commander who announced the completion of the withdrawal."
-        ]
-      }
-    ]
+    "quickRevTopic": "Plants receive their nutrients mainly from"
   },
   {
-    "number": 108,
-    "title": "French company that supplied Rafale fighter aircraft to India",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "number": 107,
+    "title": "Pine, Fir, Spruce, Cedar, Larch and Cypress are the famous timber-yielding…",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
     "sectionCode": "F",
-    "questionText": "French company that supplied Rafale fighter aircraft to India",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Dassault Aviation",
-    "conceptSections": [
+    "questionText": "Pine, Fir, Spruce, Cedar, Larch and Cypress are the famous timber-yielding plants of which several also occur widely in the hilly regions of India. All these belong to",
+    "options": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "Manufacturer: Dassault Aviation, France.",
-          "Aircraft: Rafale, a twin-engine, canard-delta-wing, multirole combat aircraft.",
-          "India signed the inter-governmental agreement for 36 Rafale aircraft in September 2016.",
-          "The first batch arrived in India in July 2020.",
-          "The aircraft entered service with the Indian Air Force’s No. 17 Squadron, “Golden Arrows”, based at Ambala."
-        ]
+        "letter": "A",
+        "text": "gymnosperm"
       },
-      {
-        "heading": "Important distinction",
-        "tables": [
-          {
-            "headers": [
-              "Entity",
-              "Role"
-            ],
-            "rows": [
-              [
-                "Dassault Aviation",
-                "Aircraft manufacturer"
-              ],
-              [
-                "France",
-                "Country of origin"
-              ],
-              [
-                "Indian Air Force",
-                "Indian service operator"
-              ],
-              [
-                "Rafale",
-                "Multirole fighter aircraft"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "optionAnalysis": [
       {
         "letter": "B",
-        "verdict": "correct",
-        "text": "Supplied key: (B) Dassault Aviation. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "French company that supplied Rafale fighter aircraft to India",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Rafale is made by Dassault Aviation, not by an Indian aircraft manufacturer."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 109,
-    "title": "Month/year of the India–China clash in Galwan Valley",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
-    "sectionCode": "F",
-    "questionText": "Month/year of the India–China clash in Galwan Valley",
-    "options": [],
-    "correctAnswer": "D",
-    "correctAnswerDisplay": "(D) June 2020",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "The clash occurred on the night of 15–16 June 2020.",
-          "Location: Galwan Valley, eastern Ladakh, near the Line of Actual Control (LAC).",
-          "It occurred during the 2020 India–China border standoff in eastern Ladakh.",
-          "The incident led to the deaths of 20 Indian Army personnel.",
-          "It was the first fatal clash between Indian and Chinese troops in the area in several decades."
-        ]
+        "text": "monocotyledons"
       },
       {
-        "heading": "Geography linkage",
-        "bullets": [
-          "Galwan Valley is in Ladakh, in the western sector of the India–China boundary.",
-          "The Shyok River is part of the regional drainage system; the Galwan River is a tributary of the Shyok."
-        ]
-      }
-    ],
-    "optionAnalysis": [
+        "letter": "C",
+        "text": "dicotyledons"
+      },
       {
         "letter": "D",
-        "verdict": "correct",
-        "text": "Supplied key: (D) June 2020. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Month/year of the India–China clash in Galwan Valley",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The answer is June 2020, not January 2020 or April 2019."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 110,
-    "title": "Country where Pegasus spyware was developed",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
-    "sectionCode": "F",
-    "questionText": "Country where Pegasus spyware was developed",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Israel",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Pegasus was developed by NSO Group, an Israeli cyber-intelligence company.",
-          "It is spyware designed to infiltrate mobile devices and obtain data or surveillance access.",
-          "It became internationally controversial because of reports of targeting journalists, activists, lawyers and public figures.",
-          "Pegasus is associated with zero-click and other exploit techniques in reported attacks; technical capabilities and vulnerabilities can vary by version and operating system."
-        ]
+        "text": "angiosperm"
       },
       {
-        "heading": "Cybersecurity concepts",
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "A",
+    "correctAnswerDisplay": "(A) gymnosperm",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "These trees are conifers. Conifers belong to the gymnosperms, a group of seed plants whose seeds are not enclosed in an ovary/fruit.",
+          "Exam trap: All conifers are gymnosperms, but not all gymnosperms are conifers."
+        ],
+        "bullets": [
+          "Seeds are commonly borne on cones.",
+          "Most are woody and evergreen, though larch is deciduous.",
+          "They generally have needle-like or scale-like leaves.",
+          "Pollination is commonly by wind."
+        ],
         "tables": [
           {
             "headers": [
-              "Term",
-              "Meaning"
+              "Group",
+              "Seed condition",
+              "Examples"
             ],
             "rows": [
               [
-                "Spyware",
-                "Software that secretly collects information from a device"
+                "Gymnosperms",
+                "Naked seeds; no fruit enclosing seed",
+                "Pine, cycad"
               ],
               [
-                "Zero-click exploit",
-                "Attack that may compromise a device without the user clicking a malicious link"
+                "Angiosperms",
+                "Seeds enclosed within fruit",
+                "Mango, wheat"
               ],
               [
-                "Vulnerability",
-                "Weakness in software or hardware that can be exploited"
+                "Monocots",
+                "One cotyledon; angiosperms",
+                "Rice, maize"
               ],
               [
-                "NSO Group",
-                "Israeli company associated with Pegasus"
+                "Dicots / eudicots",
+                "Usually two cotyledons",
+                "Pea, mustard"
               ]
             ]
           }
@@ -604,355 +459,332 @@ export const BPSC_67TH_Q101_120: SolvedQuestion[] = [
       {
         "letter": "A",
         "verdict": "correct",
-        "text": "Supplied key: (A) Israel. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (A) gymnosperm."
       }
     ],
-    "quickRevTopic": "Country where Pegasus spyware was developed",
-    "relatedFactsSections": [
+    "quickRevTopic": "Pine, Fir, Spruce, Cedar, Larch and Cypress are the famous timber-yielding…"
+  },
+  {
+    "number": 108,
+    "title": "From the following pairs, find the one which is correctly matched.",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
+    "sectionCode": "F",
+    "questionText": "From the following pairs, find the one which is correctly matched.",
+    "options": [
       {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The country is Israel; the developer named in the question is NSO Group."
+        "letter": "A",
+        "text": "Tuberculosis—ATS"
+      },
+      {
+        "letter": "B",
+        "text": "Tetanus—BCG"
+      },
+      {
+        "letter": "C",
+        "text": "Malaria—Chloroquine"
+      },
+      {
+        "letter": "D",
+        "text": "Scurvy—Thiamine"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) Malaria—Chloroquine",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "bullets": [
+          "A. Tuberculosis—ATS: Incorrect. Tuberculosis is treated with a combination of anti-tuberculosis drugs, not “ATS” as a standard single treatment label.",
+          "B. Tetanus—BCG: Incorrect. BCG is a vaccine primarily used against tuberculosis, not tetanus. Tetanus prevention uses tetanus-containing vaccines.",
+          "C. Malaria—Chloroquine: Correct as a classical textbook pairing, though chloroquine resistance is widespread in many malaria-endemic regions.",
+          "D. Scurvy—Thiamine: Incorrect. Scurvy is due to vitamin C deficiency. Thiamine is vitamin B1; its deficiency causes beriberi."
+        ],
+        "tables": [
+          {
+            "headers": [
+              "Disease / condition",
+              "Cause or deficiency",
+              "Prevention / treatment association"
+            ],
+            "rows": [
+              [
+                "Tuberculosis",
+                "Mycobacterium tuberculosis",
+                "BCG vaccine; multidrug treatment"
+              ],
+              [
+                "Tetanus",
+                "Clostridium tetani toxin",
+                "Tetanus-containing vaccine"
+              ],
+              [
+                "Malaria",
+                "Plasmodium parasite",
+                "Antimalarial medicines; regimen depends on species/resistance"
+              ],
+              [
+                "Scurvy",
+                "Vitamin C deficiency",
+                "Vitamin C"
+              ],
+              [
+                "Beriberi",
+                "Vitamin B1 deficiency",
+                "Thiamine"
+              ]
+            ]
+          }
         ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "C",
+        "verdict": "correct",
+        "text": "Correct answer: (C) Malaria—Chloroquine."
+      }
+    ],
+    "quickRevTopic": "From the following pairs, find the one which is correctly matched."
+  },
+  {
+    "number": 109,
+    "title": "The animal without red blood cells is",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
+    "sectionCode": "F",
+    "questionText": "The animal without red blood cells is",
+    "options": [
+      {
+        "letter": "A",
+        "text": "earthworm"
+      },
+      {
+        "letter": "B",
+        "text": "snake"
+      },
+      {
+        "letter": "C",
+        "text": "peacock"
+      },
+      {
+        "letter": "D",
+        "text": "frog"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "A",
+    "correctAnswerDisplay": "(A) earthworm",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Earthworms have a closed circulatory system. Their blood contains haemoglobin dissolved in plasma rather than being carried inside typical red blood cells.",
+          "Exam trap: “Has haemoglobin” does not automatically mean “has red blood cells.”"
+        ],
+        "bullets": [
+          "Snake, peacock and frog are vertebrates and have red blood cells.",
+          "Earthworm is an annelid invertebrate; its respiratory pigment is dissolved in the blood plasma."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "A",
+        "verdict": "correct",
+        "text": "Correct answer: (A) earthworm."
+      }
+    ],
+    "quickRevTopic": "The animal without red blood cells is"
+  },
+  {
+    "number": 110,
+    "title": "The ultimate substance to which the carbohydrates are degraded, is",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
+    "sectionCode": "F",
+    "questionText": "The ultimate substance to which the carbohydrates are degraded, is",
+    "options": [
+      {
+        "letter": "A",
+        "text": "glycerol"
+      },
+      {
+        "letter": "B",
+        "text": "glucose"
+      },
+      {
+        "letter": "C",
+        "text": "maltose"
+      },
+      {
+        "letter": "D",
+        "text": "amino acid"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) glucose",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Dietary carbohydrates are broken down by enzymes (amylase and specific disaccharidases) into absorbable monosaccharides:",
+          "Glucose is the expected school-level answer because it is the principal blood sugar and cellular energy substrate. However, strictly speaking, fructose and galactose are also absorbed as monosaccharides."
+        ],
+        "bullets": [
+          "glucose;",
+          "fructose;",
+          "galactose.",
+          "Glycerol is associated with fat digestion; amino acids with protein digestion; maltose is a disaccharide."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "B",
+        "verdict": "caution",
+        "text": "The biologically precise final absorbable products are monosaccharides (glucose, fructose and galactose), not glucose alone."
+      }
+    ],
+    "quickRevTopic": "The ultimate substance to which the carbohydrates are degraded, is",
+    "hasCaution": true,
+    "quickRevNote": "*",
+    "cautionNote": "The biologically precise final absorbable products are monosaccharides (glucose, fructose and galactose), not glucose alone.",
+    "callouts": [
+      {
+        "type": "FACT-CHECK / KEY QUALIFICATION",
+        "text": "The biologically precise final absorbable products are monosaccharides (glucose, fructose and galactose), not glucose alone."
       }
     ]
   },
   {
     "number": 111,
-    "title": "Founder of the Forward Bloc",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "title": "Most of the enzymes are",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
     "sectionCode": "F",
-    "questionText": "Founder of the Forward Bloc",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Subhas Chandra Bose",
-    "conceptSections": [
+    "questionText": "Most of the enzymes are",
+    "options": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "The All India Forward Bloc was founded by Subhas Chandra Bose on 3 May 1939.",
-          "It emerged after Bose resigned as Congress President following political differences within the Congress.",
-          "Bose had won the Congress presidential election at the Tripuri session (1939), defeating Pattabhi Sitaramayya, who was supported by Gandhi.",
-          "The Forward Bloc aimed to consolidate the radical and left-wing elements within the national movement."
-        ]
+        "letter": "A",
+        "text": "lipids"
       },
       {
-        "heading": "Timeline",
-        "tables": [
-          {
-            "headers": [
-              "Year",
-              "Event"
-            ],
-            "rows": [
-              [
-                "1938",
-                "Bose presided over the Haripura Congress session"
-              ],
-              [
-                "1939",
-                "Bose won the Tripuri Congress presidential election"
-              ],
-              [
-                "3 May 1939",
-                "Forward Bloc founded"
-              ],
-              [
-                "1941",
-                "Bose escaped from India"
-              ]
-            ]
-          }
+        "letter": "B",
+        "text": "acids"
+      },
+      {
+        "letter": "C",
+        "text": "alkalis"
+      },
+      {
+        "letter": "D",
+        "text": "proteins"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) proteins",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "An enzyme is a biological catalyst that increases the rate of a biochemical reaction without being consumed. Most enzymes are proteins with specific three-dimensional structures and active sites. A small group of catalytic RNA molecules (ribozymes) also exists.",
+          "Exam trap: “All enzymes are proteins” is too absolute; most are proteins, while ribozymes are catalytic RNA."
+        ],
+        "bullets": [
+          "Amylase: breaks down starch.",
+          "Pepsin: digests proteins in the stomach.",
+          "Lipase: breaks down fats.",
+          "Catalase: decomposes hydrogen peroxide."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "B",
+        "letter": "D",
         "verdict": "correct",
-        "text": "Supplied key: (B) Subhas Chandra Bose. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (D) proteins."
       }
     ],
-    "quickRevTopic": "Founder of the Forward Bloc",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Forward Bloc was founded in 1939, not by Jayaprakash Narayan or Lakshmi Sahgal."
-        ]
-      }
-    ]
+    "quickRevTopic": "Most of the enzymes are"
   },
   {
     "number": 112,
-    "title": "Finance Minister in the Interim Government of 1946",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "title": "Who was the first scientist/doctor, who attempted vaccination?",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
     "sectionCode": "F",
-    "questionText": "Finance Minister in the Interim Government of 1946",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Liaquat Ali Khan",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "The Interim Government was formed on 2 September 1946.",
-          "It functioned under the leadership of Jawaharlal Nehru, who was Vice-President of the Viceroy’s Executive Council.",
-          "Liaquat Ali Khan held the Finance portfolio.",
-          "He was a senior leader of the All-India Muslim League.",
-          "The Interim Government operated before India became independent on 15 August 1947."
-        ]
-      },
-      {
-        "heading": "Selected portfolios in the Interim Government",
-        "tables": [
-          {
-            "headers": [
-              "Leader",
-              "Portfolio"
-            ],
-            "rows": [
-              [
-                "Jawaharlal Nehru",
-                "External Affairs and Commonwealth Relations"
-              ],
-              [
-                "Sardar Vallabhbhai Patel",
-                "Home, Information and Broadcasting"
-              ],
-              [
-                "Liaquat Ali Khan",
-                "Finance"
-              ],
-              [
-                "Dr Rajendra Prasad",
-                "Food and Agriculture"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "optionAnalysis": [
+    "questionText": "Who was the first scientist/doctor, who attempted vaccination?",
+    "options": [
       {
         "letter": "A",
-        "verdict": "correct",
-        "text": "Supplied key: (A) Liaquat Ali Khan. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Finance Minister in the Interim Government of 1946",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Do not confuse the Finance portfolio (Liaquat Ali Khan) with the Food and Agriculture portfolio (Rajendra Prasad)."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 113,
-    "title": "Leaders of the Santhal Rebellion of 1855",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
-    "sectionCode": "F",
-    "questionText": "Leaders of the Santhal Rebellion of 1855",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Sidhu and Kanhu",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "The Santhal Rebellion (Santhal Hul) began in 1855.",
-          "Major leaders: Sidhu Murmu and Kanhu Murmu.",
-          "Other important leaders included Chand Murmu and Bhairav Murmu; women leaders Phulo and Jhano are also remembered in the movement’s history.",
-          "The uprising began at Bhognadih, in present-day Sahibganj district, Jharkhand.",
-          "It was directed against exploitation by moneylenders, zamindars, traders and colonial officials.",
-          "The rebellion was suppressed by the British in 1855–56."
-        ]
+        "text": "Robert Koch"
       },
-      {
-        "heading": "Geography and history linkage",
-        "bullets": [
-          "The Santhal Pargana region is associated with present-day Jharkhand.",
-          "The uprising preceded the Revolt of 1857.",
-          "The term Hul means rebellion/revolution in the context of the Santhal movement."
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "A",
-        "verdict": "correct",
-        "text": "Supplied key: (A) Sidhu and Kanhu. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Leaders of the Santhal Rebellion of 1855",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "bullets": [
-          "Santhal Hul: Sidhu and Kanhu, 1855.",
-          "Kol uprising: associated with the Chotanagpur region, 1831–32.",
-          "Munda Ulgulan: associated with Birsa Munda, 1899–1900."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 114,
-    "title": "Who invited Mahatma Gandhi to Champaran?",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
-    "sectionCode": "F",
-    "questionText": "Who invited Mahatma Gandhi to Champaran?",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Raj Kumar Shukla",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Raj Kumar Shukla, an indigo cultivator from Champaran, persuaded Gandhi to visit the district.",
-          "He met Gandhi at the Lucknow session of the Indian National Congress in 1916.",
-          "Gandhi visited Champaran in 1917.",
-          "The movement opposed the exploitative Tinkathia system, under which peasants were compelled to cultivate indigo on a portion of their land.",
-          "Champaran Satyagraha is widely regarded as Gandhi’s first major satyagraha in India."
-        ]
-      },
-      {
-        "heading": "Important people",
-        "tables": [
-          {
-            "headers": [
-              "Person",
-              "Association"
-            ],
-            "rows": [
-              [
-                "Raj Kumar Shukla",
-                "Invited Gandhi to Champaran"
-              ],
-              [
-                "Mahatma Gandhi",
-                "Led the Champaran Satyagraha"
-              ],
-              [
-                "Rajendra Prasad",
-                "Supported the Champaran investigation"
-              ],
-              [
-                "J. B. Kripalani",
-                "Assisted Gandhi in Champaran"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "optionAnalysis": [
-      {
-        "letter": "A",
-        "verdict": "correct",
-        "text": "Supplied key: (A) Raj Kumar Shukla. (Fact-focused note — full booklet distractor options not included in source batch.)"
-      }
-    ],
-    "quickRevTopic": "Who invited Mahatma Gandhi to Champaran?",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Raj Kumar Shukla invited/persuaded Gandhi; Rajendra Prasad was an important associate but was not the person who initially invited him."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 115,
-    "title": "Who attained enlightenment at Bodh Gaya?",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
-    "sectionCode": "F",
-    "questionText": "Who attained enlightenment at Bodh Gaya?",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Gautama Buddha",
-    "conceptSections": [
-      {
-        "heading": "Key facts",
-        "bullets": [
-          "Gautama Buddha attained enlightenment at Bodh Gaya, Bihar.",
-          "He meditated under the Bodhi Tree.",
-          "He delivered his first sermon at Sarnath, near Varanasi, Uttar Pradesh.",
-          "The first sermon is known as Dhammacakkappavattana Sutta (Setting in Motion the Wheel of Dharma).",
-          "He attained Mahaparinirvana at Kushinagar, Uttar Pradesh."
-        ]
-      },
-      {
-        "heading": "Buddha’s life: place matching",
-        "tables": [
-          {
-            "headers": [
-              "Event",
-              "Place"
-            ],
-            "rows": [
-              [
-                "Birth",
-                "Lumbini, present-day Nepal"
-              ],
-              [
-                "Enlightenment",
-                "Bodh Gaya, Bihar"
-              ],
-              [
-                "First sermon",
-                "Sarnath, Uttar Pradesh"
-              ],
-              [
-                "Mahaparinirvana",
-                "Kushinagar, Uttar Pradesh"
-              ]
-            ]
-          }
-        ]
-      }
-    ],
-    "optionAnalysis": [
       {
         "letter": "B",
-        "verdict": "correct",
-        "text": "Supplied key: (B) Gautama Buddha. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Elie Metchnikoff"
+      },
+      {
+        "letter": "C",
+        "text": "Edward Jenner"
+      },
+      {
+        "letter": "D",
+        "text": "Joseph Lister"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
       }
     ],
-    "quickRevTopic": "Who attained enlightenment at Bodh Gaya?",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "bullets": [
-          "Bodh Gaya = enlightenment.",
-          "Sarnath = first sermon.",
-          "Kushinagar = Mahaparinirvana."
-        ]
-      }
-    ]
-  },
-  {
-    "number": 116,
-    "title": "Who established an Anushilan Samiti branch in Patna in 1913?",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
-    "sectionCode": "F",
-    "questionText": "Who established an Anushilan Samiti branch in Patna in 1913?",
-    "options": [],
     "correctAnswer": "C",
-    "correctAnswerDisplay": "(C) Sachindra Nath Sanyal",
+    "correctAnswerDisplay": "(C) Edward Jenner",
     "conceptSections": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "Revolutionary Sachindra Nath Sanyal is associated with establishing a branch of the Anushilan Samiti in Patna in 1913.",
-          "Anushilan Samiti was a revolutionary organisation active mainly in Bengal.",
-          "Its activities were associated with physical training, revolutionary nationalism and anti-colonial resistance.",
-          "Sanyal later became associated with the Hindustan Republican Association (HRA).",
-          "He was one of the authors of the revolutionary text Bandi Jeevan."
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "In 1796, English physician Edward Jenner demonstrated that inoculation with material from cowpox lesions could protect against smallpox, establishing the scientific basis of vaccination.",
+          "“Vaccine” derives from vacca, Latin for cow."
+        ],
+        "tables": [
+          {
+            "headers": [
+              "Scientist",
+              "Contribution"
+            ],
+            "rows": [
+              [
+                "Edward Jenner",
+                "Smallpox vaccination"
+              ],
+              [
+                "Louis Pasteur",
+                "Developed vaccines including rabies and anthrax"
+              ],
+              [
+                "Robert Koch",
+                "Germ theory; tuberculosis bacterium"
+              ],
+              [
+                "Joseph Lister",
+                "Antiseptic surgery"
+              ],
+              [
+                "Elie Metchnikoff",
+                "Cellular immunity / phagocytosis"
+              ]
+            ]
+          }
         ]
       }
     ],
@@ -960,95 +792,51 @@ export const BPSC_67TH_Q101_120: SolvedQuestion[] = [
       {
         "letter": "C",
         "verdict": "correct",
-        "text": "Supplied key: (C) Sachindra Nath Sanyal. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (C) Edward Jenner."
       }
     ],
-    "quickRevTopic": "Who established an Anushilan Samiti branch in Patna in 1913?",
-    "relatedFactsSections": [
-      {
-        "heading": "Related organisations",
-        "tables": [
-          {
-            "headers": [
-              "Organisation",
-              "Key association"
-            ],
-            "rows": [
-              [
-                "Anushilan Samiti",
-                "Revolutionary organisation in Bengal"
-              ],
-              [
-                "Jugantar",
-                "Revolutionary group/newspaper tradition in Bengal"
-              ],
-              [
-                "Hindustan Republican Association",
-                "Revolutionary organisation formed in 1924"
-              ],
-              [
-                "Hindustan Socialist Republican Association",
-                "Reorganised revolutionary organisation in 1928"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "The question asks about the Patna branch in 1913; the supplied answer is Sachindra Nath Sanyal."
-        ]
-      }
-    ]
+    "quickRevTopic": "Who was the first scientist/doctor, who attempted vaccination?"
   },
   {
-    "number": 117,
-    "title": "Who formed the Bihar Socialist Party in 1931?",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "number": 113,
+    "title": "The working principle of a washing machine is",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
     "sectionCode": "F",
-    "questionText": "Who formed the Bihar Socialist Party in 1931?",
-    "options": [],
-    "correctAnswer": "B",
-    "correctAnswerDisplay": "(B) Phoolan Prasad Verma and Jayaprakash Narayan",
-    "conceptSections": [
+    "questionText": "The working principle of a washing machine is",
+    "options": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "The Bihar Socialist Party was formed in 1931.",
-          "Key figures included Phoolan Prasad Verma and Jayaprakash Narayan.",
-          "The organisation contributed to the growth of socialist ideas and political mobilisation in Bihar.",
-          "Jayaprakash Narayan later became a leading figure in the Congress Socialist Party, formed in 1934.",
-          "The Congress Socialist Party was associated with leaders such as Acharya Narendra Dev, Jayaprakash Narayan and Ram Manohar Lohia."
-        ]
+        "letter": "A",
+        "text": "diffusion"
       },
       {
-        "heading": "Timeline",
-        "tables": [
-          {
-            "headers": [
-              "Year",
-              "Event"
-            ],
-            "rows": [
-              [
-                "1931",
-                "Bihar Socialist Party formed"
-              ],
-              [
-                "1934",
-                "Congress Socialist Party formed"
-              ],
-              [
-                "1942",
-                "Quit India Movement"
-              ],
-              [
-                "1974",
-                "JP-led movement in Bihar"
-              ]
-            ]
-          }
+        "letter": "B",
+        "text": "centrifugation"
+      },
+      {
+        "letter": "C",
+        "text": "dialysis"
+      },
+      {
+        "letter": "D",
+        "text": "reverse osmosis"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "B",
+    "correctAnswerDisplay": "(B) centrifugation",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "During the spin cycle, the drum rotates rapidly and water is forced outward through perforations, separating water from clothes."
+        ],
+        "bullets": [
+          "Diffusion: movement from higher to lower concentration.",
+          "Dialysis: separation through a semipermeable membrane.",
+          "Reverse osmosis: solvent driven through a semipermeable membrane under pressure."
         ]
       }
     ],
@@ -1056,279 +844,431 @@ export const BPSC_67TH_Q101_120: SolvedQuestion[] = [
       {
         "letter": "B",
         "verdict": "correct",
-        "text": "Supplied key: (B) Phoolan Prasad Verma and Jayaprakash Narayan. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (B) centrifugation."
       }
     ],
-    "quickRevTopic": "Who formed the Bihar Socialist Party in 1931?",
-    "relatedFactsSections": [
+    "quickRevTopic": "The working principle of a washing machine is"
+  },
+  {
+    "number": 114,
+    "title": "The speed of light will be minimum while passing through",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
+    "sectionCode": "F",
+    "questionText": "The speed of light will be minimum while passing through",
+    "options": [
       {
-        "heading": "BPSC trap",
+        "letter": "A",
+        "text": "vacuum"
+      },
+      {
+        "letter": "B",
+        "text": "air"
+      },
+      {
+        "letter": "C",
+        "text": "glass"
+      },
+      {
+        "letter": "D",
+        "text": "water"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) glass",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
         "paragraphs": [
-          "Do not confuse the Bihar Socialist Party (1931) with the Congress Socialist Party (1934)."
+          "Light travels fastest in vacuum (c ≈ 3×10^8 m/s). In a medium, v = c/n, where n is the refractive index. Higher refractive index means lower speed."
+        ],
+        "bullets": [
+          "vacuum: fastest;",
+          "air: very close to vacuum;",
+          "water: slower;",
+          "ordinary glass: generally slower than water."
         ]
       }
-    ]
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "C",
+        "verdict": "correct",
+        "text": "Correct answer: (C) glass."
+      }
+    ],
+    "quickRevTopic": "The speed of light will be minimum while passing through"
+  },
+  {
+    "number": 115,
+    "title": "Which of the following is not a vector quantity?",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
+    "sectionCode": "F",
+    "questionText": "Which of the following is not a vector quantity?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Velocity"
+      },
+      {
+        "letter": "B",
+        "text": "Torque"
+      },
+      {
+        "letter": "C",
+        "text": "Displacement"
+      },
+      {
+        "letter": "D",
+        "text": "Speed"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Speed",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Scalar quantities have magnitude only; vectors have both magnitude and direction."
+        ],
+        "tables": [
+          {
+            "headers": [
+              "Quantity",
+              "Type"
+            ],
+            "rows": [
+              [
+                "Speed",
+                "Scalar"
+              ],
+              [
+                "Velocity",
+                "Vector"
+              ],
+              [
+                "Displacement",
+                "Vector"
+              ],
+              [
+                "Torque",
+                "Vector (axial vector)"
+              ],
+              [
+                "Distance",
+                "Scalar"
+              ],
+              [
+                "Acceleration",
+                "Vector"
+              ],
+              [
+                "Force",
+                "Vector"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "D",
+        "verdict": "correct",
+        "text": "Correct answer: (D) Speed."
+      }
+    ],
+    "quickRevTopic": "Which of the following is not a vector quantity?"
+  },
+  {
+    "number": 116,
+    "title": "If the spinning speed of the earth increases, then the weight of the body…",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
+    "sectionCode": "F",
+    "questionText": "If the spinning speed of the earth increases, then the weight of the body at the equator",
+    "options": [
+      {
+        "letter": "A",
+        "text": "decrease"
+      },
+      {
+        "letter": "B",
+        "text": "remain same"
+      },
+      {
+        "letter": "C",
+        "text": "be doubled"
+      },
+      {
+        "letter": "D",
+        "text": "increase"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "A",
+    "correctAnswerDisplay": "(A) decrease",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Earth’s rotation produces a centrifugal effect at the equator opposite to gravity. If angular speed ω increases, centrifugal acceleration a_c = ω²R increases, so effective g and apparent weight decrease."
+        ],
+        "bullets": [
+          "Mass remains unchanged; the effect is maximum at the equator and zero at the poles."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "A",
+        "verdict": "correct",
+        "text": "Correct answer: (A) decrease."
+      }
+    ],
+    "quickRevTopic": "If the spinning speed of the earth increases, then the weight of the body…"
+  },
+  {
+    "number": 117,
+    "title": "Who is the first person to define speed?",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
+    "sectionCode": "F",
+    "questionText": "Who is the first person to define speed?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Newton"
+      },
+      {
+        "letter": "B",
+        "text": "Kepler"
+      },
+      {
+        "letter": "C",
+        "text": "Ptolemy"
+      },
+      {
+        "letter": "D",
+        "text": "Galileo"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Galileo",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Galileo Galilei made foundational contributions to the mathematical study of motion and falling bodies. Average speed = total distance travelled / total time taken.",
+          "Qualification: The wording “first person to define speed” is historically broad; Galileo is the expected textbook answer."
+        ],
+        "bullets": [
+          "Galileo: experimental and mathematical study of motion.",
+          "Newton: laws of motion and universal gravitation.",
+          "Kepler: laws of planetary motion.",
+          "Ptolemy: geocentric astronomical model."
+        ]
+      }
+    ],
+    "optionAnalysis": [
+      {
+        "letter": "D",
+        "verdict": "correct",
+        "text": "Correct answer: (D) Galileo."
+      }
+    ],
+    "quickRevTopic": "Who is the first person to define speed?"
   },
   {
     "number": 118,
-    "title": "Location of Sher Shah Suri’s tomb",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "title": "What is the law in which under the same conditions of temperature and…",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
     "sectionCode": "F",
-    "questionText": "Location of Sher Shah Suri’s tomb",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Sasaram",
-    "conceptSections": [
+    "questionText": "What is the law in which under the same conditions of temperature and pressure, equal volumes of all gases contain equal number of molecules?",
+    "options": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "Location: Sasaram, Rohtas district, Bihar.",
-          "Sher Shah Suri founded the Sur Empire after defeating Humayun.",
-          "His reign: 1540–1545.",
-          "He died in 1545 during the siege of Kalinjar.",
-          "His tomb is situated in the middle of an artificial lake.",
-          "It is a major example of Indo-Islamic architecture and is built in sandstone."
-        ]
+        "letter": "A",
+        "text": "Graham’s law"
       },
       {
-        "heading": "Sher Shah Suri: high-yield facts",
-        "tables": [
-          {
-            "headers": [
-              "Topic",
-              "Fact"
-            ],
-            "rows": [
-              [
-                "Original name",
-                "Farid Khan"
-              ],
-              [
-                "Title",
-                "Sher Shah"
-              ],
-              [
-                "Dynasty",
-                "Sur"
-              ],
-              [
-                "Capital",
-                "Delhi"
-              ],
-              [
-                "Tomb",
-                "Sasaram, Bihar"
-              ],
-              [
-                "Road development",
-                "Grand Trunk Road strengthened and improved"
-              ],
-              [
-                "Currency",
-                "Standardised silver rupiya"
-              ]
-            ]
-          }
+        "letter": "B",
+        "text": "Pascal’s law"
+      },
+      {
+        "letter": "C",
+        "text": "Avogadro’s law"
+      },
+      {
+        "letter": "D",
+        "text": "Coriolis effect"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "C",
+    "correctAnswerDisplay": "(C) Avogadro’s law",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Equal volumes of gases at the same temperature and pressure contain equal numbers of molecules: V ∝ n (T, P constant). One mole contains N_A ≈ 6.022×10²³ entities/mol."
+        ],
+        "bullets": [
+          "Graham’s law: diffusion/effusion rate and molar mass.",
+          "Pascal’s law: pressure transmission in a confined fluid."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "A",
+        "letter": "C",
         "verdict": "correct",
-        "text": "Supplied key: (A) Sasaram. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (C) Avogadro’s law."
       }
     ],
-    "quickRevTopic": "Location of Sher Shah Suri’s tomb",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Sher Shah Suri’s tomb is at Sasaram, not Maner or Pavapuri."
-        ]
-      }
-    ]
+    "quickRevTopic": "What is the law in which under the same conditions of temperature and…"
   },
   {
     "number": 119,
-    "title": "Harappan site located in Gujarat",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "title": "The ‘theory of relativity’ is presented by which scientist?",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
     "sectionCode": "F",
-    "questionText": "Harappan site located in Gujarat",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Lothal",
+    "questionText": "The ‘theory of relativity’ is presented by which scientist?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Isaac Newton"
+      },
+      {
+        "letter": "B",
+        "text": "Stephen Hawking"
+      },
+      {
+        "letter": "C",
+        "text": "Marie Curie"
+      },
+      {
+        "letter": "D",
+        "text": "Albert Einstein"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Albert Einstein",
     "conceptSections": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "Lothal is an important Harappan site in present-day Gujarat.",
-          "It is associated with the ancient Indus Valley Civilisation.",
-          "It is known for its dockyard-like structure, bead-making and craft production.",
-          "Lothal is located in the Gulf of Khambhat region.",
-          "Other important Harappan sites in Gujarat include Dholavira and Surkotada."
-        ]
-      },
-      {
-        "heading": "Compare the options",
-        "tables": [
-          {
-            "headers": [
-              "Site",
-              "Present location"
-            ],
-            "rows": [
-              [
-                "Lothal",
-                "Gujarat"
-              ],
-              [
-                "Dabarkot",
-                "Balochistan, Pakistan"
-              ],
-              [
-                "Kalibangan",
-                "Rajasthan"
-              ],
-              [
-                "Rakhigarhi",
-                "Haryana"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "heading": "More Harappan site facts",
-        "tables": [
-          {
-            "headers": [
-              "Site",
-              "Important feature"
-            ],
-            "rows": [
-              [
-                "Harappa",
-                "Punjab, Pakistan; civilisation’s eponymous site"
-              ],
-              [
-                "Mohenjo-daro",
-                "Sindh, Pakistan; Great Bath"
-              ],
-              [
-                "Dholavira",
-                "Kutch, Gujarat; water-management system"
-              ],
-              [
-                "Kalibangan",
-                "Rajasthan; evidence of a ploughed field"
-              ],
-              [
-                "Lothal",
-                "Gujarat; dockyard-like structure and bead industry"
-              ],
-              [
-                "Rakhigarhi",
-                "Haryana; major Harappan urban site"
-              ]
-            ]
-          }
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "Einstein published special relativity in 1905 (invariant speed of light, time dilation, E = mc²) and general relativity in 1915 (gravity as curvature of spacetime).",
+          "Exam trap: Stephen Hawking worked on black-hole physics and cosmology; he did not originate relativity."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "A",
+        "letter": "D",
         "verdict": "correct",
-        "text": "Supplied key: (A) Lothal. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "text": "Correct answer: (D) Albert Einstein."
       }
     ],
-    "quickRevTopic": "Harappan site located in Gujarat",
-    "relatedFactsSections": [
-      {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Lothal and Dholavira are both in Gujarat. Kalibangan is in Rajasthan; Rakhigarhi is in Haryana."
-        ]
-      }
-    ]
+    "quickRevTopic": "The ‘theory of relativity’ is presented by which scientist?"
   },
   {
     "number": 120,
-    "title": "Founder of the Chola Dynasty",
-    "section": "Questions 101–120 · Polity, Current Affairs & History (Fact-Focused Notes)",
+    "title": "Due to temperature variation along a conductor, potential variation occurs…",
+    "section": "Questions 101–120 · Science, Biology, Physics & Chemistry (Series D)",
     "sectionCode": "F",
-    "questionText": "Founder of the Chola Dynasty",
-    "options": [],
-    "correctAnswer": "A",
-    "correctAnswerDisplay": "(A) Vijayalaya",
-    "conceptSections": [
+    "questionText": "Due to temperature variation along a conductor, potential variation occurs along it. This phenomenon is known as",
+    "options": [
       {
-        "heading": "Key facts",
-        "bullets": [
-          "Vijayalaya Chola established the medieval/imperial Chola line in the 9th century CE.",
-          "He captured Thanjavur from the Muttaraiyars, around the middle of the 9th century.",
-          "Thanjavur became an important Chola political centre.",
-          "Rajaraja I (985–1014 CE) greatly expanded Chola power.",
-          "Rajendra I (1014–1044 CE) extended Chola influence overseas and founded Gangaikonda Cholapuram."
-        ]
+        "letter": "A",
+        "text": "Joule effect"
       },
       {
-        "heading": "Chola rulers: sequence",
+        "letter": "B",
+        "text": "Seebeck effect"
+      },
+      {
+        "letter": "C",
+        "text": "Peltier effect"
+      },
+      {
+        "letter": "D",
+        "text": "Thomson effect"
+      },
+      {
+        "letter": "E",
+        "text": "None of the above/More than one of the above"
+      }
+    ],
+    "correctAnswer": "D",
+    "correctAnswerDisplay": "(D) Thomson effect",
+    "conceptSections": [
+      {
+        "heading": "Concept & Detailed Explanation",
+        "paragraphs": [
+          "The question describes a temperature gradient along a conductor and the associated thermoelectric effect within the conductor: Thomson effect."
+        ],
         "tables": [
           {
             "headers": [
-              "Ruler",
-              "Important association"
+              "Effect",
+              "Meaning"
             ],
             "rows": [
               [
-                "Vijayalaya",
-                "Founder of the medieval Chola line; captured Thanjavur"
+                "Seebeck effect",
+                "Temperature difference between junctions of dissimilar conductors produces emf"
               ],
               [
-                "Aditya I",
-                "Expanded Chola control in Tamil region"
+                "Peltier effect",
+                "Heating or cooling occurs at a junction when current passes"
               ],
               [
-                "Parantaka I",
-                "Early expansion and temple patronage"
+                "Thomson effect",
+                "Heating or cooling occurs along a conductor carrying current when a temperature gradient exists"
               ],
               [
-                "Rajaraja I",
-                "Brihadisvara Temple at Thanjavur; naval expansion"
-              ],
-              [
-                "Rajendra I",
-                "Gangaikonda Cholapuram; overseas campaigns"
+                "Joule effect",
+                "Heat produced by current due to electrical resistance"
               ]
             ]
           }
-        ]
-      },
-      {
-        "heading": "Architecture and administration",
-        "bullets": [
-          "Brihadisvara Temple, Thanjavur: built under Rajaraja I; dedicated to Shiva.",
-          "Gangaikonda Cholapuram temple: associated with Rajendra I.",
-          "Chola local administration is known from inscriptions describing village assemblies, including Ur, Sabha and Nagaram."
         ]
       }
     ],
     "optionAnalysis": [
       {
-        "letter": "A",
-        "verdict": "correct",
-        "text": "Supplied key: (A) Vijayalaya. (Fact-focused note — full booklet distractor options not included in source batch.)"
+        "letter": "D",
+        "verdict": "caution",
+        "text": "Corrected to (D) Thomson effect: the described temperature-gradient phenomenon along a current-carrying conductor is Thomson effect, not Seebeck effect."
       }
     ],
-    "quickRevTopic": "Founder of the Chola Dynasty",
-    "relatedFactsSections": [
+    "quickRevTopic": "Due to temperature variation along a conductor, potential variation occurs…",
+    "hasCaution": true,
+    "quickRevNote": "*",
+    "cautionNote": "Corrected to (D) Thomson effect: the described temperature-gradient phenomenon along a current-carrying conductor is Thomson effect, not Seebeck effect.",
+    "callouts": [
       {
-        "heading": "BPSC trap",
-        "paragraphs": [
-          "Vijayalaya founded the medieval Chola line. Karikala was an earlier Sangam-age Chola ruler, not the founder asked for in this question."
-        ]
+        "type": "FACT-CHECK / KEY QUALIFICATION",
+        "text": "Corrected to (D) Thomson effect: the described temperature-gradient phenomenon along a current-carrying conductor is Thomson effect, not Seebeck effect."
       }
     ]
   }
