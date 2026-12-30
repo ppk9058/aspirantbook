@@ -10,7 +10,7 @@ import {
 import { ensureDefaultPyqData, getAllPapers } from "@/lib/pyqs-service"
 import { PyqStudentListingClient } from "@/components/pyqs/PyqStudentListingClient"
 import { SolvedPaperCompact } from "@/components/pyqs/solved/SolvedPaperCompact"
-import { findSolvedPaperMeta, isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
+import { findSolvedPaperMeta, isPaperHindiEnabled, listPublishedSolvedPapers, toSolvedPaperEntry } from "@/lib/pyqs/solved-metadata"
 import { loadSolvedPaperForRender } from "@/lib/pyqs/solved-paper-loader"
 import { SOLVED_PAPERS_REGISTRY } from "@/lib/pyqs/solved-papers"
 import Link from "next/link"
@@ -220,6 +220,7 @@ export default async function ExamCategoryDetailPage({
   })
 
   const seo = adaptPyqCategorySeo(category)
+  const solvedPapersForCategory = (await listPublishedSolvedPapers(category.slug)).map(toSolvedPaperEntry)
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -301,6 +302,7 @@ export default async function ExamCategoryDetailPage({
       <PyqStudentListingClient
         initialPapers={sanitizedPapers as any}
         categories={[{ id: category.id, name: category.name, slug: category.slug, badgeColor: category.badgeColor }]}
+        solvedPapers={solvedPapersForCategory}
         isAuthenticated={Boolean(user)}
         hasActivePass={passActive}
       />

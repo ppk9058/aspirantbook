@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server"
-import { revalidatePath } from "next/cache"
 import { getCurrentUserContext } from "@/lib/auth/rbac"
 import { clearSolvedPaperCache } from "@/lib/pyqs/solved-paper-loader"
 import { SOLVED_PAPERS_REGISTRY } from "@/lib/pyqs/solved-papers"
+
+import { prisma } from "@/lib/prisma"
+import { revalidateSolvedPaperRoutes } from "@/lib/pyqs/solved-r2-client"
 
 /**
  * POST /api/admin/pyqs/solved/revalidate
  * Body: { slug?: string }
  *
  * Clears the in-memory solved-paper cache and triggers Next.js on-demand ISR
- * revalidation for one solved paper (or all registered solved papers when omitted).
+ * revalidation for one solved paper (or all registered + DB solved papers when omitted).
  * Used after updating a paper's gzipped JSON in Cloudflare R2 so fixes go live
  * immediately without redeploying Render.
  */
@@ -34,22 +36,26 @@ export async function POST(req: Request) {
     }
 
     if (slug) {
-      const exists = SOLVED_PAPERS_REGISTRY.some((e) => e.slug === slug)
-      if (!exists) {
+      const regEntry = SOLVED_PAPERS_REGISTRY.find((e) => e.slug === slug)
+      const dbEntry = regEntry ? null : await prisma.solvedPaper.findUnique({ where: { slug }, select: { slug: true, exam: true } })
+      if (!regEntry && !dbEntry) {
         return NextResponse.json({ error: "Unknown solved paper slug" }, { status: 404 })
       }
-      clearSolvedPaperCache(slug)
-      revalidatePath(`/pyqs/${slug}`)
-      return NextResponse.json({ revalidated: [`/pyqs/${slug}`] })
+      const exam = regEntry?.examSlug || dbEntry?.exam || "bpsc"
+      const revalidated = revalidateSolvedPaperRoutes(slug, exam)
+      return NextResponse.json({ revalidated })
     }
 
     clearSolvedPaperCache()
-    const paths = SOLVED_PAPERS_REGISTRY.map((e) => {
-      const p = `/pyqs/${e.slug}`
-      revalidatePath(p)
-      return p
-    })
-    return NextResponse.json({ revalidated: paths })
+    const paths = new Set<string>(["/pyqs", "/bpsc", "/sitemap.xml"])
+    for (const e of SOLVED_PAPERS_REGISTRY) {
+      for (const p of revalidateSolvedPaperRoutes(e.slug, e.examSlug)) paths.add(p)
+    }
+    const dbRows = await prisma.solvedPaper.findMany({ select: { slug: true, exam: true } }).catch(() => [])
+    for (const r of dbRows) {
+      for (const p of revalidateSolvedPaperRoutes(r.slug, r.exam)) paths.add(p)
+    }
+    return NextResponse.json({ revalidated: Array.from(paths) })
   } catch (error) {
     console.error("POST /api/admin/pyqs/solved/revalidate error:", error)
     return NextResponse.json({ error: "Failed to revalidate solved paper" }, { status: 500 })

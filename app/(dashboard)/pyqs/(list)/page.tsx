@@ -10,6 +10,7 @@ import { applyPyqGoalFilter } from "@/lib/goals/goal-filters"
 
 import { adaptPyqsCatalogSeo } from "@/lib/seo/adapters/pyqs"
 import { hasActivePass, isPaperPaid } from "@/lib/pyqs/pyq-access"
+import { listPublishedSolvedPapers, toSolvedPaperEntry } from "@/lib/pyqs/solved-metadata"
 import { PageHeader } from "@/components/ui/redesign/PageHeader"
 import { HubTabsStrip } from "@/components/ui/redesign/HubTabsStrip"
 
@@ -72,7 +73,11 @@ export default async function PreviousYearQuestionsPage() {
   const { goalIds } = await getStudentGoals(session?.user?.id, cookieGoal)
   const sortedGoalsStr = [...goalIds].sort().join(",")
 
-  const { papers: filteredPapers, categories: filteredCategories } = await getPyqCatalog(sortedGoalsStr)
+  const [{ papers: filteredPapers, categories: filteredCategories }, publishedSolvedMeta] = await Promise.all([
+    getPyqCatalog(sortedGoalsStr),
+    listPublishedSolvedPapers(),
+  ])
+  const publishedSolvedEntries = publishedSolvedMeta.map(toSolvedPaperEntry)
 
   const user = session?.user
   const isAdmin = user?.role === "ADMIN"
@@ -164,6 +169,7 @@ export default async function PreviousYearQuestionsPage() {
       <PyqStudentListingClient
         initialPapers={sanitizedPapers as any}
         categories={filteredCategories as any}
+        solvedPapers={publishedSolvedEntries}
         isAuthenticated={Boolean(user)}
         hasActivePass={passActive}
       />

@@ -49,6 +49,31 @@ export function isPaperHindiEnabled(record: Pick<SolvedPaperMetaRecord, "languag
   return record.languages.includes("hi") && Boolean(record.r2KeyHi)
 }
 
+export function toSolvedPaperEntry(record: SolvedPaperMetaRecord): SolvedPaperEntry {
+  const legacy = SOLVED_PAPERS_REGISTRY.find((e) => e.slug === record.slug)
+  const examSlug = record.exam.trim().toLowerCase()
+  const examName = legacy?.examName || examSlug.toUpperCase()
+  return {
+    slug: record.slug,
+    examSlug,
+    examName,
+    year: record.year,
+    stage: record.stage.toUpperCase(),
+    title: record.title,
+    shortTitle: record.shortTitle,
+    description:
+      record.description ||
+      legacy?.description ||
+      `${record.title} — ${record.questionCount} questions with detailed explanations.`,
+    href: `/pyqs/${record.slug}`,
+    answerKeyHref: `/pyqs/${record.slug}#quick-revision-key`,
+    pdfDownloadUrl: legacy?.pdfDownloadUrl || `/api/pyqs/solved/${record.slug}/pdf`,
+    questionCount: record.questionCount,
+    badgeLabel: legacy?.badgeLabel || `${examName} ${record.stage.toUpperCase()} · Solved`,
+    isFree: true,
+  }
+}
+
 /**
  * True only when the SolvedPaper table itself has not been migrated yet
  * (Prisma P2021 / PostgreSQL 42P01 undefined_table).

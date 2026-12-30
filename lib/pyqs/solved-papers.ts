@@ -133,18 +133,21 @@ function getBpscEdition(text?: string | null): string | null {
  * Checks exam family + stage, and prefers explicit edition (e.g. "70th" / "71st")
  * before falling back to exam year so re-exams/mismatched years never duplicate.
  */
-export function findMatchingSolvedPaper(paper: {
-  title?: string | null
-  slug?: string | null
-  year?: number | null
-  stage?: string | null
-  category?: { name?: string | null; slug?: string | null } | null
-}): SolvedPaperEntry | null {
+export function findMatchingSolvedPaper(
+  paper: {
+    title?: string | null
+    slug?: string | null
+    year?: number | null
+    stage?: string | null
+    category?: { name?: string | null; slug?: string | null } | null
+  },
+  solvedEntries: SolvedPaperEntry[] = SOLVED_PAPERS_REGISTRY
+): SolvedPaperEntry | null {
   const paperFamily = getExamFamily(paper.category?.slug || paper.category?.name || paper.title)
   const paperStage = normalizeToken(paper.stage)
   const paperEdition = getBpscEdition(`${paper.title || ""} ${paper.slug || ""}`)
 
-  for (const entry of SOLVED_PAPERS_REGISTRY) {
+  for (const entry of solvedEntries) {
     const entryFamily = getExamFamily(entry.examSlug)
     if (paperFamily !== entryFamily) continue
     if (paperStage && normalizeToken(entry.stage) !== paperStage) continue
@@ -199,13 +202,15 @@ export function mergePyqPapersWithSolved<
     search?: string
     selectedAccess?: string
     sortBy?: "year" | "downloads" | "recent"
+    solvedEntries?: SolvedPaperEntry[]
   }
 ): MergedPyqCardItem<TPaper>[] {
+  const solvedEntries = options?.solvedEntries ?? SOLVED_PAPERS_REGISTRY
   const matchedSolvedSlugs = new Set<string>()
   const merged: MergedPyqCardItem<TPaper>[] = []
 
   for (const paper of papers) {
-    const solved = findMatchingSolvedPaper(paper)
+    const solved = findMatchingSolvedPaper(paper, solvedEntries)
     if (solved) matchedSolvedSlugs.add(solved.slug)
 
     merged.push({
@@ -226,7 +231,7 @@ export function mergePyqPapersWithSolved<
   const selectedStage = options?.selectedStage || "ALL"
   const selectedAccess = options?.selectedAccess || "ALL"
 
-  for (const entry of SOLVED_PAPERS_REGISTRY) {
+  for (const entry of solvedEntries) {
     if (matchedSolvedSlugs.has(entry.slug)) continue
 
     const matchesCategory =

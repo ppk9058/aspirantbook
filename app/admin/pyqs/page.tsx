@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 import { auth } from "@/auth"
 import { PyqPapersListClient } from "@/components/admin/pyqs/PyqPapersListClient"
+import { SolvedPapersStudioPanel } from "@/components/admin/pyqs/SolvedPapersStudioPanel"
 
 export const dynamic = "force-dynamic"
 
@@ -166,6 +167,9 @@ export default async function AdminPyqsPage() {
           <p className="text-xs text-gray-400 mt-1">Phone numbers collected</p>
         </div>
       </div>
+
+      {/* Interactive Solved Papers (SolvedPaper + R2 System) — Admin only */}
+      {session?.user?.role === "ADMIN" && <SolvedPapersStudioPanel />}
 
       {/* Interactive Papers Directory Client Component */}
       <PyqPapersListClient initialPapers={papers as any} categories={categories} basePath={basePath} />

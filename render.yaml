@@ -13,10 +13,10 @@ services:
     region: singapore
     healthCheckPath: /api/health
     autoDeploy: false
-    # Do not set preDeployCommand to scripts/ops/migrate-deploy.sh: the standalone
-    # Docker runner image excludes scripts/, prisma CLI, and devDependencies.
-    # Run pending migrations explicitly from a trusted operator machine with
-    # DIRECT_URL set before deploying schema-dependent releases.
+    # Migrations run automatically at container startup via
+    # scripts/ops/start-with-migrations.sh (prefers DIRECT_URL, falls back to
+    # DATABASE_URL). If prisma migrate deploy fails, the container exits
+    # non-zero before starting server.js so Render fails the deploy.
     envVars:
       # --- Core ---
       - key: NODE_ENV

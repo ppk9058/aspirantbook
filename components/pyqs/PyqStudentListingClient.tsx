@@ -71,11 +71,13 @@ export interface PyqCategoryItem {
 export function PyqStudentListingClient({
   initialPapers,
   categories,
+  solvedPapers,
   isAuthenticated = false,
   hasActivePass = false,
 }: {
   initialPapers: PyqStudentPaper[]
   categories: PyqCategoryItem[]
+  solvedPapers?: import("@/lib/pyqs/solved-papers").SolvedPaperEntry[]
   isAuthenticated?: boolean
   /** Server-resolved database Pass entitlement (never session role). */
   hasActivePass?: boolean
@@ -148,8 +150,9 @@ export function PyqStudentListingClient({
         selectedAccess,
         search,
         sortBy,
+        solvedEntries: solvedPapers,
       }),
-    [filteredPapers, selectedCategory, selectedStage, selectedAccess, search, sortBy]
+    [filteredPapers, selectedCategory, selectedStage, selectedAccess, search, sortBy, solvedPapers]
   )
 
   const clearFilters = () => {
