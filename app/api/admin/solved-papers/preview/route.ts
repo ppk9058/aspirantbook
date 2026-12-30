@@ -1,0 +1,136 @@
+import { gzipSync } from "node:zlib"
+import { NextResponse } from "next/server"
+import { auth } from "@/auth"
+import { parseSolvedPaperMarkdown, type MarkdownMetaInput } from "@/lib/pyqs/solved-markdown"
+import { extractSingleLanguagePaper, validateSolvedPaperDocument } from "@/lib/pyqs/solved-schema"
+
+export async function POST(req: Request) {
+  const session = await auth()
+  if (session?.user?.role !== "ADMIN") {
+    return NextResponse.json({ error: "Forbidden — Admin access required" }, { status: 403 })
+  }
+
+  try {
+    const formData = await req.formData()
+    const file = formData.get("file") as File | null
+    const rawMeta = formData.get("meta") as string | null
+
+    if (!file) {
+      return NextResponse.json({ error: "Please upload a .md or .json file." }, { status: 400 })
+    }
+
+    const fileName = (file.name || "").toLowerCase()
+    const content = await file.text()
+    let parsedMeta: Partial<MarkdownMetaInput> = {}
+    if (rawMeta) {
+      try {
+        parsedMeta = JSON.parse(rawMeta) as Partial<MarkdownMetaInput>
+      } catch {
+        return NextResponse.json({ error: "Invalid metadata JSON." }, { status: 400 })
+      }
+    }
+
+    let doc: any
+    const parseErrors: string[] = []
+    const parseWarnings: string[] = []
+    let latexConvertedCount = 0
+    let tablesParsedCount = 0
+
+    if (fileName.endsWith(".md") || fileName.endsWith(".markdown")) {
+      if (!parsedMeta.slug || !parsedMeta.exam || !parsedMeta.title || !parsedMeta.year) {
+        return NextResponse.json(
+          { error: "For Markdown uploads, Slug, Exam, Year, and Title are required." },
+          { status: 400 }
+        )
+      }
+      const res = parseSolvedPaperMarkdown(content, parsedMeta as MarkdownMetaInput)
+      doc = res.document
+      parseErrors.push(...res.parseErrors)
+      parseWarnings.push(...res.parseWarnings)
+      latexConvertedCount = res.latexConvertedCount
+      tablesParsedCount = res.tablesParsedCount
+    } else if (fileName.endsWith(".json")) {
+      try {
+        doc = JSON.parse(content)
+      } catch {
+        return NextResponse.json({ error: "Uploaded .json file is not valid JSON." }, { status: 400 })
+      }
+      // Allow form metadata overrides when provided
+      if (doc && typeof doc === "object" && doc.meta) {
+        if (parsedMeta.slug) doc.meta.slug = parsedMeta.slug.trim().toLowerCase()
+        if (parsedMeta.exam) doc.meta.exam = parsedMeta.exam.trim().toLowerCase()
+        if (parsedMeta.stage) doc.meta.stage = parsedMeta.stage.trim().toUpperCase()
+        if (parsedMeta.year) doc.meta.year = Number(parsedMeta.year)
+        if (parsedMeta.examDate) doc.meta.examDate = parsedMeta.examDate.trim()
+        if (parsedMeta.setCode) doc.meta.setCode = parsedMeta.setCode.trim()
+        if (parsedMeta.title) doc.meta.title = { ...(doc.meta.title || {}), en: parsedMeta.title.trim() }
+        if (parsedMeta.shortTitle) doc.meta.shortTitle = { ...(doc.meta.shortTitle || {}), en: parsedMeta.shortTitle.trim() }
+        if (parsedMeta.sourceType) doc.meta.sourceType = parsedMeta.sourceType
+        if (parsedMeta.answerKeyStatus) doc.meta.answerKeyStatus = parsedMeta.answerKeyStatus
+      }
+    } else {
+      return NextResponse.json(
+        { error: "Unsupported file type. Upload a .md or .json file." },
+        { status: 400 }
+      )
+    }
+
+    const validation = validateSolvedPaperDocument(doc)
+    const allErrors = [...parseErrors, ...validation.errors]
+    const allWarnings = [...parseWarnings, ...validation.warnings]
+
+    let rawKb = 0
+    let gzipKb = 0
+    let sampleQuestions: Array<{
+      number: number
+      question: string
+      options: Array<{ letter: string; text: string }>
+      answer: string
+      explanationPreview: string
+    }> = []
+
+    if (doc && Array.isArray(doc.questions) && doc.questions.length > 0) {
+      try {
+        const single = extractSingleLanguagePaper(doc, "en")
+        const rawBuf = Buffer.from(JSON.stringify(single), "utf-8")
+        const gzBuf = gzipSync(rawBuf, { level: 9 })
+        rawKb = Math.round((rawBuf.byteLength / 1024) * 10) / 10
+        gzipKb = Math.round((gzBuf.byteLength / 1024) * 10) / 10
+        sampleQuestions = single.questions.slice(0, 3).map((q) => ({
+          number: q.number,
+          question: q.question,
+          options: q.options.map((o) => ({ letter: o.letter, text: o.text })),
+          answer: q.isDeleted ? "DELETED" : q.correctAnswerDisplay || q.correctAnswers.join(", "),
+          explanationPreview:
+            q.explanation?.[0]?.paragraphs?.[0] ||
+            q.explanation?.[0]?.bullets?.[0] ||
+            "",
+        }))
+      } catch {
+        // Preview best-effort when validation errors exist
+      }
+    }
+
+    return NextResponse.json({
+      valid: allErrors.length === 0,
+      fileType: fileName.endsWith(".json") ? "json" : "md",
+      errors: allErrors,
+      warnings: allWarnings,
+      stats: {
+        ...validation.stats,
+        latexConvertedCount,
+        tablesParsedCount,
+        rawKb,
+        gzipKb,
+      },
+      sampleQuestions,
+      meta: doc?.meta || null,
+    })
+  } catch (err) {
+    console.error("[admin/solved-papers/preview] POST failed:", err)
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Preview failed" },
+      { status: 500 }
+    )
+  }
+}

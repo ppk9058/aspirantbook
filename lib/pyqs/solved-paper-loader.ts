@@ -348,7 +348,7 @@ export interface SingleLangSolvedPaper {
 
 const unifiedCache = new Map<string, { paper: SingleLangSolvedPaper; expiresAt: number }>()
 
-function legacyPayloadToSingleLang(payload: SolvedPaperPayload): SingleLangSolvedPaper {
+export function legacyPayloadToSingleLang(payload: SolvedPaperPayload): SingleLangSolvedPaper {
   return {
     schemaVersion: 1,
     lang: "en",
@@ -363,7 +363,11 @@ function legacyPayloadToSingleLang(payload: SolvedPaperPayload): SingleLangSolve
       subtitle: payload.meta.subtitle,
       availableLanguages: ["en"],
       sourceType: "OFFICIAL",
-      answerKeyStatus: payload.meta.slug.startsWith("69th") ? "FINAL" : "PROVISIONAL",
+      answerKeyStatus: payload.meta.slug.startsWith("69th")
+        ? "FINAL"
+        : payload.meta.slug.startsWith("66th")
+          ? "UNOFFICIAL"
+          : "PROVISIONAL",
       contentVersion: 1,
       status: "PUBLISHED",
       totalTargetQuestions: payload.meta.totalTargetQuestions,

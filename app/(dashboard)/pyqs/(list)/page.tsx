@@ -10,6 +10,8 @@ import { applyPyqGoalFilter } from "@/lib/goals/goal-filters"
 
 import { adaptPyqsCatalogSeo } from "@/lib/seo/adapters/pyqs"
 import { hasActivePass, isPaperPaid } from "@/lib/pyqs/pyq-access"
+import { listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
+import type { SolvedPaperEntry } from "@/lib/pyqs/solved-papers"
 import { PageHeader } from "@/components/ui/redesign/PageHeader"
 import { HubTabsStrip } from "@/components/ui/redesign/HubTabsStrip"
 
@@ -72,7 +74,28 @@ export default async function PreviousYearQuestionsPage() {
   const { goalIds } = await getStudentGoals(session?.user?.id, cookieGoal)
   const sortedGoalsStr = [...goalIds].sort().join(",")
 
-  const { papers: filteredPapers, categories: filteredCategories } = await getPyqCatalog(sortedGoalsStr)
+  const [{ papers: filteredPapers, categories: filteredCategories }, publishedSolved] =
+    await Promise.all([getPyqCatalog(sortedGoalsStr), listPublishedSolvedPapers()])
+
+  const solvedEntries: SolvedPaperEntry[] = publishedSolved.map((sp) => ({
+    slug: sp.slug,
+    examSlug: sp.exam.toLowerCase(),
+    examName: sp.exam.toUpperCase(),
+    year: sp.year,
+    stage: sp.stage.toUpperCase(),
+    title: sp.title,
+    shortTitle: sp.shortTitle,
+    description:
+      sp.description ||
+      `${sp.title} — ${sp.questionCount} questions with interactive MCQs & detailed solutions.`,
+    href: `/pyqs/${sp.slug}`,
+    answerKeyHref: `/pyqs/${sp.slug}#quick-revision-key`,
+    pdfDownloadUrl: `/api/pyqs/solved/${sp.slug}/pdf`,
+    questionCount: sp.questionCount,
+    badgeLabel: `${sp.shortTitle} · Solved`,
+    isFree: true,
+    answerKeyStatus: sp.answerKeyStatus,
+  }))
 
   const user = session?.user
   const isAdmin = user?.role === "ADMIN"
@@ -164,6 +187,7 @@ export default async function PreviousYearQuestionsPage() {
       <PyqStudentListingClient
         initialPapers={sanitizedPapers as any}
         categories={filteredCategories as any}
+        solvedPapers={solvedEntries}
         isAuthenticated={Boolean(user)}
         hasActivePass={passActive}
       />
