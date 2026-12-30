@@ -12,6 +12,7 @@ import {
   sanitizeSolvedSvg,
   sanitizeUrl,
 } from "@/lib/pyqs/solved-sanitize"
+import { formatSolvedMath } from "@/lib/pyqs/solved-math"
 import { SolvedPaperDiagram } from "./SolvedPaperDiagram"
 import type { DiagramType } from "@/data/pyq-solved/types"
 import {
@@ -34,11 +35,15 @@ const PROMOS = [
   { text: "Revise concepts quickly with step-by-step free tutorials & Q&A.", label: "Open Tutorials", href: "/tutorials" },
 ]
 
+function esc(input: string): string {
+  return escapeHtml(formatSolvedMath(input))
+}
+
 function renderTableHtml(t: SingleLangTable): string {
-  const cap = t.caption ? `<p class="sp-tc">${escapeHtml(t.caption)}</p>` : ""
-  const th = t.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")
+  const cap = t.caption ? `<p class="sp-tc">${esc(t.caption)}</p>` : ""
+  const th = t.headers.map((h) => `<th>${esc(h)}</th>`).join("")
   const tr = t.rows
-    .map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`)
+    .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`)
     .join("")
   return `${cap}<div class="sp-tw"><table class="sp-t"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`
 }
@@ -49,30 +54,30 @@ function renderImagesHtml(images?: SingleLangImage[]): string {
     .map((im) => {
       const src = sanitizeUrl(im.url)
       if (!src) return ""
-      const cap = im.caption ? `<figcaption>${escapeHtml(im.caption)}</figcaption>` : ""
-      return `<figure class="sp-img"><img src="${escapeHtml(src)}" alt="${escapeHtml(im.alt)}" loading="lazy" />${cap}</figure>`
+      const cap = im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ""
+      return `<figure class="sp-img"><img src="${escapeHtml(src)}" alt="${esc(im.alt)}" loading="lazy" />${cap}</figure>`
     })
     .join("")
 }
 
 function renderBlockHtml(b: SingleLangContentBlock): string {
   const parts: string[] = []
-  if (b.heading) parts.push(`<h4 class="sp-bh">${escapeHtml(b.heading)}</h4>`)
+  if (b.heading) parts.push(`<h4 class="sp-bh">${esc(b.heading)}</h4>`)
   if (b.paragraphs?.length) {
-    for (const p of b.paragraphs) parts.push(`<p class="sp-p">${escapeHtml(p)}</p>`)
+    for (const p of b.paragraphs) parts.push(`<p class="sp-p">${esc(p)}</p>`)
   }
-  if (b.formula) parts.push(`<div class="sp-f">${escapeHtml(b.formula)}</div>`)
+  if (b.formula) parts.push(`<div class="sp-f">${esc(b.formula)}</div>`)
   if (b.flowSteps?.length) {
     const inner = b.flowSteps
-      .map((s, i) => `<div>${escapeHtml(s)}</div>${i < b.flowSteps!.length - 1 ? `<div class="sp-ar">↓</div>` : ""}`)
+      .map((s, i) => `<div>${esc(s)}</div>${i < b.flowSteps!.length - 1 ? `<div class="sp-ar">↓</div>` : ""}`)
       .join("")
     parts.push(`<div class="sp-flow">${inner}</div>`)
   }
   if (b.bullets?.length) {
-    parts.push(`<ul class="sp-ul">${b.bullets.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`)
+    parts.push(`<ul class="sp-ul">${b.bullets.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`)
   }
   if (b.numbered?.length) {
-    parts.push(`<ol class="sp-ol">${b.numbered.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ol>`)
+    parts.push(`<ol class="sp-ol">${b.numbered.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`)
   }
   if (b.tables?.length) {
     for (const t of b.tables) parts.push(renderTableHtml(t))
@@ -96,20 +101,20 @@ function calloutClass(type: string): string {
 function buildStemHtml(q: SingleLangQuestion, passage?: SingleLangSolvedPaper["passages"][number]): string {
   const parts: string[] = []
   if (passage) {
-    const pTitle = passage.title ? `<h3>${escapeHtml(passage.title)}</h3>` : ""
+    const pTitle = passage.title ? `<h3>${esc(passage.title)}</h3>` : ""
     const pTables = passage.tables?.map(renderTableHtml).join("") || ""
-    parts.push(`<div class="sp-pas">${pTitle}<p class="sp-p">${escapeHtml(passage.text)}</p>${renderImagesHtml(passage.images)}${pTables}</div>`)
+    parts.push(`<div class="sp-pas">${pTitle}<p class="sp-p">${esc(passage.text)}</p>${renderImagesHtml(passage.images)}${pTables}</div>`)
   }
-  parts.push(`<p class="sp-q">${escapeHtml(q.question)}</p>`)
+  parts.push(`<p class="sp-q">${esc(q.question)}</p>`)
   if (q.statements?.length) {
-    parts.push(`<ul class="sp-st">${q.statements.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>`)
+    parts.push(`<ul class="sp-st">${q.statements.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`)
   }
   if (q.listMatch) {
     const lm = q.listMatch
     parts.push(
-      `<div class="sp-lm"><div><h5>${escapeHtml(lm.list1Title)}</h5><ul>${lm.list1Items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul></div><div><h5>${escapeHtml(lm.list2Title)}</h5><ul>${lm.list2Items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul></div></div>`
+      `<div class="sp-lm"><div><h5>${esc(lm.list1Title)}</h5><ul>${lm.list1Items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div><div><h5>${esc(lm.list2Title)}</h5><ul>${lm.list2Items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div></div>`
     )
-    if (lm.promptAfter) parts.push(`<p class="sp-p"><b>${escapeHtml(lm.promptAfter)}</b></p>`)
+    if (lm.promptAfter) parts.push(`<p class="sp-p"><b>${esc(lm.promptAfter)}</b></p>`)
   }
   if (q.images?.length) parts.push(renderImagesHtml(q.images))
   if (q.tables?.length) parts.push(q.tables.map(renderTableHtml).join(""))
@@ -121,7 +126,7 @@ function buildSolutionHtml(q: SingleLangQuestion, isHi: boolean): string {
   const answerText = q.correctAnswerDisplay || (q.isDeleted ? "DELETED" : q.correctAnswers.join(", "))
   const ansCls = q.isDeleted || q.hasCaution ? "sp-ans sp-ans-w" : "sp-ans"
   const ansLbl = isHi ? "सही उत्तर" : "Correct Answer"
-  parts.push(`<div class="${ansCls}">${ansLbl}: ${escapeHtml(answerText)}</div>`)
+  parts.push(`<div class="${ansCls}">${ansLbl}: ${esc(answerText)}</div>`)
 
   if (q.cautionNote) {
     parts.push(`<div class="sp-co sp-co-warn"><b>${isHi ? "नोट" : "KEY QUALIFICATION"}</b><div>${escapeHtml(q.cautionNote)}</div></div>`)

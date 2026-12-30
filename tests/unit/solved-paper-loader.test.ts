@@ -8,6 +8,11 @@ import {
   loadSolvedPaperPayload,
 } from "../../lib/pyqs/solved-paper-loader"
 
+import {
+  SOLVED_PAPERS_REGISTRY,
+  mergePyqPapersWithSolved,
+} from "../../lib/pyqs/solved-papers"
+
 describe("solved-paper-loader", () => {
   beforeEach(() => {
     clearSolvedPaperCache()
@@ -45,8 +50,9 @@ describe("solved-paper-loader", () => {
     assert.ok(gz.byteLength < plain.byteLength, "Gzipped payload should be smaller than raw JSON")
   })
 
-  it("loads all 5 BPSC solved papers (150 Qs each) via local fallback and caches in memory", async () => {
+  it("loads all 6 BPSC solved papers (150 Qs each) via local fallback and caches in memory", async () => {
     const slugs = [
+      "66th-bpsc-prelims-solved",
       "67th-bpsc-prelims-solved",
       "68th-bpsc-prelims-solved",
       "69th-bpsc-prelims-solved",
@@ -65,5 +71,27 @@ describe("solved-paper-loader", () => {
     clearSolvedPaperCache("67th-bpsc-prelims-solved")
     const unknown = await loadSolvedPaperPayload("nonexistent-paper", { preferLocal: true })
     assert.equal(unknown, null)
+  })
+
+  it("keeps 66th answer key status UNOFFICIAL and merges with existing 66th PDF card", () => {
+    const entry = SOLVED_PAPERS_REGISTRY.find((e) => e.slug === "66th-bpsc-prelims-solved")
+    assert.ok(entry, "Expected 66th entry in SOLVED_PAPERS_REGISTRY")
+    assert.equal(entry.answerKeyStatus, "UNOFFICIAL")
+    assert.equal(entry.year, 2020)
+    assert.equal(entry.questionCount, 150)
+
+    const mockPdfPaper = {
+      id: "pdf-66",
+      title: "66th BPSC Prelims Official Paper",
+      slug: "66th-bpsc-prelims-2020",
+      year: 2020,
+      stage: "PRELIMS",
+      category: { name: "BPSC", slug: "bpsc", badgeColor: null },
+    }
+    const merged = mergePyqPapersWithSolved([mockPdfPaper])
+    const card = merged.find((c) => c.paper?.id === "pdf-66")
+    assert.ok(card, "Expected merged 66th card")
+    assert.equal(card.solved?.slug, "66th-bpsc-prelims-solved")
+    assert.equal(card.solved?.href, "/pyqs/66th-bpsc-prelims-solved")
   })
 })

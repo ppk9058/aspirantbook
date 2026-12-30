@@ -104,6 +104,14 @@ function setMemoryCache(
  */
 async function loadLocalFallback(slug: string): Promise<SolvedPaperPayload | null> {
   switch (slug) {
+    case "66th-bpsc-prelims-solved": {
+      const m = await import("@/data/pyq-solved/bpsc-66th")
+      return {
+        meta: m.BPSC_66TH_META,
+        questions: m.BPSC_66TH_QUESTIONS,
+        sections: m.BPSC_66TH_SECTIONS,
+      }
+    }
     case "67th-bpsc-prelims-solved": {
       const m = await import("@/data/pyq-solved/bpsc-67th")
       return {
@@ -340,7 +348,7 @@ export interface SingleLangSolvedPaper {
 
 const unifiedCache = new Map<string, { paper: SingleLangSolvedPaper; expiresAt: number }>()
 
-function legacyPayloadToSingleLang(payload: SolvedPaperPayload): SingleLangSolvedPaper {
+export function legacyPayloadToSingleLang(payload: SolvedPaperPayload): SingleLangSolvedPaper {
   return {
     schemaVersion: 1,
     lang: "en",
@@ -355,7 +363,11 @@ function legacyPayloadToSingleLang(payload: SolvedPaperPayload): SingleLangSolve
       subtitle: payload.meta.subtitle,
       availableLanguages: ["en"],
       sourceType: "OFFICIAL",
-      answerKeyStatus: payload.meta.slug.startsWith("69th") ? "FINAL" : "PROVISIONAL",
+      answerKeyStatus: payload.meta.slug.startsWith("69th")
+        ? "FINAL"
+        : payload.meta.slug.startsWith("66th")
+          ? "UNOFFICIAL"
+          : "PROVISIONAL",
       contentVersion: 1,
       status: "PUBLISHED",
       totalTargetQuestions: payload.meta.totalTargetQuestions,

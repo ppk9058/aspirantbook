@@ -20,6 +20,7 @@ export interface SolvedPaperEntry {
   questionCount: number
   badgeLabel: string
   isFree: boolean
+  answerKeyStatus?: "FINAL" | "PROVISIONAL" | "UNOFFICIAL" | "PENDING"
 }
 
 export const SOLVED_PAPERS_REGISTRY: SolvedPaperEntry[] = [
@@ -108,6 +109,24 @@ export const SOLVED_PAPERS_REGISTRY: SolvedPaperEntry[] = [
     badgeLabel: "67th BPSC Prelims · Solved",
     isFree: true,
   },
+  {
+    slug: "66th-bpsc-prelims-solved",
+    examSlug: "bpsc",
+    examName: "BPSC",
+    year: 2020,
+    stage: "PRELIMS",
+    title: "66th BPSC Prelims — Complete Solved Question Paper (150 Questions)",
+    shortTitle: "66th BPSC Prelims (Series A)",
+    description:
+      "All 150 questions complete (Series A · Q1–Q150): 5-option (A–E) interactive MCQs, expanded explanations, structured comparison tables, Unicode math solutions, disputed-answer notes & downloadable PDF.",
+    href: "/pyqs/66th-bpsc-prelims-solved",
+    answerKeyHref: "/pyqs/66th-bpsc-prelims-solved#quick-revision-key",
+    pdfDownloadUrl: "/api/pyqs/solved/66th-bpsc-prelims-solved/pdf?set=a",
+    questionCount: 150,
+    badgeLabel: "66th BPSC Prelims · Series A",
+    isFree: true,
+    answerKeyStatus: "UNOFFICIAL",
+  },
 ]
 
 function normalizeToken(value?: string | null): string {
@@ -139,12 +158,12 @@ export function findMatchingSolvedPaper(paper: {
   year?: number | null
   stage?: string | null
   category?: { name?: string | null; slug?: string | null } | null
-}): SolvedPaperEntry | null {
+}, entries: SolvedPaperEntry[] = SOLVED_PAPERS_REGISTRY): SolvedPaperEntry | null {
   const paperFamily = getExamFamily(paper.category?.slug || paper.category?.name || paper.title)
   const paperStage = normalizeToken(paper.stage)
   const paperEdition = getBpscEdition(`${paper.title || ""} ${paper.slug || ""}`)
 
-  for (const entry of SOLVED_PAPERS_REGISTRY) {
+  for (const entry of entries) {
     const entryFamily = getExamFamily(entry.examSlug)
     if (paperFamily !== entryFamily) continue
     if (paperStage && normalizeToken(entry.stage) !== paperStage) continue
@@ -199,13 +218,15 @@ export function mergePyqPapersWithSolved<
     search?: string
     selectedAccess?: string
     sortBy?: "year" | "downloads" | "recent"
+    solvedEntries?: SolvedPaperEntry[]
   }
 ): MergedPyqCardItem<TPaper>[] {
+  const entries = options?.solvedEntries ?? SOLVED_PAPERS_REGISTRY
   const matchedSolvedSlugs = new Set<string>()
   const merged: MergedPyqCardItem<TPaper>[] = []
 
   for (const paper of papers) {
-    const solved = findMatchingSolvedPaper(paper)
+    const solved = findMatchingSolvedPaper(paper, entries)
     if (solved) matchedSolvedSlugs.add(solved.slug)
 
     merged.push({
@@ -226,7 +247,7 @@ export function mergePyqPapersWithSolved<
   const selectedStage = options?.selectedStage || "ALL"
   const selectedAccess = options?.selectedAccess || "ALL"
 
-  for (const entry of SOLVED_PAPERS_REGISTRY) {
+  for (const entry of entries) {
     if (matchedSolvedSlugs.has(entry.slug)) continue
 
     const matchesCategory =
