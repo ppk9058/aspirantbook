@@ -19,7 +19,7 @@ import type { SolvedAdminStatus } from "@/lib/pyqs/solved-admin-service"
 
 interface PreviewResponse {
   valid: boolean
-  fileType: "md" | "json"
+  fileType: "md" | "json" | "csv"
   errors: string[]
   warnings: string[]
   stats: {
@@ -42,6 +42,43 @@ interface PreviewResponse {
   meta: Record<string, any> | null
 }
 
+interface QueuedPaperItem {
+  id: string
+  file: File
+  slug: string
+  exam: string
+  stage: string
+  year: string
+  title: string
+  state: "pending" | "previewing" | "valid" | "invalid" | "publishing" | "published" | "error"
+  message: string | null
+  questionCount?: number
+  gzipKb?: number
+}
+
+const SAMPLE_CSV_TEMPLATE = [
+  "number,sectionCode,sectionTitleEn,titleEn,questionEn,optionAEn,optionBEn,optionCEn,optionDEn,optionEEn,correctAnswers,correctAnswerDisplayEn,isDeleted,explanationEn",
+  '1,GS,General Studies,Election Commission Article,Which Article deals with the Election Commission of India?,Article 280,Article 315,Article 324,Article 356,,C,(C) Article 324,false,Article 324 vests superintendence of elections in the Election Commission.',
+  '2,GS,General Studies,Deleted Sample,Sample dropped question?,Option A,Option B,Option C,Option D,,DELETED,DELETED,true,Dropped after final objection review.',
+].join("\n")
+
+function deriveMetaFromFilename(filename: string, defaultExam: string, defaultStage: string, defaultYear: string) {
+  const base = filename.replace(/\.(md|markdown|json|csv)$/i, "").trim()
+  const slug = base
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+  const yearMatch = base.match(/\b(19|20)\d{2}\b/)
+  const year = yearMatch ? yearMatch[0] : defaultYear
+  const title = base
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+  const examMatch = slug.match(/^(bpsc|upsc|ssc|railway|rrb|bank|ibps|sbi|uppsc|mppsc|jpsc|rpsc)\b/)
+  const exam = examMatch ? examMatch[1] : defaultExam
+  return { slug, exam, stage: defaultStage, year, title }
+}
+
 interface Props {
   initialStatus: SolvedAdminStatus
   initialError: string | null
@@ -62,6 +99,8 @@ export function SolvedPaperAdminClient({
   const [publishing, setPublishing] = useState(false)
 
   const [file, setFile] = useState<File | null>(null)
+  const [queue, setQueue] = useState<QueuedPaperItem[]>([])
+  const [batchRunning, setBatchRunning] = useState(false)
   const fileRef = useRef<HTMLInputElement | null>(null)
 
   const [slug, setSlug] = useState("")
@@ -95,6 +134,157 @@ export function SolvedPaperAdminClient({
     a.download = "solved-paper-template.md"
     a.click()
     URL.revokeObjectURL(url)
+  }
+
+  const handleDownloadCsvTemplate = () => {
+    const blob = new Blob([SAMPLE_CSV_TEMPLATE], { type: "text/csv;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "solved-paper-template.csv"
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const buildFormDataForItem = (item: QueuedPaperItem) => {
+    const fd = new FormData()
+    fd.append("file", item.file)
+    fd.append(
+      "meta",
+      JSON.stringify({
+        slug: item.slug.trim().toLowerCase(),
+        exam: item.exam.trim().toLowerCase(),
+        stage: item.stage.trim().toUpperCase(),
+        year: Number(item.year),
+        title: item.title.trim(),
+        shortTitle: item.title.trim(),
+        sourceType,
+        answerKeyStatus,
+      })
+    )
+    fd.append("status", publishStatus)
+    return fd
+  }
+
+  const handlePreviewQueue = async () => {
+    if (queue.length === 0) return
+    setErrorMsg(null)
+    setSuccessMsg(null)
+    setBatchRunning(true)
+    let validCount = 0
+    try {
+      for (const item of queue) {
+        setQueue((prev) =>
+          prev.map((q) => (q.id === item.id ? { ...q, state: "previewing", message: null } : q))
+        )
+        try {
+          const res = await fetch("/api/admin/solved-papers/preview", {
+            method: "POST",
+            body: buildFormDataForItem(item),
+          })
+          const data = await res.json()
+          if (!res.ok) {
+            setQueue((prev) =>
+              prev.map((q) =>
+                q.id === item.id ? { ...q, state: "invalid", message: data.error || "Preview failed" } : q
+              )
+            )
+            continue
+          }
+          if (data.valid) validCount += 1
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.id === item.id
+                ? {
+                    ...q,
+                    state: data.valid ? "valid" : "invalid",
+                    questionCount: data.stats?.questionCount ?? 0,
+                    gzipKb: data.stats?.gzipKb ?? 0,
+                    message: data.valid
+                      ? `${data.stats?.questionCount ?? 0} Qs (${data.stats?.gzipKb ?? 0} KB gz)`
+                      : (data.errors?.[0] || "Validation errors found"),
+                  }
+                : q
+            )
+          )
+        } catch (err) {
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.id === item.id
+                ? { ...q, state: "error", message: err instanceof Error ? err.message : "Preview failed" }
+                : q
+            )
+          )
+        }
+      }
+      setSuccessMsg(`Previewed ${queue.length} queued file(s): ${validCount} valid and ready to publish.`)
+    } finally {
+      setBatchRunning(false)
+    }
+  }
+
+  const handlePublishQueue = async () => {
+    if (!status.bootstrapComplete) {
+      setErrorMsg("Publishing is blocked until 67th–71st are imported and published.")
+      return
+    }
+    const validItems = queue.filter((q) => q.state === "valid")
+    if (validItems.length === 0) {
+      setErrorMsg("Preview the queue first — no valid files are ready to publish.")
+      return
+    }
+    setErrorMsg(null)
+    setSuccessMsg(null)
+    setBatchRunning(true)
+    let publishedCount = 0
+    try {
+      for (const item of validItems) {
+        setQueue((prev) =>
+          prev.map((q) => (q.id === item.id ? { ...q, state: "publishing", message: null } : q))
+        )
+        try {
+          const res = await fetch("/api/admin/solved-papers/publish", {
+            method: "POST",
+            body: buildFormDataForItem(item),
+          })
+          const data = await res.json()
+          if (!res.ok) {
+            setQueue((prev) =>
+              prev.map((q) =>
+                q.id === item.id ? { ...q, state: "error", message: data.error || "Publish failed" } : q
+              )
+            )
+            continue
+          }
+          publishedCount += 1
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.id === item.id
+                ? {
+                    ...q,
+                    state: "published",
+                    message: `Published v${data.result.contentVersion} (${data.result.questionCount} Qs)`,
+                  }
+                : q
+            )
+          )
+        } catch (err) {
+          setQueue((prev) =>
+            prev.map((q) =>
+              q.id === item.id
+                ? { ...q, state: "error", message: err instanceof Error ? err.message : "Publish failed" }
+                : q
+            )
+          )
+        }
+      }
+      if (publishedCount > 0) {
+        await refreshStatus()
+      }
+      setSuccessMsg(`Published ${publishedCount} of ${validItems.length} valid queued paper(s) to R2 & Neon.`)
+    } finally {
+      setBatchRunning(false)
+    }
   }
 
   const handleBootstrap = async () => {
@@ -147,7 +337,7 @@ export function SolvedPaperAdminClient({
     setSuccessMsg(null)
     setPreview(null)
     if (!file) {
-      setErrorMsg("Please select a .md or .json file first.")
+      setErrorMsg("Please select a .md, .json, or .csv file first.")
       return
     }
     setPreviewing(true)
@@ -227,17 +417,27 @@ export function SolvedPaperAdminClient({
             Publish Solved PYQ Paper (Code-Free)
           </h1>
           <p className="text-sm text-muted-foreground">
-            Upload a `.md` or `.json` file, fill metadata, preview &amp; validate, then publish straight to R2 and Neon — no deploy needed.
+            Upload one or more `.md`, `.json`, or `.csv` files, preview &amp; validate, then publish straight to R2 and Neon — no deploy needed.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleDownloadTemplate}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          Sample .md Template
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadTemplate}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Sample .md
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadCsvTemplate}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Sample .csv
+          </button>
+        </div>
       </div>
 
       {/* Status alerts */}
@@ -327,22 +527,51 @@ export function SolvedPaperAdminClient({
       {/* Step 2: Upload & Metadata Form */}
       <section className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-xs">
         <h2 className="text-base font-bold text-foreground">
-          Step 2: Upload `.md` or `.json` &amp; Fill Metadata
+          Step 2: Upload `.md`, `.json`, or `.csv` (Single or Multiple)
         </h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="sm:col-span-2 lg:col-span-3">
             <label className="mb-1.5 block text-xs font-semibold text-foreground">
-              Question Paper File (`.md` or `.json`)
+              Question Paper File(s) (`.md`, `.json`, or Excel `.csv` — select multiple to queue)
             </label>
             <input
               ref={fileRef}
               type="file"
-              accept=".md,.markdown,.json"
+              multiple
+              accept=".md,.markdown,.json,.csv"
               onChange={(e) => {
-                const f = e.target.files?.[0] || null
-                setFile(f)
+                const selected = Array.from(e.target.files || [])
                 setPreview(null)
+                if (selected.length <= 1) {
+                  setQueue([])
+                  const f = selected[0] || null
+                  setFile(f)
+                  if (f && !slug.trim()) {
+                    const derived = deriveMetaFromFilename(f.name, exam, stage, year)
+                    setSlug(derived.slug)
+                    if (!title.trim()) setTitle(derived.title)
+                    if (derived.year) setYear(derived.year)
+                  }
+                } else {
+                  setFile(null)
+                  setQueue(
+                    selected.map((f, idx) => {
+                      const d = deriveMetaFromFilename(f.name, exam, stage, year)
+                      return {
+                        id: `${f.name}-${f.size}-${idx}`,
+                        file: f,
+                        slug: d.slug,
+                        exam: d.exam,
+                        stage: d.stage,
+                        year: d.year,
+                        title: d.title,
+                        state: "pending",
+                        message: null,
+                      }
+                    })
+                  )
+                }
               }}
               className="block w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary"
             />
@@ -471,40 +700,179 @@ export function SolvedPaperAdminClient({
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <button
-            type="button"
-            onClick={handlePreview}
-            disabled={previewing || !file}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-secondary px-4 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-muted disabled:opacity-50"
-          >
-            {previewing ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <FileText className="h-4 w-4" aria-hidden="true" />
-            )}
-            Preview &amp; Validate
-          </button>
+        {queue.length > 0 ? (
+          <div className="space-y-3 pt-2">
+            <div className="overflow-x-auto rounded-xl border border-border">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-border bg-muted/50 text-muted-foreground">
+                  <tr>
+                    <th className="p-2.5 font-semibold">File</th>
+                    <th className="p-2.5 font-semibold">Slug</th>
+                    <th className="p-2.5 font-semibold">Exam</th>
+                    <th className="p-2.5 font-semibold">Year</th>
+                    <th className="p-2.5 font-semibold">Title</th>
+                    <th className="p-2.5 font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {queue.map((item) => (
+                    <tr key={item.id}>
+                      <td className="p-2.5 font-medium text-foreground">{item.file.name}</td>
+                      <td className="p-2.5">
+                        <input
+                          value={item.slug}
+                          onChange={(e) =>
+                            setQueue((prev) =>
+                              prev.map((q) =>
+                                q.id === item.id ? { ...q, slug: e.target.value, state: "pending" } : q
+                              )
+                            )
+                          }
+                          className="min-h-[36px] w-44 rounded-lg border border-border bg-background px-2 text-xs text-foreground"
+                        />
+                      </td>
+                      <td className="p-2.5">
+                        <input
+                          value={item.exam}
+                          onChange={(e) =>
+                            setQueue((prev) =>
+                              prev.map((q) =>
+                                q.id === item.id ? { ...q, exam: e.target.value, state: "pending" } : q
+                              )
+                            )
+                          }
+                          className="min-h-[36px] w-20 rounded-lg border border-border bg-background px-2 text-xs text-foreground"
+                        />
+                      </td>
+                      <td className="p-2.5">
+                        <input
+                          type="number"
+                          value={item.year}
+                          onChange={(e) =>
+                            setQueue((prev) =>
+                              prev.map((q) =>
+                                q.id === item.id ? { ...q, year: e.target.value, state: "pending" } : q
+                              )
+                            )
+                          }
+                          className="min-h-[36px] w-20 rounded-lg border border-border bg-background px-2 text-xs text-foreground"
+                        />
+                      </td>
+                      <td className="p-2.5">
+                        <input
+                          value={item.title}
+                          onChange={(e) =>
+                            setQueue((prev) =>
+                              prev.map((q) =>
+                                q.id === item.id ? { ...q, title: e.target.value, state: "pending" } : q
+                              )
+                            )
+                          }
+                          className="min-h-[36px] w-48 rounded-lg border border-border bg-background px-2 text-xs text-foreground"
+                        />
+                      </td>
+                      <td className="p-2.5">
+                        <span
+                          className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                            item.state === "published" || item.state === "valid"
+                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                              : item.state === "invalid" || item.state === "error"
+                                ? "bg-destructive/10 text-destructive"
+                                : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {item.state.toUpperCase()}
+                        </span>
+                        {item.message && (
+                          <div className="mt-1 text-[11px] text-muted-foreground">{item.message}</div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handlePreviewQueue}
+                disabled={batchRunning}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-secondary px-4 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-muted disabled:opacity-50"
+              >
+                {batchRunning ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                )}
+                Preview All ({queue.length})
+              </button>
+              <button
+                type="button"
+                onClick={handlePublishQueue}
+                disabled={
+                  batchRunning ||
+                  !status.bootstrapComplete ||
+                  !status.r2Configured ||
+                  !queue.some((q) => q.state === "valid")
+                }
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {batchRunning ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                )}
+                Publish Valid ({queue.filter((q) => q.state === "valid").length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setQueue([])
+                  if (fileRef.current) fileRef.current.value = ""
+                }}
+                disabled={batchRunning}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold text-muted-foreground hover:bg-muted disabled:opacity-50"
+              >
+                Clear Queue
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={handlePreview}
+              disabled={previewing || !file}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-secondary px-4 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-muted disabled:opacity-50"
+            >
+              {previewing ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <FileText className="h-4 w-4" aria-hidden="true" />
+              )}
+              Preview &amp; Validate
+            </button>
 
-          <button
-            type="button"
-            onClick={handlePublish}
-            disabled={
-              publishing ||
-              !status.bootstrapComplete ||
-              !status.r2Configured ||
-              !preview?.valid
-            }
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {publishing ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Upload className="h-4 w-4" aria-hidden="true" />
-            )}
-            Publish to R2 &amp; Neon
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={handlePublish}
+              disabled={
+                publishing ||
+                !status.bootstrapComplete ||
+                !status.r2Configured ||
+                !preview?.valid
+              }
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {publishing ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Upload className="h-4 w-4" aria-hidden="true" />
+              )}
+              Publish to R2 &amp; Neon
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Preview Output */}

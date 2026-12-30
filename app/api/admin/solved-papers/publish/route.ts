@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache"
 import { NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { parseSolvedPaperMarkdown, type MarkdownMetaInput } from "@/lib/pyqs/solved-markdown"
+import { buildDocumentFromTabularRows, parseCsvRows } from "@/lib/pyqs/solved-csv"
 import {
   BootstrapGateError,
   publishSolvedPaperFromDocument,
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
       publishStatusRaw === "DRAFT" ? "DRAFT" : "PUBLISHED"
 
     if (!file) {
-      return NextResponse.json({ error: "Please upload a .md or .json file." }, { status: 400 })
+      return NextResponse.json({ error: "Please upload a .md, .json, or .csv file." }, { status: 400 })
     }
 
     const fileName = (file.name || "").toLowerCase()
@@ -70,9 +71,35 @@ export async function POST(req: Request) {
         if (parsedMeta.sourceType) doc.meta.sourceType = parsedMeta.sourceType
         if (parsedMeta.answerKeyStatus) doc.meta.answerKeyStatus = parsedMeta.answerKeyStatus
       }
+    } else if (fileName.endsWith(".csv")) {
+      if (!parsedMeta.slug || !parsedMeta.exam || !parsedMeta.title || !parsedMeta.year) {
+        return NextResponse.json(
+          { error: "For CSV uploads, Slug, Exam, Year, and Title are required." },
+          { status: 400 }
+        )
+      }
+      const rows = parseCsvRows(content)
+      if (rows.length === 0) {
+        return NextResponse.json(
+          { error: "CSV file has no data rows. Include a header row and at least one question row." },
+          { status: 400 }
+        )
+      }
+      doc = buildDocumentFromTabularRows(rows, {
+        slug: parsedMeta.slug.trim().toLowerCase(),
+        exam: parsedMeta.exam.trim().toLowerCase(),
+        stage: (parsedMeta.stage || "PRELIMS").trim().toUpperCase(),
+        year: Number(parsedMeta.year),
+        title: parsedMeta.title.trim(),
+        shortTitle: parsedMeta.shortTitle?.trim() || parsedMeta.title.trim(),
+        shift: parsedMeta.shift?.trim() || undefined,
+        version: 1,
+        sourceType: parsedMeta.sourceType || "OFFICIAL",
+        answerKeyStatus: parsedMeta.answerKeyStatus || "PROVISIONAL",
+      })
     } else {
       return NextResponse.json(
-        { error: "Unsupported file type. Upload a .md or .json file." },
+        { error: "Unsupported file type. Upload a .md, .json, or .csv file." },
         { status: 400 }
       )
     }
