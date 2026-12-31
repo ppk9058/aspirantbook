@@ -29,55 +29,69 @@ export const metadata: Metadata = {
     : undefined,
 }
 
-export default async function HindiQuestionAnswerHomePage() {
+async function loadHindiQuestionAnswerHomeData() {
   // Never swallow runtime/revalidation DB errors into empty arrays on a
   // force-static page: throwing keeps the previous good ISR page instead of
-  // caching an empty page.
-  const [exams, subjects, recent] = await Promise.all([
-    prisma.contentEngineQuestion.groupBy({
-      by: ["exam"],
-      where: {
-        isPublished: true,
-        exam: { not: null },
-        translations: { some: { lang: "hi" } },
-      },
-      _count: { id: true },
-      orderBy: { _count: { id: "desc" } },
-    }),
-    prisma.contentEngineQuestion.groupBy({
-      by: ["sub"],
-      where: {
-        isPublished: true,
-        translations: { some: { lang: "hi" } },
-      },
-      _count: { id: true },
-      orderBy: { _count: { id: "desc" } },
-    }),
-    prisma.contentEngineQuestion.findMany({
-      where: {
-        isPublished: true,
-        slug: { not: null },
-        exam: { not: null },
-        translations: { some: { lang: "hi" } },
-      },
-      take: 12,
-      orderBy: { publishedAt: "desc" },
-      select: {
-        id: true,
-        shortId: true,
-        slug: true,
-        q: true,
-        sub: true,
-        top: true,
-        exam: true,
-        year: true,
-        translations: {
-          where: { lang: "hi" },
-          select: { q: true, top: true, isReviewed: true },
+  // caching an empty page. Allow the empty fallback ONLY during `next build`
+  // (phase-production-build), where CI/Docker runs with an unreachable DB.
+  try {
+    return await Promise.all([
+      prisma.contentEngineQuestion.groupBy({
+        by: ["exam"],
+        where: {
+          isPublished: true,
+          exam: { not: null },
+          translations: { some: { lang: "hi" } },
         },
-      },
-    }),
-  ])
+        _count: { id: true },
+        orderBy: { _count: { id: "desc" } },
+      }),
+      prisma.contentEngineQuestion.groupBy({
+        by: ["sub"],
+        where: {
+          isPublished: true,
+          translations: { some: { lang: "hi" } },
+        },
+        _count: { id: true },
+        orderBy: { _count: { id: "desc" } },
+      }),
+      prisma.contentEngineQuestion.findMany({
+        where: {
+          isPublished: true,
+          slug: { not: null },
+          exam: { not: null },
+          translations: { some: { lang: "hi" } },
+        },
+        take: 12,
+        orderBy: { publishedAt: "desc" },
+        select: {
+          id: true,
+          shortId: true,
+          slug: true,
+          q: true,
+          sub: true,
+          top: true,
+          exam: true,
+          year: true,
+          translations: {
+            where: { lang: "hi" },
+            select: { q: true, top: true, isReviewed: true },
+          },
+        },
+      }),
+    ])
+  } catch (err) {
+    if (process.env.NEXT_PHASE === "phase-production-build") {
+      const msg = err instanceof Error ? err.message : String(err)
+      console.warn(`[qa-hi-home] Build-phase fallback (DB unreachable): ${msg.slice(0, 140)}`)
+      return [[], [], []] as const
+    }
+    throw err
+  }
+}
+
+export default async function HindiQuestionAnswerHomePage() {
+  const [exams, subjects, recent] = await loadHindiQuestionAnswerHomeData()
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-5xl space-y-12">
