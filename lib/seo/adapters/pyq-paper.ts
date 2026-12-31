@@ -39,7 +39,7 @@ export interface PyqCategoryInfo {
  * Preserves the full paper title and truncates only the descriptive suffix.
  */
 export function buildPyqPaperTitle(paperTitle: string): string {
-  const fullSuffix = " - Question Paper PDF, Answer Key & Mock Test"
+  const fullSuffix = " - Official Question Paper PDF"
   if (paperTitle.length >= 55) {
     return paperTitle
   }
@@ -47,10 +47,7 @@ export function buildPyqPaperTitle(paperTitle: string): string {
     return `${paperTitle}${fullSuffix}`
   }
   const candidateSuffixes = [
-    " - Question Paper PDF & Mock Test",
-    " - Question Paper PDF & Answer Key",
     " - Question Paper PDF",
-    " - Question Paper",
     " - PYQ PDF",
   ]
   for (const s of candidateSuffixes) {

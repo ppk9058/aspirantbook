@@ -26,6 +26,8 @@ interface SolvedPaperCompactProps {
   paper: SingleLangSolvedPaper
   hindiAvailable: boolean
   pdfDownloadUrl?: string
+  officialPaperUrl?: string
+  officialPaperTitle?: string
 }
 
 const PROMOS = [
@@ -174,6 +176,8 @@ export function SolvedPaperCompact({
   paper,
   hindiAvailable,
   pdfDownloadUrl,
+  officialPaperUrl,
+  officialPaperTitle,
 }: SolvedPaperCompactProps) {
   const isHi = paper.lang === "hi"
   const { meta, questions } = paper
@@ -235,6 +239,15 @@ export function SolvedPaperCompact({
             {isHi && (
               <Link href={`/pyqs/${meta.slug}`} className="sp-lang" hrefLang="en">
                 Read in English
+              </Link>
+            )}
+            {officialPaperUrl && (
+              <Link href={officialPaperUrl} className="sp-lang">
+                {isHi
+                  ? "आधिकारिक प्रश्नपत्र PDF →"
+                  : officialPaperTitle
+                    ? `${officialPaperTitle} — Question Paper PDF →`
+                    : "Official Question Paper PDF →"}
               </Link>
             )}
           </div>
