@@ -129,9 +129,14 @@ export default function ClassesTabsClient({ tabs, children }: ClassesTabsClientP
             return
         }
 
-        // 2. Otherwise: Student clicked anywhere else on the course card
-        // Requirement 4: "if student clicks on anywhere else on course card exept Buy Now or Enroll(in case of free) then it should take them to course details page"
-        const card = (e.target as HTMLElement).closest<HTMLElement>("[data-batch-card]")
+        // 2. If the user clicked a real anchor inside the card, let it navigate natively.
+        const target = e.target as HTMLElement
+        if (target.closest("a[href]")) {
+            return
+        }
+
+        // 3. Fallback: Student clicked anywhere else on the course card
+        const card = target.closest<HTMLElement>("[data-batch-card]")
         if (card) {
             const cardLink = card.getAttribute("data-card-link")
             if (cardLink) {
