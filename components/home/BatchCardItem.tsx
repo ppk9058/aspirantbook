@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
@@ -108,11 +109,11 @@ export default function BatchCardItem({ batch, liveDemoBadge }: BatchCardItemPro
     }
 
     return (
-        <div
-            onClick={handleCardClick}
+        <article
             data-batch-card
+            data-card-link={detailsUrl}
             data-batch-search={`${batch.title} ${batch.targetText}`}
-            className="group flex cursor-pointer select-none flex-col justify-between overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400/60 hover:shadow-xl dark:border-white/10 dark:bg-gray-900 dark:hover:border-indigo-500/50"
+            className="group relative flex cursor-pointer select-none flex-col justify-between overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-400/60 hover:shadow-xl dark:border-white/10 dark:bg-gray-900 dark:hover:border-indigo-500/50"
         >
             <div>
                 {/* Top Banner Graphic */}
@@ -155,9 +156,14 @@ export default function BatchCardItem({ batch, liveDemoBadge }: BatchCardItemPro
                         </span>
                     </div>
 
-                    {/* Course Title */}
+                    {/* Course Title (real <a href> stretched across card; buttons stay z-10 above it) */}
                     <h3 className="line-clamp-2 text-base font-extrabold leading-snug text-gray-900 transition-colors group-hover:text-indigo-700 sm:text-lg dark:text-white dark:group-hover:text-indigo-300">
-                        {batch.title}
+                        <Link
+                            href={detailsUrl}
+                            className="focus-visible:outline-none after:absolute after:inset-0 after:z-0"
+                        >
+                            {batch.title}
+                        </Link>
                     </h3>
 
                     {/* Syllabus / Target Meta */}
@@ -201,7 +207,7 @@ export default function BatchCardItem({ batch, liveDemoBadge }: BatchCardItemPro
                         type="button"
                         onClick={handleButtonClick}
                         disabled={isEnrolling}
-                        className={`z-10 flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-extrabold shadow-sm transition-all active:scale-95 disabled:opacity-75 ${
+                        className={`relative z-10 flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-extrabold shadow-sm transition-all active:scale-95 disabled:opacity-75 ${
                             isComingSoon
                                 ? "bg-amber-500 font-black text-gray-950 shadow-amber-200 hover:bg-amber-600"
                                 : isFree
@@ -223,6 +229,6 @@ export default function BatchCardItem({ batch, liveDemoBadge }: BatchCardItemPro
                     </div>
                 </div>
             </div>
-        </div>
+        </article>
     )
 }
