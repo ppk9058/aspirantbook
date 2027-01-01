@@ -76,6 +76,13 @@ export interface ExamSolvedIndex {
   questionsBySubject: Record<string, IndexedQuestionItem[]>
 }
 
+/**
+ * Kill switch for Browse by Subject, the year-wise solved papers table, and
+ * /pyqs/[examId]/subject/** routes. Defaults to false while diagnosing
+ * recurring production 503 health-check timeouts after PR #121.
+ */
+export const PYQS_BROWSE_BY_SUBJECT_ENABLED = false
+
 const indexCache = new Map<string, ExamSolvedIndex>()
 
 /** Clears the in-memory exam subject index cache (one exam, or all exams). */

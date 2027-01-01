@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { SubjectQuestionsView } from "@/components/pyqs/solved/SubjectQuestionsView"
-import { getExamSubjectDetail } from "@/lib/pyqs/subject-index"
+import { getExamSubjectDetail, PYQS_BROWSE_BY_SUBJECT_ENABLED } from "@/lib/pyqs/subject-index"
 import { canonicalUrl, getBaseUrl } from "@/lib/seo"
 
 export const revalidate = 3600
@@ -16,6 +16,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ examId: string; subject: string }>
 }): Promise<Metadata> {
+  if (!PYQS_BROWSE_BY_SUBJECT_ENABLED) {
+    return { title: "Subject Not Found", robots: { index: false, follow: false } }
+  }
   const { examId, subject } = await params
   const detail = await getExamSubjectDetail(examId, subject)
   if (!detail) {
@@ -36,6 +39,9 @@ export default async function ExamSubjectPage({
 }: {
   params: Promise<{ examId: string; subject: string }>
 }) {
+  if (!PYQS_BROWSE_BY_SUBJECT_ENABLED) {
+    notFound()
+  }
   const { examId, subject } = await params
   const detail = await getExamSubjectDetail(examId, subject)
   if (!detail) {

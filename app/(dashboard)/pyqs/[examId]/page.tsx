@@ -12,7 +12,7 @@ import { PyqStudentListingClient } from "@/components/pyqs/PyqStudentListingClie
 import { SolvedPaperCompact } from "@/components/pyqs/solved/SolvedPaperCompact"
 import { ExamSolvedPapersTable } from "@/components/pyqs/solved/ExamSolvedPapersTable"
 import { BrowseBySubjectGrid } from "@/components/pyqs/solved/BrowseBySubjectGrid"
-import { getExamSolvedIndex } from "@/lib/pyqs/subject-index"
+import { getExamSolvedIndex, PYQS_BROWSE_BY_SUBJECT_ENABLED } from "@/lib/pyqs/subject-index"
 import { findSolvedPaperMeta, isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
 import { loadSolvedPaperForRender } from "@/lib/pyqs/solved-paper-loader"
 import { findMatchingSolvedPaper, SOLVED_PAPERS_REGISTRY, type SolvedPaperEntry } from "@/lib/pyqs/solved-papers"
@@ -246,13 +246,15 @@ export default async function ExamCategoryDetailPage({
       includeAllStatuses: false,
     }),
     listPublishedSolvedPapers(category.slug),
-    getExamSolvedIndex(category.slug).catch((err) => {
-      console.error(
-        `[pyqs/exam] Failed to build solved subject index for "${category.slug}"; hiding table & subject grid:`,
-        err
-      )
-      return null
-    }),
+    PYQS_BROWSE_BY_SUBJECT_ENABLED
+      ? getExamSolvedIndex(category.slug).catch((err) => {
+          console.error(
+            `[pyqs/exam] Failed to build solved subject index for "${category.slug}"; hiding table & subject grid:`,
+            err
+          )
+          return null
+        })
+      : Promise.resolve(null),
   ])
   const solvedEntries: SolvedPaperEntry[] = publishedSolved.map(toSolvedPaperEntry)
 
@@ -350,7 +352,7 @@ export default async function ExamCategoryDetailPage({
       )}
 
       {/* Year-wise Solved Papers Table (A) and Browse by Subject Grid (B) */}
-      {solvedIndex && solvedIndex.papers.length > 0 && (
+      {PYQS_BROWSE_BY_SUBJECT_ENABLED && solvedIndex && solvedIndex.papers.length > 0 && (
         <div className="space-y-8">
           <ExamSolvedPapersTable
             examName={solvedIndex.examName}
