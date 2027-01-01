@@ -33,11 +33,19 @@ describe("R12-A: render.yaml validation", () => {
     assert.equal(svc.dockerfilePath, "./Dockerfile");
   });
 
-  it("A-R12-04: healthCheckPath is /api/health", () => {
+  it("A-R12-04: healthCheckPath is /api/ping (DB-free keep-alive)", () => {
     const content = fs.readFileSync(RENDER_YAML, "utf-8");
     doc = yaml.load(content) as any;
     const svc = doc.services[0];
-    assert.equal(svc.healthCheckPath, "/api/health");
+    assert.equal(svc.healthCheckPath, "/api/ping");
+  });
+
+  it("A-R12-04b: email-outbox-cron runs every 30 minutes", () => {
+    const content = fs.readFileSync(RENDER_YAML, "utf-8");
+    doc = yaml.load(content) as any;
+    const cron = doc.services.find((s: any) => s.type === "cron" && s.name === "email-outbox-cron");
+    assert.ok(cron, "email-outbox-cron must exist");
+    assert.equal(cron.schedule, "*/30 * * * *");
   });
 
   it("A-R12-05: autoDeploy is off", () => {

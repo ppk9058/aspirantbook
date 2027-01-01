@@ -11,7 +11,7 @@ services:
     dockerContext: .
     plan: starter
     region: singapore
-    healthCheckPath: /api/health
+    healthCheckPath: /api/ping
     autoDeploy: false
     # Pending Prisma migrations run automatically at container startup via
     # /app/docker-entrypoint.sh (`prisma migrate deploy`, fails fast on error).
@@ -226,7 +226,7 @@ services:
     dockerContext: .
     plan: starter
     region: singapore
-    schedule: "*/5 * * * *"
+    schedule: "*/30 * * * *"
     command: "curl -fsS -X POST -H \"Authorization: Bearer $CRON_SECRET\" \"$APP_URL/api/internal/email-outbox\""
     envVars:
       - key: APP_URL
