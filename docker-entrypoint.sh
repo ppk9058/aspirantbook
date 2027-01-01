@@ -9,7 +9,7 @@ if [ -z "${DIRECT_URL:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
 fi
 
 echo "[startup] Running prisma migrate deploy..."
-./node_modules/.bin/prisma migrate deploy
+node /opt/prisma-cli/node_modules/prisma/build/index.js migrate deploy
 echo "[startup] Migrations up to date. Starting Next.js server..."
 
 exec node server.js
