@@ -10,6 +10,9 @@ import {
 import { ensureDefaultPyqData, getAllPapers } from "@/lib/pyqs-service"
 import { PyqStudentListingClient } from "@/components/pyqs/PyqStudentListingClient"
 import { SolvedPaperCompact } from "@/components/pyqs/solved/SolvedPaperCompact"
+import { ExamSolvedPapersTable } from "@/components/pyqs/solved/ExamSolvedPapersTable"
+import { BrowseBySubjectGrid } from "@/components/pyqs/solved/BrowseBySubjectGrid"
+import { getExamSolvedIndex } from "@/lib/pyqs/subject-index"
 import { findSolvedPaperMeta, isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
 import { loadSolvedPaperForRender } from "@/lib/pyqs/solved-paper-loader"
 import { findMatchingSolvedPaper, SOLVED_PAPERS_REGISTRY, type SolvedPaperEntry } from "@/lib/pyqs/solved-papers"
@@ -233,13 +236,14 @@ export default async function ExamCategoryDetailPage({
     notFound()
   }
 
-  // Fetch real published papers and published solved papers from DB for this category
-  const [papers, publishedSolved] = await Promise.all([
+  // Fetch real published papers, published solved papers, and subject index for this category
+  const [papers, publishedSolved, solvedIndex] = await Promise.all([
     getAllPapers({
       categoryId: category.id,
       includeAllStatuses: false,
     }),
     listPublishedSolvedPapers(category.slug),
+    getExamSolvedIndex(category.slug),
   ])
   const solvedEntries: SolvedPaperEntry[] = publishedSolved.map(toSolvedPaperEntry)
 
@@ -333,6 +337,22 @@ export default async function ExamCategoryDetailPage({
               </span>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Year-wise Solved Papers Table (A) and Browse by Subject Grid (B) */}
+      {solvedIndex && solvedIndex.papers.length > 0 && (
+        <div className="space-y-8">
+          <ExamSolvedPapersTable
+            examName={solvedIndex.examName}
+            papers={solvedIndex.papers}
+          />
+          <BrowseBySubjectGrid
+            examSlug={solvedIndex.examSlug}
+            examName={solvedIndex.examName}
+            totalQuestions={solvedIndex.totalQuestions}
+            subjects={solvedIndex.subjects}
+          />
         </div>
       )}
 

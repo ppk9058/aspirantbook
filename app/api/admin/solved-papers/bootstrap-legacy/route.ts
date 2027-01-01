@@ -14,6 +14,8 @@ export async function POST() {
 
     revalidatePath("/pyqs")
     revalidatePath("/pyqs/bpsc")
+    revalidatePath("/pyqs/[examId]/subject/[subject]", "page")
+    revalidatePath("/pyqs/[examId]/subject/[subject]/[topic]", "page")
     revalidatePath("/bpsc")
     revalidatePath("/sitemap.xml")
     for (const r of results) {

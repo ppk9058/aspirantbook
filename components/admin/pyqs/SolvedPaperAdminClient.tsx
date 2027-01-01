@@ -38,6 +38,10 @@ interface PreviewResponse {
     options: Array<{ letter: string; text: string }>
     answer: string
     explanationPreview: string
+    subject?: string
+    topic?: string
+    subTopic?: string
+    taxonomyWarning?: string
   }>
   meta: Record<string, any> | null
 }
@@ -57,9 +61,9 @@ interface QueuedPaperItem {
 }
 
 const SAMPLE_CSV_TEMPLATE = [
-  "number,sectionCode,sectionTitleEn,titleEn,questionEn,optionAEn,optionBEn,optionCEn,optionDEn,optionEEn,correctAnswers,correctAnswerDisplayEn,isDeleted,explanationEn",
-  '1,GS,General Studies,Election Commission Article,Which Article deals with the Election Commission of India?,Article 280,Article 315,Article 324,Article 356,,C,(C) Article 324,false,Article 324 vests superintendence of elections in the Election Commission.',
-  '2,GS,General Studies,Deleted Sample,Sample dropped question?,Option A,Option B,Option C,Option D,,DELETED,DELETED,true,Dropped after final objection review.',
+  "number,sectionCode,sectionTitleEn,subject,topic,subTopic,titleEn,questionEn,optionAEn,optionBEn,optionCEn,optionDEn,optionEEn,correctAnswers,correctAnswerDisplayEn,isDeleted,explanationEn",
+  '1,GS,General Studies,Polity,constitutional and statutory bodies,,Election Commission Article,Which Article deals with the Election Commission of India?,Article 280,Article 315,Article 324,Article 356,,C,(C) Article 324,false,Article 324 vests superintendence of elections in the Election Commission.',
+  '2,GS,General Studies,Uncategorised,Uncategorised,,Deleted Sample,Sample dropped question?,Option A,Option B,Option C,Option D,,DELETED,DELETED,true,Dropped after final objection review.',
 ].join("\n")
 
 function deriveMetaFromFilename(filename: string, defaultExam: string, defaultStage: string, defaultYear: string) {
@@ -965,6 +969,40 @@ export function SolvedPaperAdminClient({
                   </div>
                   {q.explanationPreview && (
                     <p className="text-xs text-muted-foreground">{q.explanationPreview}</p>
+                  )}
+                  <div className="grid grid-cols-1 gap-2 border-t border-border pt-2 sm:grid-cols-3">
+                    <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+                      <span>Subject</span>
+                      <input
+                        type="text"
+                        defaultValue={q.subject || ""}
+                        placeholder="Uncategorised"
+                        className="w-full rounded-md border border-border bg-card px-2 py-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      />
+                    </label>
+                    <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+                      <span>Topic</span>
+                      <input
+                        type="text"
+                        defaultValue={q.topic || ""}
+                        placeholder="Topic"
+                        className="w-full rounded-md border border-border bg-card px-2 py-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      />
+                    </label>
+                    <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+                      <span>Sub-topic (optional)</span>
+                      <input
+                        type="text"
+                        defaultValue={q.subTopic || ""}
+                        placeholder="Optional"
+                        className="w-full rounded-md border border-border bg-card px-2 py-1 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      />
+                    </label>
+                  </div>
+                  {q.taxonomyWarning && (
+                    <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+                      Unknown category: {q.taxonomyWarning}
+                    </p>
                   )}
                 </div>
               ))}

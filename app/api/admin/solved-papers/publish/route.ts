@@ -111,6 +111,10 @@ export async function POST(req: Request) {
     revalidatePath(`/pyqs/${result.exam}`)
     revalidatePath(`/pyqs/${result.slug}`)
     revalidatePath(`/pyqs/${result.slug}/hi`)
+    revalidatePath(`/pyqs/${result.exam}/subject/[subject]`, "page")
+    revalidatePath(`/pyqs/${result.exam}/subject/[subject]/[topic]`, "page")
+    revalidatePath("/pyqs/[examId]/subject/[subject]", "page")
+    revalidatePath("/pyqs/[examId]/subject/[subject]/[topic]", "page")
     revalidatePath("/bpsc")
     revalidatePath("/sitemap.xml")
 

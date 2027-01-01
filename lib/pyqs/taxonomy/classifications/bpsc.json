@@ -1,0 +1,3807 @@
+{
+  "66th-bpsc-prelims-solved": {
+    "1": {
+      "subject": "General Science",
+      "topic": "light and EM waves"
+    },
+    "2": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "3": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "4": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "5": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "6": {
+      "subject": "General Science",
+      "topic": "light and EM waves"
+    },
+    "7": {
+      "subject": "General Science",
+      "topic": "light and EM waves"
+    },
+    "8": {
+      "subject": "General Science",
+      "topic": "space and missiles"
+    },
+    "9": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "10": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "11": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "12": {
+      "subject": "General Science",
+      "topic": "everyday chemistry"
+    },
+    "13": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "14": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "15": {
+      "subject": "General Science",
+      "topic": "everyday chemistry"
+    },
+    "16": {
+      "subject": "General Science",
+      "topic": "acids, bases, salts"
+    },
+    "17": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "18": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "19": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "20": {
+      "subject": "General Science",
+      "topic": "heat, sound, waves"
+    },
+    "21": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "22": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "23": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "24": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "25": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "26": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "27": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "28": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "29": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "30": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "31": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "32": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "33": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "34": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "35": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Appointments"
+    },
+    "36": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "37": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "38": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "39": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "40": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "41": {
+      "subject": "Bihar Special",
+      "topic": "formation, Governors, ministries"
+    },
+    "42": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "43": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "44": {
+      "subject": "Bihar Special",
+      "topic": "formation, Governors, ministries"
+    },
+    "45": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "46": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "47": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "48": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "49": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "50": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "51": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "52": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Appointments"
+    },
+    "53": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "54": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "55": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "56": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "57": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Schemes"
+    },
+    "58": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "59": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "60": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "61": {
+      "subject": "History & Culture",
+      "topic": "Indus, Vedic, Buddhism, Jainism"
+    },
+    "62": {
+      "subject": "History & Culture",
+      "topic": "Indus, Vedic, Buddhism, Jainism"
+    },
+    "63": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "64": {
+      "subject": "History & Culture",
+      "topic": "Indus, Vedic, Buddhism, Jainism"
+    },
+    "65": {
+      "subject": "History & Culture",
+      "topic": "Delhi Sultanate"
+    },
+    "66": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "67": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "68": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "69": {
+      "subject": "History & Culture",
+      "topic": "Governors-General and Viceroys"
+    },
+    "70": {
+      "subject": "History & Culture",
+      "topic": "socio-religious reforms"
+    },
+    "71": {
+      "subject": "History & Culture",
+      "topic": "Gandhi, Non-Cooperation, Swaraj Party"
+    },
+    "72": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "73": {
+      "subject": "History & Culture",
+      "topic": "1857 and British expansion"
+    },
+    "74": {
+      "subject": "Polity",
+      "topic": "Acts and Constituent Assembly"
+    },
+    "75": {
+      "subject": "History & Culture",
+      "topic": "peasant, tribal, labour movements"
+    },
+    "76": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "77": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "78": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "79": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "80": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "81": {
+      "subject": "Geography",
+      "topic": "world physical"
+    },
+    "82": {
+      "subject": "Geography",
+      "topic": "world physical"
+    },
+    "83": {
+      "subject": "Geography",
+      "topic": "world economy and people"
+    },
+    "84": {
+      "subject": "Geography",
+      "topic": "world economy and people"
+    },
+    "85": {
+      "subject": "Geography",
+      "topic": "world economy and people"
+    },
+    "86": {
+      "subject": "Geography",
+      "topic": "population and Census"
+    },
+    "87": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "88": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "89": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "90": {
+      "subject": "Bihar Special",
+      "topic": "rivers, canals, wetlands"
+    },
+    "91": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "92": {
+      "subject": "Geography",
+      "topic": "India minerals, industry, ports"
+    },
+    "93": {
+      "subject": "Geography",
+      "topic": "India minerals, industry, ports"
+    },
+    "94": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "95": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "96": {
+      "subject": "Bihar Special",
+      "topic": "physiography and districts"
+    },
+    "97": {
+      "subject": "Bihar Special",
+      "topic": "rivers, canals, wetlands"
+    },
+    "98": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "99": {
+      "subject": "Bihar Special",
+      "topic": "forests and sanctuaries"
+    },
+    "100": {
+      "subject": "Bihar Special",
+      "topic": "forests and sanctuaries"
+    },
+    "101": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "102": {
+      "subject": "Polity",
+      "topic": "constitutional and statutory bodies"
+    },
+    "103": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Appointments"
+    },
+    "104": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "105": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "106": {
+      "subject": "Polity",
+      "topic": "federalism, citizenship, emergency"
+    },
+    "107": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "108": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "109": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "110": {
+      "subject": "Polity",
+      "topic": "Acts and Constituent Assembly"
+    },
+    "111": {
+      "subject": "Economy & Environment",
+      "topic": "agriculture and land reforms"
+    },
+    "112": {
+      "subject": "Economy & Environment",
+      "topic": "public finance and Budget"
+    },
+    "113": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "114": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "115": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "116": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "117": {
+      "subject": "Economy & Environment",
+      "topic": "public finance and Budget"
+    },
+    "118": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "119": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "120": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "121": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "122": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "123": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "124": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "125": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "126": {
+      "subject": "History & Culture",
+      "topic": "Gandhi, Non-Cooperation, Swaraj Party"
+    },
+    "127": {
+      "subject": "History & Culture",
+      "topic": "1857 and British expansion"
+    },
+    "128": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "129": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "130": {
+      "subject": "History & Culture",
+      "topic": "revolutionaries"
+    },
+    "131": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "132": {
+      "subject": "History & Culture",
+      "topic": "1942-47"
+    },
+    "133": {
+      "subject": "History & Culture",
+      "topic": "revolutionaries"
+    },
+    "134": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "135": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "136": {
+      "subject": "Bihar Special",
+      "topic": "formation, Governors, ministries"
+    },
+    "137": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "138": {
+      "subject": "Bihar Special",
+      "topic": "formation, Governors, ministries"
+    },
+    "139": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "140": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "141": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "142": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Algebra & Equations"
+    },
+    "143": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Statistics & Probability"
+    },
+    "144": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "145": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "146": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "147": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Geometry & Mensuration"
+    },
+    "148": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Algebra & Equations"
+    },
+    "149": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Algebra & Equations"
+    },
+    "150": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    }
+  },
+  "67th-bpsc-prelims-solved": {
+    "1": {
+      "subject": "Polity",
+      "topic": "Parliament"
+    },
+    "2": {
+      "subject": "Polity",
+      "topic": "federalism, citizenship, emergency"
+    },
+    "3": {
+      "subject": "Polity",
+      "topic": "judiciary"
+    },
+    "4": {
+      "subject": "Polity",
+      "topic": "constitutional and statutory bodies"
+    },
+    "5": {
+      "subject": "Polity",
+      "topic": "judiciary"
+    },
+    "6": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "7": {
+      "subject": "Polity",
+      "topic": "Parliament"
+    },
+    "8": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "9": {
+      "subject": "Polity",
+      "topic": "State government and legislature"
+    },
+    "10": {
+      "subject": "Polity",
+      "topic": "constitutional and statutory bodies"
+    },
+    "11": {
+      "subject": "Polity",
+      "topic": "constitutional and statutory bodies"
+    },
+    "12": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "13": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "14": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "15": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "16": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "17": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "18": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "19": {
+      "subject": "Economy & Environment",
+      "topic": "public finance and Budget"
+    },
+    "20": {
+      "subject": "Economy & Environment",
+      "topic": "public finance and Budget"
+    },
+    "21": {
+      "subject": "Economy & Environment",
+      "topic": "income, poverty, unemployment"
+    },
+    "22": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "23": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "24": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "25": {
+      "subject": "Economy & Environment",
+      "topic": "agriculture and land reforms"
+    },
+    "26": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "27": {
+      "subject": "History & Culture",
+      "topic": "Gandhi, Non-Cooperation, Swaraj Party"
+    },
+    "28": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "29": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "30": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "31": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "32": {
+      "subject": "History & Culture",
+      "topic": "1942-47"
+    },
+    "33": {
+      "subject": "History & Culture",
+      "topic": "revolutionaries"
+    },
+    "34": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "35": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "36": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "37": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "38": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "39": {
+      "subject": "History & Culture",
+      "topic": "revolutionaries"
+    },
+    "40": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "41": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Geometry & Mensuration"
+    },
+    "42": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "43": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "44": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Algebra & Equations"
+    },
+    "45": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "46": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Algebra & Equations"
+    },
+    "47": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Algebra & Equations"
+    },
+    "48": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Algebra & Equations"
+    },
+    "49": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "50": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "51": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "52": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "53": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "54": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "55": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "56": {
+      "subject": "Economy & Environment",
+      "topic": "climate and pollution"
+    },
+    "57": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "58": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "59": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "60": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "61": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "62": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "63": {
+      "subject": "Economy & Environment",
+      "topic": "income, poverty, unemployment"
+    },
+    "64": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "65": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "66": {
+      "subject": "History & Culture",
+      "topic": "peasant, tribal, labour movements"
+    },
+    "67": {
+      "subject": "History & Culture",
+      "topic": "1942-47"
+    },
+    "68": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "69": {
+      "subject": "History & Culture",
+      "topic": "Gandhi, Non-Cooperation, Swaraj Party"
+    },
+    "70": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "71": {
+      "subject": "History & Culture",
+      "topic": "Gandhi, Non-Cooperation, Swaraj Party"
+    },
+    "72": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "73": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "74": {
+      "subject": "History & Culture",
+      "topic": "1942-47"
+    },
+    "75": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "76": {
+      "subject": "Polity",
+      "topic": "Acts and Constituent Assembly"
+    },
+    "77": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "78": {
+      "subject": "History & Culture",
+      "topic": "1857 and British expansion"
+    },
+    "79": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "80": {
+      "subject": "History & Culture",
+      "topic": "revolutionaries"
+    },
+    "81": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "82": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "83": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "84": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "85": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Algebra & Equations"
+    },
+    "86": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "87": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "88": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "89": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Geometry & Mensuration"
+    },
+    "90": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "91": {
+      "subject": "General Science",
+      "topic": "light and EM waves"
+    },
+    "92": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "93": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "94": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "95": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "96": {
+      "subject": "General Science",
+      "topic": "everyday chemistry"
+    },
+    "97": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "98": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "99": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "100": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "101": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "102": {
+      "subject": "General Science",
+      "topic": "everyday chemistry"
+    },
+    "103": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "104": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "105": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "106": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "107": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "108": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "109": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "110": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "111": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "112": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "113": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "114": {
+      "subject": "General Science",
+      "topic": "light and EM waves"
+    },
+    "115": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "116": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "117": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "118": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "119": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "120": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "121": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "122": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Schemes"
+    },
+    "123": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "124": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "125": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Schemes"
+    },
+    "126": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "127": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Schemes"
+    },
+    "128": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "129": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "130": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "131": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "132": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "133": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "134": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "135": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "136": {
+      "subject": "Bihar Special",
+      "topic": "formation, Governors, ministries"
+    },
+    "137": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "138": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "139": {
+      "subject": "Bihar Special",
+      "topic": "forests and sanctuaries"
+    },
+    "140": {
+      "subject": "Bihar Special",
+      "topic": "forests and sanctuaries"
+    },
+    "141": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "142": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "143": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "144": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "145": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "146": {
+      "subject": "Geography",
+      "topic": "world places in news"
+    },
+    "147": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "148": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "149": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "150": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    }
+  },
+  "68th-bpsc-prelims-solved": {
+    "1": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "2": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "3": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "4": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "5": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "6": {
+      "subject": "General Science",
+      "topic": "light and EM waves"
+    },
+    "7": {
+      "subject": "General Science",
+      "topic": "heat, sound, waves"
+    },
+    "8": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "9": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "10": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "11": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "12": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "13": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "14": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "15": {
+      "subject": "General Science",
+      "topic": "heat, sound, waves"
+    },
+    "16": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "17": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "18": {
+      "subject": "Economy & Environment",
+      "topic": "climate and pollution"
+    },
+    "19": {
+      "subject": "General Science",
+      "topic": "acids, bases, salts"
+    },
+    "20": {
+      "subject": "General Science",
+      "topic": "acids, bases, salts"
+    },
+    "21": {
+      "subject": "General Science",
+      "topic": "acids, bases, salts"
+    },
+    "22": {
+      "subject": "General Science",
+      "topic": "acids, bases, salts"
+    },
+    "23": {
+      "subject": "General Science",
+      "topic": "acids, bases, salts"
+    },
+    "24": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "25": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "26": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "27": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "28": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "29": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "30": {
+      "subject": "General Science",
+      "topic": "cell and genetics"
+    },
+    "31": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "32": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "33": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "34": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "35": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Geometry & Mensuration"
+    },
+    "36": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "37": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "38": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "39": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Geometry & Mensuration"
+    },
+    "40": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "41": {
+      "subject": "Polity",
+      "topic": "constitutional and statutory bodies"
+    },
+    "42": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "43": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "44": {
+      "subject": "Polity",
+      "topic": "Fundamental Rights and DPSP"
+    },
+    "45": {
+      "subject": "Polity",
+      "topic": "Acts and Constituent Assembly"
+    },
+    "46": {
+      "subject": "Polity",
+      "topic": "State government and legislature"
+    },
+    "47": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "48": {
+      "subject": "Polity",
+      "topic": "Parliament"
+    },
+    "49": {
+      "subject": "Polity",
+      "topic": "judiciary"
+    },
+    "50": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "51": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "52": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "53": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "54": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "55": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "56": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "57": {
+      "subject": "Economy & Environment",
+      "topic": "agriculture and land reforms"
+    },
+    "58": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "59": {
+      "subject": "Economy & Environment",
+      "topic": "agriculture and land reforms"
+    },
+    "60": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "61": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "62": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "63": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "64": {
+      "subject": "Economy & Environment",
+      "topic": "income, poverty, unemployment"
+    },
+    "65": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "66": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "67": {
+      "subject": "Bihar Special",
+      "topic": "formation, Governors, ministries"
+    },
+    "68": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "69": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "70": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "71": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "72": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "73": {
+      "subject": "History & Culture",
+      "topic": "Gandhi, Non-Cooperation, Swaraj Party"
+    },
+    "74": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "75": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "76": {
+      "subject": "History & Culture",
+      "topic": "Gandhi, Non-Cooperation, Swaraj Party"
+    },
+    "77": {
+      "subject": "History & Culture",
+      "topic": "peasant, tribal, labour movements"
+    },
+    "78": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "79": {
+      "subject": "History & Culture",
+      "topic": "1942-47"
+    },
+    "80": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "81": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "82": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "83": {
+      "subject": "Bihar Special",
+      "topic": "formation, Governors, ministries"
+    },
+    "84": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "85": {
+      "subject": "Bihar Special",
+      "topic": "art, culture, institutions"
+    },
+    "86": {
+      "subject": "Bihar Special",
+      "topic": "art, culture, institutions"
+    },
+    "87": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "88": {
+      "subject": "History & Culture",
+      "topic": "Indus, Vedic, Buddhism, Jainism"
+    },
+    "89": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "90": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "91": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "92": {
+      "subject": "History & Culture",
+      "topic": "Delhi Sultanate"
+    },
+    "93": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "94": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "95": {
+      "subject": "Bihar Special",
+      "topic": "art, culture, institutions"
+    },
+    "96": {
+      "subject": "History & Culture",
+      "topic": "1942-47"
+    },
+    "97": {
+      "subject": "History & Culture",
+      "topic": "Governors-General and Viceroys"
+    },
+    "98": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "99": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "100": {
+      "subject": "History & Culture",
+      "topic": "1942-47"
+    },
+    "101": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "102": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "103": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "104": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "105": {
+      "subject": "Polity",
+      "topic": "Fundamental Rights and DPSP"
+    },
+    "106": {
+      "subject": "History & Culture",
+      "topic": "art, architecture and heritage"
+    },
+    "107": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "108": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "109": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "110": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "111": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "112": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "113": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Schemes"
+    },
+    "114": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "115": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "116": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "117": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "118": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Science & Tech News"
+    },
+    "119": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "120": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "121": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "122": {
+      "subject": "Geography",
+      "topic": "world places in news"
+    },
+    "123": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "124": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "125": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Science & Tech News"
+    },
+    "126": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "127": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "128": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "129": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Science & Tech News"
+    },
+    "130": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Science & Tech News"
+    },
+    "131": {
+      "subject": "Bihar Special",
+      "topic": "physiography and districts"
+    },
+    "132": {
+      "subject": "Bihar Special",
+      "topic": "physiography and districts"
+    },
+    "133": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "134": {
+      "subject": "Bihar Special",
+      "topic": "rivers, canals, wetlands"
+    },
+    "135": {
+      "subject": "Bihar Special",
+      "topic": "physiography and districts"
+    },
+    "136": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "137": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "138": {
+      "subject": "Geography",
+      "topic": "Indian rivers and lakes"
+    },
+    "139": {
+      "subject": "Economy & Environment",
+      "topic": "biodiversity and conservation"
+    },
+    "140": {
+      "subject": "Geography",
+      "topic": "Earth and landforms"
+    },
+    "141": {
+      "subject": "Geography",
+      "topic": "Earth and landforms"
+    },
+    "142": {
+      "subject": "Geography",
+      "topic": "world physical"
+    },
+    "143": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "144": {
+      "subject": "Economy & Environment",
+      "topic": "biodiversity and conservation"
+    },
+    "145": {
+      "subject": "Geography",
+      "topic": "climate and oceans"
+    },
+    "146": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "147": {
+      "subject": "Geography",
+      "topic": "India minerals, industry, ports"
+    },
+    "148": {
+      "subject": "Geography",
+      "topic": "India minerals, industry, ports"
+    },
+    "149": {
+      "subject": "Geography",
+      "topic": "climate and oceans"
+    },
+    "150": {
+      "subject": "Geography",
+      "topic": "climate and oceans"
+    }
+  },
+  "69th-bpsc-prelims-solved": {
+    "1": {
+      "subject": "General Science",
+      "topic": "computers and AI"
+    },
+    "2": {
+      "subject": "General Science",
+      "topic": "space and missiles"
+    },
+    "3": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "4": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "5": {
+      "subject": "General Science",
+      "topic": "computers and AI"
+    },
+    "6": {
+      "subject": "General Science",
+      "topic": "computers and AI"
+    },
+    "7": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "8": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "9": {
+      "subject": "General Science",
+      "topic": "space and missiles"
+    },
+    "10": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "11": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "12": {
+      "subject": "General Science",
+      "topic": "everyday chemistry"
+    },
+    "13": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Science & Tech News"
+    },
+    "14": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "15": {
+      "subject": "General Science",
+      "topic": "light and EM waves"
+    },
+    "16": {
+      "subject": "General Science",
+      "topic": "light and EM waves"
+    },
+    "17": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "18": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "19": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "20": {
+      "subject": "General Science",
+      "topic": "cell and genetics"
+    },
+    "21": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "22": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "23": {
+      "subject": "Geography",
+      "topic": "Earth and landforms"
+    },
+    "24": {
+      "subject": "Geography",
+      "topic": "Earth and landforms"
+    },
+    "25": {
+      "subject": "General Science",
+      "topic": "cell and genetics"
+    },
+    "26": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "27": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "28": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "29": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "30": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "31": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "32": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "33": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Appointments"
+    },
+    "34": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "35": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "36": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "37": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "38": {
+      "subject": "Geography",
+      "topic": "world places in news"
+    },
+    "39": {
+      "subject": "Economy & Environment",
+      "topic": "climate and pollution"
+    },
+    "40": {
+      "subject": "History & Culture",
+      "topic": "art, architecture and heritage"
+    },
+    "41": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "42": {
+      "subject": "History & Culture",
+      "topic": "art, architecture and heritage"
+    },
+    "43": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "44": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "45": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "46": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "47": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "48": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "49": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "50": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "51": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "52": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "53": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "54": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "55": {
+      "subject": "History & Culture",
+      "topic": "Indus, Vedic, Buddhism, Jainism"
+    },
+    "56": {
+      "subject": "History & Culture",
+      "topic": "art, architecture and heritage"
+    },
+    "57": {
+      "subject": "Polity",
+      "topic": "Fundamental Rights and DPSP"
+    },
+    "58": {
+      "subject": "Polity",
+      "topic": "federalism, citizenship, emergency"
+    },
+    "59": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "60": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "61": {
+      "subject": "History & Culture",
+      "topic": "Indus, Vedic, Buddhism, Jainism"
+    },
+    "62": {
+      "subject": "Bihar Special",
+      "topic": "art, culture, institutions"
+    },
+    "63": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "64": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "65": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "66": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "67": {
+      "subject": "History & Culture",
+      "topic": "art, architecture and heritage"
+    },
+    "68": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "69": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "70": {
+      "subject": "History & Culture",
+      "topic": "Delhi Sultanate"
+    },
+    "71": {
+      "subject": "History & Culture",
+      "topic": "Bhakti and Sufi"
+    },
+    "72": {
+      "subject": "History & Culture",
+      "topic": "Governors-General and Viceroys"
+    },
+    "73": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "74": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "75": {
+      "subject": "History & Culture",
+      "topic": "Governors-General and Viceroys"
+    },
+    "76": {
+      "subject": "History & Culture",
+      "topic": "Governors-General and Viceroys"
+    },
+    "77": {
+      "subject": "History & Culture",
+      "topic": "literature, languages, awards"
+    },
+    "78": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "79": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "80": {
+      "subject": "Bihar Special",
+      "topic": "formation, Governors, ministries"
+    },
+    "81": {
+      "subject": "Geography",
+      "topic": "world physical"
+    },
+    "82": {
+      "subject": "Geography",
+      "topic": "climate and oceans"
+    },
+    "83": {
+      "subject": "History & Culture",
+      "topic": "world history and general culture"
+    },
+    "84": {
+      "subject": "Geography",
+      "topic": "world physical"
+    },
+    "85": {
+      "subject": "Geography",
+      "topic": "Indian rivers and lakes"
+    },
+    "86": {
+      "subject": "Bihar Special",
+      "topic": "forests and sanctuaries"
+    },
+    "87": {
+      "subject": "Economy & Environment",
+      "topic": "biodiversity and conservation"
+    },
+    "88": {
+      "subject": "Bihar Special",
+      "topic": "rivers, canals, wetlands"
+    },
+    "89": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "90": {
+      "subject": "Bihar Special",
+      "topic": "rivers, canals, wetlands"
+    },
+    "91": {
+      "subject": "Geography",
+      "topic": "Earth and landforms"
+    },
+    "92": {
+      "subject": "Bihar Special",
+      "topic": "physiography and districts"
+    },
+    "93": {
+      "subject": "Economy & Environment",
+      "topic": "biodiversity and conservation"
+    },
+    "94": {
+      "subject": "Geography",
+      "topic": "Earth and landforms"
+    },
+    "95": {
+      "subject": "Geography",
+      "topic": "India minerals, industry, ports"
+    },
+    "96": {
+      "subject": "Geography",
+      "topic": "Earth and landforms"
+    },
+    "97": {
+      "subject": "Bihar Special",
+      "topic": "physiography and districts"
+    },
+    "98": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "99": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "100": {
+      "subject": "Geography",
+      "topic": "climate and oceans"
+    },
+    "101": {
+      "subject": "Polity",
+      "topic": "judiciary"
+    },
+    "102": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "103": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "104": {
+      "subject": "Polity",
+      "topic": "Fundamental Rights and DPSP"
+    },
+    "105": {
+      "subject": "Polity",
+      "topic": "Fundamental Rights and DPSP"
+    },
+    "106": {
+      "subject": "Polity",
+      "topic": "judiciary"
+    },
+    "107": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "108": {
+      "subject": "Polity",
+      "topic": "judiciary"
+    },
+    "109": {
+      "subject": "Polity",
+      "topic": "constitutional and statutory bodies"
+    },
+    "110": {
+      "subject": "Polity",
+      "topic": "Parliament"
+    },
+    "111": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "112": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "113": {
+      "subject": "Economy & Environment",
+      "topic": "income, poverty, unemployment"
+    },
+    "114": {
+      "subject": "Economy & Environment",
+      "topic": "income, poverty, unemployment"
+    },
+    "115": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "116": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "117": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "118": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "119": {
+      "subject": "Polity",
+      "topic": "federalism, citizenship, emergency"
+    },
+    "120": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "121": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "122": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "123": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "124": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "125": {
+      "subject": "Economy & Environment",
+      "topic": "public finance and Budget"
+    },
+    "126": {
+      "subject": "History & Culture",
+      "topic": "1857 and British expansion"
+    },
+    "127": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "128": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "129": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "130": {
+      "subject": "History & Culture",
+      "topic": "Governors-General and Viceroys"
+    },
+    "131": {
+      "subject": "History & Culture",
+      "topic": "Governors-General and Viceroys"
+    },
+    "132": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "133": {
+      "subject": "History & Culture",
+      "topic": "Gandhi, Non-Cooperation, Swaraj Party"
+    },
+    "134": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "135": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "136": {
+      "subject": "History & Culture",
+      "topic": "socio-religious reforms"
+    },
+    "137": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "138": {
+      "subject": "History & Culture",
+      "topic": "1942-47"
+    },
+    "139": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "140": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "141": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "142": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "143": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Geometry & Mensuration"
+    },
+    "144": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "145": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "146": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "147": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "148": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "149": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "150": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    }
+  },
+  "70th-bpsc-prelims-solved": {
+    "1": {
+      "subject": "Economy & Environment",
+      "topic": "climate and pollution"
+    },
+    "2": {
+      "subject": "Bihar Special",
+      "topic": "art, culture, institutions"
+    },
+    "3": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "4": {
+      "subject": "Geography",
+      "topic": "world physical"
+    },
+    "5": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "6": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "7": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "8": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "9": {
+      "subject": "Bihar Special",
+      "topic": "formation, Governors, ministries"
+    },
+    "10": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "11": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "12": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "13": {
+      "subject": "Economy & Environment",
+      "topic": "agriculture and land reforms"
+    },
+    "14": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "15": {
+      "subject": "History & Culture",
+      "topic": "Indus, Vedic, Buddhism, Jainism"
+    },
+    "16": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "17": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "18": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "19": {
+      "subject": "Bihar Special",
+      "topic": "physiography and districts"
+    },
+    "20": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "21": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "22": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "23": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "24": {
+      "subject": "Bihar Special",
+      "topic": "art, culture, institutions"
+    },
+    "25": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "26": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "27": {
+      "subject": "History & Culture",
+      "topic": "Indus, Vedic, Buddhism, Jainism"
+    },
+    "28": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "29": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "30": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "31": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "32": {
+      "subject": "History & Culture",
+      "topic": "revolutionaries"
+    },
+    "33": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "34": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "35": {
+      "subject": "Geography",
+      "topic": "India minerals, industry, ports"
+    },
+    "36": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "37": {
+      "subject": "General Science",
+      "topic": "cell and genetics"
+    },
+    "38": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "39": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "40": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "41": {
+      "subject": "History & Culture",
+      "topic": "Delhi Sultanate"
+    },
+    "42": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "43": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "44": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "45": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "46": {
+      "subject": "Bihar Special",
+      "topic": "art, culture, institutions"
+    },
+    "47": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "48": {
+      "subject": "Polity",
+      "topic": "Parliament"
+    },
+    "49": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "50": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "51": {
+      "subject": "Polity",
+      "topic": "Acts and Constituent Assembly"
+    },
+    "52": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "53": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "54": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "55": {
+      "subject": "Geography",
+      "topic": "world economy and people"
+    },
+    "56": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "57": {
+      "subject": "Economy & Environment",
+      "topic": "public finance and Budget"
+    },
+    "58": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "59": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "60": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "61": {
+      "subject": "Polity",
+      "topic": "Parliament"
+    },
+    "62": {
+      "subject": "General Science",
+      "topic": "heat, sound, waves"
+    },
+    "63": {
+      "subject": "History & Culture",
+      "topic": "Gandhi, Non-Cooperation, Swaraj Party"
+    },
+    "64": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "65": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "66": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "67": {
+      "subject": "History & Culture",
+      "topic": "socio-religious reforms"
+    },
+    "68": {
+      "subject": "General Science",
+      "topic": "acids, bases, salts"
+    },
+    "69": {
+      "subject": "Bihar Special",
+      "topic": "rivers, canals, wetlands"
+    },
+    "70": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "71": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "72": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "73": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "74": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "75": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "76": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "77": {
+      "subject": "General Science",
+      "topic": "everyday chemistry"
+    },
+    "78": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "79": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "80": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "81": {
+      "subject": "History & Culture",
+      "topic": "socio-religious reforms"
+    },
+    "82": {
+      "subject": "Economy & Environment",
+      "topic": "income, poverty, unemployment"
+    },
+    "83": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "84": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "85": {
+      "subject": "Polity",
+      "topic": "President, PM, ministers"
+    },
+    "86": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Appointments"
+    },
+    "87": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "88": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "89": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "90": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "91": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Science & Tech News"
+    },
+    "92": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "93": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "94": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "95": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "96": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "97": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "98": {
+      "subject": "History & Culture",
+      "topic": "Governors-General and Viceroys"
+    },
+    "99": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "100": {
+      "subject": "General Science",
+      "topic": "acids, bases, salts"
+    },
+    "101": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "102": {
+      "subject": "Economy & Environment",
+      "topic": "income, poverty, unemployment"
+    },
+    "103": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "104": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "105": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "106": {
+      "subject": "History & Culture",
+      "topic": "Governors-General and Viceroys"
+    },
+    "107": {
+      "subject": "General Science",
+      "topic": "heat, sound, waves"
+    },
+    "108": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "109": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "110": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "111": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "112": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "113": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "114": {
+      "subject": "Geography",
+      "topic": "Earth and landforms"
+    },
+    "115": {
+      "subject": "History & Culture",
+      "topic": "1942-47"
+    },
+    "116": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "117": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "118": {
+      "subject": "History & Culture",
+      "topic": "1942-47"
+    },
+    "119": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "120": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "121": {
+      "subject": "Geography",
+      "topic": "world economy and people"
+    },
+    "122": {
+      "subject": "Economy & Environment",
+      "topic": "public finance and Budget"
+    },
+    "123": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "124": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "125": {
+      "subject": "General Science",
+      "topic": "space and missiles"
+    },
+    "126": {
+      "subject": "Polity",
+      "topic": "State government and legislature"
+    },
+    "127": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "128": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "129": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "130": {
+      "subject": "Geography",
+      "topic": "world economy and people"
+    },
+    "131": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "132": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "133": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "134": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "135": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "136": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "137": {
+      "subject": "Geography",
+      "topic": "Indian rivers and lakes"
+    },
+    "138": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Appointments"
+    },
+    "139": {
+      "subject": "Polity",
+      "topic": "Acts and Constituent Assembly"
+    },
+    "140": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "141": {
+      "subject": "Geography",
+      "topic": "India minerals, industry, ports"
+    },
+    "142": {
+      "subject": "General Science",
+      "topic": "matter, gases, reactions"
+    },
+    "143": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "144": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Sports"
+    },
+    "145": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "146": {
+      "subject": "Geography",
+      "topic": "world physical"
+    },
+    "147": {
+      "subject": "Polity",
+      "topic": "State government and legislature"
+    },
+    "148": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "149": {
+      "subject": "Geography",
+      "topic": "world economy and people"
+    },
+    "150": {
+      "subject": "General Science",
+      "topic": "light and EM waves"
+    }
+  },
+  "71st-bpsc-prelims-solved": {
+    "1": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "2": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "3": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "4": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "5": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "6": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "7": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Defence"
+    },
+    "8": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "9": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "10": {
+      "subject": "Geography",
+      "topic": "Indian rivers and lakes"
+    },
+    "11": {
+      "subject": "Economy & Environment",
+      "topic": "income, poverty, unemployment"
+    },
+    "12": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "13": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "14": {
+      "subject": "Economy & Environment",
+      "topic": "trade, FDI, global bodies"
+    },
+    "15": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "16": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "17": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "18": {
+      "subject": "Economy & Environment",
+      "topic": "agriculture and land reforms"
+    },
+    "19": {
+      "subject": "Economy & Environment",
+      "topic": "money, banking, inflation"
+    },
+    "20": {
+      "subject": "Economy & Environment",
+      "topic": "income, poverty, unemployment"
+    },
+    "21": {
+      "subject": "Economy & Environment",
+      "topic": "climate and pollution"
+    },
+    "22": {
+      "subject": "Economy & Environment",
+      "topic": "income, poverty, unemployment"
+    },
+    "23": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "24": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "25": {
+      "subject": "Economy & Environment",
+      "topic": "industry and infrastructure"
+    },
+    "26": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "27": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "28": {
+      "subject": "Bihar Special",
+      "topic": "Economic Survey, Budget, schemes"
+    },
+    "29": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "30": {
+      "subject": "Bihar Special",
+      "topic": "Census, literacy, human development"
+    },
+    "31": {
+      "subject": "Polity",
+      "topic": "Parliament"
+    },
+    "32": {
+      "subject": "Polity",
+      "topic": "President, PM, ministers"
+    },
+    "33": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "34": {
+      "subject": "Polity",
+      "topic": "Fundamental Rights and DPSP"
+    },
+    "35": {
+      "subject": "Polity",
+      "topic": "Preamble, amendments, Schedules"
+    },
+    "36": {
+      "subject": "Polity",
+      "topic": "President, PM, ministers"
+    },
+    "37": {
+      "subject": "Polity",
+      "topic": "Parliament"
+    },
+    "38": {
+      "subject": "Polity",
+      "topic": "Fundamental Rights and DPSP"
+    },
+    "39": {
+      "subject": "Polity",
+      "topic": "constitutional and statutory bodies"
+    },
+    "40": {
+      "subject": "Polity",
+      "topic": "Parliament"
+    },
+    "41": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "42": {
+      "subject": "Economy & Environment",
+      "topic": "schemes, reports, indices"
+    },
+    "43": {
+      "subject": "Polity",
+      "topic": "Panchayati Raj"
+    },
+    "44": {
+      "subject": "Polity",
+      "topic": "Parliament"
+    },
+    "45": {
+      "subject": "Polity",
+      "topic": "judiciary"
+    },
+    "46": {
+      "subject": "History & Culture",
+      "topic": "Moderates, Extremists, Swadeshi"
+    },
+    "47": {
+      "subject": "History & Culture",
+      "topic": "Governors-General and Viceroys"
+    },
+    "48": {
+      "subject": "History & Culture",
+      "topic": "revolutionaries"
+    },
+    "49": {
+      "subject": "History & Culture",
+      "topic": "socio-religious reforms"
+    },
+    "50": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "51": {
+      "subject": "Geography",
+      "topic": "world physical"
+    },
+    "52": {
+      "subject": "Geography",
+      "topic": "world physical"
+    },
+    "53": {
+      "subject": "Geography",
+      "topic": "world places in news"
+    },
+    "54": {
+      "subject": "Geography",
+      "topic": "world physical"
+    },
+    "55": {
+      "subject": "Geography",
+      "topic": "world economy and people"
+    },
+    "56": {
+      "subject": "Geography",
+      "topic": "Indian rivers and lakes"
+    },
+    "57": {
+      "subject": "Geography",
+      "topic": "Indian rivers and lakes"
+    },
+    "58": {
+      "subject": "Geography",
+      "topic": "Indian rivers and lakes"
+    },
+    "59": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "60": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "National & Events"
+    },
+    "61": {
+      "subject": "Geography",
+      "topic": "India physical"
+    },
+    "62": {
+      "subject": "Economy & Environment",
+      "topic": "climate and pollution"
+    },
+    "63": {
+      "subject": "Geography",
+      "topic": "Indian rivers and lakes"
+    },
+    "64": {
+      "subject": "Bihar Special",
+      "topic": "forests and sanctuaries"
+    },
+    "65": {
+      "subject": "Bihar Special",
+      "topic": "art, culture, institutions"
+    },
+    "66": {
+      "subject": "Bihar Special",
+      "topic": "art, culture, institutions"
+    },
+    "67": {
+      "subject": "Bihar Special",
+      "topic": "rivers, canals, wetlands"
+    },
+    "68": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "69": {
+      "subject": "Bihar Special",
+      "topic": "industries, minerals, power"
+    },
+    "70": {
+      "subject": "Bihar Special",
+      "topic": "physiography and districts"
+    },
+    "71": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "72": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "73": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "74": {
+      "subject": "General Science",
+      "topic": "heat, sound, waves"
+    },
+    "75": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "76": {
+      "subject": "General Science",
+      "topic": "motion, force, gravitation"
+    },
+    "77": {
+      "subject": "General Science",
+      "topic": "light and EM waves"
+    },
+    "78": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "79": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "80": {
+      "subject": "General Science",
+      "topic": "electricity and magnetism"
+    },
+    "81": {
+      "subject": "General Science",
+      "topic": "acids, bases, salts"
+    },
+    "82": {
+      "subject": "General Science",
+      "topic": "everyday chemistry"
+    },
+    "83": {
+      "subject": "General Science",
+      "topic": "everyday chemistry"
+    },
+    "84": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "85": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "86": {
+      "subject": "General Science",
+      "topic": "atoms and metals"
+    },
+    "87": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "88": {
+      "subject": "General Science",
+      "topic": "carbon compounds, polymers, drugs"
+    },
+    "89": {
+      "subject": "General Science",
+      "topic": "human body"
+    },
+    "90": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "91": {
+      "subject": "General Science",
+      "topic": "diseases and immunity"
+    },
+    "92": {
+      "subject": "General Science",
+      "topic": "cell and genetics"
+    },
+    "93": {
+      "subject": "General Science",
+      "topic": "cell and genetics"
+    },
+    "94": {
+      "subject": "Economy & Environment",
+      "topic": "climate and pollution"
+    },
+    "95": {
+      "subject": "Economy & Environment",
+      "topic": "agriculture and land reforms"
+    },
+    "96": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "97": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "98": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "99": {
+      "subject": "Economy & Environment",
+      "topic": "climate and pollution"
+    },
+    "100": {
+      "subject": "General Science",
+      "topic": "plants"
+    },
+    "101": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "102": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "103": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "104": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "105": {
+      "subject": "Polity",
+      "topic": "Acts and Constituent Assembly"
+    },
+    "106": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "107": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "108": {
+      "subject": "Bihar Special",
+      "topic": "Champaran and Kisan Sabha"
+    },
+    "109": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "110": {
+      "subject": "Bihar Special",
+      "topic": "formation, Governors, ministries"
+    },
+    "111": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "112": {
+      "subject": "History & Culture",
+      "topic": "Indus, Vedic, Buddhism, Jainism"
+    },
+    "113": {
+      "subject": "History & Culture",
+      "topic": "post-Mauryas, Guptas, Palas, Cholas"
+    },
+    "114": {
+      "subject": "History & Culture",
+      "topic": "Delhi Sultanate"
+    },
+    "115": {
+      "subject": "History & Culture",
+      "topic": "Magadha and Mauryas"
+    },
+    "116": {
+      "subject": "History & Culture",
+      "topic": "literature, languages, awards"
+    },
+    "117": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "118": {
+      "subject": "History & Culture",
+      "topic": "newspapers, books, freedom fighters"
+    },
+    "119": {
+      "subject": "History & Culture",
+      "topic": "Mughals and regional kingdoms"
+    },
+    "120": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "121": {
+      "subject": "History & Culture",
+      "topic": "1930-42"
+    },
+    "122": {
+      "subject": "Bihar Special",
+      "topic": "ancient and medieval"
+    },
+    "123": {
+      "subject": "History & Culture",
+      "topic": "1857 and British expansion"
+    },
+    "124": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "125": {
+      "subject": "Bihar Special",
+      "topic": "freedom struggle"
+    },
+    "126": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "127": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "128": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "129": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "130": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "131": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "132": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Arithmetic"
+    },
+    "133": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Algebra & Equations"
+    },
+    "134": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "135": {
+      "subject": "Maths & Reasoning",
+      "topic": "Quantitative Aptitude & Reasoning",
+      "subTopic": "Reasoning & Series"
+    },
+    "136": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "137": {
+      "subject": "Bihar Special",
+      "topic": "rivers, canals, wetlands"
+    },
+    "138": {
+      "subject": "History & Culture",
+      "topic": "literature, languages, awards"
+    },
+    "139": {
+      "subject": "Bihar Special",
+      "topic": "forests and sanctuaries"
+    },
+    "140": {
+      "subject": "Bihar Special",
+      "topic": "current affairs, awards, sports, appointments"
+    },
+    "141": {
+      "subject": "General Science",
+      "topic": "space and missiles"
+    },
+    "142": {
+      "subject": "Geography",
+      "topic": "world economy and people"
+    },
+    "143": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "144": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "145": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "146": {
+      "subject": "General Science",
+      "topic": "space and missiles"
+    },
+    "147": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "148": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    },
+    "149": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "Awards & Honours"
+    },
+    "150": {
+      "subject": "Current Affairs",
+      "topic": "Current Affairs",
+      "subTopic": "International & Summits"
+    }
+  }
+}

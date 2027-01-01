@@ -106,6 +106,31 @@ export async function POST(req: Request) {
     const allErrors = [...parseErrors, ...validation.errors]
     const allWarnings = [...parseWarnings, ...validation.warnings]
 
+    const examSlug = (doc?.meta?.exam || parsedMeta?.exam || "").toString().trim().toLowerCase()
+    const unknownTaxonomyQuestions: Array<{ number: number; message: string }> = []
+    if (doc && Array.isArray(doc.questions) && examSlug) {
+      const { validateQuestionTaxonomy } = await import("@/lib/pyqs/taxonomy")
+      for (const q of doc.questions) {
+        const res = validateQuestionTaxonomy(examSlug, q)
+        if (!res.valid && res.message) {
+          unknownTaxonomyQuestions.push({ number: q.number, message: res.message })
+        }
+      }
+      if (unknownTaxonomyQuestions.length > 0) {
+        const previewList = unknownTaxonomyQuestions
+          .slice(0, 8)
+          .map((u) => `Q${u.number} (${u.message})`)
+          .join("; ")
+        const extra =
+          unknownTaxonomyQuestions.length > 8
+            ? ` +${unknownTaxonomyQuestions.length - 8} more`
+            : ""
+        allWarnings.push(
+          `Unknown category on ${unknownTaxonomyQuestions.length} question(s): ${previewList}${extra}`
+        )
+      }
+    }
+
     let rawKb = 0
     let gzipKb = 0
     let sampleQuestions: Array<{
@@ -114,6 +139,10 @@ export async function POST(req: Request) {
       options: Array<{ letter: string; text: string }>
       answer: string
       explanationPreview: string
+      subject?: string
+      topic?: string
+      subTopic?: string
+      taxonomyWarning?: string
     }> = []
 
     if (doc && Array.isArray(doc.questions) && doc.questions.length > 0) {
@@ -123,16 +152,29 @@ export async function POST(req: Request) {
         const gzBuf = gzipSync(rawBuf, { level: 9 })
         rawKb = Math.round((rawBuf.byteLength / 1024) * 10) / 10
         gzipKb = Math.round((gzBuf.byteLength / 1024) * 10) / 10
-        sampleQuestions = single.questions.slice(0, 3).map((q) => ({
-          number: q.number,
-          question: q.question,
-          options: q.options.map((o) => ({ letter: o.letter, text: o.text })),
-          answer: q.isDeleted ? "DELETED" : q.correctAnswerDisplay || q.correctAnswers.join(", "),
-          explanationPreview:
-            q.explanation?.[0]?.paragraphs?.[0] ||
-            q.explanation?.[0]?.bullets?.[0] ||
-            "",
-        }))
+        const { validateQuestionTaxonomy } = await import("@/lib/pyqs/taxonomy")
+        sampleQuestions = single.questions.slice(0, 5).map((q) => {
+          const subject = (q as any).subject as string | undefined
+          const topic = (q as any).topic as string | undefined
+          const subTopic = (q as any).subTopic as string | undefined
+          const taxCheck: { valid: boolean; message?: string } = examSlug
+            ? validateQuestionTaxonomy(examSlug, { subject, topic, subTopic })
+            : { valid: true }
+          return {
+            number: q.number,
+            question: q.question,
+            options: q.options.map((o) => ({ letter: o.letter, text: o.text })),
+            answer: q.isDeleted ? "DELETED" : q.correctAnswerDisplay || q.correctAnswers.join(", "),
+            explanationPreview:
+              q.explanation?.[0]?.paragraphs?.[0] ||
+              q.explanation?.[0]?.bullets?.[0] ||
+              "",
+            ...(subject ? { subject } : {}),
+            ...(topic ? { topic } : {}),
+            ...(subTopic ? { subTopic } : {}),
+            ...(!taxCheck.valid && taxCheck.message ? { taxonomyWarning: taxCheck.message } : {}),
+          }
+        })
       } catch {
         // Preview best-effort when validation errors exist
       }

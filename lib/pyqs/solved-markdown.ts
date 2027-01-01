@@ -149,6 +149,9 @@ export function parseSolvedPaperMarkdown(
     let ansLetter: "A" | "B" | "C" | "D" | "E" | null = null
     let ansDisplay = ""
     let isDeleted = false
+    let subject: string | undefined
+    let topic: string | undefined
+    let subTopic: string | undefined
     const explLines: string[] = []
     let mode: "stem" | "opts" | "expl" = "stem"
 
@@ -156,6 +159,22 @@ export function parseSolvedPaperMarkdown(
       const s = rawLine.trim()
       if (!s) {
         if (mode === "expl") explLines.push("")
+        continue
+      }
+
+      const mSubj = s.match(/^(?:\*\*|__)?Subject\s*:(?:\*\*|__)?\s*(.+)$/i)
+      if (mSubj) {
+        subject = mSubj[1].replace(/\*\*|__/g, "").trim() || undefined
+        continue
+      }
+      const mTopic = s.match(/^(?:\*\*|__)?Topic\s*:(?:\*\*|__)?\s*(.+)$/i)
+      if (mTopic) {
+        topic = mTopic[1].replace(/\*\*|__/g, "").trim() || undefined
+        continue
+      }
+      const mSubTopic = s.match(/^(?:\*\*|__)?Sub[- ]?topic\s*:(?:\*\*|__)?\s*(.+)$/i)
+      if (mSubTopic) {
+        subTopic = mSubTopic[1].replace(/\*\*|__/g, "").trim() || undefined
         continue
       }
 
@@ -229,6 +248,9 @@ export function parseSolvedPaperMarkdown(
       isMultipleCorrect: false,
       explanation: blocks,
       optionNotes: [],
+      ...(subject ? { subject } : {}),
+      ...(topic ? { topic } : {}),
+      ...(subTopic ? { subTopic } : {}),
     })
   }
 

@@ -180,6 +180,11 @@ export function buildDocumentFromTabularRows(
       ...(r.quickRevNoteEn
         ? { quickRevNote: { en: r.quickRevNoteEn, ...(r.quickRevNoteHi ? { hi: r.quickRevNoteHi } : {}) } }
         : {}),
+      ...(r.subject || r.Subject ? { subject: (r.subject || r.Subject).trim() } : {}),
+      ...(r.topic || r.Topic ? { topic: (r.topic || r.Topic).trim() } : {}),
+      ...(r.subTopic || r["Sub-topic"] || r.sub_topic
+        ? { subTopic: (r.subTopic || r["Sub-topic"] || r.sub_topic).trim() }
+        : {}),
     })
   }
 
