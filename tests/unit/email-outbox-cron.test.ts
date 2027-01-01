@@ -58,13 +58,13 @@ describe("R12-F: Email outbox consumer and cron trigger", () => {
     }).catch(() => {});
   });
 
-  it("F-R12-01: render.yaml contains a cron job for email outbox every 5 minutes", () => {
+  it("F-R12-01: render.yaml contains a cron job for email outbox every 30 minutes", () => {
     const content = fs.readFileSync(RENDER_YAML, "utf-8");
     const doc = yaml.load(content) as any;
     assert.ok(doc?.services, "render.yaml must have services");
     const cronJob = doc.services.find((s: any) => s.type === "cron");
     assert.ok(cronJob, "render.yaml must have a cron job service");
-    assert.equal(cronJob.schedule, "*/5 * * * *", "schedule must be every 5 minutes");
+    assert.equal(cronJob.schedule, "*/30 * * * *", "schedule must be every 30 minutes");
     assert.ok(cronJob.command.includes("/api/internal/email-outbox"), "command must call /api/internal/email-outbox");
     assert.ok(cronJob.command.includes("CRON_SECRET"), "command must pass CRON_SECRET");
 

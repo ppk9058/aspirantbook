@@ -91,7 +91,7 @@ function CourseCard({
     }
 
     return (
-        <Link href={`/courses/${course.slug}`} prefetch={true} className="group block h-full">
+        <article className="group relative h-full">
             <div className="bg-white dark:bg-slate-800 rounded-2xl border-2 border-[#10162F] dark:border-slate-700 shadow-[4px_4px_0px_0px_#10162F] dark:shadow-none hover:shadow-[6px_6px_0px_0px_#10162F] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col h-full">
                 {/* Thumbnail Header */}
                 <div className="relative h-44 sm:h-48 w-full bg-[#FFF5EB] dark:bg-slate-900 border-b-2 border-[#10162F] dark:border-slate-700 overflow-hidden">
@@ -169,7 +169,13 @@ function CourseCard({
                 <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div>
                         <h3 className="font-extrabold text-base text-[#10162F] dark:text-white line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                            {course.title}
+                            <Link
+                                href={`/courses/${course.slug}`}
+                                prefetch={true}
+                                className="focus-visible:outline-none after:absolute after:inset-0 after:z-0"
+                            >
+                                {course.title}
+                            </Link>
                         </h3>
                         <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 line-clamp-2 leading-relaxed font-normal">
                             {cleanDescriptionSnippet(course.description, 130)}
@@ -191,7 +197,7 @@ function CourseCard({
                         <button
                             type="button"
                             onClick={handleActionButtonClick}
-                            className={`w-full py-2.5 px-3 min-h-[44px] rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-[2px_2px_0px_#10162F] dark:shadow-none border border-[#10162F] dark:border-slate-700 cursor-pointer ${
+                            className={`relative z-10 w-full py-2.5 px-3 min-h-[44px] rounded-xl font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-[2px_2px_0px_#10162F] dark:shadow-none border border-[#10162F] dark:border-slate-700 cursor-pointer ${
                                 enrolled
                                     ? "bg-indigo-700 hover:bg-indigo-800 text-white"
                                     : isFree
@@ -211,7 +217,7 @@ function CourseCard({
                     </div>
                 </div>
             </div>
-        </Link>
+        </article>
     )
 }
 

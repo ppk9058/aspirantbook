@@ -72,8 +72,9 @@ export function PyqStudentListingClient({
   initialPapers,
   categories,
   solvedPapers,
-  isAuthenticated = false,
-  hasActivePass = false,
+  isAuthenticated: initialIsAuthenticated = false,
+  hasActivePass: initialHasActivePass = false,
+  resolveAuthClientSide = false,
 }: {
   initialPapers: PyqStudentPaper[]
   categories: PyqCategoryItem[]
@@ -82,13 +83,60 @@ export function PyqStudentListingClient({
   isAuthenticated?: boolean
   /** Server-resolved database Pass entitlement (never session role). */
   hasActivePass?: boolean
+  /** When true (e.g. ISR exam category pages), resolves auth/Pass status client-side via /api/pass-status. */
+  resolveAuthClientSide?: boolean
 }) {
   const router = useRouter()
   const pathname = usePathname()
   const { openMobileAuth } = useMobileAuth()
+  const [clientAuth, setClientAuth] = useState<{
+    isAuthenticated: boolean
+    hasActivePass: boolean
+  } | null>(null)
+
+  useEffect(() => {
+    if (!resolveAuthClientSide) return
+    let cancelled = false
+    fetch("/api/pass-status", { credentials: "same-origin", cache: "no-store" })
+      .then(async (res) => {
+        if (cancelled) return
+        if (res.status === 401) {
+          setClientAuth({ isAuthenticated: false, hasActivePass: false })
+          return
+        }
+        if (!res.ok) {
+          console.warn("[PyqStudentListingClient] /api/pass-status returned HTTP", res.status)
+          return
+        }
+        const data = (await res.json()) as { authenticated?: boolean; hasActivePass?: boolean }
+        if (!cancelled) {
+          setClientAuth({
+            isAuthenticated: Boolean(data.authenticated),
+            hasActivePass: Boolean(data.hasActivePass),
+          })
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.warn("[PyqStudentListingClient] failed to resolve /api/pass-status:", err)
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [resolveAuthClientSide])
+
+  const isAuthenticated = clientAuth ? clientAuth.isAuthenticated : initialIsAuthenticated
+  const hasActivePass = clientAuth ? clientAuth.hasActivePass : initialHasActivePass
+
+  const effectivePapers = useMemo(() => {
+    if (!hasActivePass) return initialPapers
+    return initialPapers.map((paper) => (paper.canAccess ? paper : { ...paper, canAccess: true }))
+  }, [initialPapers, hasActivePass])
+
   const hasLockedPapers = useMemo(
-    () => initialPapers.some((paper) => evaluatePyqLockState(paper) === "locked"),
-    [initialPapers]
+    () => effectivePapers.some((paper) => evaluatePyqLockState(paper) === "locked"),
+    [effectivePapers]
   )
   const {
     openPassCheckout,
@@ -115,7 +163,7 @@ export function PyqStudentListingClient({
   const [filterSheetOpen, setFilterSheetOpen] = useState(false)
 
   const filteredPapers = useMemo(() => {
-    return initialPapers
+    return effectivePapers
       .filter((paper) => {
         const query = search.trim().toLowerCase()
         const matchesSearch =
@@ -141,7 +189,7 @@ export function PyqStudentListingClient({
         if (sortBy === "downloads") return (b.downloadCount || 0) - (a.downloadCount || 0)
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       })
-  }, [initialPapers, search, selectedCategory, selectedStage, selectedAccess, sortBy])
+  }, [effectivePapers, search, selectedCategory, selectedStage, selectedAccess, sortBy])
 
   const mergedCards = useMemo(
     () =>

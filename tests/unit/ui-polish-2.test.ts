@@ -181,7 +181,7 @@ describe("UI polish 2 — no small right-most CTA under the launcher on phones",
 
     assert.match(myTests, /<Link href=\{item\.url\} className="w-full inline-flex/)
     assert.match(myLearning, /className="w-full py-2\.5 rounded-xl bg-\[#5B47FB\]/)
-    assert.match(courseCard, /className=\{`w-full py-2\.5 px-3 min-h-\[44px\]/)
+    assert.match(courseCard, /className=\{`(?:[^`]*\s)?w-full py-2\.5 px-3 min-h-\[44px\]/)
   })
 })
 

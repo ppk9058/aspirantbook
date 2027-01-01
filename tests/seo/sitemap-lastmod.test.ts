@@ -240,7 +240,7 @@ describe("BPSC solved pages expose complete social metadata", () => {
         assert.equal(m.robots, "index, follow")
       }
       const m70 = pages[0]
-      assert.equal(m70.openGraph?.title, "70th BPSC Prelims Solved Question Paper (Interactive + PDF)")
+      assert.equal(m70.openGraph?.title, "70th BPSC Prelims — Answers & Detailed Solutions")
       assert.equal(m70.openGraph?.url, `${BASE}/pyqs/70th-bpsc-prelims-solved`)
     } finally {
       prisma.solvedPaper.findUnique = origFindUnique

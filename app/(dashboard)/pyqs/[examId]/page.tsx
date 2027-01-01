@@ -12,11 +12,10 @@ import { PyqStudentListingClient } from "@/components/pyqs/PyqStudentListingClie
 import { SolvedPaperCompact } from "@/components/pyqs/solved/SolvedPaperCompact"
 import { findSolvedPaperMeta, isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
 import { loadSolvedPaperForRender } from "@/lib/pyqs/solved-paper-loader"
-import { SOLVED_PAPERS_REGISTRY } from "@/lib/pyqs/solved-papers"
+import { findMatchingSolvedPaper, SOLVED_PAPERS_REGISTRY, type SolvedPaperEntry } from "@/lib/pyqs/solved-papers"
 import Link from "next/link"
 import { ArrowLeft, BookOpen, AlertCircle, Sparkles, Layers } from "lucide-react"
-import { auth } from "@/auth"
-import { hasActivePass, isPaperPaid } from "@/lib/pyqs/pyq-access"
+import { isPaperPaid } from "@/lib/pyqs/pyq-access"
 
 import { Metadata } from "next"
 import { adaptPyqCategorySeo } from "@/lib/seo/adapters/pyqs"
@@ -24,14 +23,39 @@ import { adaptPyqCategorySeo } from "@/lib/seo/adapters/pyqs"
 export const revalidate = 3600
 export const dynamicParams = true
 
-function solvedPageOgTitle(slug: string, title: string): string {
+function solvedPageOgTitle(slug: string, title: string, shortTitle?: string): string {
   if (slug === "70th-bpsc-prelims-solved") {
-    return "70th BPSC Prelims Solved Question Paper (Interactive + PDF)"
+    return "70th BPSC Prelims — Answers & Detailed Solutions"
   }
   if (slug === "71st-bpsc-prelims-solved") {
-    return "71st BPSC Prelims Solved Question Paper (Interactive + PDF)"
+    return "71st BPSC Prelims — Answers & Detailed Solutions"
   }
-  return title
+  if (/answers?\s*(?:&|and)\s*solutions?/i.test(title)) {
+    return title
+  }
+  return `${shortTitle || title} — Answers & Detailed Solutions`
+}
+
+function toSolvedPaperEntry(sp: Awaited<ReturnType<typeof listPublishedSolvedPapers>>[number]): SolvedPaperEntry {
+  return {
+    slug: sp.slug,
+    examSlug: sp.exam.toLowerCase(),
+    examName: sp.exam.toUpperCase(),
+    year: sp.year,
+    stage: sp.stage.toUpperCase(),
+    title: sp.title,
+    shortTitle: sp.shortTitle,
+    description:
+      sp.description ||
+      `${sp.title} — ${sp.questionCount} questions with answers and detailed solutions.`,
+    href: `/pyqs/${sp.slug}`,
+    answerKeyHref: `/pyqs/${sp.slug}#quick-revision-key`,
+    pdfDownloadUrl: `/api/pyqs/solved/${sp.slug}/pdf`,
+    questionCount: sp.questionCount,
+    badgeLabel: `${sp.shortTitle} · Solved`,
+    isFree: true,
+    answerKeyStatus: sp.answerKeyStatus,
+  }
 }
 
 export async function generateStaticParams() {
@@ -53,7 +77,7 @@ export async function generateMetadata({
     const baseUrl = getBaseUrl()
     const enUrl = canonicalUrl(`/pyqs/${solvedMeta.slug}`, baseUrl) || `/pyqs/${solvedMeta.slug}`
     const hiEnabled = isPaperHindiEnabled(solvedMeta)
-    const ogTitle = solvedPageOgTitle(solvedMeta.slug, solvedMeta.title)
+    const ogTitle = solvedPageOgTitle(solvedMeta.slug, solvedMeta.title, solvedMeta.shortTitle)
     const desc = solvedMeta.description || `${solvedMeta.title} with answers and detailed explanations.`
     const ogImage = `${baseUrl || "https://aspirantbook.com"}/api/og?title=${encodeURIComponent(solvedMeta.shortTitle)}`
     return {
@@ -144,6 +168,33 @@ export default async function ExamCategoryDetailPage({
       url: enUrl,
       isAccessibleForFree: true,
     })
+    const solvedEntry = toSolvedPaperEntry(solvedMeta)
+    let officialPaper: { url: string; title: string } | null = null
+    try {
+      const candidatePapers = await prisma.pyqPaper.findMany({
+        where: {
+          status: "PUBLISHED",
+          category: { slug: solvedMeta.exam.toLowerCase() },
+        },
+        select: {
+          title: true,
+          slug: true,
+          year: true,
+          stage: true,
+          category: { select: { name: true, slug: true } },
+        },
+      })
+      const matched = candidatePapers.find((p) => findMatchingSolvedPaper(p, [solvedEntry]))
+      if (matched?.category?.slug && matched.slug) {
+        officialPaper = {
+          url: `/pyqs/${matched.category.slug}/${matched.slug}`,
+          title: matched.title,
+        }
+      }
+    } catch (err) {
+      console.warn(`[solved-paper] Could not look up official paper for "${solvedMeta.slug}":`, err)
+    }
+
     return (
       <>
         <SeoJsonLd schemas={[breadcrumbJsonLd, learningResourceJsonLd]} />
@@ -151,6 +202,8 @@ export default async function ExamCategoryDetailPage({
           paper={paper}
           hindiAvailable={isPaperHindiEnabled(solvedMeta)}
           pdfDownloadUrl={regEntry?.pdfDownloadUrl || `/api/pyqs/solved/${solvedMeta.slug}/pdf`}
+          officialPaperUrl={officialPaper?.url}
+          officialPaperTitle={officialPaper?.title}
         />
       </>
     )
@@ -180,42 +233,28 @@ export default async function ExamCategoryDetailPage({
     notFound()
   }
 
-  // Fetch real published papers for this category
-  const papers = await getAllPapers({
-    categoryId: category.id,
-    includeAllStatuses: false,
-  })
+  // Fetch real published papers and published solved papers from DB for this category
+  const [papers, publishedSolved] = await Promise.all([
+    getAllPapers({
+      categoryId: category.id,
+      includeAllStatuses: false,
+    }),
+    listPublishedSolvedPapers(category.slug),
+  ])
+  const solvedEntries: SolvedPaperEntry[] = publishedSolved.map(toSolvedPaperEntry)
 
-  const session = await auth()
-  const user = session?.user
-  const isAdmin = user?.role === "ADMIN"
-  const passActive = user?.id ? await hasActivePass(user.id) : false
-  const userUnlocks = user?.id && papers.some((p: any) => isPaperPaid(p.accessType))
-    ? new Set(
-        (
-          await prisma.pyqUnlock.findMany({
-            where: {
-              userId: user.id,
-              paperId: { in: papers.map((p: any) => p.id) },
-            },
-            select: { paperId: true },
-          })
-        ).map((u) => u.paperId)
-      )
-    : new Set<string>()
-
+  // Never call auth()/cookies()/headers() in this ISR route (revalidate = 3600):
+  // calling auth() throws DYNAMIC_SERVER_USAGE and causes a 500 on /pyqs/<exam>.
+  // Raw storage URLs are always stripped from the public cached payload; actual
+  // file access is enforced server-side in /api/pyqs/file/[paperId].
   const sanitizedPapers = papers.map((paper: any) => {
-    const isOwner = Boolean(user && user.role === "TEACHER" && paper.creatorId === user.id)
-    const isPrivileged = isAdmin || isOwner
     const isPaid = isPaperPaid(paper.accessType)
-    const canAccess = !isPaid || isPrivileged || passActive || userUnlocks.has(paper.id)
 
     return {
       ...paper,
-      canAccess,
-      // Strip raw storage URLs for non-privileged viewers to prevent payload leaks
-      paperPdfUrl: isPrivileged ? paper.paperPdfUrl : "",
-      solutionPdfUrl: isPrivileged ? paper.solutionPdfUrl : null,
+      canAccess: !isPaid,
+      paperPdfUrl: "",
+      solutionPdfUrl: null,
     }
   })
 
@@ -301,8 +340,10 @@ export default async function ExamCategoryDetailPage({
       <PyqStudentListingClient
         initialPapers={sanitizedPapers as any}
         categories={[{ id: category.id, name: category.name, slug: category.slug, badgeColor: category.badgeColor }]}
-        isAuthenticated={Boolean(user)}
-        hasActivePass={passActive}
+        isAuthenticated={false}
+        hasActivePass={false}
+        resolveAuthClientSide
+        solvedPapers={solvedEntries}
       />
     </div>
   )
