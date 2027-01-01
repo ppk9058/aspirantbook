@@ -104,13 +104,31 @@ export async function POST(req: Request) {
       )
     }
 
+    const rawOverrides = formData.get("categoryOverrides") as string | null
+    if (rawOverrides && doc && Array.isArray(doc.questions)) {
+      let overrides: Record<string, { subject?: string; topic?: string; subTopic?: string }> = {}
+      try {
+        overrides = JSON.parse(rawOverrides)
+      } catch {
+        return NextResponse.json({ error: "Invalid categoryOverrides JSON." }, { status: 400 })
+      }
+      const { applyCategoryOverrides } = await import("@/lib/pyqs/solved-category-overrides")
+      doc.questions = applyCategoryOverrides(doc.questions, overrides)
+    }
+
     const result = await publishSolvedPaperFromDocument(doc, { status: publishStatus })
+    const { clearExamSolvedIndexCache } = await import("@/lib/pyqs/subject-index")
+    clearExamSolvedIndexCache(result.exam)
 
     // Revalidate all public surfaces so published papers show up with zero redeploy
     revalidatePath("/pyqs")
     revalidatePath(`/pyqs/${result.exam}`)
     revalidatePath(`/pyqs/${result.slug}`)
     revalidatePath(`/pyqs/${result.slug}/hi`)
+    revalidatePath(`/pyqs/${result.exam}/subject/[subject]`, "page")
+    revalidatePath(`/pyqs/${result.exam}/subject/[subject]/[topic]`, "page")
+    revalidatePath("/pyqs/[examId]/subject/[subject]", "page")
+    revalidatePath("/pyqs/[examId]/subject/[subject]/[topic]", "page")
     revalidatePath("/bpsc")
     revalidatePath("/sitemap.xml")
 

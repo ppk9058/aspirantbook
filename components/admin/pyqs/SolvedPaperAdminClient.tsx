@@ -16,6 +16,16 @@ import {
   Upload,
 } from "lucide-react"
 import type { SolvedAdminStatus } from "@/lib/pyqs/solved-admin-service"
+import {
+  updateQueuedItemOverride,
+  type CategoryOverride,
+  type CategoryOverrideMap,
+} from "@/lib/pyqs/solved-category-overrides"
+import {
+  QuestionCategoryEditor,
+  type PreviewCategoryQuestion,
+  type PreviewTaxonomyInfo,
+} from "./QuestionCategoryEditor"
 
 interface PreviewResponse {
   valid: boolean
@@ -32,12 +42,23 @@ interface PreviewResponse {
     rawKb: number
     gzipKb: number
   }
+  taxonomyStats?: {
+    total: number
+    uncategorisedOrMissing: number
+    unknownCount: number
+  }
+  taxonomy?: PreviewTaxonomyInfo | null
+  allQuestions?: PreviewCategoryQuestion[]
   sampleQuestions: Array<{
     number: number
     question: string
     options: Array<{ letter: string; text: string }>
     answer: string
     explanationPreview: string
+    subject?: string
+    topic?: string
+    subTopic?: string
+    taxonomyWarning?: string
   }>
   meta: Record<string, any> | null
 }
@@ -54,12 +75,17 @@ interface QueuedPaperItem {
   message: string | null
   questionCount?: number
   gzipKb?: number
+  previewQuestions?: PreviewCategoryQuestion[]
+  taxonomy?: PreviewTaxonomyInfo | null
+  categoryOverrides?: CategoryOverrideMap
+  categoryFilter?: "all" | "issues"
+  expanded?: boolean
 }
 
 const SAMPLE_CSV_TEMPLATE = [
-  "number,sectionCode,sectionTitleEn,titleEn,questionEn,optionAEn,optionBEn,optionCEn,optionDEn,optionEEn,correctAnswers,correctAnswerDisplayEn,isDeleted,explanationEn",
-  '1,GS,General Studies,Election Commission Article,Which Article deals with the Election Commission of India?,Article 280,Article 315,Article 324,Article 356,,C,(C) Article 324,false,Article 324 vests superintendence of elections in the Election Commission.',
-  '2,GS,General Studies,Deleted Sample,Sample dropped question?,Option A,Option B,Option C,Option D,,DELETED,DELETED,true,Dropped after final objection review.',
+  "number,sectionCode,sectionTitleEn,subject,topic,subTopic,titleEn,questionEn,optionAEn,optionBEn,optionCEn,optionDEn,optionEEn,correctAnswers,correctAnswerDisplayEn,isDeleted,explanationEn",
+  '1,GS,General Studies,Polity,constitutional and statutory bodies,,Election Commission Article,Which Article deals with the Election Commission of India?,Article 280,Article 315,Article 324,Article 356,,C,(C) Article 324,false,Article 324 vests superintendence of elections in the Election Commission.',
+  '2,GS,General Studies,Uncategorised,Uncategorised,,Deleted Sample,Sample dropped question?,Option A,Option B,Option C,Option D,,DELETED,DELETED,true,Dropped after final objection review.',
 ].join("\n")
 
 function deriveMetaFromFilename(filename: string, defaultExam: string, defaultStage: string, defaultYear: string) {
@@ -101,6 +127,8 @@ export function SolvedPaperAdminClient({
   const [file, setFile] = useState<File | null>(null)
   const [queue, setQueue] = useState<QueuedPaperItem[]>([])
   const [batchRunning, setBatchRunning] = useState(false)
+  const [categoryOverrides, setCategoryOverrides] = useState<Record<string, CategoryOverride>>({})
+  const [categoryFilter, setCategoryFilter] = useState<"all" | "issues">("all")
   const fileRef = useRef<HTMLInputElement | null>(null)
 
   const [slug, setSlug] = useState("")
@@ -163,6 +191,10 @@ export function SolvedPaperAdminClient({
       })
     )
     fd.append("status", publishStatus)
+    const itemOverrides = item.categoryOverrides
+    if (itemOverrides && Object.keys(itemOverrides).length > 0) {
+      fd.append("categoryOverrides", JSON.stringify(itemOverrides))
+    }
     return fd
   }
 
@@ -192,6 +224,16 @@ export function SolvedPaperAdminClient({
             continue
           }
           if (data.valid) validCount += 1
+          const itemOverrides: CategoryOverrideMap = {}
+          if (Array.isArray(data.allQuestions)) {
+            for (const aq of data.allQuestions) {
+              itemOverrides[String(aq.number)] = {
+                subject: aq.subject || "",
+                topic: aq.topic || "",
+                subTopic: aq.subTopic || "",
+              }
+            }
+          }
           setQueue((prev) =>
             prev.map((q) =>
               q.id === item.id
@@ -200,6 +242,10 @@ export function SolvedPaperAdminClient({
                     state: data.valid ? "valid" : "invalid",
                     questionCount: data.stats?.questionCount ?? 0,
                     gzipKb: data.stats?.gzipKb ?? 0,
+                    previewQuestions: Array.isArray(data.allQuestions) ? data.allQuestions : [],
+                    taxonomy: data.taxonomy ?? null,
+                    categoryOverrides: itemOverrides,
+                    categoryFilter: "all",
                     message: data.valid
                       ? `${data.stats?.questionCount ?? 0} Qs (${data.stats?.gzipKb ?? 0} KB gz)`
                       : (data.errors?.[0] || "Validation errors found"),
@@ -329,6 +375,9 @@ export function SolvedPaperAdminClient({
       })
     )
     fd.append("status", publishStatus)
+    if (Object.keys(categoryOverrides).length > 0) {
+      fd.append("categoryOverrides", JSON.stringify(categoryOverrides))
+    }
     return fd
   }
 
@@ -336,6 +385,8 @@ export function SolvedPaperAdminClient({
     setErrorMsg(null)
     setSuccessMsg(null)
     setPreview(null)
+    setCategoryOverrides({})
+    setCategoryFilter("all")
     if (!file) {
       setErrorMsg("Please select a .md, .json, or .csv file first.")
       return
@@ -351,6 +402,17 @@ export function SolvedPaperAdminClient({
         throw new Error(data.error || "Preview failed.")
       }
       setPreview(data)
+      if (Array.isArray(data.allQuestions)) {
+        const next: Record<string, CategoryOverride> = {}
+        for (const q of data.allQuestions) {
+          next[String(q.number)] = {
+            subject: q.subject || "",
+            topic: q.topic || "",
+            subTopic: q.subTopic || "",
+          }
+        }
+        setCategoryOverrides(next)
+      }
       if (data.valid) {
         setSuccessMsg(
           `Validation passed: ${data.stats.questionCount ?? 0} questions (${data.stats.gzipKb} KB gzipped). Ready to publish.`
@@ -712,6 +774,7 @@ export function SolvedPaperAdminClient({
                     <th className="p-2.5 font-semibold">Year</th>
                     <th className="p-2.5 font-semibold">Title</th>
                     <th className="p-2.5 font-semibold">Status</th>
+                    <th className="p-2.5 font-semibold">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -787,11 +850,63 @@ export function SolvedPaperAdminClient({
                           <div className="mt-1 text-[11px] text-muted-foreground">{item.message}</div>
                         )}
                       </td>
+                      <td className="p-2.5 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
+                          {item.previewQuestions && item.previewQuestions.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setQueue((prev) =>
+                                  prev.map((q) =>
+                                    q.id === item.id ? { ...q, expanded: !q.expanded } : q
+                                  )
+                                )
+                              }
+                              className="rounded-md border border-border bg-background px-2 py-1 text-[11px] font-semibold text-foreground hover:bg-muted"
+                            >
+                              {item.expanded ? "Hide" : "Edit categories"}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setQueue((prev) => prev.filter((q) => q.id !== item.id))}
+                            className="rounded-md border border-border bg-background px-2 py-1 text-[11px] font-semibold text-destructive hover:bg-destructive/10"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            {queue
+              .filter((item) => item.expanded && item.previewQuestions && item.previewQuestions.length > 0)
+              .map((item) => (
+                <div
+                  key={`editor-${item.id}`}
+                  className="rounded-xl border border-border bg-card p-4"
+                >
+                  <QuestionCategoryEditor
+                    heading={`Categories for ${item.file.name} (${item.previewQuestions!.length} Qs)`}
+                    questions={item.previewQuestions!}
+                    taxonomy={item.taxonomy ?? null}
+                    overrides={item.categoryOverrides || {}}
+                    filter={item.categoryFilter || "all"}
+                    onFilterChange={(nextFilter) =>
+                      setQueue((prev) =>
+                        prev.map((q) =>
+                          q.id === item.id ? { ...q, categoryFilter: nextFilter } : q
+                        )
+                      )
+                    }
+                    onChangeOverride={(qNum, nextOv) =>
+                      setQueue((prev) => updateQueuedItemOverride(prev, item.id, qNum, nextOv))
+                    }
+                  />
+                </div>
+              ))}
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
@@ -969,6 +1084,22 @@ export function SolvedPaperAdminClient({
                 </div>
               ))}
             </div>
+          )}
+
+          {preview.allQuestions && preview.allQuestions.length > 0 && (
+            <QuestionCategoryEditor
+              questions={preview.allQuestions}
+              taxonomy={preview.taxonomy ?? null}
+              overrides={categoryOverrides}
+              filter={categoryFilter}
+              onFilterChange={setCategoryFilter}
+              onChangeOverride={(qNum, nextOv) =>
+                setCategoryOverrides((prev) => ({
+                  ...prev,
+                  [String(qNum)]: nextOv,
+                }))
+              }
+            />
           )}
         </section>
       )}

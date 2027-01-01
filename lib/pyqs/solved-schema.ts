@@ -164,6 +164,9 @@ export const SolvedQuestionUnifiedSchema = z.object({
   cautionNote: LocalizedTextSchema.optional(),
   quickRevTopic: LocalizedTextSchema.optional(),
   quickRevNote: LocalizedTextSchema.optional(),
+  subject: z.string().min(1).optional(),
+  topic: z.string().min(1).optional(),
+  subTopic: z.string().min(1).optional(),
 })
 
 export const SolvedPaperDocumentSchema = z.object({
@@ -618,6 +621,9 @@ export function extractSingleLanguagePaper(
       ...(q.cautionNote && pickOpt(q.cautionNote) ? { cautionNote: pickOpt(q.cautionNote) } : {}),
       ...(q.quickRevTopic && pickOpt(q.quickRevTopic) ? { quickRevTopic: pickOpt(q.quickRevTopic) } : {}),
       ...(q.quickRevNote && pickOpt(q.quickRevNote) ? { quickRevNote: pickOpt(q.quickRevNote) } : {}),
+      ...(q.subject ? { subject: q.subject } : {}),
+      ...(q.topic ? { topic: q.topic } : {}),
+      ...(q.subTopic ? { subTopic: q.subTopic } : {}),
     })),
   }
 }

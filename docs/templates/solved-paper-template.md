@@ -6,11 +6,14 @@ Upload the `.md` file at **`/admin/pyqs/solved`**, fill the metadata form, previ
 - Start each question with `Q1. ...` (or `### Q1. ...`).
 - Use `(A)` through `(D)` or `(E)` on separate lines for options.
 - Add `Answer: (C)` (or `Answer: DELETED` for cancelled questions).
+- Optional taxonomy lines per question: `Subject: ...`, `Topic: ...`, `Sub-topic: ...` (validated against the exam taxonomy in the admin preview).
 - Everything after `Answer:` becomes the structured explanation (paragraphs, `-` bullets, Markdown tables, and inline `\(...\)` or block `\[...\]` math are all supported and converted cleanly to readable Unicode).
 
 ---
 
 Q1. Which Article of the Indian Constitution deals with the Election Commission of India?
+Subject: Polity
+Topic: constitutional and statutory bodies
 (A) Article 280
 (B) Article 315
 (C) Article 324
@@ -33,6 +36,9 @@ Article 324 vests the superintendence, direction and control of elections to Par
 | Article 324 | Election Commission of India |
 
 Q2. Evaluate \(\frac{(598 + 479)^2 - (598 - 479)^2}{598 \times 479}\):
+Subject: Maths & Reasoning
+Topic: Quantitative Aptitude & Reasoning
+Sub-topic: Algebra & Equations
 (A) 4
 (B) 8
 (C) 10

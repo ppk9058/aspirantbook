@@ -1,0 +1,366 @@
+{
+  "exam": "bpsc",
+  "examName": "BPSC",
+  "subjects": [
+    {
+      "slug": "bihar-special",
+      "name": "Bihar Special",
+      "chipField": "topic",
+      "topics": [
+        {
+          "slug": "freedom-struggle",
+          "name": "freedom struggle"
+        },
+        {
+          "slug": "formation-governors-ministries",
+          "name": "formation, Governors, ministries"
+        },
+        {
+          "slug": "economic-survey-budget-schemes",
+          "name": "Economic Survey, Budget, schemes"
+        },
+        {
+          "slug": "industries-minerals-power",
+          "name": "industries, minerals, power"
+        },
+        {
+          "slug": "census-literacy-human-development",
+          "name": "Census, literacy, human development"
+        },
+        {
+          "slug": "champaran-and-kisan-sabha",
+          "name": "Champaran and Kisan Sabha"
+        },
+        {
+          "slug": "ancient-and-medieval",
+          "name": "ancient and medieval"
+        },
+        {
+          "slug": "physiography-and-districts",
+          "name": "physiography and districts"
+        },
+        {
+          "slug": "rivers-canals-wetlands",
+          "name": "rivers, canals, wetlands"
+        },
+        {
+          "slug": "forests-and-sanctuaries",
+          "name": "forests and sanctuaries"
+        },
+        {
+          "slug": "current-affairs-awards-sports-appointments",
+          "name": "current affairs, awards, sports, appointments"
+        },
+        {
+          "slug": "art-culture-institutions",
+          "name": "art, culture, institutions"
+        }
+      ]
+    },
+    {
+      "slug": "history-culture",
+      "name": "History & Culture",
+      "chipField": "topic",
+      "topics": [
+        {
+          "slug": "indus-vedic-buddhism-jainism",
+          "name": "Indus, Vedic, Buddhism, Jainism"
+        },
+        {
+          "slug": "magadha-and-mauryas",
+          "name": "Magadha and Mauryas"
+        },
+        {
+          "slug": "post-mauryas-guptas-palas-cholas",
+          "name": "post-Mauryas, Guptas, Palas, Cholas"
+        },
+        {
+          "slug": "delhi-sultanate",
+          "name": "Delhi Sultanate"
+        },
+        {
+          "slug": "mughals-and-regional-kingdoms",
+          "name": "Mughals and regional kingdoms"
+        },
+        {
+          "slug": "bhakti-and-sufi",
+          "name": "Bhakti and Sufi"
+        },
+        {
+          "slug": "1857-and-british-expansion",
+          "name": "1857 and British expansion"
+        },
+        {
+          "slug": "governors-general-and-viceroys",
+          "name": "Governors-General and Viceroys"
+        },
+        {
+          "slug": "socio-religious-reforms",
+          "name": "socio-religious reforms"
+        },
+        {
+          "slug": "moderates-extremists-swadeshi",
+          "name": "Moderates, Extremists, Swadeshi"
+        },
+        {
+          "slug": "gandhi-non-cooperation-swaraj-party",
+          "name": "Gandhi, Non-Cooperation, Swaraj Party"
+        },
+        {
+          "slug": "revolutionaries",
+          "name": "revolutionaries"
+        },
+        {
+          "slug": "peasant-tribal-labour-movements",
+          "name": "peasant, tribal, labour movements"
+        },
+        {
+          "slug": "1930-42",
+          "name": "1930-42"
+        },
+        {
+          "slug": "1942-47",
+          "name": "1942-47"
+        },
+        {
+          "slug": "newspapers-books-freedom-fighters",
+          "name": "newspapers, books, freedom fighters"
+        },
+        {
+          "slug": "literature-languages-awards",
+          "name": "literature, languages, awards"
+        },
+        {
+          "slug": "art-architecture-and-heritage",
+          "name": "art, architecture and heritage"
+        },
+        {
+          "slug": "world-history-and-general-culture",
+          "name": "world history and general culture"
+        }
+      ]
+    },
+    {
+      "slug": "general-science",
+      "name": "General Science",
+      "chipField": "topic",
+      "topics": [
+        {
+          "slug": "plants",
+          "name": "plants"
+        },
+        {
+          "slug": "motion-force-gravitation",
+          "name": "motion, force, gravitation"
+        },
+        {
+          "slug": "human-body",
+          "name": "human body"
+        },
+        {
+          "slug": "acids-bases-salts",
+          "name": "acids, bases, salts"
+        },
+        {
+          "slug": "atoms-and-metals",
+          "name": "atoms and metals"
+        },
+        {
+          "slug": "diseases-and-immunity",
+          "name": "diseases and immunity"
+        },
+        {
+          "slug": "electricity-and-magnetism",
+          "name": "electricity and magnetism"
+        },
+        {
+          "slug": "light-and-em-waves",
+          "name": "light and EM waves"
+        },
+        {
+          "slug": "carbon-compounds-polymers-drugs",
+          "name": "carbon compounds, polymers, drugs"
+        },
+        {
+          "slug": "computers-and-ai",
+          "name": "computers and AI"
+        },
+        {
+          "slug": "matter-gases-reactions",
+          "name": "matter, gases, reactions"
+        },
+        {
+          "slug": "heat-sound-waves",
+          "name": "heat, sound, waves"
+        },
+        {
+          "slug": "space-and-missiles",
+          "name": "space and missiles"
+        },
+        {
+          "slug": "everyday-chemistry",
+          "name": "everyday chemistry"
+        },
+        {
+          "slug": "cell-and-genetics",
+          "name": "cell and genetics"
+        }
+      ]
+    },
+    {
+      "slug": "polity",
+      "name": "Polity",
+      "chipField": "topic",
+      "topics": [
+        {
+          "slug": "acts-and-constituent-assembly",
+          "name": "Acts and Constituent Assembly"
+        },
+        {
+          "slug": "preamble-amendments-schedules",
+          "name": "Preamble, amendments, Schedules"
+        },
+        {
+          "slug": "fundamental-rights-and-dpsp",
+          "name": "Fundamental Rights and DPSP"
+        },
+        {
+          "slug": "parliament",
+          "name": "Parliament"
+        },
+        {
+          "slug": "president-pm-ministers",
+          "name": "President, PM, ministers"
+        },
+        {
+          "slug": "state-government-and-legislature",
+          "name": "State government and legislature"
+        },
+        {
+          "slug": "federalism-citizenship-emergency",
+          "name": "federalism, citizenship, emergency"
+        },
+        {
+          "slug": "judiciary",
+          "name": "judiciary"
+        },
+        {
+          "slug": "constitutional-and-statutory-bodies",
+          "name": "constitutional and statutory bodies"
+        },
+        {
+          "slug": "panchayati-raj",
+          "name": "Panchayati Raj"
+        }
+      ]
+    },
+    {
+      "slug": "geography",
+      "name": "Geography",
+      "chipField": "topic",
+      "topics": [
+        {
+          "slug": "india-physical",
+          "name": "India physical"
+        },
+        {
+          "slug": "indian-rivers-and-lakes",
+          "name": "Indian rivers and lakes"
+        },
+        {
+          "slug": "india-minerals-industry-ports",
+          "name": "India minerals, industry, ports"
+        },
+        {
+          "slug": "population-and-census",
+          "name": "population and Census"
+        },
+        {
+          "slug": "earth-and-landforms",
+          "name": "Earth and landforms"
+        },
+        {
+          "slug": "climate-and-oceans",
+          "name": "climate and oceans"
+        },
+        {
+          "slug": "world-physical",
+          "name": "world physical"
+        },
+        {
+          "slug": "world-economy-and-people",
+          "name": "world economy and people"
+        },
+        {
+          "slug": "world-places-in-news",
+          "name": "world places in news"
+        }
+      ]
+    },
+    {
+      "slug": "economy-environment",
+      "name": "Economy & Environment",
+      "chipField": "topic",
+      "topics": [
+        {
+          "slug": "money-banking-inflation",
+          "name": "money, banking, inflation"
+        },
+        {
+          "slug": "public-finance-and-budget",
+          "name": "public finance and Budget"
+        },
+        {
+          "slug": "trade-fdi-global-bodies",
+          "name": "trade, FDI, global bodies"
+        },
+        {
+          "slug": "industry-and-infrastructure",
+          "name": "industry and infrastructure"
+        },
+        {
+          "slug": "agriculture-and-land-reforms",
+          "name": "agriculture and land reforms"
+        },
+        {
+          "slug": "income-poverty-unemployment",
+          "name": "income, poverty, unemployment"
+        },
+        {
+          "slug": "schemes-reports-indices",
+          "name": "schemes, reports, indices"
+        },
+        {
+          "slug": "biodiversity-and-conservation",
+          "name": "biodiversity and conservation"
+        },
+        {
+          "slug": "climate-and-pollution",
+          "name": "climate and pollution"
+        }
+      ]
+    },
+    {
+      "slug": "current-affairs",
+      "name": "Current Affairs",
+      "chipField": "subTopic",
+      "topics": [
+        {
+          "slug": "current-affairs",
+          "name": "Current Affairs"
+        }
+      ]
+    },
+    {
+      "slug": "maths-reasoning",
+      "name": "Maths & Reasoning",
+      "chipField": "subTopic",
+      "topics": [
+        {
+          "slug": "quantitative-aptitude-reasoning",
+          "name": "Quantitative Aptitude & Reasoning"
+        }
+      ]
+    }
+  ]
+}
