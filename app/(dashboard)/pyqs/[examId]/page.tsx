@@ -15,8 +15,7 @@ import { loadSolvedPaperForRender } from "@/lib/pyqs/solved-paper-loader"
 import { findMatchingSolvedPaper, SOLVED_PAPERS_REGISTRY, type SolvedPaperEntry } from "@/lib/pyqs/solved-papers"
 import Link from "next/link"
 import { ArrowLeft, BookOpen, AlertCircle, Sparkles, Layers } from "lucide-react"
-import { auth } from "@/auth"
-import { hasActivePass, isPaperPaid } from "@/lib/pyqs/pyq-access"
+import { isPaperPaid } from "@/lib/pyqs/pyq-access"
 
 import { Metadata } from "next"
 import { adaptPyqCategorySeo } from "@/lib/seo/adapters/pyqs"
@@ -244,36 +243,18 @@ export default async function ExamCategoryDetailPage({
   ])
   const solvedEntries: SolvedPaperEntry[] = publishedSolved.map(toSolvedPaperEntry)
 
-  const session = await auth()
-  const user = session?.user
-  const isAdmin = user?.role === "ADMIN"
-  const passActive = user?.id ? await hasActivePass(user.id) : false
-  const userUnlocks = user?.id && papers.some((p: any) => isPaperPaid(p.accessType))
-    ? new Set(
-        (
-          await prisma.pyqUnlock.findMany({
-            where: {
-              userId: user.id,
-              paperId: { in: papers.map((p: any) => p.id) },
-            },
-            select: { paperId: true },
-          })
-        ).map((u) => u.paperId)
-      )
-    : new Set<string>()
-
+  // Never call auth()/cookies()/headers() in this ISR route (revalidate = 3600):
+  // calling auth() throws DYNAMIC_SERVER_USAGE and causes a 500 on /pyqs/<exam>.
+  // Raw storage URLs are always stripped from the public cached payload; actual
+  // file access is enforced server-side in /api/pyqs/file/[paperId].
   const sanitizedPapers = papers.map((paper: any) => {
-    const isOwner = Boolean(user && user.role === "TEACHER" && paper.creatorId === user.id)
-    const isPrivileged = isAdmin || isOwner
     const isPaid = isPaperPaid(paper.accessType)
-    const canAccess = !isPaid || isPrivileged || passActive || userUnlocks.has(paper.id)
 
     return {
       ...paper,
-      canAccess,
-      // Strip raw storage URLs for non-privileged viewers to prevent payload leaks
-      paperPdfUrl: isPrivileged ? paper.paperPdfUrl : "",
-      solutionPdfUrl: isPrivileged ? paper.solutionPdfUrl : null,
+      canAccess: !isPaid,
+      paperPdfUrl: "",
+      solutionPdfUrl: null,
     }
   })
 
@@ -359,8 +340,9 @@ export default async function ExamCategoryDetailPage({
       <PyqStudentListingClient
         initialPapers={sanitizedPapers as any}
         categories={[{ id: category.id, name: category.name, slug: category.slug, badgeColor: category.badgeColor }]}
-        isAuthenticated={Boolean(user)}
-        hasActivePass={passActive}
+        isAuthenticated={false}
+        hasActivePass={false}
+        resolveAuthClientSide
         solvedPapers={solvedEntries}
       />
     </div>
