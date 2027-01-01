@@ -56,6 +56,15 @@ ARG NEXT_PUBLIC_TWITTER_URL
 ARG NEXT_PUBLIC_YOUTUBE_URL
 RUN npx prisma generate && npm run build
 
+# 2b. Install Prisma CLI (with all dependencies) at the project's exact version
+FROM base AS prisma-cli
+WORKDIR /prisma-cli
+COPY package-lock.json /tmp/app-package-lock.json
+RUN PRISMA_VERSION="$(node -p "require('/tmp/app-package-lock.json').packages['node_modules/prisma'].version")" \
+  && rm /tmp/app-package-lock.json \
+  && npm init -y >/dev/null \
+  && npm install --save-exact --omit=dev --no-audit --no-fund "prisma@${PRISMA_VERSION}"
+
 # 3. Production runner
 FROM base AS runner
 WORKDIR /app
@@ -74,9 +83,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/prisma/schema.prisma ./prisma/schema.prisma
 COPY --from=builder --chown=nextjs:nodejs /app/prisma/migrations ./prisma/migrations
-COPY --from=deps --chown=nextjs:nodejs /app/node_modules/prisma ./node_modules/prisma
-COPY --from=deps --chown=nextjs:nodejs /app/node_modules/@prisma/engines ./node_modules/@prisma/engines
-COPY --from=deps --chown=nextjs:nodejs /app/node_modules/.bin/prisma ./node_modules/.bin/prisma
+COPY --from=prisma-cli --chown=nextjs:nodejs /prisma-cli /opt/prisma-cli
 COPY --chown=nextjs:nodejs docker-entrypoint.sh ./docker-entrypoint.sh
 RUN chmod +x ./docker-entrypoint.sh
 
