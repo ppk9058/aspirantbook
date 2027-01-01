@@ -125,4 +125,177 @@ describe("PYQ Browse by Subject taxonomy & templates", () => {
       "Taxonomy lines should not leak into question stem"
     )
   })
+
+  it("never caches a partial index when one paper load fails, and recovers on next call", async () => {
+    const { clearExamSolvedIndexCache, getExamSolvedIndex } = await import(
+      "@/lib/pyqs/subject-index"
+    )
+    const { loadSolvedPaperForRender } = await import("@/lib/pyqs/solved-paper-loader")
+    clearExamSolvedIndexCache("bpsc")
+
+    const fakePublished = [
+      {
+        slug: "71st-bpsc-prelims-solved",
+        exam: "bpsc",
+        stage: "PRELIMS",
+        year: 2025,
+        title: "71st BPSC Prelims",
+        shortTitle: "71st BPSC",
+        description: null,
+        languages: ["en"],
+        questionCount: 150,
+        sourceType: "OFFICIAL" as const,
+        answerKeyStatus: "PROVISIONAL" as const,
+        r2Key: null,
+        r2KeyHi: null,
+        r2PdfKey: null,
+        contentVersion: 1,
+        status: "PUBLISHED" as const,
+        updatedAt: new Date("2026-01-01T00:00:00Z"),
+        fromFallback: true,
+      },
+      {
+        slug: "70th-bpsc-prelims-solved",
+        exam: "bpsc",
+        stage: "PRELIMS",
+        year: 2024,
+        title: "70th BPSC Prelims",
+        shortTitle: "70th BPSC",
+        description: null,
+        languages: ["en"],
+        questionCount: 150,
+        sourceType: "OFFICIAL" as const,
+        answerKeyStatus: "PROVISIONAL" as const,
+        r2Key: null,
+        r2KeyHi: null,
+        r2PdfKey: null,
+        contentVersion: 1,
+        status: "PUBLISHED" as const,
+        updatedAt: new Date("2026-01-01T00:00:00Z"),
+        fromFallback: true,
+      },
+    ]
+
+    let shouldFail70th = true
+    await assert.rejects(
+      () =>
+        getExamSolvedIndex("bpsc", {
+          listPublished: async () => fakePublished,
+          loadPaper: async (args) => {
+            if (shouldFail70th && args.slug === "70th-bpsc-prelims-solved") {
+              throw new Error("Simulated R2 timeout")
+            }
+            return loadSolvedPaperForRender(args)
+          },
+        }),
+      /Simulated R2 timeout/
+    )
+
+    shouldFail70th = false
+    const recovered = await getExamSolvedIndex("bpsc", {
+      listPublished: async () => fakePublished,
+      loadPaper: loadSolvedPaperForRender,
+    })
+    assert.ok(recovered)
+    assert.equal(recovered.papers.length, 2)
+    assert.equal(recovered.totalQuestions, 300)
+    clearExamSolvedIndexCache("bpsc")
+  })
+
+  it("preserves subject/topic/subTopic for both EN and HI extracted payloads", async () => {
+    const { extractSingleLanguagePaper } = await import("@/lib/pyqs/solved-schema")
+    const doc = {
+      schemaVersion: 1 as const,
+      meta: {
+        slug: "bilingual-test",
+        exam: "bpsc",
+        stage: "PRELIMS",
+        year: 2026,
+        title: { en: "Test Paper", hi: "परीक्षा पत्र" },
+        shortTitle: { en: "Test", hi: "परीक्षा" },
+        languages: ["en", "hi"] as Array<"en" | "hi">,
+        sourceType: "OFFICIAL" as const,
+        answerKeyStatus: "FINAL" as const,
+        contentVersion: 1,
+        status: "PUBLISHED" as const,
+      },
+      sections: [{ code: "GS", title: { en: "GS", hi: "GS" }, start: 1, end: 1, count: 1 }],
+      passages: [],
+      questions: [
+        {
+          number: 1,
+          sectionCode: "GS",
+          title: { en: "Q1", hi: "प्र1" },
+          question: { en: "Question?", hi: "प्रश्न?" },
+          options: [
+            { letter: "A" as const, text: { en: "A", hi: "ए" } },
+            { letter: "B" as const, text: { en: "B", hi: "बी" } },
+            { letter: "C" as const, text: { en: "C", hi: "सी" } },
+            { letter: "D" as const, text: { en: "D", hi: "डी" } },
+          ],
+          correctAnswers: ["A" as const],
+          isDeleted: false,
+          isMultipleCorrect: false,
+          explanation: [],
+          optionNotes: [],
+          subject: "Bihar Special",
+          topic: "ancient and medieval",
+          subTopic: "Magadha",
+        },
+      ],
+    }
+    const en = extractSingleLanguagePaper(doc, "en")
+    const hi = extractSingleLanguagePaper(doc, "hi")
+    assert.equal((en.questions[0] as any).subject, "Bihar Special")
+    assert.equal((en.questions[0] as any).topic, "ancient and medieval")
+    assert.equal((hi.questions[0] as any).subject, "Bihar Special")
+    assert.equal((hi.questions[0] as any).topic, "ancient and medieval")
+    assert.equal((hi.questions[0] as any).subTopic, "Magadha")
+  })
+
+  it("isolates category overrides across two queued papers, including remove and re-add", async () => {
+    const { applyCategoryOverrides, updateQueuedItemOverride } = await import(
+      "@/lib/pyqs/solved-category-overrides"
+    )
+    const initialQueue: Array<{
+      id: string
+      slug: string
+      categoryOverrides: Record<string, { subject: string; topic: string; subTopic: string }>
+    }> = [
+      { id: "item-1", slug: "paper-a", categoryOverrides: { "1": { subject: "Polity", topic: "Parliament", subTopic: "" } } },
+      { id: "item-2", slug: "paper-b", categoryOverrides: { "1": { subject: "Geography", topic: "India physical", subTopic: "" } } },
+    ]
+
+    // Edit paper-a Q1 and paper-b Q1 independently
+    let queue = updateQueuedItemOverride(initialQueue, "item-1", 1, {
+      subject: "Bihar Special",
+      topic: "ancient and medieval",
+      subTopic: "Magadha",
+    })
+    queue = updateQueuedItemOverride(queue, "item-2", 1, {
+      subject: "Current Affairs",
+      topic: "Current Affairs",
+      subTopic: "Sports",
+    })
+
+    // Remove paper-a and re-add a fresh entry with same slug
+    queue = queue.filter((q) => q.id !== "item-1")
+    queue = [...queue, { id: "item-3", slug: "paper-a", categoryOverrides: {} }]
+
+    const paperAOut = applyCategoryOverrides(
+      [{ number: 1, subject: "Uncategorised", topic: "Uncategorised" } as { number: number; subject?: string; topic?: string; subTopic?: string }],
+      queue.find((q) => q.id === "item-3")!.categoryOverrides
+    )
+    const paperBOut = applyCategoryOverrides(
+      [{ number: 1, subject: "Geography", topic: "India physical" } as { number: number; subject?: string; topic?: string; subTopic?: string }],
+      queue.find((q) => q.id === "item-2")!.categoryOverrides
+    )
+
+    // Re-added paper-a has clean overrides (does NOT inherit removed item-1 or paper-b overrides)
+    assert.equal(paperAOut[0].subject, "Uncategorised")
+    // paper-b retained its own exact overrides untouched
+    assert.equal(paperBOut[0].subject, "Current Affairs")
+    assert.equal(paperBOut[0].topic, "Current Affairs")
+    assert.equal(paperBOut[0].subTopic, "Sports")
+  })
 })

@@ -1,11 +1,27 @@
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
+import type { DiagramType } from "@/data/pyq-solved/types"
 import type {
   ExamSolvedIndex,
   IndexedQuestionItem,
   SubjectCardSummary,
   SubjectChipSummary,
 } from "@/lib/pyqs/subject-index"
+import { buildSolutionHtml, buildStemHtml } from "./SolvedPaperCompact"
+import { SolvedPaperDiagram } from "./SolvedPaperDiagram"
+
+function formatKeyStatusBadge(status: IndexedQuestionItem["answerKeyStatus"]): string {
+  switch (status) {
+    case "FINAL":
+      return "Official final key"
+    case "PROVISIONAL":
+      return "Official provisional key"
+    case "UNOFFICIAL":
+      return "Unofficial key"
+    default:
+      return "Key pending"
+  }
+}
 
 export function SubjectQuestionsView({
   index,
@@ -23,7 +39,7 @@ export function SubjectQuestionsView({
   const heading = chip ? `${subject.name}: ${chip.name}` : subject.name
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="sp-wrap max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <nav
         aria-label="Breadcrumb"
         className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground"
@@ -73,7 +89,7 @@ export function SubjectQuestionsView({
           </span>
         </div>
         <p className="text-sm text-muted-foreground">
-          Past {index.examName} solved questions with official/published answer keys and explanations.
+          Solved {index.examName} questions with full explanations. Each card shows its paper&apos;s actual answer key status.
         </p>
 
         {subject.chips.length > 0 && (
@@ -117,24 +133,20 @@ export function SubjectQuestionsView({
       <div className="space-y-4">
         {questions.map((item) => {
           const q = item.question
-          const answerText = q.isDeleted
-            ? "Deleted by commission"
-            : q.correctAnswerDisplay || q.correctAnswers.join(", ")
-          const explanationParagraphs: string[] = []
-          for (const sec of q.explanation || []) {
-            for (const p of sec.paragraphs || []) {
-              if (p && p.trim()) explanationParagraphs.push(p.trim())
-            }
-            for (const b of sec.bullets || []) {
-              if (b && b.trim()) explanationParagraphs.push(`• ${b.trim()}`)
-            }
-            if (explanationParagraphs.length >= 6) break
-          }
+          const stemHtml = buildStemHtml(q, item.passage)
+          const solHtml = buildSolutionHtml(q, false)
+          const hasLegacyOnlyDiagram = Boolean(
+            q.diagram?.type &&
+              !q.diagram.svg &&
+              !q.diagram.markup &&
+              !q.diagram.imageUrl &&
+              !q.diagram.textSummary
+          )
 
           return (
             <article
               key={`${item.paperSlug}-${item.number}`}
-              className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4"
+              className="sp-card rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
@@ -143,6 +155,15 @@ export function SubjectQuestionsView({
                   </span>
                   <span className="rounded-md border border-border px-2 py-0.5 text-muted-foreground">
                     {item.chipLabel}
+                  </span>
+                  <span
+                    className={`rounded-md border px-2 py-0.5 font-medium ${
+                      item.answerKeyStatus === "UNOFFICIAL"
+                        ? "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                        : "border-border bg-muted/40 text-muted-foreground"
+                    }`}
+                  >
+                    {formatKeyStatusBadge(item.answerKeyStatus)}
                   </span>
                 </div>
                 <Link
@@ -154,24 +175,13 @@ export function SubjectQuestionsView({
                 </Link>
               </div>
 
-              <div className="space-y-2">
-                <p className="text-sm sm:text-base font-medium leading-relaxed text-foreground whitespace-pre-line">
-                  {q.question}
-                </p>
-                {q.statements && q.statements.length > 0 && (
-                  <ul className="space-y-1 pl-4 text-sm text-muted-foreground list-disc">
-                    {q.statements.map((st, idx) => (
-                      <li key={idx}>{st}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              {/* Full stem (passage, question, statements, listMatch, images, tables) */}
+              <div className="sp-stem" dangerouslySetInnerHTML={{ __html: stemHtml }} />
 
               {q.options.length > 0 && (
                 <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {q.options.map((opt) => {
-                    const isCorrect =
-                      !q.isDeleted && q.correctAnswers.includes(opt.letter)
+                    const isCorrect = !q.isDeleted && q.correctAnswers.includes(opt.letter)
                     return (
                       <li
                         key={opt.letter}
@@ -189,19 +199,15 @@ export function SubjectQuestionsView({
                 </ul>
               )}
 
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 sm:p-4 space-y-2">
-                <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span>Answer: {answerText}</span>
-                </div>
-                {explanationParagraphs.length > 0 && (
-                  <div className="space-y-1.5 text-xs sm:text-sm leading-relaxed text-muted-foreground">
-                    {explanationParagraphs.map((line, i) => (
-                      <p key={i}>{line}</p>
-                    ))}
-                  </div>
-                )}
-              </div>
+              {/* Full untruncated solution (answer, cautionNote, callouts, explanation blocks, tables, formulas, flowSteps, diagrams, optionNotes, relatedFacts) */}
+              <div className="sp-sol" dangerouslySetInnerHTML={{ __html: solHtml }} />
+              {hasLegacyOnlyDiagram && q.diagram?.type && (
+                <SolvedPaperDiagram
+                  type={q.diagram.type as DiagramType}
+                  title={q.diagram.title}
+                  caption={q.diagram.caption}
+                />
+              )}
             </article>
           )
         })}

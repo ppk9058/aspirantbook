@@ -104,7 +104,21 @@ export async function POST(req: Request) {
       )
     }
 
+    const rawOverrides = formData.get("categoryOverrides") as string | null
+    if (rawOverrides && doc && Array.isArray(doc.questions)) {
+      let overrides: Record<string, { subject?: string; topic?: string; subTopic?: string }> = {}
+      try {
+        overrides = JSON.parse(rawOverrides)
+      } catch {
+        return NextResponse.json({ error: "Invalid categoryOverrides JSON." }, { status: 400 })
+      }
+      const { applyCategoryOverrides } = await import("@/lib/pyqs/solved-category-overrides")
+      doc.questions = applyCategoryOverrides(doc.questions, overrides)
+    }
+
     const result = await publishSolvedPaperFromDocument(doc, { status: publishStatus })
+    const { clearExamSolvedIndexCache } = await import("@/lib/pyqs/subject-index")
+    clearExamSolvedIndexCache(result.exam)
 
     // Revalidate all public surfaces so published papers show up with zero redeploy
     revalidatePath("/pyqs")

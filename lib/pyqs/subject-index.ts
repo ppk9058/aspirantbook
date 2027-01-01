@@ -1,6 +1,10 @@
 import bpscClassifications from "./taxonomy/classifications/bpsc.json"
 import { isPaperHindiEnabled, listPublishedSolvedPapers } from "./solved-metadata"
-import { loadSolvedPaperForRender, type SingleLangQuestion } from "./solved-paper-loader"
+import {
+  loadSolvedPaperForRender,
+  type SingleLangQuestion,
+  type SingleLangSolvedPaper,
+} from "./solved-paper-loader"
 import { SOLVED_PAPERS_REGISTRY } from "./solved-papers"
 import { getExamTaxonomy, slugifyTaxonomyName } from "./taxonomy"
 
@@ -48,6 +52,7 @@ export interface IndexedQuestionItem {
   paperTitle: string
   paperShortTitle: string
   year: number
+  answerKeyStatus: "FINAL" | "PROVISIONAL" | "UNOFFICIAL" | "PENDING"
   number: number
   subject: string
   subjectSlug: string
@@ -57,6 +62,7 @@ export interface IndexedQuestionItem {
   subTopicSlug: string | null
   chipLabel: string
   chipSlug: string
+  passage?: SingleLangSolvedPaper["passages"][number]
   question: SingleLangQuestion
 }
 
@@ -71,6 +77,15 @@ export interface ExamSolvedIndex {
 }
 
 const indexCache = new Map<string, ExamSolvedIndex>()
+
+/** Clears the in-memory exam subject index cache (one exam, or all exams). */
+export function clearExamSolvedIndexCache(examSlug?: string): void {
+  if (examSlug) {
+    indexCache.delete(examSlug.trim().toLowerCase())
+    return
+  }
+  indexCache.clear()
+}
 
 function resolveClassification(
   examSlug: string,
@@ -100,12 +115,23 @@ function getPaperPdfHref(slug: string, r2PdfKey: string | null): string | null {
  * published solved papers. Publishing or unpublishing changes the signature
  * and refreshes the index automatically with no deploy or extra DB load.
  */
-export async function getExamSolvedIndex(examSlugRaw: string): Promise<ExamSolvedIndex | null> {
+export interface SubjectIndexDeps {
+  listPublished?: typeof listPublishedSolvedPapers
+  loadPaper?: typeof loadSolvedPaperForRender
+}
+
+export async function getExamSolvedIndex(
+  examSlugRaw: string,
+  deps?: SubjectIndexDeps
+): Promise<ExamSolvedIndex | null> {
   const examSlug = examSlugRaw.trim().toLowerCase()
   const taxonomy = getExamTaxonomy(examSlug)
   if (!taxonomy) return null
 
-  const published = await listPublishedSolvedPapers(examSlug)
+  const listFn = deps?.listPublished ?? listPublishedSolvedPapers
+  const loadFn = deps?.loadPaper ?? loadSolvedPaperForRender
+
+  const published = await listFn(examSlug)
   const signature = published
     .map((p) => `${p.slug}:${p.contentVersion}:${p.updatedAt.getTime()}:${p.languages.join(",")}:${p.r2PdfKey || ""}`)
     .sort()
@@ -129,26 +155,29 @@ export async function getExamSolvedIndex(examSlugRaw: string): Promise<ExamSolve
 
   let totalQuestions = 0
 
+  // Fail loud if any published paper cannot be loaded so we NEVER cache a partial
+  // index and Next.js keeps serving the last good ISR page.
   const loadedPairs = await Promise.all(
     published.map(async (meta) => {
-      try {
-        const paper = await loadSolvedPaperForRender({
-          slug: meta.slug,
-          lang: "en",
-          r2Key: meta.r2Key,
-          r2KeyHi: meta.r2KeyHi,
-        })
-        return { meta, paper }
-      } catch (err) {
-        console.warn(`[subject-index] Skipping unavailable paper "${meta.slug}":`, err)
-        return { meta, paper: null }
+      const paper = await loadFn({
+        slug: meta.slug,
+        lang: "en",
+        r2Key: meta.r2Key,
+        r2KeyHi: meta.r2KeyHi,
+      })
+      if (!paper || paper.questions.length === 0) {
+        throw new Error(
+          `[subject-index] Solved paper payload unavailable for "${meta.slug}" (refusing to cache partial index).`
+        )
       }
+      return { meta, paper }
     })
   )
 
   for (const { meta, paper } of loadedPairs) {
-    const solvedCount = paper?.questions.length ?? meta.questionCount
+    const solvedCount = paper.questions.length
     const hasHindi = isPaperHindiEnabled(meta)
+    const passageById = new Map((paper.passages || []).map((p) => [p.id, p]))
     papers.push({
       slug: meta.slug,
       title: meta.title,
@@ -157,14 +186,12 @@ export async function getExamSolvedIndex(examSlugRaw: string): Promise<ExamSolve
       solvedCount,
       totalCount: Math.max(solvedCount, meta.questionCount),
       answerKeyStatus: meta.answerKeyStatus,
-      hasEnglish: Boolean(paper && paper.questions.length > 0),
+      hasEnglish: solvedCount > 0,
       hasHindi,
       englishHref: `/pyqs/${meta.slug}`,
       hindiHref: hasHindi ? `/pyqs/${meta.slug}/hi` : null,
       pdfHref: getPaperPdfHref(meta.slug, meta.r2PdfKey),
     })
-
-    if (!paper) continue
 
     for (const q of paper.questions) {
       const cls = resolveClassification(examSlug, meta.slug, q as any)
@@ -182,6 +209,7 @@ export async function getExamSolvedIndex(examSlugRaw: string): Promise<ExamSolve
       const chipSlug = slugifyTaxonomyName(chipLabel)
       const topicSlug = slugifyTaxonomyName(cls.topic)
       const subTopicSlug = cls.subTopic ? slugifyTaxonomyName(cls.subTopic) : null
+      const passage = q.passageId ? passageById.get(q.passageId) : undefined
 
       totalQuestions += 1
       questionsBySubject[taxSubj.slug].push({
@@ -189,6 +217,7 @@ export async function getExamSolvedIndex(examSlugRaw: string): Promise<ExamSolve
         paperTitle: meta.title,
         paperShortTitle: meta.shortTitle,
         year: meta.year,
+        answerKeyStatus: meta.answerKeyStatus,
         number: q.number,
         subject: taxSubj.name,
         subjectSlug: taxSubj.slug,
@@ -198,6 +227,7 @@ export async function getExamSolvedIndex(examSlugRaw: string): Promise<ExamSolve
         subTopicSlug,
         chipLabel,
         chipSlug,
+        ...(passage ? { passage } : {}),
         question: q,
       })
 

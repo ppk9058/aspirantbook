@@ -236,14 +236,23 @@ export default async function ExamCategoryDetailPage({
     notFound()
   }
 
-  // Fetch real published papers, published solved papers, and subject index for this category
+  // Fetch real published papers, published solved papers, and subject index for this category.
+  // If one paper fails to load, getExamSolvedIndex fails loud (never caches a partial index);
+  // catch it only here so /pyqs/[examId] still returns 200 with the existing listing while
+  // hiding the table & subject grid. Subject/topic pages continue to fail loud.
   const [papers, publishedSolved, solvedIndex] = await Promise.all([
     getAllPapers({
       categoryId: category.id,
       includeAllStatuses: false,
     }),
     listPublishedSolvedPapers(category.slug),
-    getExamSolvedIndex(category.slug),
+    getExamSolvedIndex(category.slug).catch((err) => {
+      console.error(
+        `[pyqs/exam] Failed to build solved subject index for "${category.slug}"; hiding table & subject grid:`,
+        err
+      )
+      return null
+    }),
   ])
   const solvedEntries: SolvedPaperEntry[] = publishedSolved.map(toSolvedPaperEntry)
 

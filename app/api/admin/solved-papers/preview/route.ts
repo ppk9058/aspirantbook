@@ -107,14 +107,47 @@ export async function POST(req: Request) {
     const allWarnings = [...parseWarnings, ...validation.warnings]
 
     const examSlug = (doc?.meta?.exam || parsedMeta?.exam || "").toString().trim().toLowerCase()
+    const { getExamTaxonomy, validateQuestionTaxonomy } = await import("@/lib/pyqs/taxonomy")
+    const examTaxonomy = examSlug ? getExamTaxonomy(examSlug) : null
     const unknownTaxonomyQuestions: Array<{ number: number; message: string }> = []
-    if (doc && Array.isArray(doc.questions) && examSlug) {
-      const { validateQuestionTaxonomy } = await import("@/lib/pyqs/taxonomy")
+    let uncategorisedOrMissingCount = 0
+    const allQuestions: Array<{
+      number: number
+      title: string
+      questionPreview: string
+      subject: string
+      topic: string
+      subTopic: string
+      taxonomyWarning?: string
+    }> = []
+
+    if (doc && Array.isArray(doc.questions)) {
       for (const q of doc.questions) {
-        const res = validateQuestionTaxonomy(examSlug, q)
+        const subject = typeof q.subject === "string" ? q.subject.trim() : ""
+        const topic = typeof q.topic === "string" ? q.topic.trim() : ""
+        const subTopic = typeof q.subTopic === "string" ? q.subTopic.trim() : ""
+        if (!subject || subject.toLowerCase() === "uncategorised") {
+          uncategorisedOrMissingCount += 1
+        }
+        const res: { valid: boolean; message?: string } = examSlug
+          ? validateQuestionTaxonomy(examSlug, { subject, topic, subTopic })
+          : { valid: true }
         if (!res.valid && res.message) {
           unknownTaxonomyQuestions.push({ number: q.number, message: res.message })
         }
+        const titleText =
+          typeof q.title === "string" ? q.title : q.title?.en || `Question ${q.number}`
+        const qText =
+          typeof q.question === "string" ? q.question : q.question?.en || ""
+        allQuestions.push({
+          number: q.number,
+          title: titleText,
+          questionPreview: qText.replace(/\s+/g, " ").trim().slice(0, 140),
+          subject,
+          topic,
+          subTopic,
+          ...(!res.valid && res.message ? { taxonomyWarning: res.message } : {}),
+        })
       }
       if (unknownTaxonomyQuestions.length > 0) {
         const previewList = unknownTaxonomyQuestions
@@ -127,6 +160,11 @@ export async function POST(req: Request) {
             : ""
         allWarnings.push(
           `Unknown category on ${unknownTaxonomyQuestions.length} question(s): ${previewList}${extra}`
+        )
+      }
+      if (uncategorisedOrMissingCount > 0) {
+        allWarnings.push(
+          `${uncategorisedOrMissingCount} question(s) are Uncategorised or missing a Subject.`
         )
       }
     }
@@ -152,8 +190,7 @@ export async function POST(req: Request) {
         const gzBuf = gzipSync(rawBuf, { level: 9 })
         rawKb = Math.round((rawBuf.byteLength / 1024) * 10) / 10
         gzipKb = Math.round((gzBuf.byteLength / 1024) * 10) / 10
-        const { validateQuestionTaxonomy } = await import("@/lib/pyqs/taxonomy")
-        sampleQuestions = single.questions.slice(0, 5).map((q) => {
+        sampleQuestions = single.questions.slice(0, 3).map((q) => {
           const subject = (q as any).subject as string | undefined
           const topic = (q as any).topic as string | undefined
           const subTopic = (q as any).subTopic as string | undefined
@@ -192,6 +229,13 @@ export async function POST(req: Request) {
         rawKb,
         gzipKb,
       },
+      taxonomyStats: {
+        total: allQuestions.length,
+        uncategorisedOrMissing: uncategorisedOrMissingCount,
+        unknownCount: unknownTaxonomyQuestions.length,
+      },
+      taxonomy: examTaxonomy,
+      allQuestions,
       sampleQuestions,
       meta: doc?.meta || null,
     })

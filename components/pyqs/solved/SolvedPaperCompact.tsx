@@ -100,7 +100,7 @@ function calloutClass(type: string): string {
   return "sp-co"
 }
 
-function buildStemHtml(q: SingleLangQuestion, passage?: SingleLangSolvedPaper["passages"][number]): string {
+export function buildStemHtml(q: SingleLangQuestion, passage?: SingleLangSolvedPaper["passages"][number]): string {
   const parts: string[] = []
   if (passage) {
     const pTitle = passage.title ? `<h3>${esc(passage.title)}</h3>` : ""
@@ -123,7 +123,7 @@ function buildStemHtml(q: SingleLangQuestion, passage?: SingleLangSolvedPaper["p
   return sanitizeSolvedHtml(parts.join(""))
 }
 
-function buildSolutionHtml(q: SingleLangQuestion, isHi: boolean): string {
+export function buildSolutionHtml(q: SingleLangQuestion, isHi: boolean): string {
   const parts: string[] = []
   const answerText = q.correctAnswerDisplay || (q.isDeleted ? "DELETED" : q.correctAnswers.join(", "))
   const ansCls = q.isDeleted || q.hasCaution ? "sp-ans sp-ans-w" : "sp-ans"
