@@ -6,6 +6,7 @@ import { isThinPyqPaper } from "@/lib/seo/adapters/pyq-paper"
 import { deriveLessonSlug } from "@/lib/tutorials/lesson-slug"
 import { CONTENT_DATES, sitemapLastMod } from "@/lib/seo/content-dates"
 import { isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
+import { resolveSitemapEntries } from "@/lib/seo/sitemap-cache"
 
 export const revalidate = 3600 // 1 hour
 
@@ -124,208 +125,217 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
     ]
 
-    const [
-        publishedCourses,
-        allBooks,
-        publishedSeries,
-        publishedQuizzes,
-        publishedPyqs,
-        publishedPapers,
-        publishedTutorialsWithLessons,
-    ] = await Promise.all([
-        prisma.course.findMany({
-            where: { status: "PUBLISHED" },
-            select: { slug: true, updatedAt: true },
-            take: 500,
-        }),
-        getAllBooks(),
-        prisma.examSeries.findMany({
-            where: {
-                isPublished: true,
-                isArchived: false,
-                slug: { notIn: ["current-affairs-system-series", "pyq-system-series", "unassigned-tests-system-series"] },
-            },
-            select: { slug: true, updatedAt: true },
-            take: 500,
-        }),
-        prisma.examTest.findMany({
-            where: {
-                testType: "CURRENT_AFFAIRS",
-                isPublished: true,
-            },
-            select: { id: true, title: true, updatedAt: true },
-            take: 500,
-        }),
-        prisma.pyqCategory.findMany({
-            where: { isPublished: true },
-            select: { slug: true, updatedAt: true },
-            take: 500,
-        }),
-        prisma.pyqPaper.findMany({
-            where: { status: "PUBLISHED" },
-            include: {
-                category: { select: { slug: true } },
-            },
-            take: 500,
-        }),
-        prisma.course.findMany({
-            where: { status: "PUBLISHED" },
-            select: {
-                slug: true,
-                updatedAt: true,
-                chapters: {
+    return resolveSitemapEntries(
+        "root",
+        async () => {
+            const [
+                publishedCourses,
+                allBooks,
+                publishedSeries,
+                publishedQuizzes,
+                publishedPyqs,
+                publishedPapers,
+                publishedTutorialsWithLessons,
+            ] = await Promise.all([
+                prisma.course.findMany({
+                    where: { status: "PUBLISHED" },
+                    select: { slug: true, updatedAt: true },
+                    take: 500,
+                }),
+                getAllBooks(),
+                prisma.examSeries.findMany({
+                    where: {
+                        isPublished: true,
+                        isArchived: false,
+                        slug: { notIn: ["current-affairs-system-series", "pyq-system-series", "unassigned-tests-system-series"] },
+                    },
+                    select: { slug: true, updatedAt: true },
+                    take: 500,
+                }),
+                prisma.examTest.findMany({
+                    where: {
+                        testType: "CURRENT_AFFAIRS",
+                        isPublished: true,
+                    },
+                    select: { id: true, title: true, updatedAt: true },
+                    take: 500,
+                }),
+                prisma.pyqCategory.findMany({
+                    where: { isPublished: true },
+                    select: { slug: true, updatedAt: true },
+                    take: 500,
+                }),
+                prisma.pyqPaper.findMany({
+                    where: { status: "PUBLISHED" },
+                    include: {
+                        category: { select: { slug: true } },
+                    },
+                    take: 500,
+                }),
+                prisma.course.findMany({
+                    where: { status: "PUBLISHED" },
                     select: {
-                        lessons: {
-                            where: {
-                                OR: [
-                                    { isTrial: true },
-                                    { gateMode: "free" },
-                                    { gateMode: "inherit" },
-                                    { previewPercentage: { gt: 0 } },
-                                ],
-                            },
+                        slug: true,
+                        updatedAt: true,
+                        chapters: {
                             select: {
-                                id: true,
-                                title: true,
-                                externalId: true,
-                                createdAt: true,
+                                lessons: {
+                                    where: {
+                                        OR: [
+                                            { isTrial: true },
+                                            { gateMode: "free" },
+                                            { gateMode: "inherit" },
+                                            { previewPercentage: { gt: 0 } },
+                                        ],
+                                    },
+                                    select: {
+                                        id: true,
+                                        title: true,
+                                        externalId: true,
+                                        createdAt: true,
+                                    },
+                                },
                             },
                         },
                     },
-                },
-            },
-            take: 500,
-        }),
-    ])
+                    take: 500,
+                }),
+            ])
 
-    warnIfCapReached("courses", publishedCourses.length, 500)
-    warnIfCapReached("examSeries", publishedSeries.length, 500)
-    warnIfCapReached("currentAffairsQuizzes", publishedQuizzes.length, 500)
-    warnIfCapReached("pyqCategories", publishedPyqs.length, 500)
-    warnIfCapReached("pyqPapers", publishedPapers.length, 500)
+            warnIfCapReached("courses", publishedCourses.length, 500)
+            warnIfCapReached("examSeries", publishedSeries.length, 500)
+            warnIfCapReached("currentAffairsQuizzes", publishedQuizzes.length, 500)
+            warnIfCapReached("pyqCategories", publishedPyqs.length, 500)
+            warnIfCapReached("pyqPapers", publishedPapers.length, 500)
 
-    const courseUrls: MetadataRoute.Sitemap = publishedCourses
-        .filter((c) => !!c.slug)
-        .map((c) => ({
-            url: `${baseUrl}/courses/${c.slug}`,
-            ...sitemapLastMod(c.updatedAt),
-            changeFrequency: "weekly",
-            priority: 0.8,
-        }))
+            const courseUrls: MetadataRoute.Sitemap = publishedCourses
+                .filter((c) => !!c.slug)
+                .map((c) => ({
+                    url: `${baseUrl}/courses/${c.slug}`,
+                    ...sitemapLastMod(c.updatedAt),
+                    changeFrequency: "weekly",
+                    priority: 0.8,
+                }))
 
-    const bookUrls: MetadataRoute.Sitemap = allBooks
-        .filter((b) => !!b.slug || !!b.id)
-        .map((b) => ({
-            url: `${baseUrl}/books/${b.slug || b.id}`,
-            ...sitemapLastMod(b.updatedAt),
-            changeFrequency: "weekly",
-            priority: 0.8,
-        }))
+            const bookUrls: MetadataRoute.Sitemap = allBooks
+                .filter((b) => !!b.slug || !!b.id)
+                .map((b) => ({
+                    url: `${baseUrl}/books/${b.slug || b.id}`,
+                    ...sitemapLastMod(b.updatedAt),
+                    changeFrequency: "weekly",
+                    priority: 0.8,
+                }))
 
-    const seriesUrls: MetadataRoute.Sitemap = publishedSeries
-        .filter((s) => !!s.slug)
-        .map((s) => ({
-            url: `${baseUrl}/test-series/${s.slug}`,
-            ...sitemapLastMod(s.updatedAt),
-            changeFrequency: "weekly",
-            priority: 0.8,
-        }))
+            const seriesUrls: MetadataRoute.Sitemap = publishedSeries
+                .filter((s) => !!s.slug)
+                .map((s) => ({
+                    url: `${baseUrl}/test-series/${s.slug}`,
+                    ...sitemapLastMod(s.updatedAt),
+                    changeFrequency: "weekly",
+                    priority: 0.8,
+                }))
 
-    const { getQuizSlug } = await import("@/lib/current-affairs/slugs")
-    const quizUrls: MetadataRoute.Sitemap = publishedQuizzes
-        .map((q) => ({
-            url: `${baseUrl}/current-affairs-quizzes/${getQuizSlug(q)}`,
-            ...sitemapLastMod(q.updatedAt),
-            changeFrequency: "daily",
-            priority: 0.8,
-        }))
+            const { getQuizSlug } = await import("@/lib/current-affairs/slugs")
+            const quizUrls: MetadataRoute.Sitemap = publishedQuizzes
+                .map((q) => ({
+                    url: `${baseUrl}/current-affairs-quizzes/${getQuizSlug(q)}`,
+                    ...sitemapLastMod(q.updatedAt),
+                    changeFrequency: "daily",
+                    priority: 0.8,
+                }))
 
-    const tutorialUrls: MetadataRoute.Sitemap = publishedCourses
-        .filter((c) => {
-            const lowerSlug = (c.slug || "").toLowerCase()
-            return !lowerSlug.includes("video") && c.slug !== "72nd-bpsc-prelims-current-affairs"
-        })
-        .map((c) => ({
-            url: `${baseUrl}/tutorials/${c.slug}`,
-            ...sitemapLastMod(c.updatedAt),
-            changeFrequency: "weekly" as const,
-            priority: 0.7,
-        }))
-
-    const pyqUrls: MetadataRoute.Sitemap = publishedPyqs
-        .filter((p) => !!p.slug)
-        .map((p) => ({
-            url: `${baseUrl}/pyqs/${p.slug}`,
-            ...sitemapLastMod(p.updatedAt),
-            changeFrequency: "weekly" as const,
-            priority: 0.8,
-        }))
-
-    const pyqPaperUrls: MetadataRoute.Sitemap = publishedPapers
-        .filter((p) => !isThinPyqPaper(p) && !!p.category?.slug && !!p.slug)
-        .map((p) => ({
-            url: `${baseUrl}/pyqs/${p.category.slug}/${p.slug}`,
-            ...sitemapLastMod(p.updatedAt),
-            changeFrequency: "weekly" as const,
-            priority: 0.8,
-        }))
-
-    const tutorialLessonUrls: MetadataRoute.Sitemap = []
-    let totalLessonsCount = 0
-    for (const c of publishedTutorialsWithLessons) {
-        if (!c.slug) continue
-        for (const ch of c.chapters || []) {
-            for (const l of ch.lessons || []) {
-                totalLessonsCount++
-                tutorialLessonUrls.push({
-                    url: `${baseUrl}/tutorials/${c.slug}/${deriveLessonSlug(l)}`,
+            const tutorialUrls: MetadataRoute.Sitemap = publishedCourses
+                .filter((c) => {
+                    const lowerSlug = (c.slug || "").toLowerCase()
+                    return !lowerSlug.includes("video") && c.slug !== "72nd-bpsc-prelims-current-affairs"
+                })
+                .map((c) => ({
+                    url: `${baseUrl}/tutorials/${c.slug}`,
                     ...sitemapLastMod(c.updatedAt),
                     changeFrequency: "weekly" as const,
                     priority: 0.7,
-                })
+                }))
+
+            const pyqUrls: MetadataRoute.Sitemap = publishedPyqs
+                .filter((p) => !!p.slug)
+                .map((p) => ({
+                    url: `${baseUrl}/pyqs/${p.slug}`,
+                    ...sitemapLastMod(p.updatedAt),
+                    changeFrequency: "weekly" as const,
+                    priority: 0.8,
+                }))
+
+            const pyqPaperUrls: MetadataRoute.Sitemap = publishedPapers
+                .filter((p) => !isThinPyqPaper(p) && !!p.category?.slug && !!p.slug)
+                .map((p) => ({
+                    url: `${baseUrl}/pyqs/${p.category.slug}/${p.slug}`,
+                    ...sitemapLastMod(p.updatedAt),
+                    changeFrequency: "weekly" as const,
+                    priority: 0.8,
+                }))
+
+            const tutorialLessonUrls: MetadataRoute.Sitemap = []
+            let totalLessonsCount = 0
+            for (const c of publishedTutorialsWithLessons) {
+                if (!c.slug) continue
+                for (const ch of c.chapters || []) {
+                    for (const l of ch.lessons || []) {
+                        totalLessonsCount++
+                        tutorialLessonUrls.push({
+                            url: `${baseUrl}/tutorials/${c.slug}/${deriveLessonSlug(l)}`,
+                            ...sitemapLastMod(c.updatedAt),
+                            changeFrequency: "weekly" as const,
+                            priority: 0.7,
+                        })
+                    }
+                }
             }
-        }
-    }
-    warnIfCapReached("tutorialLessons", totalLessonsCount, 500)
+            warnIfCapReached("tutorialLessons", totalLessonsCount, 500)
 
-    const solvedPapers = await listPublishedSolvedPapers()
-    const solvedPaperUrls: MetadataRoute.Sitemap = []
-    for (const sp of solvedPapers) {
-        const fallbackDate =
-            sp.slug === "70th-bpsc-prelims-solved"
-                ? CONTENT_DATES.pyq70thSolved
-                : sp.slug === "71st-bpsc-prelims-solved"
-                  ? CONTENT_DATES.pyq71stSolved
-                  : undefined
-        const lastMod = sp.updatedAt.getTime() > 0 ? sitemapLastMod(sp.updatedAt) : sitemapLastMod(fallbackDate)
-        solvedPaperUrls.push({
-            url: `${baseUrl}/pyqs/${sp.slug}`,
-            ...lastMod,
-            changeFrequency: "weekly" as const,
-            priority: 0.9,
-        })
-        if (isPaperHindiEnabled(sp)) {
-            solvedPaperUrls.push({
-                url: `${baseUrl}/pyqs/${sp.slug}/hi`,
-                ...lastMod,
-                changeFrequency: "weekly" as const,
-                priority: 0.85,
-            })
-        }
-    }
+            const solvedPapers = await listPublishedSolvedPapers()
+            const solvedPaperUrls: MetadataRoute.Sitemap = []
+            for (const sp of solvedPapers) {
+                const fallbackDate =
+                    sp.slug === "70th-bpsc-prelims-solved"
+                        ? CONTENT_DATES.pyq70thSolved
+                        : sp.slug === "71st-bpsc-prelims-solved"
+                          ? CONTENT_DATES.pyq71stSolved
+                          : undefined
+                const lastMod = sp.updatedAt.getTime() > 0 ? sitemapLastMod(sp.updatedAt) : sitemapLastMod(fallbackDate)
+                solvedPaperUrls.push({
+                    url: `${baseUrl}/pyqs/${sp.slug}`,
+                    ...lastMod,
+                    changeFrequency: "weekly" as const,
+                    priority: 0.9,
+                })
+                if (isPaperHindiEnabled(sp)) {
+                    solvedPaperUrls.push({
+                        url: `${baseUrl}/pyqs/${sp.slug}/hi`,
+                        ...lastMod,
+                        changeFrequency: "weekly" as const,
+                        priority: 0.85,
+                    })
+                }
+            }
 
-    return [
-        ...staticRoutes,
-        ...solvedPaperUrls,
-        ...courseUrls,
-        ...bookUrls,
-        ...seriesUrls,
-        ...quizUrls,
-        ...tutorialUrls,
-        ...tutorialLessonUrls,
-        ...pyqUrls,
-        ...pyqPaperUrls,
-    ]
+            return [
+                ...staticRoutes,
+                ...solvedPaperUrls,
+                ...courseUrls,
+                ...bookUrls,
+                ...seriesUrls,
+                ...quizUrls,
+                ...tutorialUrls,
+                ...tutorialLessonUrls,
+                ...pyqUrls,
+                ...pyqPaperUrls,
+            ]
+        },
+        {
+            // Never cache an empty or static-only sitemap (e.g. built without a database).
+            isComplete: (entries) => entries.length > staticRoutes.length,
+        }
+    )
 }
 
 export const dynamic = "force-dynamic";
