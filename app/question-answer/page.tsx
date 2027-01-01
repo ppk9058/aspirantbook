@@ -108,54 +108,48 @@ async function loadQuestionsData(sp: SearchParams) {
     ]
   }
 
+  // Never swallow DB errors into 0/[] on an ISR page: throwing lets Next.js
+  // keep serving the last good cached page instead of caching an empty one.
   const [total, examFacets, yearFacets, subjectFacets] = await Promise.all([
-    prisma.contentEngineQuestion.count({ where }).catch(() => 0),
-    prisma.contentEngineQuestion
-      .groupBy({
-        by: ["exam"],
-        where: { isPublished: true, exam: { not: null } },
-        _count: { id: true },
-        orderBy: { _count: { id: "desc" } },
-      })
-      .catch(() => []),
-    prisma.contentEngineQuestion
-      .groupBy({
-        by: ["year"],
-        where: { isPublished: true, year: { not: null } },
-        _count: { id: true },
-        orderBy: { year: "desc" },
-      })
-      .catch(() => []),
-    prisma.contentEngineQuestion
-      .groupBy({
-        by: ["sub"],
-        where: { isPublished: true, sub: { not: null } },
-        _count: { id: true },
-        orderBy: { _count: { id: "desc" } },
-      })
-      .catch(() => []),
+    prisma.contentEngineQuestion.count({ where }),
+    prisma.contentEngineQuestion.groupBy({
+      by: ["exam"],
+      where: { isPublished: true, exam: { not: null } },
+      _count: { id: true },
+      orderBy: { _count: { id: "desc" } },
+    }),
+    prisma.contentEngineQuestion.groupBy({
+      by: ["year"],
+      where: { isPublished: true, year: { not: null } },
+      _count: { id: true },
+      orderBy: { year: "desc" },
+    }),
+    prisma.contentEngineQuestion.groupBy({
+      by: ["sub"],
+      where: { isPublished: true, sub: { not: null } },
+      _count: { id: true },
+      orderBy: { _count: { id: "desc" } },
+    }),
   ])
 
   const { page, per, skip, take } = parsePagination(sp, total)
 
-  const questions = await prisma.contentEngineQuestion
-    .findMany({
-      where,
-      skip,
-      take,
-      orderBy: { publishedAt: "desc" },
-      select: {
-        id: true,
-        shortId: true,
-        slug: true,
-        q: true,
-        sub: true,
-        top: true,
-        exam: true,
-        year: true,
-      },
-    })
-    .catch(() => [])
+  const questions = await prisma.contentEngineQuestion.findMany({
+    where,
+    skip,
+    take,
+    orderBy: { publishedAt: "desc" },
+    select: {
+      id: true,
+      shortId: true,
+      slug: true,
+      q: true,
+      sub: true,
+      top: true,
+      exam: true,
+      year: true,
+    },
+  })
 
   return {
     questions,

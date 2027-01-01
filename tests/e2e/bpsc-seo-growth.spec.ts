@@ -97,10 +97,10 @@ test.describe("BPSC SEO growth: stable sitemaps, social metadata, internal links
     await installGtagCapture(page)
     await page.goto(SOLVED_70, { waitUntil: "networkidle" })
 
-    await expect(page).toHaveTitle(/70th BPSC Prelims Solved Question Paper/)
+    await expect(page).toHaveTitle(/70th BPSC Prelims — Answers & Detailed Solutions/)
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
-      "70th BPSC Prelims Solved Question Paper (Interactive + PDF)"
+      "70th BPSC Prelims — Answers & Detailed Solutions"
     )
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
       "content",
@@ -159,7 +159,7 @@ test.describe("BPSC SEO growth: stable sitemaps, social metadata, internal links
     await page.goto(SOLVED_71, { waitUntil: "domcontentloaded" })
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
-      "71st BPSC Prelims Solved Question Paper (150 Questions, Interactive + PDF)"
+      "71st BPSC Prelims — Answers & Detailed Solutions"
     )
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
       "content",

@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma"
 import { SeoJsonLd } from "@/lib/seo"
 import { adaptPyqPaperSeo } from "@/lib/seo/adapters/pyq-paper"
 import { loadPyqPaperForDetail } from "@/lib/pyqs/paper-loader"
+import { listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
+import { findMatchingSolvedPaper, type SolvedPaperEntry } from "@/lib/pyqs/solved-papers"
 import { PyqDetailActionButtons } from "@/components/pyqs/PyqDetailActionButtons"
 import { PassPurchaseButton } from "@/components/pass/PassPurchaseButton"
 import {
@@ -93,6 +95,33 @@ export default async function PyqPaperDetailPage({
     },
     paper.category
   )
+
+  let matchedSolved: SolvedPaperEntry | null = null
+  try {
+    const publishedSolved = await listPublishedSolvedPapers(paper.category.slug)
+    const entries: SolvedPaperEntry[] = publishedSolved.map((sp) => ({
+      slug: sp.slug,
+      examSlug: sp.exam.toLowerCase(),
+      examName: sp.exam.toUpperCase(),
+      year: sp.year,
+      stage: sp.stage.toUpperCase(),
+      title: sp.title,
+      shortTitle: sp.shortTitle,
+      description:
+        sp.description ||
+        `${sp.title} — ${sp.questionCount} questions with answers and detailed solutions.`,
+      href: `/pyqs/${sp.slug}`,
+      answerKeyHref: `/pyqs/${sp.slug}#quick-revision-key`,
+      pdfDownloadUrl: `/api/pyqs/solved/${sp.slug}/pdf`,
+      questionCount: sp.questionCount,
+      badgeLabel: `${sp.shortTitle} · Solved`,
+      isFree: true,
+      answerKeyStatus: sp.answerKeyStatus,
+    }))
+    matchedSolved = findMatchingSolvedPaper(paper, entries)
+  } catch (err) {
+    console.warn(`[pyq-paper] Could not look up solved paper for "${paper.slug}":`, err)
+  }
 
   const isFree = paper.accessType === "FREE"
   const formattedDate = paper.examDate
@@ -223,6 +252,26 @@ export default async function PyqPaperDetailPage({
             hasCbtMode={paper.hasCbtMode}
             cbtTestId={paper.cbtTestId}
           />
+
+          {matchedSolved && (
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/5 p-4">
+              <div className="space-y-0.5">
+                <p className="text-sm font-bold text-foreground">
+                  {matchedSolved.shortTitle} — Answers &amp; Detailed Solutions
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Read step-by-step explanations, option-wise analysis, and the quick revision answer key.
+                </p>
+              </div>
+              <Link
+                href={matchedSolved.href}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span>View Answers &amp; Solutions</span>
+                <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </header>
 
         {/* How To Use This Paper Section */}
