@@ -124,24 +124,45 @@ export default async function PublicQuestionPage({
 
   const seo = buildSeoModel(seoInput, "en", BASE_URL)
 
-  const [series, related] = await Promise.all([
+  const [series, relatedPrimary] = await Promise.all([
     findRelevantSeries(q.exam),
-    q.top
-      ? prisma.contentEngineQuestion
-          .findMany({
-            where: {
-              isPublished: true,
-              id: { not: q.id },
-              top: q.top,
-              slug: { not: null },
-            },
-            orderBy: { createdAt: "desc" },
-            take: 4,
-            select: { id: true, shortId: true, slug: true, q: true, exam: true, sub: true },
-          })
-          .catch(() => [])
-      : Promise.resolve([]),
+    prisma.contentEngineQuestion
+      .findMany({
+        where: {
+          isPublished: true,
+          id: { not: q.id },
+          slug: { not: null },
+          ...(q.exam ? { exam: q.exam } : {}),
+          ...(q.sub ? { sub: q.sub } : {}),
+        },
+        orderBy: { createdAt: "desc" },
+        take: 6,
+        select: { id: true, shortId: true, slug: true, q: true, exam: true, sub: true },
+      })
+      .catch(() => []),
   ])
+
+  let related = relatedPrimary
+  if (related.length < 5 && (q.sub || q.top)) {
+    const existingIds = new Set([q.id, ...related.map((r) => r.id)])
+    const fallback = await prisma.contentEngineQuestion
+      .findMany({
+        where: {
+          isPublished: true,
+          id: { notIn: Array.from(existingIds) },
+          slug: { not: null },
+          OR: [
+            ...(q.sub ? [{ sub: q.sub }] : []),
+            ...(q.top ? [{ top: q.top }] : []),
+          ],
+        },
+        orderBy: { createdAt: "desc" },
+        take: 6 - related.length,
+        select: { id: true, shortId: true, slug: true, q: true, exam: true, sub: true },
+      })
+      .catch(() => [])
+    related = [...related, ...fallback]
+  }
 
   const questionData = {
     id: q.id,

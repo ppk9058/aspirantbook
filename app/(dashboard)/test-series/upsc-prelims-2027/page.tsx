@@ -8,10 +8,10 @@ export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: {
-    absolute: "UPSC Prelims 2027 Test Series (Free Mock & Schedule)",
+    absolute: "UPSC Prelims 2027 Test Series [2026–2027 Updated] | Free Mock",
   },
   description:
-    "Attempt UPSC CSE Prelims 2027 bilingual online test series with 1-click guest free mock, GS + CSAT schedule, syllabus overview, and All-India ranking.",
+    "2026–2027 Updated: UPSC CSE Prelims 2027 bilingual test series with Free PDF & Solved Paper strategy, 1-click guest mock, and All-India ranking.",
   alternates: { canonical: canonicalUrl("/test-series/upsc-prelims-2027") },
 }
 

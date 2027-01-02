@@ -298,7 +298,10 @@ export function buildArticleJsonLd(opts: {
   datePublished?: string
   dateModified?: string
   authorName?: string
+  authorType?: "Organization" | "Person"
+  authorUrl?: string
 }): Record<string, unknown> {
+  const authorType = opts.authorType || "Organization"
   return {
     "@context": "https://schema.org",
     "@type": opts.type || "Article",
@@ -310,8 +313,9 @@ export function buildArticleJsonLd(opts: {
     ...(opts.datePublished ? { datePublished: opts.datePublished } : {}),
     ...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
     author: {
-      "@type": "Organization",
-      name: opts.authorName || "AspirantBook",
+      "@type": authorType,
+      name: opts.authorName || (authorType === "Person" ? "Praveen Kumar" : "AspirantBook"),
+      ...(opts.authorUrl ? { url: opts.authorUrl } : {}),
     },
   }
 }

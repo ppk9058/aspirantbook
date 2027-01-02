@@ -13,6 +13,7 @@ import LandingWhySection from "@/components/landing/LandingWhySection"
 import LandingStep3Section from "@/components/landing/LandingStep3Section"
 import LandingStep4Section from "@/components/landing/LandingStep4Section"
 import { LANDING_NAV_ITEMS } from "@/lib/navigation/landing-nav"
+import { FeaturedClustersStrip } from "@/components/seo/FeaturedClustersStrip"
 import { adaptHomeSeo, buildHomeJsonLd, SeoJsonLd } from "@/lib/seo"
 import { hasRealBatchesAvailable } from "@/lib/home/has-real-batches"
 import { resolveAnchorHref } from "@/lib/home/real-batches"
@@ -240,6 +241,9 @@ export default async function LandingHomePage() {
                     </div>
                 </div>
             </main>
+
+            {/* High-equity hub-to-spoke links to top organic clusters */}
+            <FeaturedClustersStrip />
 
             {/* Reference Landing Sections: Stats strip, Pass, Why, Practice, Transform */}
             <LandingStatsStrip />

@@ -14,6 +14,7 @@ import { listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
 import type { SolvedPaperEntry } from "@/lib/pyqs/solved-papers"
 import { PageHeader } from "@/components/ui/redesign/PageHeader"
 import { HubTabsStrip } from "@/components/ui/redesign/HubTabsStrip"
+import { FeaturedClustersStrip } from "@/components/seo/FeaturedClustersStrip"
 
 export const dynamic = "force-dynamic"
 
@@ -190,6 +191,12 @@ export default async function PreviousYearQuestionsPage() {
         solvedPapers={solvedEntries}
         isAuthenticated={Boolean(user)}
         hasActivePass={passActive}
+      />
+
+      <FeaturedClustersStrip
+        heading="Explore Related BPSC, UPSC & AI Engineering Clusters"
+        subheading="Pair your previous year paper practice with our interactive notes, solved BPSC archive, and the UPSC Elimination Tool."
+        className="px-0 sm:px-0 lg:px-0"
       />
     </div>
   )

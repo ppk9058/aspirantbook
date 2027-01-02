@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { CheckCircle2, Play, RotateCcw, XCircle } from "lucide-react"
 import { trackGaEvent } from "@/lib/analytics"
+import { ShareBar } from "@/components/social/ShareBar"
 
 export interface GuestMockQuestion {
   id: string
@@ -97,6 +98,13 @@ export default function GuestFreeMockCard({ title, questions }: GuestFreeMockCar
           <p className="text-xs text-muted-foreground">
             Want full 100–150 question timed CBT mocks with All-India Ranking and detailed analytics? Enroll in the full series below.
           </p>
+          <div className="pt-2 border-t border-emerald-500/20">
+            <ShareBar
+              title={`${title} Free Mock`}
+              shareText={`I scored ${score}/${questions.length} on the ${title} Free Mock — beat my score on AspirantBook!`}
+              label="Challenge friends"
+            />
+          </div>
         </div>
       ) : current ? (
         <div className="space-y-4 rounded-2xl border border-border bg-background p-4 sm:p-5">

@@ -31,6 +31,25 @@ export function adaptTutorialsCatalogSeo(baseUrl?: string): SharedSeoOutput {
   )
 }
 
+const DEFAULT_AUTHOR_NAME = "Praveen Kumar"
+
+function formatTutorialCtrTitle(rawTitle: string): string {
+  const topic = rawTitle.replace(/\s+/g, " ").trim()
+  const full = `${topic}: Complete 2026–2027 Guide + Architecture | AspirantBook`
+  if (full.length <= 60) return full
+
+  const medium = `${topic}: 2026–2027 Guide | AspirantBook`
+  if (medium.length <= 60) return medium
+
+  const brandSuffix = " | AspirantBook"
+  if (topic.length + brandSuffix.length <= 60) return `${topic}${brandSuffix}`
+
+  const cut = topic.slice(0, 60 - brandSuffix.length)
+  const lastSpace = cut.lastIndexOf(" ")
+  const trimmed = (lastSpace > 12 ? cut.slice(0, lastSpace) : cut).replace(/[.,;:?!—-]+$/, "").trim()
+  return `${trimmed}${brandSuffix}`
+}
+
 export function adaptTutorialDetailSeo(
   course: {
     id: string
@@ -40,7 +59,9 @@ export function adaptTutorialDetailSeo(
     technology?: string | null
     isPublished?: boolean
     status?: string
+    createdAt?: Date | string
     updatedAt?: Date | string
+    authorName?: string | null
   },
   baseUrl?: string
 ): SharedSeoOutput {
@@ -49,29 +70,51 @@ export function adaptTutorialDetailSeo(
   const isIndexable =
     Boolean(course.isPublished) &&
     (course.status === "PUBLISHED" || !course.status)
+  const ctrTitle = formatTutorialCtrTitle(course.title)
+  const url = canonicalUrl(canonicalPath, cleanBase)
+  const datePublished = course.createdAt
+    ? new Date(course.createdAt).toISOString()
+    : undefined
+  const dateModified = course.updatedAt
+    ? new Date(course.updatedAt).toISOString()
+    : datePublished
+  const authorName = course.authorName || DEFAULT_AUTHOR_NAME
 
   const articleJsonLd = buildArticleJsonLd({
+    type: "Article",
+    headline: course.title,
+    description: course.description || "",
+    url,
+    datePublished,
+    dateModified,
+    authorName,
+    authorType: "Person",
+  })
+
+  const techArticleJsonLd = buildArticleJsonLd({
     type: "TechArticle",
     headline: course.title,
     description: course.description || "",
-    url: canonicalUrl(canonicalPath, cleanBase),
-    dateModified: course.updatedAt
-      ? new Date(course.updatedAt).toISOString()
-      : undefined,
+    url,
+    datePublished,
+    dateModified,
+    authorName,
+    authorType: "Person",
   })
 
   return buildSeoPackage(
     {
-      title: course.title,
+      title: ctrTitle,
+      titleAbsolute: true,
       description: course.description || "",
       canonicalPath,
       isIndexable,
       breadcrumbs: [
         { name: "Home", url: canonicalUrl("/", cleanBase) },
         { name: "Tutorials", url: canonicalUrl("/tutorials", cleanBase) },
-        { name: course.title, url: canonicalUrl(canonicalPath, cleanBase) },
+        { name: course.title, url },
       ],
-      jsonLd: [articleJsonLd],
+      jsonLd: [articleJsonLd, techArticleJsonLd],
     },
     cleanBase
   )
@@ -89,34 +132,58 @@ export function adaptTutorialLessonSeo(
     description?: string | null
     isGated?: boolean
     isPublished?: boolean
+    createdAt?: Date | string
     updatedAt?: Date | string
+    authorName?: string | null
   },
   baseUrl?: string
 ): SharedSeoOutput {
   const cleanBase = getBaseUrl(baseUrl)
   const canonicalPath = `/tutorials/${tutorial.slug}/${lesson.slug}`
-  const title = `${lesson.title} - ${tutorial.title}`
+  const title = formatTutorialCtrTitle(`${lesson.title} — ${tutorial.title}`)
   const rawDesc = lesson.description || `Read ${lesson.title} from ${tutorial.title} tutorial on AspirantBook.`
-  const description = rawDesc.length > 158 ? `${rawDesc.slice(0, 155)}...` : rawDesc
+  const description = rawDesc.length > 155 ? `${rawDesc.slice(0, 152)}...` : rawDesc
   const isIndexable = lesson.isPublished !== false
+  const url = canonicalUrl(canonicalPath, cleanBase)
+  const datePublished = lesson.createdAt
+    ? new Date(lesson.createdAt).toISOString()
+    : undefined
+  const dateModified = lesson.updatedAt
+    ? new Date(lesson.updatedAt).toISOString()
+    : datePublished
+  const authorName = lesson.authorName || DEFAULT_AUTHOR_NAME
 
   const breadcrumbs = [
     { name: "Home", url: canonicalUrl("/", cleanBase) },
     { name: "Tutorials", url: canonicalUrl("/tutorials", cleanBase) },
     { name: tutorial.title, url: canonicalUrl(`/tutorials/${tutorial.slug}`, cleanBase) },
-    { name: lesson.title, url: canonicalUrl(canonicalPath, cleanBase) },
+    { name: lesson.title, url },
   ]
 
   const breadcrumbJsonLd = buildBreadcrumbListJsonLd(breadcrumbs)
-  const articleJsonLd = lesson.isGated
+  const baseArticleJsonLd = buildArticleJsonLd({
+    type: "Article",
+    headline: lesson.title,
+    description,
+    url,
+    isAccessibleForFree: !lesson.isGated,
+    datePublished,
+    dateModified,
+    authorName,
+    authorType: "Person",
+  })
+  const techArticleJsonLd = lesson.isGated
     ? {
         ...buildArticleJsonLd({
           type: "TechArticle",
           headline: lesson.title,
           description,
-          url: canonicalUrl(canonicalPath, cleanBase),
+          url,
           isAccessibleForFree: false,
-          dateModified: lesson.updatedAt ? new Date(lesson.updatedAt).toISOString() : undefined,
+          datePublished,
+          dateModified,
+          authorName,
+          authorType: "Person",
         }),
         name: title,
         hasPart: {
@@ -129,9 +196,12 @@ export function adaptTutorialLessonSeo(
         type: "TechArticle",
         headline: lesson.title,
         description,
-        url: canonicalUrl(canonicalPath, cleanBase),
+        url,
         isAccessibleForFree: true,
-        dateModified: lesson.updatedAt ? new Date(lesson.updatedAt).toISOString() : undefined,
+        datePublished,
+        dateModified,
+        authorName,
+        authorType: "Person",
       })
 
   return buildSeoPackage(
@@ -147,7 +217,7 @@ export function adaptTutorialLessonSeo(
         type: "article",
       },
       breadcrumbs,
-      jsonLd: [breadcrumbJsonLd, articleJsonLd],
+      jsonLd: [breadcrumbJsonLd, baseArticleJsonLd, techArticleJsonLd],
     },
     cleanBase
   )
@@ -155,8 +225,7 @@ export function adaptTutorialLessonSeo(
 
 /**
  * JSON-LD for a tutorial detail page: BreadcrumbList (Home > Tutorials > real
- * title from the database row) plus the content schema. Gated content keeps
- * the paywalled TechArticle shape; open tutorials get a Course schema.
+ * title from the database row) plus Article + TechArticle/Course schema.
  */
 export function buildTutorialDetailJsonLd(
   course: {
@@ -164,12 +233,22 @@ export function buildTutorialDetailJsonLd(
     slug: string
     description?: string | null
     isGated?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    authorName?: string | null
   },
   baseUrl?: string
 ): Array<Record<string, unknown>> {
   const base = getBaseUrl(baseUrl)
   const canonicalPath = `/tutorials/${course.slug}`
   const url = canonicalUrl(canonicalPath, base)
+  const datePublished = course.createdAt
+    ? new Date(course.createdAt).toISOString()
+    : undefined
+  const dateModified = course.updatedAt
+    ? new Date(course.updatedAt).toISOString()
+    : datePublished
+  const authorName = course.authorName || DEFAULT_AUTHOR_NAME
 
   const contentSchema = course.isGated
     ? {
@@ -179,6 +258,10 @@ export function buildTutorialDetailJsonLd(
           description: course.description || "",
           url,
           isAccessibleForFree: false,
+          datePublished,
+          dateModified,
+          authorName,
+          authorType: "Person",
         }),
         name: course.title,
         hasPart: {
@@ -195,6 +278,20 @@ export function buildTutorialDetailJsonLd(
         providerUrl: base || undefined,
       })
 
+  const techArticleSchema = course.isGated
+    ? null
+    : buildArticleJsonLd({
+        type: "TechArticle",
+        headline: course.title,
+        description: course.description || "",
+        url,
+        isAccessibleForFree: true,
+        datePublished,
+        dateModified,
+        authorName,
+        authorType: "Person",
+      })
+
   return [
     buildBreadcrumbListJsonLd([
       { name: "Home", url: canonicalUrl("/", base) },
@@ -202,5 +299,6 @@ export function buildTutorialDetailJsonLd(
       { name: course.title, url },
     ]),
     contentSchema,
+    ...(techArticleSchema ? [techArticleSchema] : []),
   ]
 }

@@ -44,25 +44,65 @@ export function adaptContentEngineSeo(
     ? question.hindiTwin?.top || getHindiTopic(question.top || "General")
     : question.top || "General"
 
-  const examStr = question.exam ? ` ${question.exam}` : ""
+  const examLabel = question.exam ? question.exam.trim() : "Exam"
   const yearStr = question.year ? ` ${question.year}` : ""
-
-  const title = isHi
-    ? `${qText.slice(0, 70)} | ${topName}${examStr}${yearStr} MCQ`
-    : `${qText.slice(0, 80)} | ${topName}${examStr}${yearStr} MCQ`
-
   const correctOptionText =
     question.a > -1 && question.a < options.length ? options[question.a] : ""
+
+  const truncateWord = (text: string, maxLen: number): string => {
+    const clean = text.replace(/\s+/g, " ").trim()
+    if (clean.length <= maxLen) return clean
+    const cut = clean.slice(0, maxLen)
+    const lastSpace = cut.lastIndexOf(" ")
+    return (lastSpace > Math.floor(maxLen * 0.5) ? cut.slice(0, lastSpace) : cut).replace(/[.,;:?!—-]+$/, "").trim()
+  }
+
+  const buildQaTitleEn = (): string => {
+    const fullSuffix = ` — Answer & Explanation (${examLabel} PYQ) | AspirantBook`
+    if (fullSuffix.length < 48) {
+      const hookMax = 60 - fullSuffix.length
+      const hook = truncateWord(qText, hookMax)
+      if (hook.length >= 10) return `${hook}${fullSuffix}`
+    }
+    const shortSuffix = ` — Answer (${examLabel} PYQ) | AspirantBook`
+    if (shortSuffix.length < 50) {
+      const hookMax = 60 - shortSuffix.length
+      const hook = truncateWord(qText, hookMax)
+      if (hook.length >= 8) return `${hook}${shortSuffix}`
+    }
+    const minSuffix = " | AspirantBook"
+    return `${truncateWord(qText, 60 - minSuffix.length)}${minSuffix}`
+  }
+
+  const buildQaDescEn = (): string => {
+    const answerLead = correctOptionText
+      ? `Answer: ${correctOptionText}.`
+      : `Solved ${examLabel}${yearStr} MCQ.`
+    const examTag = `${examLabel}${yearStr}`.trim()
+    const cta = "Read step-by-step explanation & practice free PYQs."
+    const base = `${answerLead} (${examTag} — ${subName}${topName && topName !== "General" ? `, ${topName}` : ""}). ${cta}`
+    if (base.length >= 140 && base.length <= 155) return base
+    if (base.length > 155) {
+      const trimmed = truncateWord(base, 154)
+      return trimmed.endsWith(".") ? trimmed : `${trimmed}.`
+    }
+    // Pad gently to 140–155 chars without fluff
+    const padded = `${base} Free solved papers on AspirantBook.`
+    if (padded.length <= 155) return padded
+    const trimmed = truncateWord(padded, 154)
+    return trimmed.endsWith(".") ? trimmed : `${trimmed}.`
+  }
+
+  const title = isHi
+    ? `${truncateWord(qText, 40)} | ${topName}${examLabel ? " " + examLabel : ""}${yearStr} MCQ`
+    : buildQaTitleEn()
 
   const desc = isHi
     ? `${qText.slice(0, 90)} उत्तर${correctOptionText ? ": " + correctOptionText : ""} — मुख्य बिंदु और व्याख्या सहित। ${topName}${question.exam ? ", " + question.exam : ""}${yearStr}.`.slice(
         0,
-        158
+        155
       )
-    : `${qText.slice(0, 90)} Answer${correctOptionText ? ": " + correctOptionText : ""} with key points and explanation. ${topName}${question.exam ? ", " + question.exam : ""}${yearStr}.`.slice(
-        0,
-        158
-      )
+    : buildQaDescEn()
 
   // Canonical paths
   const enPath = qaPath("en", question.exam, question.sub, question.slug)

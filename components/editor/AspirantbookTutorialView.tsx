@@ -27,6 +27,7 @@ import { RoseraRenderer, isFullDocumentHtml, sanitizeSectionId, type TutorialSec
 import { inlineFmt } from "@/lib/rosera/inline"
 import { AuthwallGate } from "@/components/authwall/AuthwallGate"
 import { AuthwallUnlockToast } from "@/components/authwall/AuthwallUnlockToast"
+import { ShareBar } from "@/components/social/ShareBar"
 import { deriveLessonSlug } from "@/lib/tutorials/lesson-slug"
 import "./rosera.css"
 
@@ -1849,6 +1850,17 @@ export function AspirantbookTutorialView({
                                     )}
                                 </div>
                             </div>
+
+                            {/* Share Tutorial Bar */}
+                            <section className="tutorial-print-hide mx-4 sm:mx-0 mt-8 p-4 sm:p-5 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <p className="text-xs sm:text-sm font-semibold text-foreground">
+                                    Share this guide with your peers &amp; study groups
+                                </p>
+                                <ShareBar
+                                    title={`${course.title}: Complete 2026–2027 Guide + Architecture | AspirantBook`}
+                                    label="Share"
+                                />
+                            </section>
 
                             {/* Visible "What's inside" topics extracted server-side for readers & SEO */}
                             {extractedHeadings.length > 0 && (

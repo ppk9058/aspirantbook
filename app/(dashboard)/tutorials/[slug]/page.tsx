@@ -17,7 +17,7 @@ const getRequestSession = cache(async () => auth())
 const getTutorialCourseMeta = cache(async (slug: string) =>
     prisma.course.findFirst({
         where: { OR: [{ slug }, { id: slug }] },
-        select: { id: true, slug: true, title: true, description: true, status: true, isPublished: true, createdById: true, updatedAt: true },
+        select: { id: true, slug: true, title: true, description: true, status: true, isPublished: true, createdById: true, createdAt: true, updatedAt: true },
     })
 )
 
@@ -235,12 +235,16 @@ export default async function TutorialSlugPage({
         console.warn("Failed loading related tutorials:", e)
     }
 
-    // Engine-built BreadcrumbList + Course (or gated TechArticle) + Article schema
+    // Engine-built BreadcrumbList + Course/TechArticle + Article schema with Person author & timestamps
+    const datePublished = course.createdAt ? new Date(course.createdAt).toISOString() : undefined
+    const dateModified = course.updatedAt ? new Date(course.updatedAt).toISOString() : datePublished
     const baseSchemas = buildTutorialDetailJsonLd({
         title: course.title,
         slug: course.slug || slug,
         description: cleanDescription,
         isGated: Boolean(course.isGated),
+        createdAt: course.createdAt,
+        updatedAt: course.updatedAt,
     })
     const articleSchema = buildArticleJsonLd({
         type: "Article",
@@ -248,7 +252,10 @@ export default async function TutorialSlugPage({
         description: cleanDescription,
         url: canonicalUrl(`/tutorials/${course.slug || slug}`),
         isAccessibleForFree: !course.isGated,
-        dateModified: course.updatedAt ? new Date(course.updatedAt).toISOString() : undefined,
+        datePublished,
+        dateModified,
+        authorName: "Praveen Kumar",
+        authorType: "Person",
     })
     const jsonLd = [...baseSchemas, articleSchema]
 

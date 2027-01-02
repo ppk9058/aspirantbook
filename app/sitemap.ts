@@ -7,6 +7,7 @@ import { deriveLessonSlug } from "@/lib/tutorials/lesson-slug"
 import { CONTENT_DATES, sitemapLastMod } from "@/lib/seo/content-dates"
 import { isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
 import { resolveSitemapEntries } from "@/lib/seo/sitemap-cache"
+import { deduplicateSitemapEntries, isIndexableTutorialCourseSlug } from "@/lib/seo/sitemap-dedupe"
 
 export const revalidate = 3600 // 1 hour
 
@@ -61,6 +62,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             ...sitemapLastMod(CONTENT_DATES.tutorials),
             changeFrequency: "daily",
             priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/iet`,
+            ...sitemapLastMod(CONTENT_DATES.tutorials),
+            changeFrequency: "weekly",
+            priority: 0.9,
         },
         {
             url: `${baseUrl}/current-affairs-quizzes`,
@@ -301,13 +308,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 }))
 
             const tutorialUrls: MetadataRoute.Sitemap = publishedCourses
-                .filter((c) => {
-                    const lowerSlug = (c.slug || "").toLowerCase()
-                    return (
-                        !lowerSlug.includes("video") &&
-                        c.slug !== "72nd-bpsc-prelims-current-affairs"
-                    )
-                })
+                .filter((c) => isIndexableTutorialCourseSlug(c.slug))
                 .map((c) => ({
                     url: `${baseUrl}/tutorials/${c.slug}`,
                     ...sitemapLastMod(c.updatedAt),
@@ -333,20 +334,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                     priority: 0.8,
                 }))
 
+            // Only emit lesson URLs for multi-lesson indexable tutorials.
+            // Single-lesson tutorial routes canonicalize to `/tutorials/[slug]`,
+            // so emitting them in sitemap.xml creates "Alternate page with proper canonical tag" warnings.
             const tutorialLessonUrls: MetadataRoute.Sitemap = []
             let totalLessonsCount = 0
+            let prunedSingleLessonUrls = 0
+            let prunedNonTutorialLessons = 0
             for (const c of publishedTutorialsWithLessons) {
                 if (!c.slug) continue
-                for (const ch of c.chapters || []) {
-                    for (const l of ch.lessons || []) {
-                        totalLessonsCount++
-                        tutorialLessonUrls.push({
-                            url: `${baseUrl}/tutorials/${c.slug}/${deriveLessonSlug(l)}`,
-                            ...sitemapLastMod(c.updatedAt),
-                            changeFrequency: "weekly" as const,
-                            priority: 0.7,
-                        })
-                    }
+                const courseLessons = (c.chapters || []).flatMap((ch) => ch.lessons || [])
+                if (!isIndexableTutorialCourseSlug(c.slug)) {
+                    prunedNonTutorialLessons += courseLessons.length
+                    continue
+                }
+                if (courseLessons.length <= 1) {
+                    prunedSingleLessonUrls += courseLessons.length
+                    continue
+                }
+                for (const l of courseLessons) {
+                    totalLessonsCount++
+                    tutorialLessonUrls.push({
+                        url: `${baseUrl}/tutorials/${c.slug}/${deriveLessonSlug(l)}`,
+                        ...sitemapLastMod(c.updatedAt),
+                        changeFrequency: "weekly" as const,
+                        priority: 0.7,
+                    })
                 }
             }
             warnIfCapReached("tutorialLessons", totalLessonsCount, 500)
@@ -377,7 +390,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 }
             }
 
-            return [
+            const rawEntries: MetadataRoute.Sitemap = [
                 ...staticRoutes,
                 ...solvedPaperUrls,
                 ...courseUrls,
@@ -389,6 +402,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 ...pyqUrls,
                 ...pyqPaperUrls,
             ]
+
+            const { entries: dedupedEntries, removedCount } = deduplicateSitemapEntries(rawEntries)
+            if (removedCount > 0 || prunedSingleLessonUrls > 0 || prunedNonTutorialLessons > 0) {
+                console.info(
+                    `[sitemap] Pruned ${removedCount} duplicate/non-canonical URLs, ${prunedSingleLessonUrls} single-lesson canonicalized URLs, and ${prunedNonTutorialLessons} non-tutorial lesson URLs.`
+                )
+            }
+            return dedupedEntries
         },
         {
             // Never cache an empty or static-only sitemap (e.g. built without a database).

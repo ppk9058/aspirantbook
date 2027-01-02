@@ -57,7 +57,8 @@ export async function generateMetadata({
       description: previewText,
       isGated: Boolean((matchedLesson as any).isLockedForGuest),
       isPublished: Boolean((course as any).isPublished !== false),
-      updatedAt: (matchedLesson as any).updatedAt,
+      createdAt: (matchedLesson as any).createdAt || (course as any).createdAt,
+      updatedAt: (matchedLesson as any).updatedAt || (course as any).updatedAt,
     }
   )
 
@@ -108,7 +109,8 @@ export default async function TutorialLessonPage({
       description: previewText,
       isGated: Boolean((matchedLesson as any).isLockedForGuest),
       isPublished: Boolean((course as any).isPublished !== false),
-      updatedAt: (matchedLesson as any).updatedAt,
+      createdAt: (matchedLesson as any).createdAt || (course as any).createdAt,
+      updatedAt: (matchedLesson as any).updatedAt || (course as any).updatedAt,
     }
   )
 

@@ -8,10 +8,10 @@ export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: {
-    absolute: "72nd BPSC Prelims Test Series 2027 (Bilingual Free Mock)",
+    absolute: "72nd BPSC Prelims Test Series [2026–2027 Updated] | Free Mock",
   },
   description:
-    "Practice 72nd BPSC CCE Prelims online test series in Hindi & English with 1-click guest free mock, Bihar Special tests, schedule table, and 1/3rd negative marking.",
+    "2026–2027 Updated: 72nd BPSC CCE Prelims bilingual test series with Free PDF & Solved Paper links, 1-click guest mock, and 1/3rd negative marking.",
   alternates: { canonical: canonicalUrl("/test-series/72nd-bpsc-prelims") },
 }
 

@@ -3,6 +3,7 @@ import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { TutorialsClientView, TutorialItem } from "./TutorialsClientView"
 import { adaptTutorialsCatalogSeo } from "@/lib/seo/adapters/tutorials"
+import { FeaturedClustersStrip } from "@/components/seo/FeaturedClustersStrip"
 import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
@@ -235,6 +236,11 @@ export default async function TutorialsPage() {
                 userRole={userRole}
                 currentGoal={primaryGoal}
                 goalIds={goalIds}
+            />
+            <FeaturedClustersStrip
+                heading="Featured Learning Clusters & Tools"
+                subheading="Direct links to our highest-impact AI engineering tracks, BPSC interactive notes, solved PYQs, and the IET tool."
+                className="px-0 sm:px-0 lg:px-0"
             />
         </div>
     )

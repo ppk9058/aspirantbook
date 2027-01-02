@@ -5,6 +5,7 @@ import { getIetPricing } from "@/lib/iet/pricing";
 import Link from "next/link";
 import IetClient from "@/components/iet/IetClient";
 import IetWorkedExamplesGuide from "@/components/iet/IetWorkedExamplesGuide";
+import { ShareBar } from "@/components/social/ShareBar";
 import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl } from "@/lib/seo";
 import { adaptStaticPageSeo } from "@/lib/seo/adapters/static-pages";
 
@@ -105,6 +106,19 @@ export default async function IetPage() {
         pricing={{ price: pricing.price, originalPrice: pricing.originalPrice }}
         initialHasIetPurchase={hasIetPurchase}
       />
+
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 py-4">
+        <div className="rounded-2xl border border-border bg-card p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm font-semibold text-foreground">
+            Found this elimination technique helpful? Share it with your study group.
+          </p>
+          <ShareBar
+            title="UPSC Prelims Intelligent Elimination Technique — Free AI Tool + Solved PYQs"
+            url={canonicalUrl("/iet")}
+            label="Share"
+          />
+        </div>
+      </div>
 
       {/* Server-rendered worked examples guide (does not interfere with IET engine above) */}
       <IetWorkedExamplesGuide />

@@ -4,9 +4,9 @@ import type { Metadata } from "next"
 
 export function adaptPyqsCatalogSeo(baseUrl?: string): SharedSeoOutput {
   const canonicalPath = "/pyqs"
-  const title = "Previous Year Question Papers (PYQs) | AspirantBook"
+  const title = "PYQs [2026–2027 Updated] — Free PDF & Solved Paper | AspirantBook"
   const description =
-    "Download and practice verified previous year examination papers for BPSC, UPSC, CBSE, and State Boards with answer keys and CBT simulations."
+    "Free PDF & solved paper archive [2026–2027 Updated] for BPSC, UPSC, and State PCS Prelims with official answer keys, explanations, and CBT mode."
 
   return buildSeoPackage(
     {
@@ -77,12 +77,12 @@ export function adaptPyqCategorySeo(
   const canonicalPath = `/pyqs/${category.slug}`
   const isBpsc = category.slug.toLowerCase() === "bpsc"
   const title = isBpsc
-    ? "BPSC Prelims PYQs (1992–2026) with Solutions | AspirantBook"
-    : `${category.name} Previous Year Question Papers (PYQs)`
+    ? "BPSC Prelims PYQs [2026–2027 Updated] — Free PDF & Solved Paper"
+    : `${category.name} PYQs [2026–2027 Updated] — Free PDF & Solved Paper`
   const description = isBpsc
-    ? "Practice BPSC PYQ and BPSC previous year question paper with solution in Hindi & English, including 71st BPSC PYQ, topic-wise and year-wise papers."
+    ? "2026–2027 Updated: Free PDF & solved paper for BPSC PYQs (1992–2026) in Hindi & English, including 71st & 70th BPSC Prelims with step-by-step solutions."
     : category.description ||
-      `Download and practice ${category.name} previous year papers with answer keys and detailed analysis.`
+      `2026–2027 Updated: Free PDF & solved paper archive for ${category.name} previous year questions with answer keys and detailed analysis.`
 
   const seo = buildSeoPackage(
     {

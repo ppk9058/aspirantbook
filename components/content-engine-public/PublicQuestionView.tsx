@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { CheckCircle2, XCircle, Share2, Check, Zap, Link2, CalendarDays, ChevronRight, ChevronLeft } from "lucide-react"
+import { CheckCircle2, XCircle, Share2, Check, Zap, Link2, CalendarDays, ChevronRight, ChevronLeft, Lightbulb, Sparkles } from "lucide-react"
 import { toast } from "sonner"
 import { SeoJsonLd } from "@/lib/seo/json-ld"
 import { SolutionBlocks } from "@/components/pyq/SolutionBlocks"
@@ -85,6 +85,14 @@ export function PublicQuestionView({
 
   const correctIdx = correctOptionIndex(question.options, question.answer, question.answerIndex)
   const answerLetter = correctIdx >= 0 ? LETTERS[correctIdx] : null
+  const correctAnswerText =
+    correctIdx >= 0 && question.options[correctIdx]
+      ? question.options[correctIdx]
+      : question.answer || ""
+  const examContextLabel = [question.exam, question.year].filter(Boolean).join(" ") || "Competitive Exam PYQ"
+  const eliminationTipText = question.explanation
+    ? `Verify each option against the core ${question.sub}${question.top && question.top !== "General" ? ` (${question.top})` : ""} concept tested in ${examContextLabel}. Notice why "${correctAnswerText || "the correct option"}" directly satisfies the prompt while distractor options introduce scope errors, factual swaps, or extreme qualifiers.`
+    : `For ${question.sub}${question.top && question.top !== "General" ? ` — ${question.top}` : ""} questions in ${examContextLabel}, eliminate options containing absolute qualifiers or chronologically mismatched facts first, then match the remaining choices to standard NCERT/official reference definitions.`
 
   function handleSelect(i: number) {
     if (selectedIdx === null) {
@@ -189,6 +197,29 @@ export function PublicQuestionView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Main Column */}
         <div className="lg:col-span-8 min-w-0 space-y-6">
+          {/* Direct Answer & Exam Context Summary Box (Featured Snippet optimized, static HTML) */}
+          <section
+            aria-label={isHi ? "सीधा उत्तर और परीक्षा संदर्भ" : "Direct Answer and Exam Context"}
+            className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4 sm:p-5 space-y-1.5"
+          >
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isHi ? "सीधा उत्तर और परीक्षा संदर्भ" : "Direct Answer & Exam Context"}</span>
+            </p>
+            <p className="text-sm sm:text-base font-bold text-foreground leading-snug">
+              {isHi ? "सही उत्तर: " : "Correct Answer: "}
+              <span className="text-emerald-800 dark:text-emerald-200">
+                {answerLetter ? `(${answerLetter}) ` : ""}
+                {correctAnswerText}
+              </span>
+            </p>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              {isHi
+                ? `यह प्रश्न ${examContextLabel} में ${question.sub}${question.top && question.top !== "General" ? ` (${question.top})` : ""} विषय से पूछा गया था। नीचे विकल्पों का अभ्यास करें और विस्तृत व्याख्या पढ़ें।`
+                : `Asked in ${examContextLabel} under ${question.sub}${question.top && question.top !== "General" ? ` — ${question.top}` : ""}. Test yourself below, then review the key takeaway and elimination strategy to avoid common exam traps.`}
+            </p>
+          </section>
+
           {/* Question Card */}
           <article className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-5 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
@@ -345,19 +376,50 @@ export function PublicQuestionView({
             </Link>
           )}
 
-          {/* Related Questions */}
+          {/* Key Takeaway / Elimination Tip (Always rendered in static HTML for Helpful Content depth) */}
+          <section
+            aria-label={isHi ? "मुख्य बिंदु और एलिमिनेशन टिप" : "Key Takeaway and Elimination Tip"}
+            className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 sm:p-6 space-y-2.5"
+          >
+            <h2 className="flex items-center gap-2 text-sm sm:text-base font-black text-foreground">
+              <Lightbulb className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+              <span>{isHi ? "मुख्य बिंदु / एलिमिनेशन टिप" : "Key Takeaway / Elimination Tip"}</span>
+            </h2>
+            {question.explanation && (
+              <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">
+                {question.explanation}
+              </p>
+            )}
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
+              {eliminationTipText}
+            </p>
+            <div className="pt-1">
+              <Link
+                href="/iet"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+              >
+                <span>{isHi ? "IET एलिमिनेशन तकनीक आज़माएं →" : "Practice this logic with the UPSC Elimination Tool (IET) →"}</span>
+              </Link>
+            </div>
+          </section>
+
+          {/* Related PYQs in Subject */}
           {related.length > 0 && (
-            <section aria-label="Related questions" className="rounded-2xl border border-border bg-card p-5 space-y-3">
+            <section aria-label="Related PYQs" className="rounded-2xl border border-border bg-card p-5 space-y-3">
               <h2 className="flex items-center gap-1.5 text-sm font-black text-foreground">
                 <Link2 className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>{isHi ? "संबंधित प्रश्न" : "Related Questions"}</span>
+                <span>
+                  {isHi
+                    ? `${question.sub} के संबंधित प्रश्न`
+                    : `Related PYQs in ${question.sub}`}
+                </span>
               </h2>
               <ul className="divide-y divide-border">
                 {related.map((r) => (
                   <li key={r.id}>
                     <Link
                       href={qaPath(lang, r.exam || question.exam, r.sub || question.sub, r.slug || r.shortId)}
-                      className="flex items-center gap-2 py-3 group"
+                      className="flex min-h-[44px] items-center gap-2 py-3 group"
                     >
                       <span className="text-sm text-foreground leading-snug group-hover:text-primary transition-colors flex-1 min-w-0">
                         {r.q}
