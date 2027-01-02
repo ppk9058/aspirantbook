@@ -460,11 +460,16 @@ export default function IetWorkedExamplesGuide() {
             Intelligent Elimination Techniques (IET): Examiner Psychology &amp; Solved Examples
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Study how UPSC generalist examiners construct distractors across{" "}
+            Built for the{" "}
+            <strong className="text-foreground">
+              2026–2027 UPSC Prelims &ldquo;How many statements/pairs are correct?&rdquo; pattern
+            </strong>{" "}
+            alongside traditional option-pairing — study how generalist examiners construct
+            distractors across{" "}
             <strong className="text-foreground">Ancient History</strong>,{" "}
             <strong className="text-foreground">Science &amp; Technology</strong>,{" "}
             <strong className="text-foreground">Indian Economy</strong>, and{" "}
-            <strong className="text-foreground">Modern History</strong> — with
+            <strong className="text-foreground">Modern History</strong> with
             step-by-step eliminations, highlighted traps, and final verdicts.
           </p>
         </div>
