@@ -36,6 +36,7 @@ interface CacheEntry {
 }
 
 const memoryCache = new Map<string, CacheEntry>()
+const unifiedCache = new Map<string, { paper: SingleLangSolvedPaper; expiresAt: number }>()
 
 /**
  * Canonical private Cloudflare R2 / S3 object key for a solved paper JSON payload.
@@ -75,9 +76,25 @@ export function decodeSolvedPaperPayload(buf: Buffer): SolvedPaperPayload {
 export function clearSolvedPaperCache(slug?: string): void {
   if (slug) {
     memoryCache.delete(slug)
+    for (const key of Array.from(unifiedCache.keys())) {
+      if (key.startsWith(`${slug}:`)) unifiedCache.delete(key)
+    }
     return
   }
   memoryCache.clear()
+  unifiedCache.clear()
+}
+
+function setUnifiedCache(
+  cacheKey: string,
+  paper: SingleLangSolvedPaper,
+  ttlMs = CACHE_TTL_MS
+): void {
+  if (unifiedCache.size >= MAX_CACHE_ENTRIES && !unifiedCache.has(cacheKey)) {
+    const oldestKey = unifiedCache.keys().next().value
+    if (oldestKey) unifiedCache.delete(oldestKey)
+  }
+  unifiedCache.set(cacheKey, { paper, expiresAt: Date.now() + ttlMs })
 }
 
 function setMemoryCache(
@@ -346,8 +363,6 @@ export interface SingleLangSolvedPaper {
   questions: SingleLangQuestion[]
 }
 
-const unifiedCache = new Map<string, { paper: SingleLangSolvedPaper; expiresAt: number }>()
-
 export function legacyPayloadToSingleLang(payload: SolvedPaperPayload): SingleLangSolvedPaper {
   return {
     schemaVersion: 1,
@@ -443,11 +458,7 @@ export async function loadSolvedPaperForRender(args: {
       if (!parsed || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
         throw new Error(`Empty or invalid solved paper payload in R2 key "${targetKey}"`)
       }
-      if (unifiedCache.size >= MAX_CACHE_ENTRIES) {
-        const oldest = unifiedCache.keys().next().value
-        if (oldest) unifiedCache.delete(oldest)
-      }
-      unifiedCache.set(cacheKey, { paper: parsed, expiresAt: Date.now() + CACHE_TTL_MS })
+      setUnifiedCache(cacheKey, parsed, CACHE_TTL_MS)
       return parsed
     } catch (err: any) {
       console.error(
@@ -461,7 +472,9 @@ export async function loadSolvedPaperForRender(args: {
   if (args.lang === "en") {
     const local = await loadLocalFallback(args.slug)
     if (local && local.questions.length > 0) {
-      return legacyPayloadToSingleLang(local)
+      const paper = legacyPayloadToSingleLang(local)
+      setUnifiedCache(cacheKey, paper, CACHE_TTL_MS)
+      return paper
     }
   }
 

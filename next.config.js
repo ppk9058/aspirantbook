@@ -64,6 +64,10 @@ const nextConfig = {
         ]
     },
     experimental: {
+        // Production boot previously preloaded every route module in one burst,
+        // saturating 0.5 CPU for ~17s and stalling /api/ping past 5s. Load route
+        // modules lazily per request instead.
+        preloadEntriesOnStart: false,
         // Large standalone HTML tutorials embed base64 media and can exceed 1 MB.
         // Keep in sync with MAX_TUTORIAL_IMPORT_BYTES in
         // app/api/admin/tutorials/import/route.ts (25 MB).

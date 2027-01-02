@@ -178,7 +178,6 @@ export const config = {
         "/my-learning/:path*",
         "/books/:path*",
         "/current-affairs-quizzes/:path*",
-        "/pyqs/:path*",
         "/practice/:path*",
         "/learn/:path*",
         "/leaderboard/:path*",

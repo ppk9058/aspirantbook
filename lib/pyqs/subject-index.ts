@@ -78,8 +78,12 @@ export interface ExamSolvedIndex {
 
 /**
  * Kill switch for Browse by Subject, the year-wise solved papers table, and
- * /pyqs/[examId]/subject/** routes. Defaults to false while diagnosing
- * recurring production 503 health-check timeouts after PR #121.
+ * /pyqs/[examId]/subject/** routes.
+ *
+ * Stays off: with the fixes below the 512 MB / 0.5 CPU benchmark still timed
+ * out /api/ping once under 95 concurrent cold URLs (5.0s client timeout), so
+ * the "no ping > 5s" re-enable criterion is not met. Keep disabled until the
+ * subject/topic HTML payload is reduced and the identical benchmark passes.
  */
 export const PYQS_BROWSE_BY_SUBJECT_ENABLED = false
 
@@ -127,7 +131,7 @@ export interface SubjectIndexDeps {
   loadPaper?: typeof loadSolvedPaperForRender
 }
 
-export async function getExamSolvedIndex(
+async function resolveExamSolvedIndex(
   examSlugRaw: string,
   deps?: SubjectIndexDeps
 ): Promise<ExamSolvedIndex | null> {
@@ -280,6 +284,83 @@ export async function getExamSolvedIndex(
   }
   indexCache.set(examSlug, built)
   return built
+}
+
+const inflightIndexResolutions = new Map<string, Promise<ExamSolvedIndex | null>>()
+
+/**
+ * Deduplicates concurrent cold index builds per exam. Without this, every
+ * concurrent SSR request (e.g. crawlers hitting all subject/topic URLs at once)
+ * runs its own list + 6-paper load + 900-question index build, exhausting the
+ * Node heap and blocking /api/ping.
+ */
+export async function getExamSolvedIndex(
+  examSlugRaw: string,
+  deps?: SubjectIndexDeps
+): Promise<ExamSolvedIndex | null> {
+  const examSlug = examSlugRaw.trim().toLowerCase()
+  if (deps) {
+    return resolveExamSolvedIndex(examSlug, deps)
+  }
+  const existing = inflightIndexResolutions.get(examSlug)
+  if (existing) return existing
+  const pending = resolveExamSolvedIndex(examSlug)
+  inflightIndexResolutions.set(examSlug, pending)
+  const cleanup = () => {
+    if (inflightIndexResolutions.get(examSlug) === pending) {
+      inflightIndexResolutions.delete(examSlug)
+    }
+  }
+  pending.then(cleanup, cleanup)
+  return pending
+}
+
+export interface StaticSubjectRouteParams {
+  subjects: Array<{ examId: string; subject: string }>
+  topics: Array<{ examId: string; subject: string; topic: string }>
+}
+
+/**
+ * Offline (DB-free) list of all subject/topic routes derived from the exam
+ * taxonomy + classifications. Used by generateStaticParams so subject/topic
+ * pages are prerendered at build time instead of cold-rendering in bursts.
+ */
+export function getStaticSubjectRouteParams(examSlugRaw = "bpsc"): StaticSubjectRouteParams {
+  const examSlug = examSlugRaw.trim().toLowerCase()
+  const taxonomy = getExamTaxonomy(examSlug)
+  if (!taxonomy) return { subjects: [], topics: [] }
+
+  const subjects = taxonomy.subjects.map((s) => ({ examId: examSlug, subject: s.slug }))
+  const chipsBySubject = new Map<string, Set<string>>()
+  for (const s of taxonomy.subjects) chipsBySubject.set(s.slug, new Set())
+
+  const classMap = CLASSIFICATION_FALLBACKS[examSlug] ?? {}
+  for (const qMap of Object.values(classMap)) {
+    for (const entry of Object.values(qMap)) {
+      const subjectName = entry.subject?.trim()
+      if (!subjectName || subjectName.toLowerCase() === "uncategorised") continue
+      const taxSubj = taxonomy.subjects.find(
+        (s) =>
+          s.name.toLowerCase() === subjectName.toLowerCase() ||
+          s.slug === slugifyTaxonomyName(subjectName)
+      )
+      if (!taxSubj) continue
+      const label =
+        taxSubj.chipField === "subTopic"
+          ? entry.subTopic?.trim() || entry.topic
+          : entry.topic
+      if (!label?.trim()) continue
+      chipsBySubject.get(taxSubj.slug)!.add(slugifyTaxonomyName(label))
+    }
+  }
+
+  const topics: StaticSubjectRouteParams["topics"] = []
+  for (const s of taxonomy.subjects) {
+    for (const topic of chipsBySubject.get(s.slug)!) {
+      topics.push({ examId: examSlug, subject: s.slug, topic })
+    }
+  }
+  return { subjects, topics }
 }
 
 export async function getExamSubjectDetail(
