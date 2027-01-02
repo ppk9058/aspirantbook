@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { consumeReauthToken } from "@/lib/api/v1/tokens";
+import { consumeReauthToken, isUniqueConstraintError } from "@/lib/api/v1/tokens";
 import { maskPhone, normalizeIndianPhone, type NormalizedPhone } from "./phone";
 import { getOtpProvider } from "./provider";
 import { OtpProvider, OtpProviderError } from "./types";
@@ -113,10 +113,10 @@ async function storeBinding(verificationId: string, e164: string, ttlSeconds: nu
   const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
   try {
     await prisma.reauthTokenUse.create({ data: { jti, expiresAt } });
-  } catch (error: any) {
+  } catch (error: unknown) {
     // Duplicate binding is harmless (a retried provider response); anything else
     // is a real failure and must surface, not be swallowed.
-    if (error?.code !== "P2002") throw error;
+    if (!isUniqueConstraintError(error)) throw error;
   }
 }
 

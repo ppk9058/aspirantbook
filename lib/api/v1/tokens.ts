@@ -96,6 +96,18 @@ export async function isReauthTokenUsed(jti: string): Promise<boolean> {
   return Boolean(row)
 }
 
+/** Returns true for Prisma P2002 or raw Postgres 23505 unique-constraint violations. */
+export function isUniqueConstraintError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false
+  const e = error as {
+    code?: unknown
+    meta?: { code?: unknown }
+    cause?: { code?: unknown }
+  }
+  const codes = [e.code, e.meta?.code, e.cause?.code]
+  return codes.some((c) => c === "P2002" || c === "23505")
+}
+
 /**
  * Atomically records a token as used. Returns false when it was already used.
  * Throws on database errors so the caller can fail closed.
@@ -104,8 +116,8 @@ export async function consumeReauthToken(jti: string, ttlMs = 10 * 60 * 1000): P
   const expiresAt = new Date(Date.now() + ttlMs)
   try {
     await prisma.reauthTokenUse.create({ data: { jti, expiresAt } })
-  } catch (error: any) {
-    if (error?.code === "P2002") return false
+  } catch (error: unknown) {
+    if (isUniqueConstraintError(error)) return false
     throw error
   }
   // Opportunistic cleanup of expired rows; never blocks the caller.

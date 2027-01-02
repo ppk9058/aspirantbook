@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import {
   OtpProvider,
   SendOtpInput,
@@ -26,7 +27,7 @@ export class MockOtpProvider implements OtpProvider {
       throw error;
     }
     this.counter += 1;
-    const verificationId = `mock_vid_${this.counter}_${Date.now()}`;
+    const verificationId = `mock_vid_${this.counter}_${crypto.randomUUID()}`;
     this.codes.set(verificationId, "654321");
     this.sentTo.push(input.phone);
     return { verificationId, timeoutSeconds: 120 };
@@ -47,15 +48,18 @@ export class MockOtpProvider implements OtpProvider {
 
 let counterSeed = 0;
 
-/** Deterministic, unique, valid Indian mobile number for a test run. */
+/** Unique, valid Indian mobile number safe across parallel test workers. */
 export function testPhone(): string {
   counterSeed += 1;
-  const base = (Date.now() + counterSeed * 7919) % 1_000_000_000;
+  const rand = crypto.randomInt(0, 1_000_000_000);
+  const base = (rand + counterSeed * 7919) % 1_000_000_000;
   return `9${String(base).padStart(9, "0")}`;
 }
 
 export function testIp(): string {
   counterSeed += 1;
-  const runSeed = (Math.floor(Date.now() / 1000) % 200) + 1;
-  return `10.${runSeed}.${(counterSeed * 29) % 250}.${(counterSeed * 7) % 250 + 1}`;
+  const a = crypto.randomInt(1, 250);
+  const b = crypto.randomInt(1, 250);
+  const c = ((counterSeed * 7) % 250) + 1;
+  return `10.${a}.${b}.${c}`;
 }
