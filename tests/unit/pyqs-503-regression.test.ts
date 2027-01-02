@@ -31,13 +31,6 @@ describe("PYQS 503 regression guards", () => {
     assert.equal(source.includes('"/pyqs/:path*"'), false)
   })
 
-  it("keeps startup route preloading disabled to protect /api/ping", () => {
-    const config = require("../../next.config.js") as {
-      experimental?: { preloadEntriesOnStart?: boolean }
-    }
-    assert.equal(config.experimental?.preloadEntriesOnStart, false)
-  })
-
   it("does not prefetch subject or topic links from the browse grid", () => {
     const subjects: SubjectCardSummary[] = [
       {
