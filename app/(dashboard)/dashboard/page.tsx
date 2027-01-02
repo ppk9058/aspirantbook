@@ -1,4 +1,10 @@
+import type { Metadata } from "next"
 import { unstable_cache } from "next/cache"
+
+export const metadata: Metadata = {
+    title: "Dashboard",
+    robots: { index: false, follow: false },
+}
 import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { getAllBatches } from "@/lib/batches-service"

@@ -59,7 +59,7 @@ export async function generateMetadata({
   const paper = await loadPyqPaperForDetail(examId, slug)
   if (!paper) {
     return {
-      title: "Previous Year Paper Not Found | AspirantBook",
+      title: "Previous Year Paper Not Found",
       robots: { index: false, follow: false },
     }
   }

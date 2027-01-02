@@ -113,54 +113,39 @@ export default function BookStoreHeader({
 
   return (
     <header className="sticky top-0 z-40 bg-white dark:bg-slate-800 border-b border-gray-200/90 dark:border-slate-700 shadow-2xs">
-      {/* ── Phone / tablet header (<lg): two compact rows ─────────────────
-          Row 1: hamburger + full wordmark + profile (same profile features as
-          every other page). Row 2: the store search + wishlist + cart. */}
-      <div className="lg:hidden">
-        <div className="flex h-14 items-center justify-between gap-2 px-3">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setIsDrawerOpen(true)}
-              data-testid="books-header-hamburger"
-              aria-label="Open navigation menu"
-              className="-ml-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-gray-100 active:scale-95 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <BrandLogo
-              size="sm"
-              href="/books"
-              wordmarkClassName="shrink-0 whitespace-nowrap"
-            />
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1">
-            {/* User Profile Dropdown (hideMyPurchase={true} because /books has My Orders) */}
-            <ProfileDropdown />
-          </div>
+      {/* Single unified DOM tree: wraps to two rows on <lg and one row on lg+.
+          Avoids duplicating logo, search, Wishlist, My Cart, or ProfileDropdown. */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-2 gap-y-2 lg:gap-x-6 py-2 lg:py-0 lg:h-16">
+        {/* Left (<lg only): hamburger + wordmark (lg+ shows sidebar BrandLogo) */}
+        <div className="flex min-w-0 items-center gap-1.5 order-1 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setIsDrawerOpen(true)}
+            data-testid="books-header-hamburger"
+            aria-label="Open navigation menu"
+            className="-ml-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-gray-100 active:scale-95 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <BrandLogo
+            size="sm"
+            href="/books"
+            wordmarkClassName="shrink-0 whitespace-nowrap"
+          />
         </div>
 
-        <div className="flex items-center gap-1.5 px-3 pb-2.5">
+        {/* Search field: full width row 2 on <lg, expanding center on lg+ */}
+        <div className="order-3 w-full lg:order-2 lg:w-auto lg:flex-1 flex items-center gap-1.5 lg:gap-4 min-w-0">
           {searchField}
-          {wishlistLink}
-          {cartButton}
-        </div>
-      </div>
-
-      {/* ── Desktop header (lg+): the original single row, unchanged ────── */}
-      <div className="hidden lg:flex max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 items-center justify-between gap-6">
-        {/* Brand / Logo: desktop uses the sidebar BrandLogo */}
-        <div className="flex items-center shrink-0 lg:hidden">
-          <BrandLogo size="md" href="/books" />
+          <div className="flex items-center gap-1.5 lg:gap-4 shrink-0">
+            {wishlistLink}
+            {ordersLink}
+            {cartButton}
+          </div>
         </div>
 
-        {searchField}
-
-        <div className="flex items-center gap-4 shrink-0">
-          {wishlistLink}
-          {ordersLink}
-          {cartButton}
+        {/* Profile dropdown: top-right row 1 on <lg, far right on lg+ */}
+        <div className="order-2 lg:order-3 flex shrink-0 items-center gap-1">
           <ProfileDropdown />
         </div>
       </div>

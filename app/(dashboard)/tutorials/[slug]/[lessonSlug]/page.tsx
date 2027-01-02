@@ -27,7 +27,7 @@ export async function generateMetadata({
   const tutorialData = await loadTutorialWithLessons(slug)
   if (!tutorialData) {
     return {
-      title: "Tutorial Lesson Not Found | AspirantBook",
+      title: "Tutorial Lesson Not Found",
       robots: { index: false, follow: false },
     }
   }
@@ -36,7 +36,7 @@ export async function generateMetadata({
   const matchedLesson = findLessonBySlug(allLessons, lessonSlug)
   if (!matchedLesson) {
     return {
-      title: "Tutorial Lesson Not Found | AspirantBook",
+      title: "Tutorial Lesson Not Found",
       robots: { index: false, follow: false },
     }
   }

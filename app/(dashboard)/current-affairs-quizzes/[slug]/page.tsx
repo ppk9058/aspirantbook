@@ -34,7 +34,7 @@ import { adaptCurrentAffairsQuizSeo } from "@/lib/seo/adapters/current-affairs"
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const quiz = await findQuizBySlug(slug)
-  if (!quiz) return { title: "Quiz Not Found | AspirantBook" }
+  if (!quiz) return { title: "Quiz Not Found" }
 
   const canonicalSlug = getQuizSlug(quiz)
   return adaptCurrentAffairsQuizSeo(quiz, canonicalSlug).metadata

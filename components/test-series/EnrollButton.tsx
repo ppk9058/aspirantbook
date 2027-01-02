@@ -229,16 +229,16 @@ export default function EnrollButton({
     }
 
     // Paid/priced series while the database pass value is still loading (or failed):
-    // neutral state, never flash "Get Pass" or "Buy" at a real pass holder.
+    // render a clean static guest CTA instead of a spinner fallback in SSR HTML.
     if ((!effectiveIsFree || isPriced) && passPending) {
         return (
             <button
+                type="button"
                 disabled
                 aria-busy="true"
-                className={`rounded-xl font-bold flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-wait ${sizeClasses[size]} ${className}`}
+                className={`rounded-xl font-bold flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-wait ${sizeClasses[size]} ${className}`}
             >
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Checking access…
+                {isPriced ? `Unlock (${effectivePrice > 0 ? `₹${effectivePrice.toLocaleString("en-IN")}` : "Pass"})` : "Get Pass"}
             </button>
         )
     }

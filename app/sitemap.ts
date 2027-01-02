@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { getAllBooks } from "@/lib/books/bookService"
 import { getBaseUrl } from "@/lib/seo/core"
 import { isThinPyqPaper } from "@/lib/seo/adapters/pyq-paper"
+import { isQuarantinedTechTutorial } from "@/lib/seo/adapters/tutorials"
 import { deriveLessonSlug } from "@/lib/tutorials/lesson-slug"
 import { CONTENT_DATES, sitemapLastMod } from "@/lib/seo/content-dates"
 import { isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
@@ -139,7 +140,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             ] = await Promise.all([
                 prisma.course.findMany({
                     where: { status: "PUBLISHED" },
-                    select: { slug: true, updatedAt: true },
+                    select: { slug: true, title: true, technology: true, updatedAt: true },
                     take: 500,
                 }),
                 getAllBooks(),
@@ -176,6 +177,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                     where: { status: "PUBLISHED" },
                     select: {
                         slug: true,
+                        title: true,
+                        technology: true,
                         updatedAt: true,
                         chapters: {
                             select: {
@@ -247,7 +250,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             const tutorialUrls: MetadataRoute.Sitemap = publishedCourses
                 .filter((c) => {
                     const lowerSlug = (c.slug || "").toLowerCase()
-                    return !lowerSlug.includes("video") && c.slug !== "72nd-bpsc-prelims-current-affairs"
+                    return (
+                        !lowerSlug.includes("video") &&
+                        c.slug !== "72nd-bpsc-prelims-current-affairs" &&
+                        !isQuarantinedTechTutorial(c)
+                    )
                 })
                 .map((c) => ({
                     url: `${baseUrl}/tutorials/${c.slug}`,
@@ -277,7 +284,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             const tutorialLessonUrls: MetadataRoute.Sitemap = []
             let totalLessonsCount = 0
             for (const c of publishedTutorialsWithLessons) {
-                if (!c.slug) continue
+                if (!c.slug || isQuarantinedTechTutorial(c)) continue
                 for (const ch of c.chapters || []) {
                     for (const l of ch.lessons || []) {
                         totalLessonsCount++

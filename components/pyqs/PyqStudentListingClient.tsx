@@ -502,7 +502,7 @@ export function PyqStudentListingClient({
           {unlockState === "checking" ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin text-primary" />
-              <span>Checking access…</span>
+              <span>Verify access</span>
             </>
           ) : (
             <>

@@ -52,9 +52,9 @@ export function adaptBookDetailSeo(
 
 export function adaptBooksCatalogSeo(baseUrl?: string): SharedSeoOutput {
   const canonicalPath = "/books"
-  const title = "eBooks & Study Material | AspirantBook"
+  const title = "UPSC & BPSC eBooks, Current Affairs & Notes PDF (2027)"
   const description =
-    "Shop verified digital eBooks and study material for BPSC, UPSC and school exams. Instant delivery and read on any device."
+    "Get verified UPSC & BPSC digital eBooks, BPSC current affairs book 2027, and the UPSC elimination technique book with instant PDF access."
 
   return buildSeoPackage(
     {

@@ -283,13 +283,11 @@ export default async function ExamCategoryDetailPage({
     )
   )
 
-  // Never call auth()/cookies()/headers() in this ISR route (revalidate = 3600):
-  // calling auth() throws DYNAMIC_SERVER_USAGE and causes a 500 on /pyqs/<exam>.
+  // Never call auth()/cookies()/headers() in this ISR route:
   // Raw storage URLs are always stripped from the public cached payload; actual
   // file access is enforced server-side in /api/pyqs/file/[paperId].
   const sanitizedPapers = papers.map((paper: any) => {
     const isPaid = isPaperPaid(paper.accessType)
-
     return {
       ...paper,
       canAccess: !isPaid,
@@ -299,12 +297,45 @@ export default async function ExamCategoryDetailPage({
   })
 
   const seo = adaptPyqCategorySeo({ ...category, description: heroDescription })
+  const isBpsc = category.slug.toLowerCase() === "bpsc"
+  const baseSchemas = Array.isArray(seo.jsonLd) ? seo.jsonLd : seo.jsonLd ? [seo.jsonLd] : []
+  const bpscFaqSchema = isBpsc
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "Where can I download BPSC Prelims PYQs (1992–2026) with solutions in Hindi & English?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "AspirantBook provides BPSC Prelims previous year question papers from 1992 to 2026 including 68th, 69th, 70th, and 71st BPSC Prelims solved papers with bilingual explanations.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Are BPSC PYQs available topic-wise and year-wise?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes, you can practice BPSC PYQs year-wise as full official papers or filter by subject and exam stage including Bihar Special, History, Polity, Geography, Economy, and Science.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Is the 71st BPSC Prelims solved question paper free to practice?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Yes, AspirantBook hosts free solved BPSC Prelims question papers online with answer keys, detailed bilingual solutions, and exam-mode practice.",
+            },
+          },
+        ],
+      }
+    : null
+  const schemas = bpscFaqSchema ? [...baseSchemas, bpscFaqSchema] : baseSchemas
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <SeoJsonLd
-        schemas={Array.isArray(seo.jsonLd) ? seo.jsonLd : seo.jsonLd ? [seo.jsonLd] : []}
-      />
+      <SeoJsonLd schemas={schemas} />
       {/* Navigation Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
         <Link href="/pyqs" className="hover:text-primary transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-1.5 py-0.5">
@@ -324,7 +355,9 @@ export default async function ExamCategoryDetailPage({
               {category.name} Official Past Papers
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              {category.fullName || `${category.name} Previous Year Papers`}
+              {category.slug.toLowerCase() === "bpsc"
+                ? "BPSC Previous Year Question Papers (Topic & Year-Wise)"
+                : category.fullName || `${category.name} Previous Year Papers`}
             </h1>
             <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed max-w-2xl font-normal">
               {heroDescription}
@@ -401,6 +434,42 @@ export default async function ExamCategoryDetailPage({
         resolveAuthClientSide
         solvedPapers={solvedEntries}
       />
+      {isBpsc && (
+        <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3">
+          <h2 className="text-lg font-bold text-foreground">Frequently Asked Questions — BPSC Prelims PYQs</h2>
+          <div className="space-y-2">
+            <details className="rounded-xl border border-border bg-background p-3.5">
+              <summary className="cursor-pointer font-semibold text-sm text-foreground">
+                Where can I download BPSC Prelims PYQs (1992–2026) with solutions in Hindi &amp; English?
+              </summary>
+              <p className="mt-2 text-sm text-muted-foreground">
+                AspirantBook provides BPSC Prelims previous year question papers from 1992 to 2026 including{" "}
+                <Link href={canonicalUrl("/pyqs/71st-bpsc-prelims-solved")} className="text-primary underline">71st</Link>,{" "}
+                <Link href={canonicalUrl("/pyqs/70th-bpsc-prelims-solved")} className="text-primary underline">70th</Link>,{" "}
+                <Link href={canonicalUrl("/pyqs/69th-bpsc-prelims-solved")} className="text-primary underline">69th</Link>, and{" "}
+                <Link href={canonicalUrl("/pyqs/68th-bpsc-prelims-solved")} className="text-primary underline">68th BPSC Prelims</Link>{" "}
+                solved papers with bilingual explanations.
+              </p>
+            </details>
+            <details className="rounded-xl border border-border bg-background p-3.5">
+              <summary className="cursor-pointer font-semibold text-sm text-foreground">
+                Are BPSC PYQs available topic-wise and year-wise?
+              </summary>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Yes, you can practice BPSC PYQs year-wise as full official papers or filter by subject and exam stage including Bihar Special, History, Polity, Geography, Economy, and Science.
+              </p>
+            </details>
+            <details className="rounded-xl border border-border bg-background p-3.5">
+              <summary className="cursor-pointer font-semibold text-sm text-foreground">
+                Is the 71st BPSC Prelims solved question paper free to practice?
+              </summary>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Yes, AspirantBook hosts free solved BPSC Prelims question papers online with answer keys, detailed bilingual solutions, and exam-mode practice.
+              </p>
+            </details>
+          </div>
+        </section>
+      )}
     </div>
   )
 }

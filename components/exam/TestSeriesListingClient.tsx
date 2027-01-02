@@ -46,6 +46,9 @@ export type { TestSeriesItem }
 const CreateSeriesModal = dynamic(() => import("@/components/exam/CreateSeriesModal"), {
     ssr: false,
 })
+const PassPurchaseModal = dynamic(() => import("@/components/pass/PassPurchaseModal"), {
+    ssr: false,
+})
 
 const PassPurchaseModal = dynamic(() => import("@/components/pass/PassPurchaseModal"), {
     ssr: false,
@@ -492,7 +495,7 @@ export default function TestSeriesListingClient({
             {/* Section Header with Search Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h1 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
-                    Test Series by Categories
+                    UPSC CSE 2027 &amp; 72nd BPSC Online Test Series
                 </h1>
 
                 <div className="relative w-full sm:w-80">
@@ -547,9 +550,9 @@ export default function TestSeriesListingClient({
                     ) : filteredSeries.length === 0 ? (
                         <div className="bg-white dark:bg-[#071d33] border border-gray-200 dark:border-gray-800 rounded-2xl p-12 text-center shadow-xs">
                             <HelpCircle className="h-10 w-10 text-gray-400 mx-auto mb-3" />
-                            <h3 className="text-base font-bold text-gray-800 dark:text-gray-200">
+                            <h2 className="text-base font-bold text-gray-800 dark:text-gray-200">
                                 No Test Series Found
-                            </h3>
+                            </h2>
                             <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
                                 {searchQuery
                                     ? `No test series matched your search "${searchQuery}".`
@@ -614,9 +617,9 @@ export default function TestSeriesListingClient({
                                     <span className="text-[10px] font-black uppercase text-sky-700 dark:text-sky-400 tracking-wider">
                                         {activeModalSeries.category}
                                     </span>
-                                    <h3 className="text-lg font-black text-gray-900 dark:text-white leading-tight">
+                                    <h2 className="text-lg font-black text-gray-900 dark:text-white leading-tight">
                                         {activeModalSeries.title}
-                                    </h3>
+                                    </h2>
                                 </div>
                             </div>
                             <button
@@ -676,7 +679,7 @@ export default function TestSeriesListingClient({
                                     aria-busy={passPending}
                                     className={`py-3 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm text-center shadow-md transition-colors ${passPending ? "opacity-70 cursor-wait" : ""}`}
                                 >
-                                    {passPending ? "Checking access…" : "Unlock Full Pass"}
+                                    Unlock Full Pass
                                 </button>
                             )}
                         </div>
@@ -685,7 +688,7 @@ export default function TestSeriesListingClient({
             )}
 
             {/* Pass Membership Modal (Premium only) */}
-            {SHOW_PREMIUM_PLAN && (
+            {SHOW_PREMIUM_PLAN && isPassModalOpen && (
                 <PassPurchaseModal
                     isOpen={isPassModalOpen}
                     onClose={closePassModal}

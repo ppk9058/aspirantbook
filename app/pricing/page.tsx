@@ -11,7 +11,7 @@ import { YourPassCard } from "@/components/pass/YourPassCard"
 import { getActivePassCardData } from "@/lib/pass/pass-card-data"
 
 export const metadata = adaptStaticPageSeo({
-  title: "AspirantBook Pass - Unlock All Exams | AspirantBook",
+  title: "AspirantBook Pass - Unlock All Exams",
   description: "Get unlimited access to test series, PYQs, current affairs, quizzes and tutorials for all exams with AspirantBook Pass at Rs 499/year",
   canonicalPath: "/pricing",
   titleAbsolute: true,

@@ -6,7 +6,7 @@ import { ShieldCheck, ArrowLeft, BookOpen, AlertCircle, FileText } from "lucide-
 import { adaptStaticPageSeo } from "@/lib/seo/adapters/static-pages"
 
 export const metadata = adaptStaticPageSeo({
-  title: "Terms and Conditions | AspirantBook",
+  title: "Terms and Conditions",
   description: "Terms and Conditions governing the use of AspirantBook learning platform, mock tests, and digital educational content.",
   canonicalPath: "/terms",
   titleAbsolute: true,

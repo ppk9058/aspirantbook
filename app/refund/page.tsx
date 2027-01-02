@@ -7,7 +7,7 @@ import { getBrandConfig } from "@/lib/config/brand"
 import { adaptStaticPageSeo } from "@/lib/seo/adapters/static-pages"
 
 export const metadata = adaptStaticPageSeo({
-  title: "Cancellation & Refund Policy | AspirantBook",
+  title: "Cancellation & Refund Policy",
   description: "Read the official cancellation and refund policy for AspirantBook digital courses, live batches, test series, and ePDF books.",
   canonicalPath: "/refund",
   titleAbsolute: true,

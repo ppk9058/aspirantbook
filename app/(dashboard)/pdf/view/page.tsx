@@ -8,7 +8,7 @@ import { PdfReaderFrame } from "@/components/pdf/PdfReaderFrame"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "PDF Reader | AspirantBook",
+  title: "PDF Reader",
   robots: {
     index: false,
     follow: false,

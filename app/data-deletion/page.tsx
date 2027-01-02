@@ -7,7 +7,7 @@ import { DataDeletionFormClient } from "./DataDeletionFormClient"
 import { adaptStaticPageSeo } from "@/lib/seo/adapters/static-pages"
 
 export const metadata = adaptStaticPageSeo({
-  title: "Account & Data Deletion Request | AspirantBook",
+  title: "Account & Data Deletion Request",
   description: "Request the permanent deletion of your AspirantBook account, personal data, and test records in compliance with Google Play and Apple App Store policies.",
   canonicalPath: "/data-deletion",
   titleAbsolute: true,

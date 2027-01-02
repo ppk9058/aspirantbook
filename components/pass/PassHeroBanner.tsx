@@ -56,7 +56,7 @@ export function PassHeroBanner({
             aria-busy={passPending}
             className={`w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-1.5 min-h-[44px] ${passPending ? "opacity-70 cursor-wait" : "cursor-pointer"}`}
           >
-            <span>{passPending ? "Checking access…" : buttonText}</span>
+            <span>{buttonText}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>

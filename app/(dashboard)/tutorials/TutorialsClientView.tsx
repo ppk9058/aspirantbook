@@ -143,12 +143,12 @@ export function TutorialsClientView({ initialTutorials, userRole, currentGoal, g
     return (
         <div className="space-y-2 sm:space-y-4">
             <PageHeader
-                title="Text-Based Tutorials"
-                subtitle="Explore in-depth, hands-on tutorials with interactive code blocks, diagrams, and step-by-step concepts."
+                title="Interactive UPSC & BPSC Subject Notes & Revision Guides"
+                subtitle="Explore in-depth UPSC & BPSC notes covering History, Polity, Geography, Biology, and Bihar GK with interactive diagrams and step-by-step revision guides."
                 eyebrow={
                     <>
                         <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Text Tutorials • Rosera Rich Curriculum</span>
+                        <span>Interactive Notes • Subject-Wise Revision</span>
                     </>
                 }
                 actions={

@@ -29,7 +29,7 @@ test("guest catalogue renders only published database series", async ({ page }) 
   const apiBody = await apiResponse.json()
   expect(apiBody.success).toBe(true)
   expect(apiBody.data.map(({ slug, title }: { slug: string; title: string }) => ({ slug, title }))).toEqual(rows)
-  await expect(page.getByText("Test Series by Categories")).toBeVisible()
+  await expect(page.getByText("UPSC CSE 2027 & 72nd BPSC Online Test Series")).toBeVisible()
 
   const catalogueCards = page.getByRole("link", { name: "View Test Series" })
   if (scenario === "empty") {

@@ -20,7 +20,7 @@ test.describe("test-series catalogue is server-rendered", () => {
     expect(res.status()).toBe(200)
 
     const html = await res.text()
-    expect(html).toContain("Test Series by Categories")
+    expect(html).toContain("UPSC CSE 2027 &amp; 72nd BPSC Online Test Series")
 
     const ctaCount = html.split("View Test Series").length - 1
     expect(ctaCount, "series cards must be in the served HTML").toBeGreaterThan(0)

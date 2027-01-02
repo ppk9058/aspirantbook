@@ -7,7 +7,7 @@ import { getBrandConfig } from "@/lib/config/brand"
 import { adaptStaticPageSeo } from "@/lib/seo/adapters/static-pages"
 
 export const metadata = adaptStaticPageSeo({
-  title: "Privacy Policy | AspirantBook",
+  title: "Privacy Policy",
   description: "Learn how AspirantBook collects, protects, and manages your personal learning data, exam results, and account information.",
   canonicalPath: "/privacy",
   titleAbsolute: true,

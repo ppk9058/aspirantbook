@@ -7,7 +7,7 @@ import { getBrandConfig } from "@/lib/config/brand"
 import { adaptStaticPageSeo } from "@/lib/seo/adapters/static-pages"
 
 export const metadata = adaptStaticPageSeo({
-  title: "About Us | AspirantBook",
+  title: "About Us",
   description: "Learn about AspirantBook, an online learning platform offering digital courses, test series, and study resources for competitive exam aspirants.",
   canonicalPath: "/about",
   titleAbsolute: true,

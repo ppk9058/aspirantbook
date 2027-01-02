@@ -3,18 +3,33 @@ import type { SharedSeoOutput } from "../types"
 
 export function adaptTestSeriesCatalogSeo(
   baseUrl?: string,
-  series?: Array<{ title: string; slug?: string | null }>
+  series?: Array<{ title: string; slug?: string | null; price?: number | null; isFree?: boolean }>
 ): SharedSeoOutput {
   const canonicalPath = "/test-series"
-  const title = "Online Test Series & Mock Exams | AspirantBook"
+  const title = "UPSC 2027 & 72nd BPSC Prelims Test Series (Free Mocks)"
   const description =
-    "Practice online test series, full mocks, and subject-wise tests with real-time ranking and detailed solutions."
+    "Attempt the 72nd BPSC test series, UPSC prelims mock test 2027, and bilingual BPSC mock exams with real-time ranking and detailed solutions."
 
   const seriesItems = (series || [])
     .filter((s) => Boolean(s.slug))
-    .map((s) => ({
-      name: s.title,
-      url: canonicalUrl(`/test-series/${s.slug}`, baseUrl),
+    .map((s, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "Course",
+        name: s.title,
+        url: canonicalUrl(`/test-series/${s.slug}`, baseUrl),
+        provider: {
+          "@type": "Organization",
+          name: "AspirantBook",
+        },
+        offers: {
+          "@type": "Offer",
+          price: String(typeof s.price === "number" && s.price > 0 ? s.price : 0),
+          priceCurrency: "INR",
+          availability: "https://schema.org/InStock",
+        },
+      },
     }))
 
   return buildSeoPackage(
@@ -31,10 +46,13 @@ export function adaptTestSeriesCatalogSeo(
       jsonLd:
         seriesItems.length > 0
           ? [
-              buildItemListJsonLd({
-                name: "Online Test Series & Mock Exams",
-                items: seriesItems,
-              }),
+              {
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                name: "UPSC CSE 2027 & 72nd BPSC Online Test Series",
+                numberOfItems: seriesItems.length,
+                itemListElement: seriesItems,
+              },
             ]
           : [],
     },

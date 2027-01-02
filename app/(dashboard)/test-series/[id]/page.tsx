@@ -21,7 +21,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { id: seriesId } = await params
     if (seriesId === "current-affairs-system-series" || seriesId === "pyq-system-series") {
-        return { title: "Test Series | AspirantBook" }
+        return { title: "Test Series" }
     }
 
     const series = await prisma.examSeries.findFirst({
@@ -42,7 +42,7 @@ export async function generateMetadata({
     })
 
     if (!series) {
-        return { title: "Test Series Not Found | AspirantBook" }
+        return { title: "Test Series Not Found" }
     }
 
     return adaptTestSeriesDetailSeo(series).metadata

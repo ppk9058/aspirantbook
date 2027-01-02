@@ -75,10 +75,14 @@ export function adaptPyqCategorySeo(
   baseUrl?: string
 ): SharedSeoOutput {
   const canonicalPath = `/pyqs/${category.slug}`
-  const title = `${category.name} Previous Year Question Papers (PYQs) | AspirantBook`
-  const description =
-    category.description ||
-    `Download and practice ${category.name} previous year papers with answer keys and detailed analysis.`
+  const isBpsc = category.slug.toLowerCase() === "bpsc"
+  const title = isBpsc
+    ? "BPSC Prelims PYQs (1992–2026) with Solutions | AspirantBook"
+    : `${category.name} Previous Year Question Papers (PYQs)`
+  const description = isBpsc
+    ? "Practice BPSC PYQ and BPSC previous year question paper with solution in Hindi & English, including 71st BPSC PYQ, topic-wise and year-wise papers."
+    : category.description ||
+      `Download and practice ${category.name} previous year papers with answer keys and detailed analysis.`
 
   return buildSeoPackage(
     {

@@ -29,7 +29,7 @@ export default function LandingStep4Section() {
           <div className="lg:col-span-5 space-y-6">
             {/* Step Pill */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-bold text-white tracking-wide">
-              <span>Step 4: Transform boldly</span>
+              <span>Step 2: Transform boldly</span>
             </div>
 
             {/* Two-tone Heading */}

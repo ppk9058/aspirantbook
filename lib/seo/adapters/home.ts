@@ -8,9 +8,9 @@ import type { SharedSeoOutput } from "../types"
 export function adaptHomeSeo(baseUrl?: string): SharedSeoOutput {
   const base = getBaseUrl(baseUrl)
   const canonicalPath = "/"
-  const title = "AspirantBook: BPSC & UPSC PYQs, Test Series & Video Courses"
+  const title = "AspirantBook: UPSC & BPSC PYQs, Mock Tests & Notes (2027)"
   const description =
-    "Prepare for BPSC and UPSC with Bihar-focused previous year papers (PYQs), online test series, video courses and expert study material on AspirantBook."
+    "Complete UPSC preparation platform and BPSC online test series. Practice official UPSC BPSC PYQs, bilingual mock tests, and notes for 2027 exams."
 
   return buildSeoPackage(
     {

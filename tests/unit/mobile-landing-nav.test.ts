@@ -380,7 +380,7 @@ describe("mobile landing nav — protected surfaces stay identical to app/main",
   it("hard exclusions are untouched: brand text, Understand gradient, goal box, courses tabs", () => {
     const page = readRepoFile("app/page.tsx")
 
-    assert.match(page, /Not just learn,/)
+    assert.match(page, /Master\{" "\}[\s\S]*UPSC &amp; BPSC/)
     assert.match(page, /from-orange-600 via-rose-500 to-fuchsia-600 bg-clip-text text-transparent/)
     assert.doesNotMatch(page, /AspirantBook Store/)
   })

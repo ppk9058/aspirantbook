@@ -531,7 +531,7 @@ export default function IetClient({
               <Sparkles className="h-4 w-4" />
             </span>
             <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              <IetBookLink label="Elimination Techniques (IET)" />
+              <IetBookLink label="UPSC Prelims Intelligent Elimination Techniques (IET)" />
             </h1>
           </div>
         </div>

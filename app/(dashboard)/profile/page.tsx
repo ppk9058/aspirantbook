@@ -1,4 +1,10 @@
+import type { Metadata } from "next"
 import { auth } from "@/auth"
+
+export const metadata: Metadata = {
+    title: "Profile",
+    robots: { index: false, follow: false },
+}
 import { prisma } from "@/lib/prisma"
 import { redirect } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSession } from "next-auth/react"
-import { Home, BookOpen, Code, CheckSquare, User, Calendar, PlayCircle, HelpCircle, Shield, Layers, Users, Compass, Book } from "lucide-react"
+import { Home, BookOpen, CheckSquare, User, Calendar, HelpCircle, Shield, Layers, Users, Compass, Book, ClipboardList, FileText } from "lucide-react"
 import { AppRole, getDashboardHref } from "@/lib/auth/roles"
 
 const STUDENT_TABS = [
@@ -46,13 +46,22 @@ export default function BottomNavBar() {
 
     const homeHref = getDashboardHref(session?.user?.role, !!session?.user)
 
-    const tabs = activeRole === "ADMIN" ? ADMIN_TABS : activeRole === "TEACHER" ? TEACHER_TABS : [
-        { name: "Home", href: "/dashboard", icon: Home },
-        { name: "Courses", href: "/courses", icon: BookOpen },
-        { name: "Book", href: "/books", icon: Book },
-        { name: "My Batches", href: "/my-learning", icon: Compass },
-        { name: "Profile", href: "/profile", icon: User },
-    ]
+    const isAuthenticated = Boolean(session?.user)
+
+    const tabs =
+        activeRole === "ADMIN"
+            ? ADMIN_TABS
+            : activeRole === "TEACHER"
+            ? TEACHER_TABS
+            : isAuthenticated
+            ? STUDENT_TABS
+            : [
+                  { name: "Home", href: "/", icon: Home },
+                  { name: "Courses", href: "/courses", icon: BookOpen },
+                  { name: "Book", href: "/books", icon: Book },
+                  { name: "Tests", href: "/test-series", icon: ClipboardList },
+                  { name: "PYQs", href: "/pyqs", icon: FileText },
+              ]
 
     const isActive = (href: string) => {
         if (href === "/") return pathname === "/"

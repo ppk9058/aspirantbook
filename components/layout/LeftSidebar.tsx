@@ -96,24 +96,27 @@ export default function LeftSidebar() {
 
     const homeHref = getDashboardHref(session?.user?.role, !!session?.user)
 
+    const isAuthenticated = Boolean(session?.user)
+
     const studentNav = useMemo(() => {
-        return [
-            { name: MENU_LABELS.dashboard, href: "/dashboard", icon: LayoutDashboard },
-            { name: MENU_LABELS.courses, href: "/courses", icon: BookOpen },
-            { name: MENU_LABELS.book, href: MENU_PATHS.book, icon: Book },
-            { name: MENU_LABELS.myBatches, href: "/my-learning", icon: Compass },
-            { name: MENU_LABELS.currentAffairs, href: "/current-affairs-quizzes", icon: Newspaper },
-            { name: MENU_LABELS.tutorials, href: "/tutorials", icon: GraduationCap },
-            { name: MENU_LABELS.testSeries, href: "/test-series", icon: ClipboardList },
-            { name: MENU_LABELS.myTests, href: "/my-tests", icon: ClipboardCheck },
-            { name: MENU_LABELS.pyqs, href: "/pyqs", icon: FileText },
-            { name: MENU_LABELS.eliminationTechniques, href: MENU_PATHS.eliminationTechniques, icon: Sparkles },
-            { name: MENU_LABELS.questionAnswer, href: MENU_PATHS.questionAnswer, icon: HelpCircle },
-            { name: MENU_LABELS.codingPractice, href: "/practice", icon: Code2 },
-            { name: "Payments", href: "/subscription", icon: CreditCard },
-            { name: "Profile", href: "/profile", icon: User },
+        const items = [
+            { name: MENU_LABELS.dashboard, href: "/dashboard", icon: LayoutDashboard, authOnly: true },
+            { name: MENU_LABELS.courses, href: "/courses", icon: BookOpen, authOnly: false },
+            { name: MENU_LABELS.book, href: MENU_PATHS.book, icon: Book, authOnly: false },
+            { name: MENU_LABELS.myBatches, href: "/my-learning", icon: Compass, authOnly: true },
+            { name: MENU_LABELS.currentAffairs, href: "/current-affairs-quizzes", icon: Newspaper, authOnly: false },
+            { name: MENU_LABELS.tutorials, href: "/tutorials", icon: GraduationCap, authOnly: false },
+            { name: MENU_LABELS.testSeries, href: "/test-series", icon: ClipboardList, authOnly: false },
+            { name: MENU_LABELS.myTests, href: "/my-tests", icon: ClipboardCheck, authOnly: true },
+            { name: MENU_LABELS.pyqs, href: "/pyqs", icon: FileText, authOnly: false },
+            { name: MENU_LABELS.eliminationTechniques, href: MENU_PATHS.eliminationTechniques, icon: Sparkles, authOnly: false },
+            { name: MENU_LABELS.questionAnswer, href: MENU_PATHS.questionAnswer, icon: HelpCircle, authOnly: false },
+            { name: MENU_LABELS.codingPractice, href: "/practice", icon: Code2, authOnly: false },
+            { name: "Payments", href: "/subscription", icon: CreditCard, authOnly: true },
+            { name: "Profile", href: "/profile", icon: User, authOnly: true },
         ]
-    }, [])
+        return isAuthenticated ? items : items.filter((item) => !item.authOnly)
+    }, [isAuthenticated])
 
     useEffect(() => {
         const updateState = () => {

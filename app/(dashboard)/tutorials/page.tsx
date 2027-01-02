@@ -3,6 +3,7 @@ import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { TutorialsClientView, TutorialItem } from "./TutorialsClientView"
 import { adaptTutorialsCatalogSeo } from "@/lib/seo/adapters/tutorials"
+import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
 
@@ -210,8 +211,24 @@ export default async function TutorialsPage() {
         tutorials = []
     }
 
+    const tutorialsJsonLd = [
+        buildBreadcrumbListJsonLd([
+            { name: "Home", url: canonicalUrl("/") },
+            { name: "Tutorials", url: canonicalUrl("/tutorials") },
+        ]),
+        {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Interactive UPSC & BPSC Subject Notes & Revision Guides",
+            url: canonicalUrl("/tutorials"),
+            description:
+                "Interactive UPSC & BPSC subject notes and revision guides covering History, Polity, Geography, Biology, and Bihar GK.",
+        },
+    ]
+
     return (
         <div className="max-w-7xl mx-auto py-2 sm:py-5 px-3 sm:px-6 lg:px-8 pb-24 lg:pb-8">
+            <SeoJsonLd schemas={tutorialsJsonLd} />
             <TutorialsClientView
                 key={goalIds.join(",") || "all"}
                 initialTutorials={tutorials}

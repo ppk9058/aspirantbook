@@ -7,7 +7,7 @@ import { Trash2, ShieldCheck, ExternalLink } from "lucide-react"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Data Deletion Requests Queue | AspirantBook Admin",
+  title: "Data Deletion Requests Queue (Admin)",
   description: "Manage privacy erasure and account data deletion requests submitted by users.",
 }
 

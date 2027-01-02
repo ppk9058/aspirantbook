@@ -106,7 +106,7 @@ export function cleanTutorialMetaDescription(
     const base = decodeHtmlEntities(String(raw || ""))
         .replace(/<[^>]+>/g, " ")
         .replace(/<[A-Za-z][A-Za-z0-9]*\s*\/>/g, " ")
-        .replace(/\b(Drag the slider or press Play\.?|Every card carries its component name\.?)\b/gi, " ")
+        .replace(/\b(Drag the slider or press Play\.?|Every card carries its component name\.?|Light\s+Sepia\s+Dark|Rosera\s+Rich\s+Curriculum)\b/gi, " ")
         .replace(/\s+/g, " ")
         .trim()
 

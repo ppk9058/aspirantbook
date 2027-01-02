@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react"
 import Link from "next/link"
+import { useSession } from "next-auth/react"
 import BookStoreHeader from "@/components/books/BookStoreHeader"
 import BookCard from "@/components/books/BookCard"
 import CartDrawer from "@/components/books/CartDrawer"
@@ -20,6 +21,8 @@ function BooksCatalogContent({
   initialBooks,
   initialError = null,
 }: BooksCatalogClientProps) {
+  const { data: session, status } = useSession()
+  const isAuthenticated = status === "authenticated" && Boolean(session?.user?.id)
   const [isHydrated, setIsHydrated] = useState(false)
   const [allBooks, setAllBooks] = useState<Book[]>(() =>
     initialBooks && initialBooks.length > 0 ? initialBooks : initialError ? [] : BOOKS_DATA
@@ -50,7 +53,6 @@ function BooksCatalogContent({
       setErrorMessage("Unable to load eBooks right now. Please refresh or try again.")
     }
   }
-
   // Filter books by search only — the exam/category chip row was removed from
   // the storefront, so search and sort are the only controls.
   const filteredBooks = useMemo(() => {
@@ -94,7 +96,7 @@ function BooksCatalogContent({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-200 dark:border-slate-700 pb-4 mb-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-gray-900 dark:text-white tracking-tight">
-              All eBooks &amp; Study Material
+              Verified UPSC &amp; BPSC Digital eBooks &amp; Study Material
             </h1>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               Showing {sortedBooks.length} verified {sortedBooks.length === 1 ? "eBook" : "eBooks"}
@@ -174,12 +176,14 @@ function BooksCatalogContent({
               Instant delivery directly to your account. No delivery charges, no shipping waiting period. Read on Web, Tablet, or Mobile!
             </p>
           </div>
-          <Link
-            href="/transactions"
-            className="self-start sm:self-auto shrink-0 px-4 py-2 min-h-[44px] sm:min-h-[40px] flex items-center rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs transition-colors shadow-2xs"
-          >
-            My Purchased Books
-          </Link>
+          {isAuthenticated && (
+            <Link
+              href="/transactions"
+              className="self-start sm:self-auto shrink-0 px-4 py-2 min-h-[44px] sm:min-h-[40px] flex items-center rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs transition-colors shadow-2xs"
+            >
+              My Purchased Books
+            </Link>
+          )}
         </div>
       </div>
 

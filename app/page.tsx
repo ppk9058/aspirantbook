@@ -1,7 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Video, Headphones, CalendarCheck, Award, ArrowRight, Sparkles, BookOpen } from "lucide-react"
-import ClassesCoursesSection from "@/components/home/ClassesCoursesSection"
 import HomeHeaderUserCTA from "@/components/home/HomeHeaderUserCTA"
 import HomeLogoLink from "@/components/home/HomeLogoLink"
 import LandingMobileNav from "@/components/home/LandingMobileNav"
@@ -58,8 +57,6 @@ const VALUE_PILLARS = [
 const AUDIENCE_CHIPS: ReadonlyArray<{ label: string; className: string; href?: string }> = [
     { label: "UPSC", className: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30" },
     { label: "BPSC", href: "/bpsc", className: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30" },
-    { label: "Class 6–10", className: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30" },
-    { label: "Coding Skills", className: "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 dark:bg-fuchsia-500/15 dark:text-fuchsia-300 dark:border-fuchsia-500/30" },
 ]
 
 export default async function LandingHomePage() {
@@ -144,13 +141,13 @@ export default async function LandingHomePage() {
                                 data-testid="landing-hero-heading"
                                 className="text-balance text-3xl font-black leading-[1.15] tracking-tight text-gray-900 sm:text-5xl lg:text-6xl dark:text-white"
                             >
-                                Not just learn,{" "}
+                                Master{" "}
                                 <span className="bg-gradient-to-r from-orange-600 via-rose-500 to-fuchsia-600 bg-clip-text text-transparent">
-                                    Understand
+                                    UPSC &amp; BPSC
                                 </span>{" "}
-                                and make your study{" "}
+                                with Official PYQs &amp;{" "}
                                 <span className="bg-gradient-to-r from-indigo-600 to-sky-500 bg-clip-text text-transparent">
-                                    Result Oriented.
+                                    Bilingual Mocks
                                 </span>
                             </h1>
 
@@ -211,7 +208,7 @@ export default async function LandingHomePage() {
                                 <div className="absolute inset-0 rounded-full bg-gradient-to-br from-blue-100 via-sky-50 to-blue-200 dark:from-blue-900/25 dark:via-sky-900/15 dark:to-blue-900/25" />
                                 <Image
                                     src="/curious-hero-child.svg"
-                                    alt="Child learning on a device"
+                                    alt="UPSC and BPSC aspirant practicing bilingual mock tests on AspirantBook"
                                     fill
                                     priority
                                     fetchPriority="high"
@@ -244,15 +241,12 @@ export default async function LandingHomePage() {
                 </div>
             </main>
 
-            {/* Reference Landing Sections: Stats strip, Pass, Why, Step 3, Step 4 */}
+            {/* Reference Landing Sections: Stats strip, Pass, Why, Practice, Transform */}
             <LandingStatsStrip />
             <LandingPassSection />
             <LandingWhySection />
             <LandingStep3Section />
             <LandingStep4Section />
-
-            {/* Class 6 to 12 & Skills Batches Section */}
-            <ClassesCoursesSection />
 
             {/* Footer with Legal & Policies */}
             <Footer />

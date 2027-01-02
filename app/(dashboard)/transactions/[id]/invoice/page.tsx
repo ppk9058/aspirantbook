@@ -9,7 +9,7 @@ import PrintInvoiceButton from "@/components/transactions/PrintInvoiceButton"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Transaction Invoice | AspirantBook",
+  title: "Transaction Invoice",
   robots: { index: false, follow: false },
 }
 
