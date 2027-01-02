@@ -12,6 +12,7 @@ import { PyqStudentListingClient } from "@/components/pyqs/PyqStudentListingClie
 import { SolvedPaperCompact } from "@/components/pyqs/solved/SolvedPaperCompact"
 import { ExamSolvedPapersTable } from "@/components/pyqs/solved/ExamSolvedPapersTable"
 import { BrowseBySubjectGrid } from "@/components/pyqs/solved/BrowseBySubjectGrid"
+import BpscProgrammaticHubSection from "@/components/pyqs/BpscProgrammaticHubSection"
 import { getExamSolvedIndex, PYQS_BROWSE_BY_SUBJECT_ENABLED } from "@/lib/pyqs/subject-index"
 import { findSolvedPaperMeta, isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
 import { loadSolvedPaperForRender } from "@/lib/pyqs/solved-paper-loader"
@@ -434,6 +435,7 @@ export default async function ExamCategoryDetailPage({
         resolveAuthClientSide
         solvedPapers={solvedEntries}
       />
+      {isBpsc && <BpscProgrammaticHubSection lang="en" />}
       {isBpsc && (
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3">
           <h2 className="text-lg font-bold text-foreground">Frequently Asked Questions — BPSC Prelims PYQs</h2>
