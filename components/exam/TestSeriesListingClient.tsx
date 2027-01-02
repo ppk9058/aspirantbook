@@ -50,10 +50,6 @@ const PassPurchaseModal = dynamic(() => import("@/components/pass/PassPurchaseMo
     ssr: false,
 })
 
-const PassPurchaseModal = dynamic(() => import("@/components/pass/PassPurchaseModal"), {
-    ssr: false,
-})
-
 
 import {
     getSeriesCacheKey,
