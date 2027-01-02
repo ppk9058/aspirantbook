@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getIetPricing } from "@/lib/iet/pricing";
 import IetClient from "@/components/iet/IetClient";
+import IetWorkedExamplesGuide from "@/components/iet/IetWorkedExamplesGuide";
 import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl } from "@/lib/seo";
 import { adaptStaticPageSeo } from "@/lib/seo/adapters/static-pages";
 
@@ -36,33 +37,6 @@ const IET_FAQS = [
   {
     q: "Is IET useful for BPSC and State PCS Prelims too?",
     a: "Absolutely. Statement-based and multi-option questions in BPSC, UPPSC, and other State PCS Prelims follow similar examiner framing, making elimination skills directly transferable.",
-  },
-] as const;
-
-const SOLVED_IET_EXAMPLES = [
-  {
-    title: "Example 1 — Extreme Qualifier Trap (Environment / Polity)",
-    question:
-      "Consider: (1) Under the Wildlife (Protection) Act, 1972, all plants in India are strictly prohibited from being cultivated anywhere. (2) Scheduled VI lists specific plants requiring a licence to cultivate.",
-    elimination:
-      "Statement 1 uses the extreme absolute 'all plants ... anywhere' — clearly false since agriculture and gardening are allowed. Eliminating Statement 1 leaves only Statement 2 as correct.",
-    answer: "Statement 2 only",
-  },
-  {
-    title: "Example 2 — Institutional / Ministry Swap (Governance)",
-    question:
-      "Consider: (1) The Monetary Policy Committee (MPC) is chaired by the Union Finance Minister. (2) MPC determines the benchmark policy repo rate to achieve the inflation target.",
-    elimination:
-      "UPSC frequently swaps constitutional or statutory heads. The RBI Governor — not the Finance Minister — chairs the MPC. Eliminating Statement 1 confirms Statement 2 only.",
-    answer: "Statement 2 only",
-  },
-  {
-    title: "Example 3 — Scope Overgeneralization (Science & Tech)",
-    question:
-      "Consider: (1) Bio-rock technology is exclusively used for extracting rare earth minerals from deep-sea vents. (2) It uses low-voltage electricity in seawater to accelerate mineral accretion for coral reef restoration.",
-    elimination:
-      "The restrictive word 'exclusively' tied to an unrelated domain (deep-sea mining) flags Statement 1 as a distractor. Statement 2 aligns accurately with marine conservation principles.",
-    answer: "Statement 2 only",
   },
 ] as const;
 
@@ -103,6 +77,17 @@ export default async function IetPage() {
     },
     {
       "@context": "https://schema.org",
+      "@type": "LearningResource",
+      name: "Intelligent Elimination Techniques (IET): Examiner Psychology & Solved UPSC Examples",
+      description:
+        "Free UPSC Prelims strategy guide featuring worked MCQ examples across Ancient History, Science & Technology, Indian Economy, and Modern History with step-by-step elimination logic.",
+      url: canonicalUrl("/iet"),
+      educationalLevel: "UPSC Civil Services Prelims",
+      learningResourceType: "Worked Examples Guide",
+      isAccessibleForFree: true,
+    },
+    {
+      "@context": "https://schema.org",
       "@type": "FAQPage",
       mainEntity: IET_FAQS.map((item) => ({
         "@type": "Question",
@@ -120,38 +105,11 @@ export default async function IetPage() {
         initialHasIetPurchase={hasIetPurchase}
       />
 
-      {/* Server-rendered static SEO guide for crawlers and learners */}
-      <section className="mx-auto max-w-7xl px-3 sm:px-6 pb-16 space-y-8">
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7 space-y-3">
-          <h2 className="text-xl font-bold text-foreground">
-            How Intelligent Elimination Technique (IET) Works in UPSC Prelims
-          </h2>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            In UPSC Civil Services Prelims, knowing every factual detail is impossible. The Intelligent Elimination Technique (IET) combines core conceptual clarity with structured reasoning—spotting extreme qualifiers (<em>only, all, never, exclusively</em>), institutional swaps (Ministry, Act, or Chairperson mismatches), and scientific or logical contradictions—so you systematically rule out incorrect statements and maximize net marks under 1/3rd negative marking.
-          </p>
-        </div>
+      {/* Server-rendered worked examples guide (does not interfere with IET engine above) */}
+      <IetWorkedExamplesGuide />
 
-        <div className="rounded-2xl border border-border bg-card p-5 sm:p-7 space-y-4">
-          <h2 className="text-xl font-bold text-foreground">
-            3 UPSC Prelims-Style MCQs Solved with Elimination Logic
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {SOLVED_IET_EXAMPLES.map((ex) => (
-              <article
-                key={ex.title}
-                className="rounded-xl border border-border bg-background p-4 space-y-2"
-              >
-                <h3 className="text-sm font-bold text-foreground">{ex.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{ex.question}</p>
-                <p className="text-xs text-foreground/90 leading-relaxed">
-                  <strong>Elimination:</strong> {ex.elimination}
-                </p>
-                <p className="text-xs font-semibold text-primary">Answer: {ex.answer}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
+      {/* Frequently Asked Questions matching FAQPage JSON-LD */}
+      <section className="mx-auto max-w-7xl px-3 sm:px-6 pb-16">
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-7 space-y-3">
           <h2 className="text-xl font-bold text-foreground">
             Frequently Asked Questions
@@ -162,7 +120,7 @@ export default async function IetPage() {
                 key={item.q}
                 className="rounded-xl border border-border bg-background p-3.5"
               >
-                <summary className="cursor-pointer text-sm font-semibold text-foreground">
+                <summary className="cursor-pointer min-h-11 flex items-center text-sm font-semibold text-foreground">
                   {item.q}
                 </summary>
                 <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
