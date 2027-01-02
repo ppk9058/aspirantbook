@@ -50,7 +50,7 @@ describe("Mobile UX pass 5 — bookstore header carries the profile features", (
   })
 
   it("the title no longer depends on a selected category", () => {
-    assert.match(booksPage, /All eBooks &amp; Study Material/)
+    assert.match(booksPage, /Verified UPSC &amp; BPSC Digital eBooks &amp; Study Material/)
     assert.doesNotMatch(booksPage, /selectedChip === "All" \?/)
   })
 
@@ -59,16 +59,16 @@ describe("Mobile UX pass 5 — bookstore header carries the profile features", (
     assert.match(header, /<MobileDrawer/)
     assert.match(header, /<ProfileDropdown/)
     assert.match(header, /aria-label="Open navigation menu"/)
-    // Desktop keeps its original single row with the profile menu.
-    assert.match(header, /hidden lg:flex/)
+    // Responsive header keeps wishlist visible on sm+ screens alongside profile menu.
+    assert.match(header, /hidden sm:flex/)
   })
 
   it("header controls are not duplicated across the two layouts", () => {
-    // One instance of each shared block, composed into both rows.
+    // One instance of each shared block, composed cleanly in a single responsive row.
     assert.equal((header.match(/const searchField =/g) || []).length, 1)
     assert.equal((header.match(/const wishlistLink =/g) || []).length, 1)
     assert.equal((header.match(/const cartButton =/g) || []).length, 1)
-    assert.equal((header.match(/\{searchField\}/g) || []).length, 2)
+    assert.equal((header.match(/\{searchField\}/g) || []).length, 1)
   })
 
   it("BookStoreHeader portals MobileDrawer to document.body", () => {

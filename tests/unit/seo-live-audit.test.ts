@@ -57,13 +57,18 @@ describe("/pyqs/[exam] hero copy comes from real published papers", () => {
 
   it("uses the derived description in category SEO metadata", () => {
     const description = buildPyqCategoryDescription(
-      { name: "BPSC" },
+      { name: "UPPSC" },
       [{ year: 2020 }, { year: 2025 }],
       2
     )
-    const seo = adaptPyqCategorySeo({ name: "BPSC", slug: "bpsc", description }, BASE)
-    assert.equal(seo.description, description)
-    assert.equal(seo.canonicalUrl, "https://aspirantbook.com/pyqs/bpsc")
+    const uppscSeo = adaptPyqCategorySeo({ name: "UPPSC", slug: "uppsc", description }, BASE)
+    assert.equal(uppscSeo.description, description)
+    assert.equal(uppscSeo.canonicalUrl, "https://aspirantbook.com/pyqs/uppsc")
+
+    // BPSC hub uses the freshness-optimized SEO description
+    const bpscSeo = adaptPyqCategorySeo({ name: "BPSC", slug: "bpsc", description }, BASE)
+    assert.ok(bpscSeo.description.includes("2026–2027 Updated"))
+    assert.equal(bpscSeo.canonicalUrl, "https://aspirantbook.com/pyqs/bpsc")
   })
 })
 
@@ -151,7 +156,7 @@ describe("Q&A filter URLs are noindex, follow; clean hub stays indexable", () =>
 
 describe("metadata fixes for /iet, /shipping, and private pages", () => {
   it("/iet title has a single AspirantBook suffix, canonical, robots, and social tags", () => {
-    assert.deepEqual(ietMetadata.title, { absolute: "Elimination Techniques (IET) | AspirantBook" })
+    assert.deepEqual(ietMetadata.title, { absolute: "UPSC Prelims Elimination Techniques (IET) & MCQ Tool" })
     assert.match(String((ietMetadata.alternates as any)?.canonical), /\/iet$/)
     assert.equal(ietMetadata.robots, "index, follow")
     assert.ok(ietMetadata.openGraph && ietMetadata.twitter)

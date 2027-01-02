@@ -65,7 +65,7 @@ test("test-series surfaces render Get Pass CTA without price concatenation", () 
     assert.ok(!listingFile.includes("4999"), "Must not contain 4999")
 
     const clientFile = fs.readFileSync(path.join(ROOT, "app/(dashboard)/test-series/[id]/TestSeriesDetailClient.tsx"), "utf8")
-    assert.ok(clientFile.includes('"Get Pass"'), "Test series detail sticky card must render Get Pass CTA")
+    assert.ok(clientFile.includes('"Get Pass"') || clientFile.includes(">Get Pass<"), "Test series detail sticky card must render Get Pass CTA")
     assert.ok(!clientFile.includes("Get Pass • ₹499 / year"), "Test series detail sticky card must not concatenate price")
 })
 
