@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useLoginGate } from "@/components/auth/LoginGate";
 import { usePassStatus } from "@/lib/auth/usePassStatus";
+import { trackGaEvent } from "@/lib/analytics";
 import { usePassPurchaseModal } from "@/lib/payments/usePassPurchaseModal";
 import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow";
 import { isIndividuallyPriced } from "@/lib/pricing/is-priced";
@@ -703,6 +704,7 @@ export default function IetClient({
               <button
                 type="button"
                 onClick={() => {
+                  trackGaEvent("iet_sample_run", { action: "load_sample" });
                   setInputText(SAMPLE_MCQ);
                   setErrorMsg(null);
                 }}
@@ -759,6 +761,7 @@ export default function IetClient({
             <button
               type="submit"
               disabled={loading || claiming}
+              onClick={() => trackGaEvent("iet_sample_run", { action: "eliminate_options" })}
               className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60 transition-colors"
             >
               {loading ? (

@@ -64,6 +64,9 @@ export default async function ExamHubPage({
   params: Promise<{ exam: string }>
 }) {
   const { exam: examSlug } = await params
+  if (examSlug.toLowerCase() === "up") {
+    permanentRedirect("/question-answer/uppcs")
+  }
   const resolvedExam = await resolveExamBySlug(examSlug)
 
   if (!resolvedExam) {

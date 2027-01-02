@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { CheckCircle2, Play, RotateCcw, XCircle } from "lucide-react"
+import { trackGaEvent } from "@/lib/analytics"
 
 export interface GuestMockQuestion {
   id: string
@@ -57,7 +58,10 @@ export default function GuestFreeMockCard({ title, questions }: GuestFreeMockCar
         {!started && (
           <button
             type="button"
-            onClick={() => setStarted(true)}
+            onClick={() => {
+              trackGaEvent("free_mock_start", { mock_title: title })
+              setStarted(true)
+            }}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition-colors cursor-pointer"
           >
             <Play className="h-4 w-4" aria-hidden="true" />

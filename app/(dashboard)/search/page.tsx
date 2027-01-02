@@ -1,4 +1,10 @@
+import type { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
+
+export const metadata: Metadata = {
+    title: "Search",
+    robots: { index: false, follow: true },
+}
 import { Card, CardContent } from "@/components/ui/card"
 import { BookOpen, Dumbbell, PlayCircle } from "lucide-react"
 import Link from "next/link"

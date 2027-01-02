@@ -9,6 +9,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { signIn } from "next-auth/react"
+import { trackGaEvent } from "@/lib/analytics"
 
 function SubmitButton({ disabled = false }: { disabled?: boolean }) {
     const { pending } = useFormStatus()
@@ -45,6 +46,7 @@ export function RegisterForm() {
 
     useEffect(() => {
         if (state?.success) {
+            trackGaEvent("sign_up", { method: "email" })
             const timer = setTimeout(() => {
                 const target = callbackUrl ? `/login?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/login"
                 window.location.href = target

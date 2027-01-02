@@ -1,10 +1,11 @@
+import Link from "next/link"
 import { getPublicQuestionBySlug } from "@/lib/modules/content-engine/db-service"
 import { notFound, permanentRedirect } from "next/navigation"
 import { buildSeoModel, SeoQuestionInput } from "@/lib/modules/content-engine/seo-model"
 import { slugify, qaPath } from "@/lib/modules/content-engine/paths"
 import { PublicQuestionView } from "@/components/content-engine-public/PublicQuestionView"
 import { Metadata } from "next"
-import { getBaseUrl } from "@/lib/seo/core"
+import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
 import { findRelevantSeries } from "@/lib/pyq/series-match"
 import { prisma } from "@/lib/prisma"
 
@@ -165,15 +166,75 @@ export default async function PublicQuestionPage({
     ? qaPath("hi", q.exam, q.sub, q.slug)
     : undefined
 
+  const qaPageJsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "QAPage",
+      mainEntity: {
+        "@type": "Question",
+        name: q.q,
+        text: q.q,
+        answerCount: 1,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text:
+            (Array.isArray(q.options) && typeof q.answerIndex === "number"
+              ? `${String(q.options[q.answerIndex] || "")}${q.explanation ? ` — ${q.explanation}` : ""}`
+              : q.explanation || q.answer || ""),
+          url: seo.canonicalUrl,
+        },
+      },
+    },
+    ...(Array.isArray(seo.breadcrumbs) && seo.breadcrumbs.length > 0
+      ? [buildBreadcrumbListJsonLd(seo.breadcrumbs)]
+      : []),
+  ]
+
   return (
-    <PublicQuestionView
-      question={questionData}
-      lang="en"
-      jsonLdScript={seo.jsonLdScriptString}
-      breadcrumbs={seo.breadcrumbs}
-      alternateLangUrl={alternateLangUrl}
-      series={series}
-      related={related as any}
-    />
+    <>
+      <SeoJsonLd schemas={qaPageJsonLd} />
+      <PublicQuestionView
+        question={questionData}
+        lang="en"
+        jsonLdScript={seo.jsonLdScriptString}
+        breadcrumbs={seo.breadcrumbs}
+        alternateLangUrl={alternateLangUrl}
+        series={series}
+        related={related as any}
+      />
+      <aside className="max-w-4xl mx-auto px-4 sm:px-6 pb-10">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+          <h2 className="text-sm font-bold text-foreground">
+            Continue Preparing on AspirantBook
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={canonicalUrl("/pyqs/bpsc")}
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:border-primary hover:text-primary transition-colors"
+            >
+              BPSC Prelims PYQs Hub →
+            </Link>
+            <Link
+              href={canonicalUrl("/test-series/72nd-bpsc-prelims")}
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:border-primary hover:text-primary transition-colors"
+            >
+              72nd BPSC Free Mock →
+            </Link>
+            <Link
+              href={canonicalUrl("/test-series/upsc-prelims-2027")}
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:border-primary hover:text-primary transition-colors"
+            >
+              UPSC Prelims 2027 Test Series →
+            </Link>
+            <Link
+              href={canonicalUrl("/iet")}
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:border-primary hover:text-primary transition-colors"
+            >
+              UPSC Elimination Tool (IET) →
+            </Link>
+          </div>
+        </div>
+      </aside>
+    </>
   )
 }

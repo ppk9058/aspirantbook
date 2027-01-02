@@ -3115,14 +3115,14 @@ export function VideoCourseEditorClient({ course: initialCourse }: CourseEditPro
                     <div className="min-w-0 flex-1 pr-2">
                       <span className="text-[10px] font-black text-blue-700 block uppercase tracking-wider">Facebook Ads</span>
                       <span className="text-[11px] font-mono text-gray-700 truncate block">
-                        {origin ? `${origin}/courses/${slug}?utm_source=facebook&utm_campaign=demo_ads` : `/courses/${slug}?utm_source=facebook`}
+                        {origin ? `${origin}/courses/${slug}?utm_source=facebook&utm_medium=paid_social&utm_campaign=demo_ads` : `/courses/${slug}?utm_source=facebook&utm_medium=paid_social&utm_campaign=demo_ads`}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => {
                         if (typeof window !== "undefined") {
-                          navigator.clipboard.writeText(`${origin || window.location.origin}/courses/${slug}?utm_source=facebook&utm_campaign=demo_ads`)
+                          navigator.clipboard.writeText(`${origin || window.location.origin}/courses/${slug}?utm_source=facebook&utm_medium=paid_social&utm_campaign=demo_ads`)
                           setCopiedVariant("fb")
                           setTimeout(() => setCopiedVariant(null), 2000)
                         }
@@ -3138,14 +3138,14 @@ export function VideoCourseEditorClient({ course: initialCourse }: CourseEditPro
                     <div className="min-w-0 flex-1 pr-2">
                       <span className="text-[10px] font-black text-pink-700 block uppercase tracking-wider">Instagram Ads</span>
                       <span className="text-[11px] font-mono text-gray-700 truncate block">
-                        {origin ? `${origin}/courses/${slug}?utm_source=instagram&utm_campaign=demo_ads` : `/courses/${slug}?utm_source=instagram`}
+                        {origin ? `${origin}/courses/${slug}?utm_source=instagram&utm_medium=paid_social&utm_campaign=demo_ads` : `/courses/${slug}?utm_source=instagram&utm_medium=paid_social&utm_campaign=demo_ads`}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => {
                         if (typeof window !== "undefined") {
-                          navigator.clipboard.writeText(`${origin || window.location.origin}/courses/${slug}?utm_source=instagram&utm_campaign=demo_ads`)
+                          navigator.clipboard.writeText(`${origin || window.location.origin}/courses/${slug}?utm_source=instagram&utm_medium=paid_social&utm_campaign=demo_ads`)
                           setCopiedVariant("ig")
                           setTimeout(() => setCopiedVariant(null), 2000)
                         }

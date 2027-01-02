@@ -9,25 +9,6 @@ import {
 } from "../core"
 import type { SharedSeoOutput } from "../types"
 
-const QUARANTINED_TECH_PATTERNS = [
-  /gen-?ai/i,
-  /generative[\s-]*ai/i,
-  /prompt[\s-]*engineering/i,
-  /agentic[\s-]*engineering/i,
-  /agentic[\s-]*ai/i,
-  /multi[\s-]*agent/i,
-  /llm[\s-]*systems?/i,
-]
-
-export function isQuarantinedTechTutorial(item: {
-  slug?: string | null
-  title?: string | null
-  technology?: string | null
-}): boolean {
-  const haystack = `${item.slug || ""} ${item.title || ""} ${item.technology || ""}`
-  return QUARANTINED_TECH_PATTERNS.some((re) => re.test(haystack))
-}
-
 export function adaptTutorialsCatalogSeo(baseUrl?: string): SharedSeoOutput {
   const canonicalPath = "/tutorials"
   const title = "UPSC & BPSC Interactive Notes (History, Polity, Bihar GK)"
@@ -65,9 +46,7 @@ export function adaptTutorialDetailSeo(
 ): SharedSeoOutput {
   const cleanBase = getBaseUrl(baseUrl)
   const canonicalPath = `/tutorials/${course.slug}`
-  const isQuarantined = isQuarantinedTechTutorial(course)
   const isIndexable =
-    !isQuarantined &&
     Boolean(course.isPublished) &&
     (course.status === "PUBLISHED" || !course.status)
 
@@ -119,8 +98,7 @@ export function adaptTutorialLessonSeo(
   const title = `${lesson.title} - ${tutorial.title}`
   const rawDesc = lesson.description || `Read ${lesson.title} from ${tutorial.title} tutorial on AspirantBook.`
   const description = rawDesc.length > 158 ? `${rawDesc.slice(0, 155)}...` : rawDesc
-  const isQuarantined = isQuarantinedTechTutorial(tutorial)
-  const isIndexable = !isQuarantined && lesson.isPublished !== false
+  const isIndexable = lesson.isPublished !== false
 
   const breadcrumbs = [
     { name: "Home", url: canonicalUrl("/", cleanBase) },

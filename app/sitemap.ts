@@ -3,7 +3,6 @@ import { prisma } from "@/lib/prisma"
 import { getAllBooks } from "@/lib/books/bookService"
 import { getBaseUrl } from "@/lib/seo/core"
 import { isThinPyqPaper } from "@/lib/seo/adapters/pyq-paper"
-import { isQuarantinedTechTutorial } from "@/lib/seo/adapters/tutorials"
 import { deriveLessonSlug } from "@/lib/tutorials/lesson-slug"
 import { CONTENT_DATES, sitemapLastMod } from "@/lib/seo/content-dates"
 import { isPaperHindiEnabled, listPublishedSolvedPapers } from "@/lib/pyqs/solved-metadata"
@@ -306,8 +305,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                     const lowerSlug = (c.slug || "").toLowerCase()
                     return (
                         !lowerSlug.includes("video") &&
-                        c.slug !== "72nd-bpsc-prelims-current-affairs" &&
-                        !isQuarantinedTechTutorial(c)
+                        c.slug !== "72nd-bpsc-prelims-current-affairs"
                     )
                 })
                 .map((c) => ({
@@ -338,7 +336,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             const tutorialLessonUrls: MetadataRoute.Sitemap = []
             let totalLessonsCount = 0
             for (const c of publishedTutorialsWithLessons) {
-                if (!c.slug || isQuarantinedTechTutorial(c)) continue
+                if (!c.slug) continue
                 for (const ch of c.chapters || []) {
                     for (const l of ch.lessons || []) {
                         totalLessonsCount++

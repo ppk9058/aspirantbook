@@ -19,6 +19,7 @@ import { useSamePageBuyNow } from "@/lib/payments/useSamePageBuyNow"
 import { PYQ_PASS_BUY_ITEM } from "@/lib/pyqs/usePyqPassUnlock"
 import CheckoutPolicyLinks from "@/components/legal/CheckoutPolicyLinks"
 import { trackEvent } from "@/lib/analytics/events"
+import { trackGaEvent } from "@/lib/analytics"
 
 export interface PassPurchaseModalProps {
   isOpen: boolean
@@ -118,6 +119,7 @@ export default function PassPurchaseModal({
     setCheckoutStatus("opening")
     setErrorMessage(null)
     try { trackEvent("checkout_started", { item_type: "subscription", location: "popup" }) } catch {}
+    trackGaEvent("begin_checkout", { currency: "INR", value: typeof PYQ_PASS_BUY_ITEM.price === "number" ? PYQ_PASS_BUY_ITEM.price : 0, item_name: "AspirantBook Pass" })
 
     await handleBuyNow(
       PYQ_PASS_BUY_ITEM,
@@ -132,8 +134,17 @@ export default function PassPurchaseModal({
           setCheckoutStatus("opening")
           setErrorMessage(null)
         },
-        onSuccess: () => {
+        onSuccess: (paymentInfo?: unknown) => {
           try { trackEvent("payment_success", { item_type: "subscription" }) } catch {}
+          const txId =
+            paymentInfo && typeof paymentInfo === "object" && "paymentId" in paymentInfo
+              ? String((paymentInfo as { paymentId?: unknown }).paymentId || "")
+              : `pass_${Date.now()}`
+          trackGaEvent("purchase", {
+            transaction_id: txId,
+            currency: "INR",
+            value: typeof PYQ_PASS_BUY_ITEM.price === "number" ? PYQ_PASS_BUY_ITEM.price : 0,
+          })
           setCheckoutStatus("success")
           onClose()
           onSuccess?.()
