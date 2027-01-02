@@ -77,6 +77,7 @@ describe("sitemap lastmod uses verified/real dates (never request time)", () => 
                 {
                   lessons: [
                     { id: "l1", title: "Lesson One", externalId: "ext-1", createdAt: new Date("2026-01-01") },
+                    { id: "l2", title: "Lesson Two", externalId: "ext-2", createdAt: new Date("2026-01-02") },
                   ],
                 },
               ],

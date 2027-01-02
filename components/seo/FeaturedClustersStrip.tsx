@@ -20,7 +20,7 @@ const FEATURED_CLUSTERS: readonly FeaturedCluster[] = [
     accentClass: "border-indigo-500/25 bg-indigo-500/5 text-indigo-700 dark:text-indigo-300",
   },
   {
-    href: "/tutorials/genai-engineer-zero-to-hero",
+    href: "/tutorials/genai-engineer-zero-to-hero-pia8",
     badge: "GenAI Track",
     title: "GenAI Engineer: Zero to Hero",
     description: "LLM systems, RAG pipelines, structured outputs, and scalable deployment guides.",
@@ -36,7 +36,7 @@ const FEATURED_CLUSTERS: readonly FeaturedCluster[] = [
     accentClass: "border-emerald-500/25 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300",
   },
   {
-    href: "/tutorials/bpsc-biology-interactive-notes",
+    href: "/tutorials/bpsc-biology-interactive-notes-1-8",
     badge: "BPSC Science",
     title: "BPSC Biology Interactive Notes",
     description: "High-yield human biology, botany, vitamins & NCERT-aligned PYQ revision notes.",

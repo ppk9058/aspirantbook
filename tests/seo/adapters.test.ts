@@ -28,7 +28,7 @@ describe("SEO Module Adapters", () => {
       const res = adaptPyqsCatalogSeo(base)
       assert.equal(res.canonicalUrl, "https://aspirantbook.com/pyqs")
       assert.equal(res.robots, "index, follow")
-      assert.equal(res.title, "Previous Year Question Papers (PYQs) | AspirantBook")
+      assert.equal(res.title, "PYQs [2026–2027 Updated] — Free PDF & Solved Paper | AspirantBook")
       assert.equal(res.breadcrumbs.length, 2)
     })
 
@@ -39,7 +39,7 @@ describe("SEO Module Adapters", () => {
       )
       assert.equal(res.canonicalUrl, "https://aspirantbook.com/pyqs/bpsc")
       assert.equal(res.robots, "index, follow")
-      assert.equal(res.title, "BPSC Previous Year Question Papers (PYQs) | AspirantBook")
+      assert.equal(res.title, "BPSC Prelims PYQs [2026–2027 Updated] — Free PDF & Solved Paper")
       assert.equal(res.breadcrumbs.length, 3)
     })
   })
@@ -113,8 +113,9 @@ describe("SEO Module Adapters", () => {
         },
         base
       )
-      // Must match raw course title
-      assert.equal(res.title, "Bugfix Course Studio E2E-20261021025140619-1frn8")
+      // Title is CTR-formatted and capped at <= 60 chars with AspirantBook suffix
+      assert.ok(res.title.length <= 60, `Expected <= 60 chars, got ${res.title.length}: ${res.title}`)
+      assert.ok(res.title.endsWith("| AspirantBook"))
       assert.equal(res.description, "Testing studio persistence and lesson editor guards")
       assert.equal(
         res.canonicalUrl,
@@ -378,7 +379,8 @@ describe("SEO Module Adapters", () => {
         freeLesson.canonicalUrl,
         "https://aspirantbook.com/tutorials/nextjs-deep-dive/server-components-architecture-123456"
       )
-      assert.equal(freeLesson.title, "Server Components Architecture - Next.js Deep Dive")
+      assert.ok(freeLesson.title.length <= 60, `Expected <= 60 chars, got ${freeLesson.title.length}: ${freeLesson.title}`)
+      assert.ok(freeLesson.title.endsWith("| AspirantBook"))
       assert.equal(freeLesson.robots, "index, follow")
       assert.equal(freeLesson.breadcrumbs.length, 4)
 

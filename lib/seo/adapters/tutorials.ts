@@ -33,12 +33,36 @@ export function adaptTutorialsCatalogSeo(baseUrl?: string): SharedSeoOutput {
 
 const DEFAULT_AUTHOR_NAME = "Praveen Kumar"
 
-function formatTutorialCtrTitle(rawTitle: string): string {
+const TECH_TUTORIAL_PATTERN =
+  /\b(genai|gen ai|agentic|llm|llms|prompt engineering|rag|mcp|python|typescript|javascript|next\.?js|react|system design|architecture|coding|developer|ai engineer|mlops|langchain|langgraph|vector|embedding|skill\s*&\s*tech|tech)\b/i
+
+export function isTechTutorial(input: {
+  title?: string | null
+  slug?: string | null
+  technology?: string | null
+}): boolean {
+  const haystack = `${input.technology || ""} ${input.title || ""} ${input.slug || ""}`
+  return TECH_TUTORIAL_PATTERN.test(haystack)
+}
+
+export function formatTutorialCtrTitle(
+  rawTitle: string,
+  meta?: { slug?: string | null; technology?: string | null }
+): string {
   const topic = rawTitle.replace(/\s+/g, " ").trim()
-  const full = `${topic}: Complete 2026–2027 Guide + Architecture | AspirantBook`
+  const isTech = isTechTutorial({
+    title: topic,
+    slug: meta?.slug,
+    technology: meta?.technology,
+  })
+  const full = isTech
+    ? `${topic}: Complete 2026–2027 Guide + Architecture | AspirantBook`
+    : `${topic}: Complete 2026–2027 Guide & Notes | AspirantBook`
   if (full.length <= 60) return full
 
-  const medium = `${topic}: 2026–2027 Guide | AspirantBook`
+  const medium = isTech
+    ? `${topic}: 2026–2027 Guide | AspirantBook`
+    : `${topic}: 2026–2027 Notes | AspirantBook`
   if (medium.length <= 60) return medium
 
   const brandSuffix = " | AspirantBook"
@@ -70,7 +94,10 @@ export function adaptTutorialDetailSeo(
   const isIndexable =
     Boolean(course.isPublished) &&
     (course.status === "PUBLISHED" || !course.status)
-  const ctrTitle = formatTutorialCtrTitle(course.title)
+  const ctrTitle = formatTutorialCtrTitle(course.title, {
+    slug: course.slug,
+    technology: course.technology,
+  })
   const url = canonicalUrl(canonicalPath, cleanBase)
   const datePublished = course.createdAt
     ? new Date(course.createdAt).toISOString()
@@ -140,7 +167,9 @@ export function adaptTutorialLessonSeo(
 ): SharedSeoOutput {
   const cleanBase = getBaseUrl(baseUrl)
   const canonicalPath = `/tutorials/${tutorial.slug}/${lesson.slug}`
-  const title = formatTutorialCtrTitle(`${lesson.title} — ${tutorial.title}`)
+  const title = formatTutorialCtrTitle(`${lesson.title} — ${tutorial.title}`, {
+    slug: tutorial.slug,
+  })
   const rawDesc = lesson.description || `Read ${lesson.title} from ${tutorial.title} tutorial on AspirantBook.`
   const description = rawDesc.length > 155 ? `${rawDesc.slice(0, 152)}...` : rawDesc
   const isIndexable = lesson.isPublished !== false

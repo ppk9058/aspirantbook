@@ -10,6 +10,8 @@ import {
   adaptTutorialDetailSeo,
   adaptTutorialLessonSeo,
   buildTutorialDetailJsonLd,
+  formatTutorialCtrTitle,
+  isTechTutorial,
 } from "../../lib/seo/adapters/tutorials"
 import {
   adaptPyqCategorySeo,
@@ -147,5 +149,21 @@ describe("SEO Indexing, CTR & Sitemap Dedupe", () => {
     const bpsc = adaptPyqCategorySeo({ name: "BPSC", slug: "bpsc" }, BASE)
     assert.ok(bpsc.title.includes("2026–2027 Updated"))
     assert.ok(bpsc.description.includes("Free PDF & solved paper"))
+  })
+
+  it("splits tutorial CTR title template between tech and exam categories", () => {
+    assert.equal(isTechTutorial({ title: "GenAI Engineer", technology: "Skill & Tech" }), true)
+    assert.equal(isTechTutorial({ title: "Agentic Engineering" }), true)
+    assert.equal(isTechTutorial({ title: "Bihar Geography Lab", technology: "BPSC" }), false)
+    assert.equal(isTechTutorial({ title: "BPSC Biology Notes", technology: "BPSC" }), false)
+
+    const techTitle = formatTutorialCtrTitle("GenAI", { technology: "Skill & Tech" })
+    assert.ok(techTitle.length <= 60)
+    assert.ok(techTitle.includes("Guide") && techTitle.endsWith("| AspirantBook"))
+
+    const examTitle = formatTutorialCtrTitle("History", { technology: "UPSC" })
+    assert.ok(examTitle.length <= 60)
+    assert.ok(examTitle.includes("Notes") && examTitle.endsWith("| AspirantBook"))
+    assert.equal(examTitle.includes("Architecture"), false)
   })
 })

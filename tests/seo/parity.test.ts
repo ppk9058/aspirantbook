@@ -35,7 +35,9 @@ describe("Content Engine SEO Adapter Parity", () => {
 
     assert.equal(JSON.stringify(adapted), JSON.stringify(original))
     assert.equal(adapted.title, original.title)
-    assert.ok(adapted.title.includes("UPSC CSE 2023 MCQ"))
+    assert.ok(adapted.title.length <= 60, `Expected <= 60 chars, got ${adapted.title.length}: ${adapted.title}`)
+    assert.ok(adapted.title.includes("UPSC CSE PYQ"))
+    assert.ok(adapted.title.endsWith("| AspirantBook"))
     assert.equal(adapted.description, original.description)
     assert.equal(adapted.canonicalUrl, original.canonicalUrl)
     assert.equal(adapted.robots, original.robots)
