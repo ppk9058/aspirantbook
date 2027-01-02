@@ -188,7 +188,7 @@ export default function IetClient({
   const { requireLogin } = useLoginGate();
   const passStatus = usePassStatus();
   const hasActivePass = Boolean(passStatus.hasActivePass);
-  const passPending = passStatus.isLoading || passStatus.error || sessionStatus === "loading";
+  const passPending = passStatus.isLoading || passStatus.error;
   const [hasIetPurchase, setHasIetPurchase] = useState(initialHasIetPurchase);
   const isIetPriced = isIndividuallyPriced(pricing?.price);
   const { handleBuyNow, isProcessing: isBuyingIet } = useSamePageBuyNow();

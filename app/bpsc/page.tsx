@@ -37,7 +37,6 @@ import { findRelevantSeries, type SeriesPromo } from "@/lib/pyq/series-match"
 import {
   SeoJsonLd,
   buildBreadcrumbListJsonLd,
-  buildFaqJsonLd,
   buildMetadata,
   canonicalUrl,
   getBaseUrl,
@@ -149,11 +148,9 @@ export default async function BpscHubPage() {
     { name: "BPSC Hub", url: pageUrl },
   ])
 
-  const faqSchema = buildFaqJsonLd(BPSC_FAQS)
-
   return (
     <div className="space-y-5 sm:space-y-6 pb-8">
-      <SeoJsonLd schemas={[collectionSchema, breadcrumbSchema, faqSchema]} />
+      <SeoJsonLd schemas={[collectionSchema, breadcrumbSchema]} />
 
       <PageHeader
         title="BPSC Preparation Hub"
@@ -406,7 +403,7 @@ export default async function BpscHubPage() {
         </div>
       </section>
 
-      {/* FAQs matching FAQPage JSON-LD */}
+      {/* Frequently Asked Questions */}
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3 shadow-xs">
         <h2 className="text-base font-extrabold text-foreground">
           Frequently Asked Questions

@@ -3,11 +3,14 @@ import Link from "next/link"
 import BrandLogo from "@/components/brand/BrandLogo"
 import { ArrowLeft, AlertCircle, Clock, Download, FileText, Mail, MapPin, Package, ShieldCheck, Zap } from "lucide-react"
 import { getBrandConfig } from "@/lib/config/brand"
+import { adaptStaticPageSeo } from "@/lib/seo/adapters/static-pages"
 
-export const metadata = {
+export const metadata = adaptStaticPageSeo({
   title: "Shipping & Digital Delivery Policy | AspirantBook",
   description: "Learn how AspirantBook delivers digital products such as the All-Access Pass, mock test series, video courses, live batches, PYQs, and ePDF books instantly inside your account. No physical goods are shipped.",
-}
+  canonicalPath: "/shipping",
+  titleAbsolute: true,
+}).metadata
 
 export default function ShippingDeliveryPage() {
   const brand = getBrandConfig()

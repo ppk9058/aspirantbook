@@ -14,13 +14,19 @@ import {
     getExamSolutionsUrl,
     getExamLeaderboardUrl,
 } from "@/lib/exam/urls"
+import { buildMetadata } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
 
-export const metadata = {
+export const metadata = buildMetadata({
     title: "My Tests | AspirantBook",
     description: "Continue in-progress mock exams, access your enrolled test series, and review detailed score reports.",
-}
+    canonicalPath: "/my-tests",
+    titleAbsolute: true,
+    isPublished: true,
+    isIndexable: false,
+    noFollow: true,
+})
 
 export default async function MyTestsPage() {
     const session = await auth()

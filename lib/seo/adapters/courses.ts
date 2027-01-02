@@ -21,9 +21,10 @@ export function adaptCoursesCatalogSeo(
     { name: "Home", url: canonicalUrl("/", cleanBase) },
     { name: "Courses", url: canonicalUrl(canonicalPath, cleanBase) },
   ]
-  const breadcrumbJsonLd = buildBreadcrumbListJsonLd(breadcrumbs)
 
-  const jsonLdList: Array<Record<string, unknown>> = [breadcrumbJsonLd]
+  // buildSeoPackage emits the BreadcrumbList from `breadcrumbs`; only extra
+  // schemas belong here so the catalog never renders two BreadcrumbList blocks.
+  const jsonLdList: Array<Record<string, unknown>> = []
 
   if (courses && courses.length > 0) {
     jsonLdList.push({

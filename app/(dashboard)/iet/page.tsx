@@ -3,14 +3,17 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getIetPricing } from "@/lib/iet/pricing";
 import IetClient from "@/components/iet/IetClient";
+import { adaptStaticPageSeo } from "@/lib/seo/adapters/static-pages";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = adaptStaticPageSeo({
   title: "Elimination Techniques (IET) | AspirantBook",
   description:
     "Eliminate incorrect UPSC Prelims MCQ options using Intelligent Elimination Technique (IET) guidelines.",
-};
+  canonicalPath: "/iet",
+  titleAbsolute: true,
+}).metadata;
 
 export default async function IetPage() {
   const [pricing, session] = await Promise.all([getIetPricing(), auth()]);

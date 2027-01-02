@@ -24,6 +24,9 @@ export function ExamSolvedPapersTable({
 }) {
   if (papers.length === 0) return null
 
+  // Hide the Hindi column entirely while no published paper has Hindi enabled.
+  const showHindi = papers.some((paper) => paper.hasHindi)
+
   return (
     <section className="space-y-4">
       <div className="space-y-1.5">
@@ -44,7 +47,7 @@ export function ExamSolvedPapersTable({
               <th className="px-4 py-3">Solved</th>
               <th className="px-4 py-3">Answer key</th>
               <th className="px-4 py-3">English</th>
-              <th className="px-4 py-3">Hindi</th>
+              {showHindi && <th className="px-4 py-3">Hindi</th>}
               <th className="px-4 py-3">Question paper PDF</th>
             </tr>
           </thead>
@@ -80,19 +83,21 @@ export function ExamSolvedPapersTable({
                     <span className="text-muted-foreground/60">—</span>
                   )}
                 </td>
-                <td className="px-4 py-3.5 whitespace-nowrap">
-                  {paper.hasHindi && paper.hindiHref ? (
-                    <Link
-                      href={paper.hindiHref}
-                      className="inline-flex items-center gap-1 font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-                    >
-                      <span>हिन्दी में पढ़ें</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  ) : (
-                    <span className="text-muted-foreground/60">—</span>
-                  )}
-                </td>
+                {showHindi && (
+                  <td className="px-4 py-3.5 whitespace-nowrap">
+                    {paper.hasHindi && paper.hindiHref ? (
+                      <Link
+                        href={paper.hindiHref}
+                        className="inline-flex items-center gap-1 font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                      >
+                        <span>हिन्दी में पढ़ें</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground/60">—</span>
+                    )}
+                  </td>
+                )}
                 <td className="px-4 py-3.5 whitespace-nowrap">
                   {paper.pdfHref ? (
                     <a

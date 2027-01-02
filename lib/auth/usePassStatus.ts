@@ -27,9 +27,12 @@ export function usePassStatus(): PassStatus {
   const userId = session?.user?.id
   const shouldFetch = shouldFetchPassStatus(status, userId)
 
+  // Start settled as a guest so server-rendered HTML shows the normal public
+  // CTA instead of "Checking access…". Pass holders are resolved browser-side
+  // once the NextAuth session is available.
   const [state, setState] = useState<PassStatus>({
     hasActivePass: false,
-    isLoading: true,
+    isLoading: false,
     error: false,
   })
 
@@ -66,10 +69,11 @@ export function usePassStatus(): PassStatus {
   )
 
   useEffect(() => {
-    // Wait for session resolution before settling guest state so a logged-in
-    // Pass holder never flashes "Buy Now" while status === "loading".
+    // Keep the SSR guest view while the session is resolving. Once NextAuth
+    // reports an authenticated user, the effect below fetches the real
+    // entitlement from the database.
     if (status === "loading") {
-      setState({ hasActivePass: false, isLoading: true, error: false })
+      setState({ hasActivePass: false, isLoading: false, error: false })
       return
     }
 

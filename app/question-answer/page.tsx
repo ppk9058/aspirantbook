@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react"
 import type { Metadata } from "next"
-import { getBaseUrl } from "@/lib/seo/core"
+import { buildMetadata, SITE_NAME } from "@/lib/seo"
 import { PageHeader } from "@/components/ui/redesign/PageHeader"
 import { HubTabsStrip } from "@/components/ui/redesign/HubTabsStrip"
 import { ChipScroller } from "@/components/ui/redesign/ChipScroller"
@@ -29,7 +29,6 @@ import { EmptyState } from "@/components/ui/redesign/EmptyState"
 
 export const revalidate = 3600 // 1 hour ISR cache
 
-const BASE_URL = getBaseUrl()
 const BASE_PATH = "/question-answer"
 
 interface SearchParams {
@@ -59,35 +58,35 @@ export async function generateMetadata({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }): Promise<Metadata> {
   const sp = spToStrings(await searchParams)
+  const hasFilter = Boolean(sp.exam || sp.year || sp.subject || sp.topic)
+
+  // Filtered query URLs (?exam=, ?year=, ?subject=, ?topic=) stay crawlable
+  // via links but are not indexable; their canonical points at the clean hub.
+  // Pagination on the clean hub keeps its own canonical.
   const params = new URLSearchParams()
-  if (sp.exam) params.set("exam", sp.exam)
-  if (sp.year) params.set("year", sp.year)
-  if (sp.subject) params.set("subject", sp.subject)
-  if (sp.topic) params.set("topic", sp.topic)
-  if (sp.page && Number(sp.page) > 1) params.set("page", sp.page)
-  if (sp.per && sp.per !== "20") params.set("per", sp.per)
-
+  if (!hasFilter) {
+    if (sp.page && Number(sp.page) > 1) params.set("page", sp.page)
+    if (sp.per && sp.per !== "20") params.set("per", sp.per)
+  }
   const qs = params.toString()
-  const canonicalUrl = BASE_URL
-    ? `${BASE_URL}${BASE_PATH}${qs ? `?${qs}` : ""}`
-    : `${BASE_PATH}${qs ? `?${qs}` : ""}`
+  const canonicalPath = `${BASE_PATH}${qs ? `?${qs}` : ""}`
 
-  const baseEn = BASE_URL ? `${BASE_URL}/question-answer` : "/question-answer"
-  const baseHi = BASE_URL ? `${BASE_URL}/question-answer/hi` : "/question-answer/hi"
-
-  return {
+  return buildMetadata({
     title: "Competitive Exam Previous Year Questions (PYQs)",
     description:
       "Explore authentic previous year questions, answer keys, and detailed solutions for UPSC CSE, BPSC, UPPCS, RAS, and SSC CGL.",
-    alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        en: baseEn,
-        hi: baseHi,
-        "x-default": baseEn,
-      },
+    openGraph: {
+      title: `Competitive Exam Previous Year Questions (PYQs) | ${SITE_NAME}`,
     },
-  }
+    canonicalPath,
+    isPublished: true,
+    isIndexable: !hasFilter,
+    hindiTwin: {
+      canonicalPath: "/question-answer/hi",
+      isReviewed: true,
+      isPublished: true,
+    },
+  })
 }
 
 const pubWhere = { isPublished: true } as const

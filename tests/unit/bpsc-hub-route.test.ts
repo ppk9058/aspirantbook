@@ -38,7 +38,7 @@ describe("/bpsc SEO hub regression", () => {
     assert.match(src, /SeoJsonLd/, "must render structured data via SeoJsonLd")
     assert.match(src, /CollectionPage/, "must include CollectionPage schema")
     assert.match(src, /buildBreadcrumbListJsonLd/, "must include BreadcrumbList schema")
-    assert.match(src, /buildFaqJsonLd/, "must include FAQPage schema")
+    assert.equal(/buildFaqJsonLd|FAQPage/.test(src), false, "must not emit FAQPage JSON-LD")
     assert.match(src, /\/pyqs\/71st-bpsc-prelims-solved/, "must link 71st solved paper")
     assert.match(src, /\/pyqs\/70th-bpsc-prelims-solved/, "must link 70th solved paper")
     assert.match(src, /\/question-answer\/71st-bpsc-prelims\/set-/, "must link 71st Q&A sets")
