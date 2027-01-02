@@ -1,14 +1,15 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { SubjectQuestionsView } from "@/components/pyqs/solved/SubjectQuestionsView"
-import { getExamSubjectDetail, PYQS_BROWSE_BY_SUBJECT_ENABLED } from "@/lib/pyqs/subject-index"
+import { getExamSubjectDetail, getStaticSubjectRouteParams, PYQS_BROWSE_BY_SUBJECT_ENABLED } from "@/lib/pyqs/subject-index"
 import { canonicalUrl, getBaseUrl } from "@/lib/seo"
 
 export const revalidate = 3600
 export const dynamicParams = true
 
 export async function generateStaticParams() {
-  return []
+  if (!PYQS_BROWSE_BY_SUBJECT_ENABLED) return []
+  return getStaticSubjectRouteParams("bpsc").subjects
 }
 
 export async function generateMetadata({

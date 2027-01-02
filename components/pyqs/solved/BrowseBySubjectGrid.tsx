@@ -33,6 +33,7 @@ export function BrowseBySubjectGrid({
           >
             <Link
               href={`/pyqs/${examSlug}/subject/${subject.slug}`}
+              prefetch={false}
               className="flex items-baseline justify-between gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
             >
               <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
@@ -49,6 +50,7 @@ export function BrowseBySubjectGrid({
                   <Link
                     key={chip.slug}
                     href={`/pyqs/${examSlug}/subject/${subject.slug}/${chip.slug}`}
+                    prefetch={false}
                     className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-foreground hover:border-primary/50 hover:bg-primary/10 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span>{chip.name}</span>

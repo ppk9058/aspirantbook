@@ -96,6 +96,7 @@ export function SubjectQuestionsView({
           <div className="flex flex-wrap gap-2 pt-1">
             <Link
               href={subjectHref}
+              prefetch={false}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 !chip
                   ? "border-primary bg-primary text-primary-foreground"
@@ -113,6 +114,7 @@ export function SubjectQuestionsView({
                 <Link
                   key={c.slug}
                   href={`${subjectHref}/${c.slug}`}
+                  prefetch={false}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     active
                       ? "border-primary bg-primary text-primary-foreground font-semibold"
@@ -168,6 +170,7 @@ export function SubjectQuestionsView({
                 </div>
                 <Link
                   href={`/pyqs/${item.paperSlug}#q-${item.number}`}
+                  prefetch={false}
                   className="inline-flex items-center gap-1 font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                 >
                   <span>Open in paper</span>

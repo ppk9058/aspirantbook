@@ -5,6 +5,7 @@ import {
   clearSolvedPaperCache,
   decodeSolvedPaperPayload,
   encodeSolvedPaperPayload,
+  loadSolvedPaperForRender,
   loadSolvedPaperPayload,
 } from "../../lib/pyqs/solved-paper-loader"
 
@@ -71,6 +72,31 @@ describe("solved-paper-loader", () => {
     clearSolvedPaperCache("67th-bpsc-prelims-solved")
     const unknown = await loadSolvedPaperPayload("nonexistent-paper", { preferLocal: true })
     assert.equal(unknown, null)
+  })
+
+  it("caches the converted single-language paper on the local fallback path", async () => {
+    const first = await loadSolvedPaperForRender({
+      slug: "71st-bpsc-prelims-solved",
+      lang: "en",
+      r2Key: null,
+    })
+    const second = await loadSolvedPaperForRender({
+      slug: "71st-bpsc-prelims-solved",
+      lang: "en",
+      r2Key: null,
+    })
+    assert.ok(first)
+    assert.equal(second, first, "Expected cached SingleLangSolvedPaper reference")
+    assert.equal(first.questions.length, 150)
+
+    clearSolvedPaperCache("71st-bpsc-prelims-solved")
+    const third = await loadSolvedPaperForRender({
+      slug: "71st-bpsc-prelims-solved",
+      lang: "en",
+      r2Key: null,
+    })
+    assert.ok(third)
+    assert.notEqual(third, first, "Expected clearSolvedPaperCache to invalidate unified cache")
   })
 
   it("keeps 66th answer key status UNOFFICIAL and merges with existing 66th PDF card", () => {

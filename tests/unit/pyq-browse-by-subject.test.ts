@@ -126,6 +126,52 @@ describe("PYQ Browse by Subject taxonomy & templates", () => {
     )
   })
 
+  it("exposes all subject/topic routes offline for build-time static generation", async () => {
+    const { getStaticSubjectRouteParams } = await import("@/lib/pyqs/subject-index")
+    const params = getStaticSubjectRouteParams("bpsc")
+    assert.equal(params.subjects.length, 8)
+    assert.equal(params.topics.length, 87)
+    assert.ok(params.subjects.some((p) => p.examId === "bpsc" && p.subject === "general-science"))
+    assert.ok(
+      params.topics.some(
+        (p) => p.subject === "general-science" && p.topic === "plants"
+      )
+    )
+    const keys = new Set(params.topics.map((p) => `${p.examId}/${p.subject}/${p.topic}`))
+    assert.equal(keys.size, params.topics.length, "Expected unique topic params")
+  })
+
+  it("coalesces concurrent cold index resolutions into one build/list query", async () => {
+    const { clearExamSolvedIndexCache, getExamSolvedIndex } = await import(
+      "@/lib/pyqs/subject-index"
+    )
+    const { prisma } = await import("@/lib/prisma")
+    clearExamSolvedIndexCache("bpsc")
+
+    const delegate = prisma.solvedPaper as any
+    const originalFindMany = delegate.findMany
+    const originalCount = delegate.count
+    let findManyCalls = 0
+    delegate.findMany = async (...args: any[]) => {
+      findManyCalls += 1
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      return originalFindMany.apply(delegate, args)
+    }
+    try {
+      const results = await Promise.all(
+        Array.from({ length: 12 }, () => getExamSolvedIndex("bpsc"))
+      )
+      assert.equal(findManyCalls, 1, "Concurrent cold calls must share one resolution")
+      assert.ok(results[0])
+      assert.ok(results.every((r) => r === results[0]), "All callers share one index instance")
+      assert.equal(results[0]!.papers.length, 6)
+    } finally {
+      delegate.findMany = originalFindMany
+      delegate.count = originalCount
+      clearExamSolvedIndexCache("bpsc")
+    }
+  })
+
   it("never caches a partial index when one paper load fails, and recovers on next call", async () => {
     const { clearExamSolvedIndexCache, getExamSolvedIndex } = await import(
       "@/lib/pyqs/subject-index"
