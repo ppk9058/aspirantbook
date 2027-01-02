@@ -2,15 +2,20 @@ import { redirect } from "next/navigation"
 import { auth } from "@/auth"
 import { listTransactions } from "@/lib/transactions/service"
 import TransactionsClient from "@/components/transactions/TransactionsClient"
+import { buildMetadata } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
 
-export const metadata = {
+export const metadata = buildMetadata({
   title: "My Transactions | AspirantBook",
   description:
     "View every Pass, course, eBook and PYQ payment in one place, with an invoice for each successful purchase.",
-  robots: { index: false, follow: false },
-}
+  canonicalPath: "/transactions",
+  titleAbsolute: true,
+  isPublished: true,
+  isIndexable: false,
+  noFollow: true,
+})
 
 export default async function TransactionsPage() {
   const session = await auth()

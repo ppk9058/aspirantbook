@@ -24,6 +24,47 @@ export function adaptPyqsCatalogSeo(baseUrl?: string): SharedSeoOutput {
   )
 }
 
+/**
+ * Builds the /pyqs/[exam] hero + meta description from the published papers
+ * that actually exist (count, year range, solved-paper count). Falls back to
+ * the stored category description only when no published papers are present,
+ * so stale hand-written claims about removed sub-exams cannot survive.
+ */
+export function buildPyqCategoryDescription(
+  category: { name: string; description?: string | null },
+  papers: Array<{ year: number }> | null | undefined,
+  solvedPaperCount: number = 0
+): string {
+  if (!papers || papers.length === 0) {
+    return (
+      category.description ||
+      `Download and practice ${category.name} previous year papers with answer keys and detailed analysis.`
+    )
+  }
+  const years = papers
+    .map((p) => Number(p.year))
+    .filter((y) => Number.isFinite(y) && y > 0)
+  const minYear = years.length > 0 ? Math.min(...years) : null
+  const maxYear = years.length > 0 ? Math.max(...years) : null
+  const yearRange =
+    minYear !== null && maxYear !== null
+      ? minYear === maxYear
+        ? ` (${minYear})`
+        : ` (${minYear}–${maxYear})`
+      : ""
+  const paperWord = papers.length === 1 ? "paper" : "papers"
+  const parts = [
+    `${papers.length} official ${category.name} previous year ${paperWord}${yearRange}.`,
+  ]
+  if (solvedPaperCount > 0) {
+    const solvedWord = solvedPaperCount === 1 ? "paper" : "papers"
+    parts.push(
+      `${solvedPaperCount} solved ${solvedWord} with answers and detailed explanations are also available.`
+    )
+  }
+  return parts.join(" ")
+}
+
 export function adaptPyqCategorySeo(
   category: {
     name: string

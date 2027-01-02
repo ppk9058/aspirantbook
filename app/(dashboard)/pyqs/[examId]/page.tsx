@@ -21,7 +21,7 @@ import { ArrowLeft, BookOpen, AlertCircle, Sparkles, Layers } from "lucide-react
 import { isPaperPaid } from "@/lib/pyqs/pyq-access"
 
 import { Metadata } from "next"
-import { adaptPyqCategorySeo } from "@/lib/seo/adapters/pyqs"
+import { adaptPyqCategorySeo, buildPyqCategoryDescription } from "@/lib/seo/adapters/pyqs"
 
 export const revalidate = 3600
 export const dynamicParams = true
@@ -123,7 +123,7 @@ export async function generateMetadata({
         { name: { equals: examId, mode: "insensitive" } },
       ],
     },
-    select: { name: true, slug: true, description: true, isPublished: true },
+    select: { id: true, name: true, slug: true, description: true, isPublished: true },
   })
 
   if (!category) {
@@ -132,7 +132,20 @@ export async function generateMetadata({
     }
   }
 
-  return adaptPyqCategorySeo(category).metadata
+  const [publishedPapers, publishedSolved] = await Promise.all([
+    prisma.pyqPaper.findMany({
+      where: { categoryId: category.id, status: "PUBLISHED" },
+      select: { year: true },
+    }),
+    listPublishedSolvedPapers(category.slug),
+  ])
+  const description = buildPyqCategoryDescription(
+    category,
+    publishedPapers,
+    publishedSolved.length
+  )
+
+  return adaptPyqCategorySeo({ ...category, description }).metadata
 }
 
 export default async function ExamCategoryDetailPage({
@@ -257,6 +270,18 @@ export default async function ExamCategoryDetailPage({
       : Promise.resolve(null),
   ])
   const solvedEntries: SolvedPaperEntry[] = publishedSolved.map(toSolvedPaperEntry)
+  const heroDescription = buildPyqCategoryDescription(
+    category,
+    papers,
+    publishedSolved.length
+  )
+  // Only advertise sub-exams that actually have at least one published paper.
+  const visibleSubExams = category.subExams.filter((sub) =>
+    papers.some(
+      (paper: any) =>
+        paper.subExamId === sub.id || paper.subExam?.slug === sub.slug
+    )
+  )
 
   // Never call auth()/cookies()/headers() in this ISR route (revalidate = 3600):
   // calling auth() throws DYNAMIC_SERVER_USAGE and causes a 500 on /pyqs/<exam>.
@@ -273,7 +298,7 @@ export default async function ExamCategoryDetailPage({
     }
   })
 
-  const seo = adaptPyqCategorySeo(category)
+  const seo = adaptPyqCategorySeo({ ...category, description: heroDescription })
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -302,7 +327,7 @@ export default async function ExamCategoryDetailPage({
               {category.fullName || `${category.name} Previous Year Papers`}
             </h1>
             <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed max-w-2xl font-normal">
-              {category.description || `Browse authentic official papers for ${category.name} with answer keys, solutions, and CBT mock practice.`}
+              {heroDescription}
             </p>
           </div>
 
@@ -316,10 +341,10 @@ export default async function ExamCategoryDetailPage({
                 <span className="text-blue-100">Papers Available</span>
                 <span className="font-bold text-white">{papers.length}</span>
               </div>
-              {category.subExams.length > 0 && (
+              {visibleSubExams.length > 0 && (
                 <div className="flex items-center justify-between p-2 rounded-lg bg-white/5 border border-white/10 text-xs">
                   <span className="text-blue-100">Sub-Exams</span>
-                  <span className="font-bold text-white">{category.subExams.length}</span>
+                  <span className="font-bold text-white">{visibleSubExams.length}</span>
                 </div>
               )}
             </div>
@@ -331,15 +356,15 @@ export default async function ExamCategoryDetailPage({
         </div>
       </div>
 
-      {/* Sub-Exams Tabs (if available) */}
-      {category.subExams.length > 0 && (
+      {/* Sub-Exams Tabs (only when published papers exist for them) */}
+      {visibleSubExams.length > 0 && (
         <div className="bg-card border border-border text-card-foreground rounded-2xl p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-foreground uppercase tracking-wider">
             <Layers className="w-4 h-4 text-primary" />
             <span>Available Sub-Exams &amp; Streams</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {category.subExams.map((sub) => (
+            {visibleSubExams.map((sub) => (
               <span
                 key={sub.id}
                 className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-muted border border-border/80 text-foreground hover:border-primary/40 transition-colors"

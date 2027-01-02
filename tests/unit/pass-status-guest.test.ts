@@ -58,4 +58,23 @@ describe("usePassStatus: guests never request the entitlement", () => {
       /if \(!shouldFetch\) \{\s*setState\(\{ hasActivePass: false, isLoading: false, error: false \}\)/
     )
   })
+
+  it("starts settled as a guest so server HTML never renders 'Checking access…'", () => {
+    const hook = read("lib/auth/usePassStatus.ts")
+    assert.match(
+      hook,
+      /useState<PassStatus>\(\{\s*hasActivePass: false,\s*isLoading: false,\s*error: false,?\s*\}\)/,
+      "usePassStatus must initialize isLoading: false"
+    )
+    assert.match(
+      hook,
+      /if \(status === "loading"\) \{\s*setState\(\{ hasActivePass: false, isLoading: false, error: false \}\)\s*return/,
+      "usePassStatus must keep the guest view while the session resolves"
+    )
+    assert.match(
+      read("components/iet/IetClient.tsx"),
+      /const passPending = passStatus\.isLoading \|\| passStatus\.error;/,
+      "IetClient must not treat NextAuth's loading status as pass-pending in SSR"
+    )
+  })
 })

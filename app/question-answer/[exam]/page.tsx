@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { ArrowRight, BookOpenCheck, Calendar, GraduationCap, Layers, BookOpen } from "lucide-react"
 import { Metadata } from "next"
 import LanguageToggle from "@/components/question-answer/LanguageToggle"
-import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl, getBaseUrl } from "@/lib/seo"
+import { SeoJsonLd, buildBreadcrumbListJsonLd, buildMetadata, canonicalUrl, getBaseUrl, SITE_NAME } from "@/lib/seo"
 
 export const dynamic = "force-static"
 export const revalidate = 3600
@@ -34,18 +34,27 @@ export async function generateMetadata({
   const examName = resolvedExam || unslugify(examSlug)
   const canonicalPath = examHubPath("en", resolvedExam || examSlug)
   const canonical = canonicalUrl(canonicalPath)
+  const isIndexable = Boolean(resolvedExam && canonical)
 
-  return {
+  const meta = buildMetadata({
     title: `${examName} Previous Year Questions (PYQs)`,
     description: `Complete archive of ${examName} previous year exam questions with verified solutions, answer keys, and year-wise breakdown.`,
-    ...(resolvedExam && canonical
-      ? {
-          alternates: { canonical },
-          robots: "index, follow",
-        }
-      : {
-          robots: { index: false, follow: true },
-        }),
+    openGraph: {
+      title: `${examName} Previous Year Questions (PYQs) | ${SITE_NAME}`,
+    },
+    canonicalPath,
+    isPublished: true,
+    isIndexable,
+  })
+
+  if (!isIndexable) {
+    return { ...meta, alternates: undefined, robots: "noindex, follow" }
+  }
+
+  return {
+    ...meta,
+    alternates: { canonical },
+    robots: "index, follow",
   }
 }
 

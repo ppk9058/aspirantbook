@@ -18,6 +18,17 @@ import {
     ShoppingBag
 } from "lucide-react"
 import Link from "next/link"
+import { buildMetadata } from "@/lib/seo"
+
+export const metadata = buildMetadata({
+    title: "My Profile | AspirantBook",
+    description: "Manage your AspirantBook profile, learning progress, achievements, and account details.",
+    canonicalPath: "/profile",
+    titleAbsolute: true,
+    isPublished: true,
+    isIndexable: false,
+    noFollow: true,
+})
 
 export default async function ProfilePage() {
     const session = await auth()

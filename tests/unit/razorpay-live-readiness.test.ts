@@ -61,9 +61,9 @@ describe("createRazorpayOrder — duplicate Pass purchase guard", () => {
 })
 
 describe("Phase 4 Pass-holder client & mobile enrollment guards", () => {
-    test("usePassStatus stays loading while NextAuth session is loading", () => {
+    test("usePassStatus renders the guest view while NextAuth session is loading (SSR-safe)", () => {
         const src = readRepoFile("lib/auth/usePassStatus.ts")
-        assert.match(src, /if \(status === "loading"\) \{\s*setState\(\{ hasActivePass: false, isLoading: true, error: false \}\)\s*return/)
+        assert.match(src, /if \(status === "loading"\) \{\s*setState\(\{ hasActivePass: false, isLoading: false, error: false \}\)\s*return/)
     })
 
     test("useSamePageBuyNow blocks Pass-included paid items before creating an order", () => {

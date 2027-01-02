@@ -9,6 +9,17 @@ import { classifyCourse } from "@/lib/course-classifier"
 import { cleanDescriptionSnippet } from "@/lib/utils"
 import { getHomepagePromoCards } from "@/lib/homepage-cards-service"
 import ServiceUnavailable from "@/components/system/ServiceUnavailable"
+import { buildMetadata } from "@/lib/seo"
+
+export const metadata = buildMetadata({
+    title: "Dashboard | AspirantBook",
+    description: "Your AspirantBook learning dashboard with enrolled courses, progress, and recommended batches.",
+    canonicalPath: "/dashboard",
+    titleAbsolute: true,
+    isPublished: true,
+    isIndexable: false,
+    noFollow: true,
+})
 
 /**
  * B12: these cards used to show a rating of 4.8, 1000 learners, a "40 hours"
