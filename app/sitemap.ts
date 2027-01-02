@@ -124,6 +124,60 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: "weekly",
             priority: 0.7,
         },
+        {
+            url: `${baseUrl}/hi/pyqs/bpsc`,
+            ...sitemapLastMod(CONTENT_DATES.pyqs),
+            changeFrequency: "weekly",
+            priority: 0.9,
+        },
+        {
+            url: `${baseUrl}/pyqs/bpsc/71st-prelims`,
+            ...sitemapLastMod(CONTENT_DATES.pyqs),
+            changeFrequency: "weekly",
+            priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/pyqs/bpsc/70th-prelims`,
+            ...sitemapLastMod(CONTENT_DATES.pyqs),
+            changeFrequency: "weekly",
+            priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/pyqs/bpsc/69th-prelims`,
+            ...sitemapLastMod(CONTENT_DATES.pyqs),
+            changeFrequency: "weekly",
+            priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/pyqs/bpsc/bihar-special`,
+            ...sitemapLastMod(CONTENT_DATES.pyqs),
+            changeFrequency: "weekly",
+            priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/pyqs/bpsc/history`,
+            ...sitemapLastMod(CONTENT_DATES.pyqs),
+            changeFrequency: "weekly",
+            priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/pyqs/bpsc/science`,
+            ...sitemapLastMod(CONTENT_DATES.pyqs),
+            changeFrequency: "weekly",
+            priority: 0.8,
+        },
+        {
+            url: `${baseUrl}/test-series/upsc-prelims-2027`,
+            ...sitemapLastMod(CONTENT_DATES.testSeries),
+            changeFrequency: "weekly",
+            priority: 0.9,
+        },
+        {
+            url: `${baseUrl}/test-series/72nd-bpsc-prelims`,
+            ...sitemapLastMod(CONTENT_DATES.testSeries),
+            changeFrequency: "weekly",
+            priority: 0.9,
+        },
     ]
 
     return resolveSitemapEntries(

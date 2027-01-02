@@ -84,7 +84,7 @@ export function adaptPyqCategorySeo(
     : category.description ||
       `Download and practice ${category.name} previous year papers with answer keys and detailed analysis.`
 
-  return buildSeoPackage(
+  const seo = buildSeoPackage(
     {
       title,
       description,
@@ -99,4 +99,19 @@ export function adaptPyqCategorySeo(
     },
     baseUrl
   )
+
+  if (isBpsc) {
+    const enUrl = canonicalUrl("/pyqs/bpsc", baseUrl)
+    const hiUrl = canonicalUrl("/hi/pyqs/bpsc", baseUrl)
+    seo.metadata.alternates = {
+      canonical: enUrl,
+      languages: {
+        "en-IN": enUrl,
+        "hi-IN": hiUrl,
+        "x-default": enUrl,
+      },
+    }
+  }
+
+  return seo
 }

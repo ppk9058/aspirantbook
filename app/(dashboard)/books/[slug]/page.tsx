@@ -52,7 +52,22 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
         .slice(0, 4)
     : []
 
-  const jsonLd = book ? buildBookDetailJsonLd(book, ratingSignals) : []
+  const jsonLd = book
+    ? [
+        ...buildBookDetailJsonLd(book, ratingSignals),
+        ...(book.author
+          ? [
+              {
+                "@context": "https://schema.org",
+                "@type": "Person",
+                name: book.author,
+                jobTitle: "Competitive Exam Educator & Author",
+                worksFor: { "@type": "Organization", name: "AspirantBook" },
+              },
+            ]
+          : []),
+      ]
+    : []
 
   return (
     <>
@@ -63,6 +78,31 @@ export default async function BookDetailsPage({ params }: BookPageProps) {
         slug={slug}
         hasActivePass={passActive}
       />
+      {book && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-2">
+              <h2 className="text-sm font-bold text-foreground">Target Exam Mapping</h2>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Recommended for <strong>{book.category || "UPSC & BPSC"}</strong> aspirants preparing for{" "}
+                <strong>{book.subject || "General Studies"}</strong> Prelims &amp; Mains revision cycles (2027).
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-2">
+              <h2 className="text-sm font-bold text-foreground">Table of Contents &amp; Sample Preview</h2>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Structured into high-yield chapters, crisp summary tables, and PYQ-linked revision boxes. Instant digital PDF delivery with web, tablet, and mobile reader access.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-2">
+              <h2 className="text-sm font-bold text-foreground">Author &amp; Editorial Credentials</h2>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Authored by <strong>{book.author || "AspirantBook Editorial Team"}</strong> and fact-checked against official UPSC &amp; BPSC syllabus standards and recent answer keys.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
     </>
   )
 }
