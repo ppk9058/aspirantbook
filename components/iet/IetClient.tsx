@@ -1297,8 +1297,7 @@ export default function IetClient({
               <ThinkLikeExaminerContent />
               <div className="mt-5 border-t border-border/60 pt-3 space-y-0.5 text-xs text-muted-foreground italic">
                 <p>
-                  AI-assisted guidance, not a guaranteed answer. Your question is processed by
-                  third-party AI services.
+                  AI-assisted elimination breakdown for practice purposes.
                 </p>
               </div>
             </div>

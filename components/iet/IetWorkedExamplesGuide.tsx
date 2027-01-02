@@ -1,4 +1,6 @@
+import Link from "next/link"
 import {
+  ArrowRight,
   BookOpen,
   Brain,
   CheckCircle2,
@@ -37,6 +39,8 @@ interface WorkedExample {
   accentBarClass: string
   ruleTag: string
   ruleTagClass: string
+  relatedHref?: string
+  relatedLabel?: string
   promptLead: string
   statements: string[]
   promptTail: string
@@ -72,6 +76,8 @@ const WORKED_EXAMPLES: WorkedExample[] = [
     ruleTag: "Rule: Broad & Inclusive Framing",
     ruleTagClass:
       "bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30",
+    relatedHref: "/pyqs/bpsc/history",
+    relatedLabel: "Practice related History PYQs",
     promptLead: "Consider the following statements:",
     statements: [
       "Pali texts contain the first definite mention of coins such as kahapana, nikkha, kamsa, and kakanika.",
@@ -213,11 +219,11 @@ const WORKED_EXAMPLES: WorkedExample[] = [
           },
           {
             lead: 'Evaluate Statement 1 — "People, Planning, and Progress":',
-            body: 'When governments or summits coin slogans around alliterative triads ("3 Ps" or "Sutras"), they almost always draw from standard international/SDG archetypes: People, Planet, Prosperity (or Progress).',
+            body: "The official three Sutras of the AI Impact Summit, 2026 are People, Planet, and Progress — aligned with the standard international/SDG triad archetype.",
           },
           {
             lead: "The Alliteration / Triplet Swap Trap:",
-            body: 'An examiner crafting an incorrect statement rarely invents three new words. Instead, they keep two legitimate pillars (People, Progress) and swap the third for a plausible administrative substitute — here, replacing Planet/Prosperity with "Planning".',
+            body: 'An examiner crafting an incorrect statement rarely invents three new words. Instead, they keep two legitimate pillars (People, Progress) and deliberately swap the third — here replacing Planet with the plausible administrative substitute "Planning".',
             highlight: "amber",
           },
         ],
@@ -225,12 +231,11 @@ const WORKED_EXAMPLES: WorkedExample[] = [
     ],
     verdictSummary: [
       'Statement 2 is clearly eliminated (the "legally binding" trap).',
-      'Statement 1 carries the hallmark of a keyword-swap trap ("Planning" substituted into the triad).',
+      'Statement 1 is definitively false (official Sutras are People, Planet, and Progress — "Planning" is a deliberate word-swap trap).',
       "Statement 3 is broad, illustrative, and present in both viable combinations.",
     ],
     eliminatedSummary: "(A) 1 and 2 only, (D) 1, 2 and 3, and (B) 1 and 3 only",
     correctAnswer: "(C) 3 only",
-    note: "Standard IET rules heavily favor eliminating Statement 1 due to the word-swap heuristic (unless the specific triad happens to be verbatim in the official declaration).",
   },
   {
     id: "iet-example-aif",
@@ -326,6 +331,8 @@ const WORKED_EXAMPLES: WorkedExample[] = [
     ruleTag: "Rule: Imperial Contradiction + System Swap",
     ruleTagClass:
       "bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30",
+    relatedHref: "/pyqs/bpsc/history",
+    relatedLabel: "Practice related History PYQs",
     promptLead:
       "With reference to British policies in Awadh following its annexation in 1856, consider the following statements:",
     statements: [
@@ -582,12 +589,12 @@ export default function IetWorkedExamplesGuide() {
                       key={step.title}
                       className={`rounded-2xl border p-4 space-y-2.5 ${step.borderClass} ${step.bgClass}`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h4 className="text-sm font-extrabold text-foreground">
                           {step.title}
                         </h4>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${step.badgeClass}`}
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${step.badgeClass}`}
                         >
                           {step.badge}
                         </span>
@@ -638,6 +645,22 @@ export default function IetWorkedExamplesGuide() {
                     Note: {example.note}
                   </p>
                 ) : null}
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Link
+                    href={example.relatedHref || "/pyqs/bpsc"}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-background px-3.5 py-2 text-xs font-bold text-foreground hover:border-primary hover:text-primary transition-colors"
+                  >
+                    <span>{example.relatedLabel || "Practice related PYQs"}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/test-series/upsc-prelims-2027"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                  >
+                    <span>UPSC Prelims 2027 Free Mock</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </div>
           </article>

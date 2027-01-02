@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getIetPricing } from "@/lib/iet/pricing";
+import Link from "next/link";
 import IetClient from "@/components/iet/IetClient";
 import IetWorkedExamplesGuide from "@/components/iet/IetWorkedExamplesGuide";
 import { SeoJsonLd, buildBreadcrumbListJsonLd, canonicalUrl } from "@/lib/seo";
@@ -28,7 +29,7 @@ const IET_FAQS = [
   },
   {
     q: "How many questions should I attempt in UPSC Prelims using elimination techniques?",
-    a: "With 1/3rd negative marking, any question where you eliminate two options gives a positive expected value (+0.50 marks per attempt on average). Most toppers safely attempt 80–90 questions by combining core knowledge with disciplined elimination.",
+    a: "With 1/3rd negative marking (+2 / −0.66 per question), any question where you eliminate two options gives a positive expected value of +0.67 marks per attempt (0.5 × 2 + 0.5 × −2/3 = +0.67). Most toppers safely attempt 80–90 questions by combining core knowledge with disciplined elimination.",
   },
   {
     q: "Can I practice official UPSC Prelims MCQs with this IET tool?",
@@ -128,6 +129,20 @@ export default async function IetPage() {
                 </p>
               </details>
             ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              href="/test-series/upsc-prelims-2027"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:border-primary/50 hover:text-primary transition-colors"
+            >
+              UPSC Prelims 2027 Test Series →
+            </Link>
+            <Link
+              href="/pyqs/bpsc"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background px-4 py-2 text-xs font-bold text-foreground hover:border-primary/50 hover:text-primary transition-colors"
+            >
+              BPSC Prelims PYQs Hub →
+            </Link>
           </div>
         </div>
       </section>
